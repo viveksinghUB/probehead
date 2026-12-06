@@ -25,7 +25,7 @@
   },
   "layers_total": 36,
   "prompt": "Read the following text and classify it.",
-  "extract_seconds_all_layers": 5.6,
+  "extract_seconds_all_layers": null,
   "layer_choice": {
     "sms_spam": {
       "pooling": "mean",
@@ -1946,5 +1946,6 @@
     },
     "seconds": 546.7,
     "note": "calibrated on calib (Platt + F1 threshold); raw P(YES) at 0.5 in zero_shot_raw"
-  }
+  },
+  "extract_note": "features came from the run's checkpointed cache; extraction throughput is in speed/speed_by_layer"
 }

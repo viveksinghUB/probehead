@@ -86,7 +86,9 @@ Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.
 | mean-pool, full depth | 0.949 | 0.811 | 0.034 |
 | token + mean-pool, full depth | 0.955 | 0.788 | 0.036 |
 | TF-IDF + LR | 0.896 | 0.725 | 0.041 |
-| zero-shot, same model (calibrated) | 0.888 | 0.721 | 0.052 |
+| zero-shot, same model (calibrated) | 0.888 | 0.721\* | 0.052\* |
+
+\* zero-shot, same model (calibrated): F1/ECE pending for `obscene` (mean over the other heads). Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
@@ -121,7 +123,7 @@ Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.
 | email_spam | 233 (123) | 0.988 | 0.988 | 0.988 | **0.992** | 0.988 | 0.963 |
 | toxic | 398 (198) | 0.828 | 0.810 | 0.815 | **0.835** | 0.725 | 0.740 |
 | insult | 398 (136) | 0.717 | 0.671 | **0.721** | 0.688 | 0.631 | 0.607 |
-| obscene | 398 (18) | 0.426 | 0.333 | 0.364 | 0.325 | **0.545** | – |
+| obscene | 398 (18) | 0.426 | 0.333 | 0.364 | 0.325 | **0.545** | –\* |
 | identity_attack | 398 (13) | **0.609** | 0.486 | **0.609** | 0.429 | 0.435 | 0.200 |
 | positive | 181 (95) | 0.879 | 0.881 | 0.897 | **0.910** | 0.714 | 0.899 |
 | news_world | 197 (43) | 0.889 | 0.889 | **0.914** | 0.889 | 0.758 | 0.819 |
@@ -138,7 +140,7 @@ Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.
 | email_spam | 233 (123) | 0.029 | 0.018 | 0.023 | 0.019 | 0.029 | 0.050 |
 | toxic | 398 (198) | 0.039 | 0.044 | 0.029 | 0.034 | 0.057 | 0.082 |
 | insult | 398 (136) | 0.051 | 0.055 | 0.051 | 0.060 | 0.044 | 0.076 |
-| obscene | 398 (18) | 0.033 | 0.027 | 0.027 | 0.026 | 0.024 | – |
+| obscene | 398 (18) | 0.033 | 0.027 | 0.027 | 0.026 | 0.024 | –\* |
 | identity_attack | 398 (13) | 0.021 | 0.024 | 0.021 | 0.018 | 0.014 | 0.008 |
 | positive | 181 (95) | 0.055 | 0.051 | 0.089 | 0.061 | 0.064 | 0.044 |
 | news_world | 197 (43) | 0.033 | 0.033 | 0.033 | 0.033 | 0.040 | 0.029 |

@@ -103,7 +103,11 @@ class HeadBank:
         return self.view.rows(keep), y[y >= 0]
 
     def fit(self, names: list[str] | None = None) -> HeadBank:
-        warnings.filterwarnings("ignore", message=".*L-BFGS-B.*deprecated.*")
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message=".*L-BFGS-B.*deprecated.*")
+            return self._fit(names)
+
+    def _fit(self, names):
         for n in names or list(self.specs):
             s = self.specs[n]
             Xtr, ytr = self._xy("train", s.task)

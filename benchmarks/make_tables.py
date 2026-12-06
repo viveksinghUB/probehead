@@ -33,7 +33,7 @@ def head_table(r: dict, metric: str) -> str:
         best = max((heads[k][t].get(metric) or -1) for k, _ in methods if t in heads[k])
         for k, _ in methods:
             v = heads[k].get(t, {}).get(metric)
-            s = f3(v)
+            s = f3(v) + ("\\*" if v is None and heads[k].get(t, {}).get("pending") else "")
             cells.append(f"**{s}**" if v is not None and abs(v - best) < 5e-4 else s)
         lines.append(f"| {t} | {row['n']} ({pos}) | " + " | ".join(cells) + " |")
     means = [mean_metric(heads[k], tasks, metric) for k, _ in methods]
@@ -77,15 +77,20 @@ def summary(r: dict) -> str:
     tasks = list(heads["probehead_auto"])
     lines = ["| method | mean AUROC | mean F1 | mean ECE ↓ |" + (" top-1 acc |" if "top1_accuracy" in r else ""),
              "|---|---|---|---|" + ("---|" if "top1_accuracy" in r else "")]
+    notes = []
     for k, n in METHODS:
         if k not in heads:
             continue
         a, f, e = (mean_metric(heads[k], tasks, m) for m in ("auroc", "f1", "ece"))
-        row = f"| {n} | {f3(a)} | {f3(f)} | {f3(e)} |"
+        star = "\\*" if pending(heads[k], tasks, "f1") else ""
+        if star:
+            notes += [f"\\* {n}: F1/ECE pending for `{t}` (mean over the other heads). {heads[k][t]['pending']}"
+                      for t in tasks if heads[k].get(t, {}).get("pending")]
+        row = f"| {n} | {f3(a)} | {f3(f)}{star} | {f3(e)}{star} |"
         if "top1_accuracy" in r:
             row += f" {f3(r['top1_accuracy'].get(k))} |"
         lines.append(row)
-    return "\n".join(lines)
+    return "\n".join(lines + ([""] + notes if notes else []))
 
 
 def speed_line(r: dict) -> str:

@@ -232,6 +232,7 @@ class Backbone:
         todo = store.missing(want_ids, want_layers) if store else want_ids
         fresh: dict[int, list] = {k: [] for k in want_layers}
         done_ids: list[str] = []
+        n_done = 0
 
         def flush():
             if store and done_ids:
@@ -253,8 +254,9 @@ class Backbone:
             for k, arr in arrs.items():
                 fresh[k].append(arr)
             done_ids.extend(str(r[data.id_col]) for r in batch)
+            n_done += len(batch)
             if progress:
-                print(f"\rextract {len(done_ids)}/{len(todo)}", end="", flush=True)
+                print(f"\rextract {n_done}/{len(todo)}", end="", flush=True)
             if store and checkpoint_every and (b // batch_size + 1) % checkpoint_every == 0:
                 flush()
                 fresh, done_ids = {k: [] for k in want_layers}, []
@@ -262,5 +264,7 @@ class Backbone:
             print()
         if store:
             flush()
+            for k in want_layers:
+                store.compact(k)
             return store.get(want_ids, want_layers)
         return Features(want_ids, {k: np.concatenate(v) for k, v in fresh.items()}, self.key, total)

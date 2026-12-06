@@ -63,7 +63,6 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
 
     target="decision"         : learn to write the label after the answer opener.
     target="decision+reason"  : also write a short reason (needs ``reason_col``).
-                                In probehead this was worth ~+0.01 AUROC.
     """
     lora = lora or LoRA()
     train = train or TrainConfig()

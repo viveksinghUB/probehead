@@ -63,7 +63,9 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 | mean-pool, full depth | 0.949 | 0.811 | 0.034 |
 | token + mean-pool, full depth | 0.955 | 0.788 | 0.036 |
 | TF-IDF + LR | 0.896 | 0.725 | 0.041 |
-| zero-shot, same model (calibrated) | 0.888 | 0.721 | 0.052 |
+| zero-shot, same model (calibrated) | 0.888 | 0.721\* | 0.052\* |
+
+\* zero-shot, same model (calibrated): F1/ECE pending for `obscene` (mean over the other heads). Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
@@ -221,6 +223,8 @@ showing that prompt conditioning makes the LVLM last token beat the vision backb
 - Validation selection breaks ties toward the cheaper layer, so on saturated tasks it can trade a few tenths of
   a point for speed. A bank runs at the depth of its deepest head: on CIFAR-10, 10 of 11 heads chose layer 14
   but the bird head chose 28/28, so the full 11-head system runs at full depth.
+- The text benchmark removes exact duplicate texts only; Civil Comments has near-duplicates, which can make
+  every method's text scores slightly optimistic. Use `group_col` for your own data when you can.
 - Small calibration sets give noisier probabilities (the video benchmark calibrates on 30 clips; compare its ECE with the other benchmarks).
 - Linear heads read what the backbone already represents. If a concept isn't there, add LoRA (`ph.adapt`,
   coming in 0.2) or use a bigger model.

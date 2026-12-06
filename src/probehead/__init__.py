@@ -13,7 +13,11 @@ from .ids import BackboneID, BackboneMismatch
 from .prompt import Prompt
 from .select import compare, select_layer
 
-__version__ = "0.1.0"
+try:
+    from importlib.metadata import PackageNotFoundError, version
+    __version__ = version("probehead")
+except PackageNotFoundError:  # pragma: no cover  (running from a source tree)
+    __version__ = "0.0.0+local"
 
 __all__ = [
     "AdapterRef", "Backbone", "BackboneID", "BackboneMismatch", "Bundle", "Dataset",

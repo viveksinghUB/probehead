@@ -84,9 +84,11 @@ class Dataset:
     def check_leakage(self) -> None:
         seen: dict[Any, str] = {}
         for r in self.records:
-            g, s = r[self.group_col], r.get(self.split_col)
+            g, s = r.get(self.group_col), r.get(self.split_col)
             if s in (None, ""):
                 continue
+            if g is None:
+                raise ValueError(f"Record {r.get(self.id_col)!r} in split '{s}' has no '{self.group_col}'.")
             if g in seen and seen[g] != s:
                 raise LeakageError(
                     f"Group '{g}' appears in both '{seen[g]}' and '{s}'. "
@@ -99,8 +101,16 @@ _TRUE = {"1", "1.0", "true", "yes", "y", "t"}
 _FALSE = {"0", "0.0", "false", "no", "n", "f"}
 
 
+def _is_missing(v) -> bool:
+    if v is None or (isinstance(v, str) and v.strip() == ""):
+        return True
+    if type(v).__name__ in ("NAType", "NaTType"):        # pandas NA / NaT, without importing pandas
+        return True
+    return isinstance(v, (float, np.floating)) and bool(np.isnan(v))
+
+
 def _parse_label(v, task, rid) -> int:
-    if v is None or (isinstance(v, float) and np.isnan(v)) or (isinstance(v, str) and v.strip() == ""):
+    if _is_missing(v):
         return -1
     if isinstance(v, (bool, np.bool_)):
         return int(v)
@@ -110,8 +120,14 @@ def _parse_label(v, task, rid) -> int:
             return 1
         if t in _FALSE:
             return 0
-        if t == "nan":
+        if t in ("nan", "na", "<na>", "none", "null"):
             return -1
+        try:
+            f = float(t)
+        except ValueError:
+            f = None
+        if f in (0.0, 1.0):
+            return int(f)
     elif isinstance(v, (int, float, np.integer, np.floating)) and float(v) in (0.0, 1.0):
         return int(v)
     raise ValueError(f"Label {v!r} for task '{task}' (record {rid}) is not binary. Heads are yes/no: "

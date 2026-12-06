@@ -10,6 +10,8 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
+import uuid
 from dataclasses import dataclass
 
 import numpy as np
@@ -77,18 +79,20 @@ class Features:
 
 
 class FeatureCache:
-    """On-disk cache: one file per layer (``L{k}.npz`` holding ``ids`` and ``X``).
+    """On-disk cache of features, one set of append-only shard files per layer.
 
-    Writes merge with what is already there (a union of rows; new rows win), and
-    every file is written to a temp file and atomically renamed, so an interrupted
-    save never leaves a truncated cache.
+    Each ``write`` adds a new uniquely named shard (``L{k}.{time}-{rand}.npz``) through a
+    temp file + atomic rename, so an interrupted save never corrupts the cache, two
+    processes writing to the same directory never overwrite each other, and checkpoint
+    I/O grows linearly with the data. Reading merges all shards (later rows win).
+    ``compact`` merges a layer's shards into one file under a lock.
     """
 
     def __init__(self, cache_dir: str, backbone_key: str, num_layers: int | None = None):
         self.dir = os.path.join(cache_dir, backbone_key)
         self.key = backbone_key
         self._num_layers = num_layers
-        self._loaded: dict[int, tuple[list[str], np.ndarray]] = {}
+        self._loaded: dict[int, tuple[tuple, list[str], np.ndarray]] = {}
 
     # ---- metadata
     def exists(self) -> bool:
@@ -104,21 +108,38 @@ class FeatureCache:
     def num_layers(self) -> int:
         return self._num_layers or self._meta()["num_layers"]
 
+    def _shards(self, k: int) -> list[str]:
+        if not os.path.isdir(self.dir):
+            return []
+        return sorted(f for f in os.listdir(self.dir) if f.startswith(f"L{k}.") and f.endswith(".npz"))
+
     def layers(self) -> list[int]:
         if not os.path.isdir(self.dir):
             return []
-        return sorted(int(f[1:-4]) for f in os.listdir(self.dir) if f.startswith("L") and f.endswith(".npz"))
+        return sorted({int(f[1:].split(".")[0]) for f in os.listdir(self.dir)
+                       if f.startswith("L") and f.endswith(".npz")})
 
     # ---- rows
     def _read(self, k: int) -> tuple[list[str], np.ndarray]:
-        if k not in self._loaded:
-            path = os.path.join(self.dir, f"L{k}.npz")
-            if not os.path.exists(path):
-                self._loaded[k] = ([], np.zeros((0, 0), np.float32))
-            else:
-                with np.load(path, allow_pickle=False) as z:
-                    self._loaded[k] = ([str(i) for i in z["ids"]], z["X"])
-        return self._loaded[k]
+        shards = tuple(self._shards(k))
+        if k in self._loaded and self._loaded[k][0] == shards:
+            return self._loaded[k][1], self._loaded[k][2]
+        pos: dict[str, tuple[int, int]] = {}       # id -> (shard index, row); later shards win
+        arrays = []
+        for si, name in enumerate(shards):
+            try:
+                with np.load(os.path.join(self.dir, name), allow_pickle=False) as z:
+                    sid, X = [str(i) for i in z["ids"]], z["X"]
+            except FileNotFoundError:            # compacted away by another process meanwhile
+                return self._read(k)
+            arrays.append(X)
+            for r, i in enumerate(sid):
+                pos[i] = (si, r)
+        ids = list(pos)
+        X = (np.stack([arrays[si][r] for si, r in pos.values()]).astype(np.float32) if ids
+             else np.zeros((0, 0), np.float32))
+        self._loaded[k] = (shards, ids, X)
+        return ids, X
 
     def ids(self, k: int) -> list[str]:
         return self._read(k)[0]
@@ -137,19 +158,51 @@ class FeatureCache:
         return Features(list(ids), out, self.key, self.num_layers)
 
     def write(self, k: int, ids: list[str], X: np.ndarray) -> None:
+        """Append rows for layer ``k`` as a new shard (never rewrites existing data)."""
         os.makedirs(self.dir, exist_ok=True)
         if not self.exists():
             _atomic_write(os.path.join(self.dir, "meta.json"),
                           lambda f: f.write(json.dumps({"backbone_key": self.key,
                                                         "num_layers": self.num_layers}).encode()))
-        old_ids, old_X = self._read(k)
-        new_pos = {i: n for n, i in enumerate(ids)}
-        keep = [n for n, i in enumerate(old_ids) if i not in new_pos]      # new rows win
-        all_ids = [old_ids[n] for n in keep] + list(ids)
-        all_X = np.concatenate([old_X[keep], X]) if keep else np.asarray(X, np.float32)
-        _atomic_write(os.path.join(self.dir, f"L{k}.npz"),
-                      lambda f: np.savez(f, ids=np.array(all_ids, dtype=str), X=all_X.astype(np.float32)))
-        self._loaded[k] = (all_ids, all_X.astype(np.float32))
+        name = f"L{k}.{time.time_ns():020d}-{uuid.uuid4().hex[:8]}.npz"
+        _atomic_write(os.path.join(self.dir, name),
+                      lambda f: np.savez(f, ids=np.array(list(ids), dtype=str), X=np.asarray(X, np.float32)))
+
+    def compact(self, k: int) -> None:
+        """Merge layer ``k``'s shards into one (safe with concurrent writers)."""
+        with _DirLock(self.dir):
+            shards = self._shards(k)
+            if len(shards) <= 1:
+                return
+            ids, X = self._read(k)
+            name = f"L{k}.{time.time_ns():020d}-{uuid.uuid4().hex[:8]}.npz"
+            _atomic_write(os.path.join(self.dir, name),
+                          lambda f: np.savez(f, ids=np.array(ids, dtype=str), X=X))
+            for old in shards:                   # only the shards that were merged
+                os.remove(os.path.join(self.dir, old))
+
+
+class _DirLock:
+    """Advisory lock on ``<dir>/.lock`` (no-op where fcntl is unavailable)."""
+
+    def __init__(self, d: str):
+        self.path = os.path.join(d, ".lock")
+
+    def __enter__(self):
+        try:
+            import fcntl
+        except ImportError:  # pragma: no cover  (Windows)
+            self.f = None
+            return self
+        self.f = open(self.path, "a")
+        fcntl.flock(self.f, fcntl.LOCK_EX)
+        return self
+
+    def __exit__(self, *a):
+        if self.f is not None:
+            import fcntl
+            fcntl.flock(self.f, fcntl.LOCK_UN)
+            self.f.close()
 
 
 def _atomic_write(path: str, write) -> None:

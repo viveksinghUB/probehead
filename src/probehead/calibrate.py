@@ -26,7 +26,12 @@ class Platt:
         z, y = np.asarray(z, float), np.asarray(y)
         n_pos, n_neg = int((y == 1).sum()), int((y == 0).sum())
         t = np.where(y == 1, (n_pos + 1) / (n_pos + 2), 1 / (n_neg + 2))
-        s = z.std() or 1.0
+        s = z.std()
+        if not s > 0:                          # constant scores carry no ranking information
+            import warnings
+            warnings.warn("All calib scores are identical; probabilities fall back to the base rate.",
+                          stacklevel=2)
+            return cls(0.0, float(np.log(t.mean() / (1 - t.mean()))))
         x = (z - z.mean()) / s                      # fit on a well-scaled input
         a, c = 1.0, 0.0
         for _ in range(100):                        # Newton's method on 2 parameters

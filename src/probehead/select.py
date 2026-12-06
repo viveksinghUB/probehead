@@ -98,6 +98,7 @@ def compare(a: FeatureView, b: FeatureView, data: Dataset, task: str, *, names=(
     scored on the same videos with a paired bootstrap."""
     sa, y, ids_a = _val_scores(a, data, task, split, head_factory)
     sb, yb, ids_b = _val_scores(b, data, task, split, head_factory)
-    assert ids_a == ids_b and np.array_equal(y, yb)
+    if ids_a != ids_b or not np.array_equal(y, yb):
+        raise ValueError("compare() needs both feature sets to cover the same labelled records.")
     mean, lo, hi = paired_bootstrap(y, sa, sb, n=n_boot, seed=seed)
     return Comparison(tuple(names), (auroc(y, sa), auroc(y, sb)), mean, lo, hi)

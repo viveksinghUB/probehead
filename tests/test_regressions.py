@@ -211,3 +211,44 @@ def test_platt_never_reverses_ranking():
     zz = np.linspace(-3, 3, 7)
     p = pl(zz)
     assert np.all(np.diff(p) >= 0) and abs(p.mean() - y.mean()) < 0.05   # order kept, ~base rate
+
+
+def test_two_cache_writers_never_lose_rows(tmp_path):
+    a = ph.features.FeatureCache(str(tmp_path), "k", num_layers=8)
+    b = ph.features.FeatureCache(str(tmp_path), "k", num_layers=8)
+    assert a.missing(["x", "y"], [8]) == ["x", "y"] and b.missing(["x", "y"], [8]) == ["x", "y"]
+    a.write(8, ["x"], np.ones((1, 3)))
+    b.write(8, ["y"], np.zeros((1, 3)))             # b never saw a's write
+    c = ph.features.FeatureCache(str(tmp_path), "k")
+    assert sorted(c.ids(8)) == ["x", "y"]
+    a.compact(8)
+    assert len(c._shards(8)) == 1 and sorted(c.ids(8)) == ["x", "y"]
+    np.testing.assert_array_equal(c.get(["x", "y"], [8]).at(8).X, [[1, 1, 1], [0, 0, 0]])
+
+
+def test_checkpoint_io_is_append_only(data, tmp_path):
+    bb = _bb()
+    bb.extract(data, layers=[8], ids=data.ids[:40], cache=str(tmp_path), batch_size=4,
+               checkpoint_every=2, progress=False)
+    c = ph.features.FeatureCache(str(tmp_path), bb.key)
+    assert len(c._shards(8)) == 1 and len(c.ids(8)) == 40   # compacted at the end
+
+
+def test_more_missing_label_forms():
+    pd = pytest.importorskip("pandas")
+    vals = [pd.NA, np.float32("nan"), "1.00", "0.0", "NA", np.bool_(True)]
+    recs = [{"id": str(i), "split": "train", "y": v} for i, v in enumerate(vals)]
+    d = ph.Dataset.from_records(recs, text_col=None)
+    assert d.labels("y", d.ids).tolist() == [-1, -1, 1, 0, -1, 1]
+
+
+def test_platt_constant_scores_fall_back_to_base_rate():
+    with pytest.warns(UserWarning, match="identical"):
+        pl = ph.Platt.fit(np.zeros(20), np.array([0] * 15 + [1] * 5))
+    assert pl.a == 0 and abs(float(pl(np.array([3.0]))[0]) - 0.27) < 0.02
+
+
+def test_group_missing_on_split_record_is_a_clear_error():
+    with pytest.raises(ValueError, match="has no 'asset'"):
+        ph.Dataset.from_records([{"id": "1", "split": "train"}], group_col="asset")
+    ph.Dataset.from_records([{"id": "1"}], group_col="asset")   # serving rows: fine
