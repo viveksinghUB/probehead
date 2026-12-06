@@ -191,3 +191,23 @@ def test_video_file_sampling_is_streamed_and_even(tmp_path):
     assert kind == "video" and media.shape[0] == 6  # same even count as array inputs
     kind, media = as_media(np.zeros((40, 32, 32, 3), np.uint8), frames=5)
     assert media.shape[0] == 6
+
+
+def test_zero_shot_logit_is_exact_and_matches_probability(data):
+    bb = _bb()
+    ids = data.ids[:20]
+    p = bb.zero_shot(data, "YES", "NO", ids=ids)
+    z = bb.zero_shot(data, "YES", "NO", ids=ids, logit=True)
+    np.testing.assert_allclose(1 / (1 + np.exp(-z.astype(np.float64))), p, atol=1e-6)
+
+
+def test_platt_never_reverses_ranking():
+    rng = np.random.default_rng(1)
+    z = rng.normal(size=60)
+    y = (z < 0).astype(int)                     # anti-correlated on calib
+    with pytest.warns(UserWarning, match="no positive relation"):
+        pl = ph.Platt.fit(z, y)
+    assert pl.a > 0
+    zz = np.linspace(-3, 3, 7)
+    p = pl(zz)
+    assert np.all(np.diff(p) >= 0) and abs(p.mean() - y.mean()) < 0.05   # order kept, ~base rate

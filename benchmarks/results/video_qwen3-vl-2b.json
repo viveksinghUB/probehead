@@ -11,8 +11,8 @@
   },
   "records": 405,
   "splits": {
-    "train": 260,
-    "val": 40,
+    "train": 255,
+    "val": 45,
     "calib": 30,
     "test": 75
   },
@@ -30,7 +30,7 @@
   ],
   "layers_total": 28,
   "prompt": "Watch the video and classify the action.",
-  "extract_seconds_all_layers": 38.5,
+  "extract_seconds_all_layers": 39.2,
   "layer_choice": {
     "is_ApplyEyeMakeup": {
       "pooling": "last",
@@ -40,41 +40,41 @@
         {
           "layer": 14,
           "auroc": 1.0,
-          "delta": -3.3306690738754695e-18,
+          "delta": -2.220446049250313e-18,
           "lo": -1.1102230246251565e-16,
-          "hi": 5.82867087928182e-17,
+          "hi": 1.1102230246251565e-16,
           "passes": true
         },
         {
           "layer": 17,
-          "auroc": 0.9828571428571429,
-          "delta": -0.016948843616766997,
-          "lo": -0.06614583333333332,
-          "hi": 0.0,
-          "passes": false
+          "auroc": 1.0,
+          "delta": -3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
         },
         {
           "layer": 20,
-          "auroc": 0.9771428571428571,
-          "delta": -0.023373010071291014,
-          "lo": -0.09027777777777779,
-          "hi": 0.0,
-          "passes": false
+          "auroc": 1.0,
+          "delta": 3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
         },
         {
           "layer": 22,
-          "auroc": 0.9828571428571429,
-          "delta": -0.01812072255052705,
-          "lo": -0.06769607843137258,
-          "hi": 0.0,
-          "passes": false
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
         },
         {
           "layer": 25,
           "auroc": 1.0,
-          "delta": 3.7007434154171887e-19,
-          "lo": 0.0,
-          "hi": 5.82867087928182e-17,
+          "delta": -2.960594732333751e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
           "passes": true
         },
         {
@@ -95,23 +95,23 @@
         {
           "layer": 14,
           "auroc": 1.0,
-          "delta": 1.1102230246251566e-18,
+          "delta": 7.401486830834377e-19,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
         },
         {
           "layer": 17,
-          "auroc": 0.9909909909909911,
-          "delta": -0.007695881480406439,
-          "lo": -0.04062499999999999,
+          "auroc": 1.0,
+          "delta": 2.960594732333751e-18,
+          "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
-          "passes": false
+          "passes": true
         },
         {
           "layer": 20,
           "auroc": 1.0,
-          "delta": 1.1102230246251566e-18,
+          "delta": 2.220446049250313e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -119,7 +119,7 @@
         {
           "layer": 22,
           "auroc": 1.0,
-          "delta": 7.401486830834377e-19,
+          "delta": 3.7007434154171884e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -127,7 +127,7 @@
         {
           "layer": 25,
           "auroc": 1.0,
-          "delta": -7.401486830834377e-19,
+          "delta": 1.1102230246251566e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -150,7 +150,7 @@
         {
           "layer": 14,
           "auroc": 1.0,
-          "delta": 0.0,
+          "delta": 3.7007434154171887e-19,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -158,7 +158,7 @@
         {
           "layer": 17,
           "auroc": 1.0,
-          "delta": 3.7007434154171887e-19,
+          "delta": 2.220446049250313e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -166,7 +166,7 @@
         {
           "layer": 20,
           "auroc": 1.0,
-          "delta": 1.8503717077085942e-18,
+          "delta": 7.401486830834377e-19,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -182,7 +182,7 @@
         {
           "layer": 25,
           "auroc": 1.0,
-          "delta": 1.1102230246251566e-18,
+          "delta": 4.810966440042345e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -205,7 +205,7 @@
         {
           "layer": 14,
           "auroc": 1.0,
-          "delta": 3.7007434154171884e-18,
+          "delta": 2.220446049250313e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -213,7 +213,7 @@
         {
           "layer": 17,
           "auroc": 1.0,
-          "delta": 3.7007434154171884e-18,
+          "delta": 7.401486830834377e-19,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -221,7 +221,7 @@
         {
           "layer": 20,
           "auroc": 1.0,
-          "delta": 3.3306690738754695e-18,
+          "delta": 3.7007434154171887e-19,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -229,7 +229,7 @@
         {
           "layer": 22,
           "auroc": 1.0,
-          "delta": 7.401486830834377e-19,
+          "delta": 3.7007434154171887e-19,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -237,7 +237,7 @@
         {
           "layer": 25,
           "auroc": 1.0,
-          "delta": 1.8503717077085942e-18,
+          "delta": 7.401486830834377e-19,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -260,7 +260,7 @@
         {
           "layer": 14,
           "auroc": 1.0,
-          "delta": 0.0,
+          "delta": -1.8503717077085942e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -268,7 +268,7 @@
         {
           "layer": 17,
           "auroc": 1.0,
-          "delta": 3.7007434154171887e-19,
+          "delta": -1.8503717077085942e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -276,7 +276,7 @@
         {
           "layer": 20,
           "auroc": 1.0,
-          "delta": 1.4802973661668755e-18,
+          "delta": -3.3306690738754695e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -284,7 +284,7 @@
         {
           "layer": 22,
           "auroc": 1.0,
-          "delta": 1.8503717077085942e-18,
+          "delta": -4.070817756958907e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -292,7 +292,7 @@
         {
           "layer": 25,
           "auroc": 1.0,
-          "delta": 7.401486830834377e-19,
+          "delta": -1.4802973661668755e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -315,7 +315,7 @@
         {
           "layer": 14,
           "auroc": 1.0,
-          "delta": 2.220446049250313e-18,
+          "delta": -2.220446049250313e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -323,7 +323,7 @@
         {
           "layer": 17,
           "auroc": 1.0,
-          "delta": -7.401486830834377e-19,
+          "delta": 2.590520390792032e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -331,7 +331,7 @@
         {
           "layer": 20,
           "auroc": 1.0,
-          "delta": 1.1102230246251566e-18,
+          "delta": -1.1102230246251566e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -339,7 +339,117 @@
         {
           "layer": 22,
           "auroc": 1.0,
-          "delta": 1.1102230246251566e-18,
+          "delta": 7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": 3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_BaseballPitch": {
+      "pooling": "mean",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": 1.4802973661668755e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": 2.220446049250313e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": 3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": -4.440892098500626e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": -1.4802973661668755e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_Basketball": {
+      "pooling": "mean",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": 1.4802973661668755e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": -1.8503717077085942e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": -7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": 2.590520390792032e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -362,7 +472,7 @@
         }
       ]
     },
-    "is_BaseballPitch": {
+    "is_BasketballDunk": {
       "pooling": "last",
       "layer": 14,
       "val_auroc": 1.0,
@@ -378,23 +488,23 @@
         {
           "layer": 17,
           "auroc": 1.0,
-          "delta": -7.401486830834377e-19,
+          "delta": -1.4802973661668755e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
         },
         {
           "layer": 20,
-          "auroc": 0.9930555555555556,
-          "delta": -0.006285905418973211,
-          "lo": -0.03603603603603611,
+          "auroc": 1.0,
+          "delta": 2.960594732333751e-18,
+          "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
-          "passes": false
+          "passes": true
         },
         {
           "layer": 22,
           "auroc": 1.0,
-          "delta": 7.401486830834377e-19,
+          "delta": 1.4802973661668755e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -403,116 +513,6 @@
           "layer": 25,
           "auroc": 1.0,
           "delta": 7.401486830834377e-19,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 28,
-          "auroc": 1.0,
-          "delta": 0.0,
-          "lo": 0.0,
-          "hi": 0.0,
-          "passes": true
-        }
-      ]
-    },
-    "is_Basketball": {
-      "pooling": "last",
-      "layer": 14,
-      "val_auroc": 1.0,
-      "rows": [
-        {
-          "layer": 14,
-          "auroc": 1.0,
-          "delta": -3.7007434154171887e-19,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 17,
-          "auroc": 1.0,
-          "delta": 3.7007434154171887e-19,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 20,
-          "auroc": 1.0,
-          "delta": -2.960594732333751e-18,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 22,
-          "auroc": 1.0,
-          "delta": -7.401486830834377e-19,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 25,
-          "auroc": 1.0,
-          "delta": 3.7007434154171887e-19,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 28,
-          "auroc": 1.0,
-          "delta": 0.0,
-          "lo": 0.0,
-          "hi": 0.0,
-          "passes": true
-        }
-      ]
-    },
-    "is_BasketballDunk": {
-      "pooling": "last",
-      "layer": 14,
-      "val_auroc": 1.0,
-      "rows": [
-        {
-          "layer": 14,
-          "auroc": 1.0,
-          "delta": -1.8503717077085942e-18,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 17,
-          "auroc": 1.0,
-          "delta": -7.401486830834377e-19,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 20,
-          "auroc": 1.0,
-          "delta": -1.1102230246251566e-18,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 22,
-          "auroc": 1.0,
-          "delta": -2.220446049250313e-18,
-          "lo": -1.1102230246251565e-16,
-          "hi": 1.1102230246251565e-16,
-          "passes": true
-        },
-        {
-          "layer": 25,
-          "auroc": 1.0,
-          "delta": -1.1102230246251566e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -535,7 +535,7 @@
         {
           "layer": 14,
           "auroc": 1.0,
-          "delta": -3.7007434154171887e-19,
+          "delta": -2.960594732333751e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -543,7 +543,7 @@
         {
           "layer": 17,
           "auroc": 1.0,
-          "delta": 7.401486830834377e-19,
+          "delta": -4.440892098500626e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -551,7 +551,7 @@
         {
           "layer": 20,
           "auroc": 1.0,
-          "delta": -7.401486830834377e-19,
+          "delta": -3.7007434154171884e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -559,7 +559,7 @@
         {
           "layer": 22,
           "auroc": 1.0,
-          "delta": 0.0,
+          "delta": -7.401486830834377e-19,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -567,7 +567,7 @@
         {
           "layer": 25,
           "auroc": 1.0,
-          "delta": -1.4802973661668755e-18,
+          "delta": -3.3306690738754695e-18,
           "lo": -1.1102230246251565e-16,
           "hi": 1.1102230246251565e-16,
           "passes": true
@@ -584,6 +584,31 @@
     }
   },
   "shared_cut_layer": 14,
+  "readout_check": {
+    "n": 16,
+    "max_abs_diff_with_final_norm": 0.05255164951086044,
+    "max_abs_diff_without_norm": 0.0008289963006973267,
+    "passed": true,
+    "hidden_state_is": "post-norm",
+    "p_gen": [
+      0.9975000023841858,
+      0.9976999759674072,
+      0.9973000288009644,
+      0.9926999807357788,
+      0.9940000176429749,
+      0.9940000176429749,
+      0.012400000356137753,
+      0.009100000374019146,
+      0.002899999963119626,
+      0.14800000190734863,
+      0.0,
+      9.999999747378752e-05,
+      9.999999747378752e-05,
+      0.0,
+      9.999999747378752e-05,
+      9.999999747378752e-05
+    ]
+  },
   "heads": {
     "probehead_auto": {
       "is_ApplyEyeMakeup": {
@@ -595,8 +620,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0694,
-        "threshold": 0.1882,
+        "ece": 0.074,
+        "threshold": 0.3424,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -611,8 +636,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0738,
-        "threshold": 0.3737,
+        "ece": 0.0652,
+        "threshold": 0.3629,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -621,18 +646,18 @@
       "is_Archery": {
         "n": 75,
         "base_rate": 0.0933,
-        "auroc": 0.9811,
+        "auroc": 1.0,
         "auroc_ci": [
-          0.9441,
+          1.0,
           1.0
         ],
-        "pr_auc": 0.8929,
-        "ece": 0.0924,
-        "threshold": 0.2427,
-        "precision": 0.5,
-        "recall": 0.8571,
-        "f1": 0.6316,
-        "borderline_share": 0.0133
+        "pr_auc": 1.0,
+        "ece": 0.0641,
+        "threshold": 0.3867,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
       },
       "is_BabyCrawling": {
         "n": 75,
@@ -643,8 +668,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.074,
-        "threshold": 0.4147,
+        "ece": 0.0728,
+        "threshold": 0.4126,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -653,18 +678,18 @@
       "is_BalanceBeam": {
         "n": 75,
         "base_rate": 0.0533,
-        "auroc": 0.9894,
+        "auroc": 0.9789,
         "auroc_ci": [
-          0.9456,
+          0.9054,
           1.0
         ],
-        "pr_auc": 0.8929,
-        "ece": 0.0904,
-        "threshold": 0.2687,
-        "precision": 0.3636,
+        "pr_auc": 0.85,
+        "ece": 0.1083,
+        "threshold": 0.2874,
+        "precision": 0.3333,
         "recall": 1.0,
-        "f1": 0.5333,
-        "borderline_share": 0.0
+        "f1": 0.5,
+        "borderline_share": 0.0133
       },
       "is_BandMarching": {
         "n": 75,
@@ -675,44 +700,44 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0852,
-        "threshold": 0.2474,
+        "ece": 0.0828,
+        "threshold": 0.2647,
         "precision": 0.8182,
         "recall": 1.0,
         "f1": 0.9,
-        "borderline_share": 0.0133
+        "borderline_share": 0.0
       },
       "is_BaseballPitch": {
         "n": 75,
         "base_rate": 0.1333,
-        "auroc": 0.9846,
+        "auroc": 1.0,
         "auroc_ci": [
-          0.9479,
+          1.0,
           1.0
         ],
-        "pr_auc": 0.9426,
-        "ece": 0.0708,
-        "threshold": 0.4009,
+        "pr_auc": 1.0,
+        "ece": 0.06,
+        "threshold": 0.3714,
         "precision": 1.0,
-        "recall": 0.8,
-        "f1": 0.8889,
+        "recall": 1.0,
+        "f1": 1.0,
         "borderline_share": 0.0
       },
       "is_Basketball": {
         "n": 75,
         "base_rate": 0.1467,
-        "auroc": 0.9972,
+        "auroc": 1.0,
         "auroc_ci": [
-          0.9875,
+          1.0,
           1.0
         ],
-        "pr_auc": 0.9842,
-        "ece": 0.0667,
-        "threshold": 0.4316,
+        "pr_auc": 1.0,
+        "ece": 0.0892,
+        "threshold": 0.4213,
         "precision": 1.0,
-        "recall": 0.8182,
-        "f1": 0.9,
-        "borderline_share": 0.0133
+        "recall": 0.9091,
+        "f1": 0.9524,
+        "borderline_share": 0.0
       },
       "is_BasketballDunk": {
         "n": 75,
@@ -724,7 +749,7 @@
         ],
         "pr_auc": 1.0,
         "ece": 0.0711,
-        "threshold": 0.4351,
+        "threshold": 0.4343,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -733,17 +758,17 @@
       "is_BenchPress": {
         "n": 75,
         "base_rate": 0.12,
-        "auroc": 0.9848,
+        "auroc": 1.0,
         "auroc_ci": [
-          0.9558,
+          1.0,
           1.0
         ],
-        "pr_auc": 0.9149,
-        "ece": 0.0841,
-        "threshold": 0.4067,
+        "pr_auc": 1.0,
+        "ece": 0.0923,
+        "threshold": 0.4075,
         "precision": 1.0,
-        "recall": 0.6667,
-        "f1": 0.8,
+        "recall": 0.7778,
+        "f1": 0.875,
         "borderline_share": 0.0
       }
     },
@@ -757,8 +782,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0613,
-        "threshold": 0.288,
+        "ece": 0.0556,
+        "threshold": 0.3402,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -767,14 +792,14 @@
       "is_ApplyLipstick": {
         "n": 75,
         "base_rate": 0.0533,
-        "auroc": 0.9577,
+        "auroc": 0.9648,
         "auroc_ci": [
-          0.8816,
+          0.9,
           1.0
         ],
-        "pr_auc": 0.6833,
-        "ece": 0.0696,
-        "threshold": 0.4782,
+        "pr_auc": 0.7071,
+        "ece": 0.0579,
+        "threshold": 0.4826,
         "precision": 1.0,
         "recall": 0.5,
         "f1": 0.6667,
@@ -789,11 +814,11 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0756,
-        "threshold": 0.4146,
+        "ece": 0.076,
+        "threshold": 0.4177,
         "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
+        "recall": 0.8571,
+        "f1": 0.9231,
         "borderline_share": 0.0133
       },
       "is_BabyCrawling": {
@@ -805,8 +830,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0616,
-        "threshold": 0.4221,
+        "ece": 0.0621,
+        "threshold": 0.422,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -822,7 +847,7 @@
         ],
         "pr_auc": 1.0,
         "ece": 0.0509,
-        "threshold": 0.3736,
+        "threshold": 0.3735,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -837,8 +862,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.056,
-        "threshold": 0.3294,
+        "ece": 0.0559,
+        "threshold": 0.3351,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -853,8 +878,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0798,
-        "threshold": 0.3619,
+        "ece": 0.068,
+        "threshold": 0.3611,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -869,8 +894,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.1106,
-        "threshold": 0.3394,
+        "ece": 0.1123,
+        "threshold": 0.337,
         "precision": 1.0,
         "recall": 0.9091,
         "f1": 0.9524,
@@ -885,8 +910,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0835,
-        "threshold": 0.4369,
+        "ece": 0.0834,
+        "threshold": 0.4344,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -901,8 +926,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0605,
-        "threshold": 0.4237,
+        "ece": 0.0606,
+        "threshold": 0.4234,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -919,8 +944,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0637,
-        "threshold": 0.3143,
+        "ece": 0.0549,
+        "threshold": 0.308,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -929,18 +954,18 @@
       "is_ApplyLipstick": {
         "n": 75,
         "base_rate": 0.0533,
-        "auroc": 0.9507,
+        "auroc": 0.9366,
         "auroc_ci": [
-          0.8758,
-          1.0
+          0.8655,
+          0.9861
         ],
-        "pr_auc": 0.475,
-        "ece": 0.0429,
-        "threshold": 0.4186,
-        "precision": 0.4,
-        "recall": 0.5,
-        "f1": 0.4444,
-        "borderline_share": 0.0133
+        "pr_auc": 0.3458,
+        "ece": 0.0653,
+        "threshold": 0.427,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "borderline_share": 0.04
       },
       "is_Archery": {
         "n": 75,
@@ -951,12 +976,12 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0827,
-        "threshold": 0.369,
+        "ece": 0.0828,
+        "threshold": 0.3637,
         "precision": 1.0,
-        "recall": 0.7143,
-        "f1": 0.8333,
-        "borderline_share": 0.0267
+        "recall": 0.8571,
+        "f1": 0.9231,
+        "borderline_share": 0.04
       },
       "is_BabyCrawling": {
         "n": 75,
@@ -967,8 +992,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0583,
-        "threshold": 0.4231,
+        "ece": 0.0588,
+        "threshold": 0.4146,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -983,8 +1008,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0522,
-        "threshold": 0.408,
+        "ece": 0.0524,
+        "threshold": 0.4108,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -999,8 +1024,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0612,
-        "threshold": 0.224,
+        "ece": 0.0608,
+        "threshold": 0.2333,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1015,8 +1040,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0557,
-        "threshold": 0.4134,
+        "ece": 0.0534,
+        "threshold": 0.4157,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1031,8 +1056,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0852,
-        "threshold": 0.407,
+        "ece": 0.0892,
+        "threshold": 0.3864,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1047,8 +1072,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0683,
-        "threshold": 0.4416,
+        "ece": 0.069,
+        "threshold": 0.4454,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1063,8 +1088,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0561,
-        "threshold": 0.4152,
+        "ece": 0.0564,
+        "threshold": 0.4159,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1081,8 +1106,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0619,
-        "threshold": 0.2914,
+        "ece": 0.0555,
+        "threshold": 0.315,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1097,8 +1122,8 @@
           1.0
         ],
         "pr_auc": 0.6833,
-        "ece": 0.0625,
-        "threshold": 0.4402,
+        "ece": 0.0628,
+        "threshold": 0.4412,
         "precision": 0.6667,
         "recall": 0.5,
         "f1": 0.5714,
@@ -1113,11 +1138,11 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0781,
-        "threshold": 0.3977,
+        "ece": 0.0782,
+        "threshold": 0.3969,
         "precision": 1.0,
-        "recall": 1.0,
-        "f1": 1.0,
+        "recall": 0.8571,
+        "f1": 0.9231,
         "borderline_share": 0.0133
       },
       "is_BabyCrawling": {
@@ -1129,8 +1154,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0597,
-        "threshold": 0.418,
+        "ece": 0.0602,
+        "threshold": 0.4151,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1145,8 +1170,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0508,
-        "threshold": 0.3939,
+        "ece": 0.051,
+        "threshold": 0.3956,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1161,8 +1186,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0568,
-        "threshold": 0.2789,
+        "ece": 0.0566,
+        "threshold": 0.2869,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1177,8 +1202,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0659,
-        "threshold": 0.3907,
+        "ece": 0.061,
+        "threshold": 0.3865,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1193,12 +1218,12 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0939,
-        "threshold": 0.3749,
+        "ece": 0.0975,
+        "threshold": 0.3614,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "borderline_share": 0.0
+        "borderline_share": 0.0133
       },
       "is_BasketballDunk": {
         "n": 75,
@@ -1209,8 +1234,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0729,
-        "threshold": 0.4445,
+        "ece": 0.0733,
+        "threshold": 0.4422,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1225,8 +1250,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0575,
-        "threshold": 0.418,
+        "ece": 0.0577,
+        "threshold": 0.4187,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1243,28 +1268,28 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0619,
-        "threshold": 0.4777,
+        "ece": 0.0733,
+        "threshold": 0.467,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
-        "borderline_share": 0.0133
+        "borderline_share": 0.0
       },
       "is_ApplyLipstick": {
         "n": 75,
         "base_rate": 0.0533,
-        "auroc": 1.0,
+        "auroc": 0.993,
         "auroc_ci": [
-          1.0,
+          0.9652,
           1.0
         ],
-        "pr_auc": 1.0,
-        "ece": 0.0578,
-        "threshold": 0.4357,
-        "precision": 1.0,
+        "pr_auc": 0.9167,
+        "ece": 0.0613,
+        "threshold": 0.395,
+        "precision": 0.6667,
         "recall": 1.0,
-        "f1": 1.0,
-        "borderline_share": 0.0133
+        "f1": 0.8,
+        "borderline_share": 0.0
       },
       "is_Archery": {
         "n": 75,
@@ -1275,12 +1300,12 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0692,
-        "threshold": 0.4147,
+        "ece": 0.069,
+        "threshold": 0.4106,
         "precision": 1.0,
         "recall": 0.7143,
         "f1": 0.8333,
-        "borderline_share": 0.0133
+        "borderline_share": 0.0267
       },
       "is_BabyCrawling": {
         "n": 75,
@@ -1291,8 +1316,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0525,
-        "threshold": 0.3922,
+        "ece": 0.0528,
+        "threshold": 0.3865,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1307,8 +1332,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.049,
-        "threshold": 0.3997,
+        "ece": 0.0491,
+        "threshold": 0.4039,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1323,8 +1348,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0553,
-        "threshold": 0.1958,
+        "ece": 0.0537,
+        "threshold": 0.2011,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1339,8 +1364,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0577,
-        "threshold": 0.3641,
+        "ece": 0.0575,
+        "threshold": 0.3562,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1355,8 +1380,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0721,
-        "threshold": 0.4367,
+        "ece": 0.0768,
+        "threshold": 0.4366,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1371,8 +1396,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0618,
-        "threshold": 0.4354,
+        "ece": 0.0623,
+        "threshold": 0.4395,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1387,8 +1412,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0508,
-        "threshold": 0.417,
+        "ece": 0.0515,
+        "threshold": 0.4179,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -1405,11 +1430,11 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0152,
-        "threshold": 0.5,
-        "precision": 0.8571,
+        "ece": 0.0505,
+        "threshold": 0.4158,
+        "precision": 1.0,
         "recall": 1.0,
-        "f1": 0.9231
+        "f1": 1.0
       },
       "is_ApplyLipstick": {
         "n": 75,
@@ -1420,8 +1445,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0121,
-        "threshold": 0.5,
+        "ece": 0.0521,
+        "threshold": 0.4291,
         "precision": 1.0,
         "recall": 0.75,
         "f1": 0.8571
@@ -1435,8 +1460,8 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0348,
-        "threshold": 0.5,
+        "ece": 0.0789,
+        "threshold": 0.4339,
         "precision": 1.0,
         "recall": 0.5714,
         "f1": 0.7273
@@ -1450,7 +1475,159 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.003,
+        "ece": 0.0468,
+        "threshold": 0.35,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_BalanceBeam": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0532,
+        "threshold": 0.38,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_BandMarching": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0652,
+        "threshold": 0.3452,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_BaseballPitch": {
+        "n": 75,
+        "base_rate": 0.1333,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0746,
+        "threshold": 0.4633,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_Basketball": {
+        "n": 75,
+        "base_rate": 0.1467,
+        "auroc": 0.9226,
+        "auroc_ci": [
+          0.8474,
+          0.9843
+        ],
+        "pr_auc": 0.5079,
+        "ece": 0.0902,
+        "threshold": 0.2184,
+        "precision": 0.6471,
+        "recall": 1.0,
+        "f1": 0.7857
+      },
+      "is_BasketballDunk": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 0.9565,
+        "auroc_ci": [
+          0.9021,
+          0.996
+        ],
+        "pr_auc": 0.5176,
+        "ece": 0.0746,
+        "threshold": 0.2317,
+        "precision": 0.4,
+        "recall": 1.0,
+        "f1": 0.5714
+      },
+      "is_BenchPress": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0597,
+        "threshold": 0.4141,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "zero_shot_raw": {
+      "is_ApplyEyeMakeup": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0028,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_ApplyLipstick": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0049,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_Archery": {
+        "n": 75,
+        "base_rate": 0.0933,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0322,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 0.7143,
+        "f1": 0.8333
+      },
+      "is_BabyCrawling": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0029,
         "threshold": 0.5,
         "precision": 1.0,
         "recall": 1.0,
@@ -1465,7 +1642,7 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0029,
+        "ece": 0.0033,
         "threshold": 0.5,
         "precision": 1.0,
         "recall": 1.0,
@@ -1480,7 +1657,7 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0086,
+        "ece": 0.0095,
         "threshold": 0.5,
         "precision": 1.0,
         "recall": 1.0,
@@ -1495,7 +1672,7 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0065,
+        "ece": 0.0051,
         "threshold": 0.5,
         "precision": 1.0,
         "recall": 1.0,
@@ -1504,13 +1681,13 @@
       "is_Basketball": {
         "n": 75,
         "base_rate": 0.1467,
-        "auroc": 0.929,
+        "auroc": 0.9226,
         "auroc_ci": [
-          0.857,
+          0.8474,
           0.9843
         ],
-        "pr_auc": 0.5613,
-        "ece": 0.0738,
+        "pr_auc": 0.5079,
+        "ece": 0.0756,
         "threshold": 0.5,
         "precision": 0.6471,
         "recall": 1.0,
@@ -1519,17 +1696,17 @@
       "is_BasketballDunk": {
         "n": 75,
         "base_rate": 0.08,
-        "auroc": 0.9287,
+        "auroc": 0.9565,
         "auroc_ci": [
-          0.8521,
-          0.986
+          0.9021,
+          0.996
         ],
-        "pr_auc": 0.4151,
-        "ece": 0.0914,
+        "pr_auc": 0.5176,
+        "ece": 0.0606,
         "threshold": 0.5,
-        "precision": 0.3571,
-        "recall": 0.8333,
-        "f1": 0.5
+        "precision": 0.5,
+        "recall": 0.6667,
+        "f1": 0.5714
       },
       "is_BenchPress": {
         "n": 75,
@@ -1540,7 +1717,7 @@
           1.0
         ],
         "pr_auc": 1.0,
-        "ece": 0.0028,
+        "ece": 0.0015,
         "threshold": 0.5,
         "precision": 1.0,
         "recall": 1.0,
@@ -1549,40 +1726,40 @@
     }
   },
   "top1_accuracy": {
-    "probehead_auto": 0.9733,
+    "probehead_auto": 1.0,
     "full_last": 0.9733,
     "full_mean": 1.0,
     "full_last+mean": 0.9867,
     "clip_l14_probe": 1.0,
-    "zero_shot": 0.8933
+    "zero_shot": 0.92
   },
   "speed": {
     "full_depth": {
       "layer": 28,
       "items": 75,
-      "seconds": 6.89,
-      "items_per_s": 10.89,
-      "ms_per_item": 91.83,
-      "usd_per_1M_items_T4": 8.93
+      "seconds": 7.68,
+      "items_per_s": 9.76,
+      "ms_per_item": 102.42,
+      "usd_per_1M_items_T4": 9.96
     },
     "cut": {
       "layer": 14,
       "items": 75,
-      "seconds": 5.27,
-      "items_per_s": 14.24,
-      "ms_per_item": 70.23,
-      "usd_per_1M_items_T4": 6.83
+      "seconds": 6.02,
+      "items_per_s": 12.47,
+      "ms_per_item": 80.21,
+      "usd_per_1M_items_T4": 7.8
     }
   },
   "speed_by_layer": {
     "14": {
       "layer": 14,
       "items": 75,
-      "seconds": 5.3,
-      "items_per_s": 14.14,
-      "ms_per_item": 70.72,
-      "usd_per_1M_items_T4": 6.88
+      "seconds": 5.89,
+      "items_per_s": 12.74,
+      "ms_per_item": 78.48,
+      "usd_per_1M_items_T4": 7.63
     }
   },
-  "wall_seconds": 559.6
+  "wall_seconds": 614.1
 }

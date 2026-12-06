@@ -1540,6 +1540,173 @@
           1.0
         ],
         "pr_auc": 0.9883,
+        "ece": 0.0072,
+        "threshold": 0.27,
+        "precision": 0.9286,
+        "recall": 0.9512,
+        "f1": 0.9398
+      },
+      "is_automobile": {
+        "n": 429,
+        "base_rate": 0.0979,
+        "auroc": 0.9998,
+        "auroc_ci": [
+          0.999,
+          1.0
+        ],
+        "pr_auc": 0.9977,
+        "ece": 0.013,
+        "threshold": 0.4168,
+        "precision": 0.9767,
+        "recall": 1.0,
+        "f1": 0.9882
+      },
+      "is_bird": {
+        "n": 429,
+        "base_rate": 0.1096,
+        "auroc": 0.9813,
+        "auroc_ci": [
+          0.932,
+          1.0
+        ],
+        "pr_auc": 0.9796,
+        "ece": 0.0081,
+        "threshold": 0.3837,
+        "precision": 0.9565,
+        "recall": 0.9362,
+        "f1": 0.9462
+      },
+      "is_cat": {
+        "n": 429,
+        "base_rate": 0.0979,
+        "auroc": 0.9987,
+        "auroc_ci": [
+          0.9965,
+          1.0
+        ],
+        "pr_auc": 0.9898,
+        "ece": 0.0132,
+        "threshold": 0.5443,
+        "precision": 0.975,
+        "recall": 0.9286,
+        "f1": 0.9512
+      },
+      "is_deer": {
+        "n": 429,
+        "base_rate": 0.1166,
+        "auroc": 0.9971,
+        "auroc_ci": [
+          0.9936,
+          0.9994
+        ],
+        "pr_auc": 0.978,
+        "ece": 0.0176,
+        "threshold": 0.5416,
+        "precision": 0.9535,
+        "recall": 0.82,
+        "f1": 0.8817
+      },
+      "is_dog": {
+        "n": 429,
+        "base_rate": 0.0746,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0091,
+        "threshold": 0.4959,
+        "precision": 1.0,
+        "recall": 0.9688,
+        "f1": 0.9841
+      },
+      "is_frog": {
+        "n": 429,
+        "base_rate": 0.0956,
+        "auroc": 0.9999,
+        "auroc_ci": [
+          0.9994,
+          1.0
+        ],
+        "pr_auc": 0.9989,
+        "ece": 0.0134,
+        "threshold": 0.4731,
+        "precision": 1.0,
+        "recall": 0.9756,
+        "f1": 0.9877
+      },
+      "is_horse": {
+        "n": 429,
+        "base_rate": 0.1119,
+        "auroc": 0.9999,
+        "auroc_ci": [
+          0.9993,
+          1.0
+        ],
+        "pr_auc": 0.9991,
+        "ece": 0.0109,
+        "threshold": 0.3608,
+        "precision": 0.9796,
+        "recall": 1.0,
+        "f1": 0.9897
+      },
+      "is_ship": {
+        "n": 429,
+        "base_rate": 0.1002,
+        "auroc": 0.9884,
+        "auroc_ci": [
+          0.9688,
+          0.9981
+        ],
+        "pr_auc": 0.9431,
+        "ece": 0.0172,
+        "threshold": 0.4272,
+        "precision": 0.875,
+        "recall": 0.814,
+        "f1": 0.8434
+      },
+      "is_truck": {
+        "n": 429,
+        "base_rate": 0.1002,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0104,
+        "threshold": 0.6314,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "animal": {
+        "n": 429,
+        "base_rate": 0.6061,
+        "auroc": 0.9997,
+        "auroc_ci": [
+          0.9992,
+          1.0
+        ],
+        "pr_auc": 0.9998,
+        "ece": 0.0156,
+        "threshold": 0.7432,
+        "precision": 0.9923,
+        "recall": 0.9923,
+        "f1": 0.9923
+      }
+    },
+    "zero_shot_raw": {
+      "is_airplane": {
+        "n": 429,
+        "base_rate": 0.0956,
+        "auroc": 0.9984,
+        "auroc_ci": [
+          0.9955,
+          1.0
+        ],
+        "pr_auc": 0.9883,
         "ece": 0.0156,
         "threshold": 0.5,
         "precision": 1.0,
@@ -1680,6 +1847,21 @@
         "precision": 0.9773,
         "recall": 1.0,
         "f1": 0.9885
+      },
+      "animal": {
+        "n": 429,
+        "base_rate": 0.6061,
+        "auroc": 0.9997,
+        "auroc_ci": [
+          0.9992,
+          1.0
+        ],
+        "pr_auc": 0.9998,
+        "ece": 0.0057,
+        "threshold": 0.5,
+        "precision": 0.9923,
+        "recall": 0.9923,
+        "f1": 0.9923
       }
     }
   },
@@ -1689,7 +1871,7 @@
     "full_mean": 0.9883,
     "full_last+mean": 0.9883,
     "clip_l14_probe": 0.965,
-    "zero_shot": 0.979
+    "zero_shot": 0.986
   },
   "speed": {
     "full_depth": {
@@ -1727,5 +1909,41 @@
       "usd_per_1M_items_T4": 3.11
     }
   },
-  "wall_seconds": 1069.7
+  "wall_seconds": 1069.7,
+  "readout_check": {
+    "n": 16,
+    "max_abs_diff_with_final_norm": 0.0824928879737854,
+    "max_abs_diff_without_norm": 0.0037412047386169434,
+    "passed": true,
+    "hidden_state_is": "post-norm",
+    "p_gen": [
+      0.82669997215271,
+      0.8519999980926514,
+      0.9994999766349792,
+      0.9987000226974487,
+      0.9965000152587891,
+      0.9739999771118164,
+      0.9998999834060669,
+      0.9988999962806702,
+      0.9815000295639038,
+      0.9908999800682068,
+      0.7249000072479248,
+      0.9998000264167786,
+      1.0,
+      0.9769999980926514,
+      1.0,
+      0.0
+    ]
+  },
+  "zero_shot_rerun": {
+    "env": {
+      "python": "3.13.16",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.26.0",
+      "probehead": "0.1.0",
+      "gpu": "Tesla T4"
+    },
+    "seconds": 392.3,
+    "note": "calibrated on calib (Platt + F1 threshold); raw P(YES) at 0.5 in zero_shot_raw"
+  }
 }

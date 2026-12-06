@@ -45,6 +45,10 @@ def head_table(r: dict, metric: str) -> str:
     return "\n".join(lines)
 
 
+def pending(rows: dict, tasks, metric) -> int:
+    return sum(1 for t in tasks if t in rows and rows[t].get(metric) is None)
+
+
 def mean_metric(rows: dict, tasks, metric):
     vals = [rows[t][metric] for t in tasks if t in rows and rows[t].get(metric) is not None]
     return sum(vals) / len(vals) if vals else None
@@ -153,23 +157,33 @@ def glance_block() -> str:
         tasks = list(h["probehead_auto"])
         mm = lambda k: (mean_metric(h[k], tasks, "auroc"), mean_metric(h[k], tasks, "f1"), mean_metric(h[k], tasks, "ece"))
         a, b, c = mm("probehead_auto"), mm("tfidf_lr"), mm("zero_shot")
+        star = "\\*" if pending(h["zero_shot"], tasks, "f1") else ""
         cut = t["shared_cut_layer"]
         lines.append(f"| **Text**: {len(tasks)} heads from one `{t['model'].split('/')[-1]}` pass "
                      f"(spam ×2, toxicity ×4, sentiment, 4 topics) | **AUROC {a[0]:.3f}** · F1 {a[1]:.3f} · ECE {a[2]:.3f} "
-                     f"| TF-IDF + LR: {b[0]:.3f} · {b[1]:.3f} · {b[2]:.3f} | {c[0]:.3f} · {c[1]:.3f} · {c[2]:.3f} "
+                     f"| TF-IDF + LR: {b[0]:.3f} · {b[1]:.3f} · {b[2]:.3f} | {c[0]:.3f} · {c[1]:.3f}{star} · {c[2]:.3f}{star} "
                      f"| layer {cut}/{t['layers_total']}: ${_cost(t, cut)['usd_per_1M_items_T4']:.2f} per 1M |")
     for key, label in (("image_multihead", "**Images**: CIFAR-10"), ("video_multihead", "**Video**: UCF101 subset")):
         r = by.get(key)
         if not r:
             continue
         acc, cut = r["top1_accuracy"], r["shared_cut_layer"]
-        best = max(acc["probehead_auto"], acc["clip_l14_probe"])
+        best = max(acc["probehead_auto"], acc["clip_l14_probe"], acc.get("zero_shot", 0))
         f = lambda k, acc=acc, best=best: (f"**{acc[k]:.1%}**" if abs(acc[k] - best) < 1e-9 else f"{acc[k]:.1%}")
         lines.append(f"| {label} ({len(r['classes'])} classes, {r['splits']['train']} training items, "
                      f"{r['splits']['test']} test) with `{r['model'].split('/')[-1]}` | {f('probehead_auto')} top-1 "
-                     f"| CLIP ViT-L/14 probe: {f('clip_l14_probe')} | {acc['zero_shot']:.1%} "
+                     f"| CLIP ViT-L/14 probe: {f('clip_l14_probe')} | {f('zero_shot')} "
                      f"| layer {cut}/{r['layers_total']}: ${_cost(r, cut)['usd_per_1M_items_T4']:.2f} per 1M |")
     lines += [""]
+    for r in by.values():
+        for rows in r["heads"].values():
+            for task, row in rows.items():
+                if row.get("pending"):
+                    lines.append(f"\\* {TITLES.get(r['benchmark'], r['benchmark']).split(':')[0]} zero-shot, "
+                                 f"`{task}` head: F1/ECE pending a GPU rerun, so those two means cover the other heads. "
+                                 f"{row['pending']}")
+    if lines[-1] != "":
+        lines.append("")
     if t:
         sb = t.get("speed_by_layer", {})
         lo = min(int(k) for k in sb)
@@ -180,13 +194,14 @@ def glance_block() -> str:
                      f"A deployment that only needs {', '.join(heads_lo)} reads layer {lo}/{t['layers_total']}: "
                      f"{sb[str(lo)]['items_per_s'] / full['items_per_s']:.1f}× faster, "
                      f"${sb[str(lo)]['usd_per_1M_items_T4']:.2f} per 1M.")
-    rc = [(r["model"].split("/")[-1], r["readout_check"]) for r in by.values() if r.get("readout_check")]
+    rc = [(f"{TITLES.get(b, b).split(':')[0]} ({r['model'].split('/')[-1]})", r["readout_check"])
+          for b, r in by.items() if r.get("readout_check")]
     if rc:
         lines.append("- **Readout check** (`verify_readout`, generation's P(YES) vs the linear read-out, max abs diff on "
                      "16 test items): " + ", ".join(f"{m} {min(c['max_abs_diff_with_final_norm'], c['max_abs_diff_without_norm']):.4f}"
                                                  for m, c in rc) + ".")
-    lines.append("- **Where probehead loses:** see the tables: TF-IDF also solves spam, and a CLIP probe is a strong, "
-                 "cheaper baseline for scene-level image/video labels.")
+    lines.append("- **Where probehead loses:** see the tables: TF-IDF also solves spam, a CLIP probe (a much smaller model) is a strong "
+                 "baseline for scene-level image/video labels, and calibrated zero-shot wins on CIFAR-10 top-1.")
     return "\n".join(lines)
 
 

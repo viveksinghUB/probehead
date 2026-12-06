@@ -38,6 +38,15 @@ class Platt:
             a, c = a - step[0], c - step[1]
             if np.abs(step).max() < 1e-10:
                 break
+        if not a > 0:
+            # Calibration must never reverse a head's ranking. A non-positive slope means the
+            # calib split shows no positive relation between score and label: fall back to the
+            # (smoothed) base rate while keeping the original order with a vanishing slope.
+            import warnings
+            warnings.warn("Platt found no positive relation between scores and labels on the calib split; "
+                          "probabilities fall back to the base rate (ranking kept). Check the head or "
+                          "use a larger calib split.", stacklevel=2)
+            a, c = 1e-6, float(np.log(t.mean() / (1 - t.mean())))
         return cls(float(a / s), float(c - a * z.mean() / s))
 
     def __call__(self, z):

@@ -196,9 +196,14 @@ class Backbone:
                 "p_gen": s["p_gen"].round(4).tolist()}
 
     def zero_shot(self, data: Dataset, yes: str, no: str, *, ids: list[str] | None = None,
-                  batch_size: int = 4) -> np.ndarray:
-        """Generation's P(yes) for each record: the baseline the heads must beat."""
-        return self._answer_scores(data, ids or data.ids, yes, no, batch_size)["p_gen"]
+                  batch_size: int = 4, logit: bool = False) -> np.ndarray:
+        """Generation's P(yes) over {yes, no} for each record: the baseline the heads must beat.
+
+        ``logit=True`` returns the exact log-odds (logit_yes - logit_no) instead, which
+        doesn't saturate the way probabilities do: use it for calibration and ranking.
+        """
+        s = self._answer_scores(data, ids or data.ids, yes, no, batch_size)
+        return s["z_gen"] if logit else s["p_gen"]
 
     # ------------------------------------------------------------ extraction
     def extract(self, data: Dataset, layers: list[int] | str = "auto", *, cache: str | None = None,

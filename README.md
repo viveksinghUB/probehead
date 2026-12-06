@@ -36,12 +36,15 @@ Free Colab T4, public data, test split used once. Cost assumes $0.35/h (GCP on-d
 
 | task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |
 |---|---|---|---|---|
-| **Text**: 11 heads from one `Qwen3-4B-Instruct-2507` pass (spam ×2, toxicity ×4, sentiment, 4 topics) | **AUROC 0.957** · F1 0.816 · ECE 0.034 | TF-IDF + LR: 0.896 · 0.725 · 0.041 | 0.887 · 0.636 · 0.167 | layer 36/36: $7.77 per 1M |
-| **Images**: CIFAR-10 (10 classes, 1782 training items, 429 test) with `Qwen3-VL-2B-Instruct` | **98.1%** top-1 | CLIP ViT-L/14 probe: 96.5% | 97.9% | layer 28/28: $3.11 per 1M |
-| **Video**: UCF101 subset (10 classes, 260 training items, 75 test) with `Qwen3-VL-2B-Instruct` | 97.3% top-1 | CLIP ViT-L/14 probe: **100.0%** | 89.3% | layer 14/28: $6.88 per 1M |
+| **Text**: 11 heads from one `Qwen3-4B-Instruct-2507` pass (spam ×2, toxicity ×4, sentiment, 4 topics) | **AUROC 0.957** · F1 0.816 · ECE 0.034 | TF-IDF + LR: 0.896 · 0.725 · 0.041 | 0.888 · 0.721\* · 0.052\* | layer 36/36: $7.77 per 1M |
+| **Images**: CIFAR-10 (10 classes, 1782 training items, 429 test) with `Qwen3-VL-2B-Instruct` | 98.1% top-1 | CLIP ViT-L/14 probe: 96.5% | **98.6%** | layer 28/28: $3.11 per 1M |
+| **Video**: UCF101 subset (10 classes, 255 training items, 75 test) with `Qwen3-VL-2B-Instruct` | **100.0%** top-1 | CLIP ViT-L/14 probe: **100.0%** | 92.0% | layer 14/28: $7.63 per 1M |
+
+\* Text zero-shot, `obscene` head: F1/ECE pending a GPU rerun, so those two means cover the other heads. Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
 
 - **One read, many heads:** the 11 text heads share one forward pass ($7.77 per 1M texts for all of them). A deployment that only needs sms_spam, email_spam, news_sports reads layer 18/36: 2.0× faster, $3.89 per 1M.
-- **Where probehead loses:** see the tables: TF-IDF also solves spam, and a CLIP probe is a strong, cheaper baseline for scene-level image/video labels.
+- **Readout check** (`verify_readout`, generation's P(YES) vs the linear read-out, max abs diff on 16 test items): Text (Qwen3-4B-Instruct-2507) 0.0003, Images (Qwen3-VL-2B-Instruct) 0.0037, Video (Qwen3-VL-2B-Instruct) 0.0008.
+- **Where probehead loses:** see the tables: TF-IDF also solves spam, a CLIP probe (a much smaller model) is a strong baseline for scene-level image/video labels, and calibrated zero-shot wins on CIFAR-10 top-1.
 <!-- /GLANCE -->
 
 <!-- RESULTS -->
@@ -60,7 +63,7 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 | mean-pool, full depth | 0.949 | 0.811 | 0.034 |
 | token + mean-pool, full depth | 0.955 | 0.788 | 0.036 |
 | TF-IDF + LR | 0.896 | 0.725 | 0.041 |
-| zero-shot, same model (calibrated) | 0.887 | 0.636 | 0.167 |
+| zero-shot, same model (calibrated) | 0.888 | 0.721 | 0.052 |
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
@@ -81,7 +84,7 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 | mean-pool, full depth | 1.000 | 0.981 | 0.011 | 0.988 |
 | token + mean-pool, full depth | 1.000 | 0.982 | 0.010 | 0.988 |
 | CLIP ViT-L/14 probe | 0.999 | 0.952 | 0.011 | 0.965 |
-| zero-shot, same model (calibrated) | 0.996 | 0.914 | 0.015 | 0.979 |
+| zero-shot, same model (calibrated) | 0.997 | 0.955 | 0.012 | 0.986 |
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
@@ -94,17 +97,17 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 
 | method | mean AUROC | mean F1 | mean ECE ↓ | top-1 acc |
 |---|---|---|---|---|
-| probehead (val-selected) | 0.994 | 0.865 | 0.078 | 0.973 |
-| decision token, full depth | 0.996 | 0.962 | 0.071 | 0.973 |
-| mean-pool, full depth | 0.995 | 0.928 | 0.063 | 1.000 |
-| token + mean-pool, full depth | 0.996 | 0.957 | 0.066 | 0.987 |
-| CLIP ViT-L/14 probe | 1.000 | 0.983 | 0.059 | 1.000 |
-| zero-shot, same model (calibrated) | 0.986 | 0.879 | 0.025 | 0.893 |
+| probehead (val-selected) | 0.998 | 0.923 | 0.078 | 1.000 |
+| decision token, full depth | 0.996 | 0.954 | 0.068 | 0.973 |
+| mean-pool, full depth | 0.994 | 0.892 | 0.064 | 1.000 |
+| token + mean-pool, full depth | 0.996 | 0.949 | 0.065 | 0.987 |
+| CLIP ViT-L/14 probe | 0.999 | 0.963 | 0.061 | 1.000 |
+| zero-shot, same model (calibrated) | 0.988 | 0.894 | 0.065 | 0.920 |
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
-| 14 / 28 | is_ApplyEyeMakeup (last), is_ApplyLipstick (last), is_Archery (last), is_BabyCrawling (last), is_BalanceBeam (last), is_BandMarching (last), is_BaseballPitch (last), is_Basketball (last), is_BasketballDunk (last), is_BenchPress (last) | 14.1 | 70.7 | 1.30× | $6.88 |
-| 28 / 28 | – | 10.9 | 91.8 | 1.00× | $8.93 |
+| 14 / 28 | is_ApplyEyeMakeup (last), is_ApplyLipstick (last), is_Archery (last), is_BabyCrawling (last), is_BalanceBeam (last), is_BandMarching (last), is_BaseballPitch (mean), is_Basketball (mean), is_BasketballDunk (last), is_BenchPress (last) | 12.7 | 78.5 | 1.31× | $7.63 |
+| 28 / 28 | – | 9.8 | 102.4 | 1.00× | $9.96 |
 
 <!-- /RESULTS -->
 

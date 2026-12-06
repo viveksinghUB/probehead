@@ -19,3 +19,12 @@ First public release. Benchmarks (text, CIFAR-10, UCF101) in `benchmarks/`.
   policy layer (any fired / top reason / soft-OR), versioned bundles (no pickle for linear heads).
 - Guards: `BackboneID` mismatch errors, group leakage checks.
 - `adapt()` LoRA interface (training lands in 0.2) and `load_adapter` for PEFT adapters.
+
+Hardening from an independent pre-release review:
+- Bootstrap intervals never loop forever on single-class splits; `evaluate` warns and reports AUROC as missing.
+- `BackboneID` includes adapter options (max tokens, resolution, chat-template kwargs) and a feature-format version.
+- Feature cache: one file per layer, union of rows and layers, atomic writes; nothing is discarded or corrupted.
+- `Bundle.load` verifies files against the version hash; pickled custom heads require `allow_pickle=True`.
+- Labels: NaN/None/"" are missing; non-binary values raise. The split column is optional for serving data.
+- `zero_shot(..., logit=True)` returns the exact logit gap (no probability saturation).
+- Video files are sampled without decoding the whole clip into memory.

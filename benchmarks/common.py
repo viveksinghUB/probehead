@@ -183,9 +183,10 @@ def zero_shot_eval(model: str, impl, num_layers: int, data: ph.Dataset, question
                           modality=modality, dtype=dtype, device=device, frames=frames, model_adapter=impl)
         zbb._loaded, zbb.full_layers = True, num_layers
         ids = {s: [i for i in data.split_ids(s) if data.labels(task, [i])[0] >= 0] for s in ("calib", "test")}
-        p = {s: zbb.zero_shot(data, "YES", "NO", ids=ids[s], batch_size=batch_size) for s in ids}
+        z = {s: zbb.zero_shot(data, "YES", "NO", ids=ids[s], batch_size=batch_size, logit=True).astype(np.float64)
+             for s in ids}                                    # exact logit gap: no saturation ties
+        p = {s: 1 / (1 + np.exp(-z[s])) for s in ids}
         y = {s: data.labels(task, ids[s]) for s in ids}
-        z = {s: np.log(np.clip(p[s], 1e-6, 1 - 1e-6) / np.clip(1 - p[s], 1e-6, 1)) for s in ids}
         pl = Platt.fit(z["calib"], y["calib"])
         tau = choose_threshold(pl(z["calib"]), y["calib"], "f1")
         cal[task] = scores_report(y["test"], pl(z["test"]), tau)

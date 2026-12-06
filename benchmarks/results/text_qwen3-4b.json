@@ -1524,6 +1524,174 @@
           0.9888
         ],
         "pr_auc": 0.7885,
+        "ece": 0.0328,
+        "threshold": 0.537,
+        "precision": 0.8,
+        "recall": 0.6,
+        "f1": 0.6857
+      },
+      "email_spam": {
+        "n": 233,
+        "base_rate": 0.5279,
+        "auroc": 0.9904,
+        "auroc_ci": [
+          0.9783,
+          0.9984
+        ],
+        "pr_auc": 0.9932,
+        "ece": 0.0501,
+        "threshold": 0.6215,
+        "precision": 0.9831,
+        "recall": 0.9431,
+        "f1": 0.9627
+      },
+      "toxic": {
+        "n": 398,
+        "base_rate": 0.4975,
+        "auroc": 0.8065,
+        "auroc_ci": [
+          0.7616,
+          0.8462
+        ],
+        "pr_auc": 0.8086,
+        "ece": 0.0823,
+        "threshold": 0.4857,
+        "precision": 0.675,
+        "recall": 0.8182,
+        "f1": 0.7397
+      },
+      "insult": {
+        "n": 398,
+        "base_rate": 0.3417,
+        "auroc": 0.7527,
+        "auroc_ci": [
+          0.6997,
+          0.8009
+        ],
+        "pr_auc": 0.6036,
+        "ece": 0.0765,
+        "threshold": 0.4441,
+        "precision": 0.5211,
+        "recall": 0.7279,
+        "f1": 0.6074
+      },
+      "obscene": {
+        "n": 398,
+        "base_rate": 0.0452,
+        "auroc": 0.7311,
+        "auroc_ci": [
+          0.6032,
+          0.8498
+        ],
+        "pr_auc": 0.1755,
+        "ece": null,
+        "threshold": null,
+        "precision": null,
+        "recall": null,
+        "f1": null,
+        "pending": "Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py)."
+      },
+      "identity_attack": {
+        "n": 398,
+        "base_rate": 0.0327,
+        "auroc": 0.842,
+        "auroc_ci": [
+          0.7738,
+          0.9045
+        ],
+        "pr_auc": 0.1441,
+        "ece": 0.0083,
+        "threshold": 0.1368,
+        "precision": 0.1765,
+        "recall": 0.2308,
+        "f1": 0.2
+      },
+      "positive": {
+        "n": 181,
+        "base_rate": 0.5249,
+        "auroc": 0.9595,
+        "auroc_ci": [
+          0.9303,
+          0.9823
+        ],
+        "pr_auc": 0.9671,
+        "ece": 0.0438,
+        "threshold": 0.4743,
+        "precision": 0.9639,
+        "recall": 0.8421,
+        "f1": 0.8989
+      },
+      "news_world": {
+        "n": 197,
+        "base_rate": 0.2183,
+        "auroc": 0.9369,
+        "auroc_ci": [
+          0.8883,
+          0.9807
+        ],
+        "pr_auc": 0.8971,
+        "ece": 0.0288,
+        "threshold": 0.4015,
+        "precision": 0.85,
+        "recall": 0.7907,
+        "f1": 0.8193
+      },
+      "news_sports": {
+        "n": 197,
+        "base_rate": 0.2487,
+        "auroc": 0.9769,
+        "auroc_ci": [
+          0.9525,
+          0.9958
+        ],
+        "pr_auc": 0.9525,
+        "ece": 0.0497,
+        "threshold": 0.6118,
+        "precision": 0.9762,
+        "recall": 0.8367,
+        "f1": 0.9011
+      },
+      "news_business": {
+        "n": 197,
+        "base_rate": 0.2487,
+        "auroc": 0.9046,
+        "auroc_ci": [
+          0.852,
+          0.953
+        ],
+        "pr_auc": 0.8048,
+        "ece": 0.0677,
+        "threshold": 0.1807,
+        "precision": 0.5775,
+        "recall": 0.8367,
+        "f1": 0.6833
+      },
+      "news_scitech": {
+        "n": 197,
+        "base_rate": 0.2843,
+        "auroc": 0.9238,
+        "auroc_ci": [
+          0.8837,
+          0.955
+        ],
+        "pr_auc": 0.7776,
+        "ece": 0.0843,
+        "threshold": 0.2481,
+        "precision": 0.7018,
+        "recall": 0.7143,
+        "f1": 0.708
+      }
+    },
+    "zero_shot_raw": {
+      "sms_spam": {
+        "n": 199,
+        "base_rate": 0.1005,
+        "auroc": 0.9437,
+        "auroc_ci": [
+          0.8815,
+          0.9888
+        ],
+        "pr_auc": 0.7885,
         "ece": 0.1878,
         "threshold": 0.5,
         "precision": 0.3333,
@@ -1548,12 +1716,12 @@
       "toxic": {
         "n": 398,
         "base_rate": 0.4975,
-        "auroc": 0.8063,
+        "auroc": 0.8065,
         "auroc_ci": [
-          0.7608,
-          0.8458
+          0.7616,
+          0.8462
         ],
-        "pr_auc": 0.8038,
+        "pr_auc": 0.8086,
         "ece": 0.2966,
         "threshold": 0.5,
         "precision": 0.6429,
@@ -1565,10 +1733,10 @@
         "base_rate": 0.3417,
         "auroc": 0.7527,
         "auroc_ci": [
-          0.6999,
+          0.6997,
           0.8009
         ],
-        "pr_auc": 0.6014,
+        "pr_auc": 0.6036,
         "ece": 0.3546,
         "threshold": 0.5,
         "precision": 0.4752,
@@ -1593,12 +1761,12 @@
       "identity_attack": {
         "n": 398,
         "base_rate": 0.0327,
-        "auroc": 0.8419,
+        "auroc": 0.842,
         "auroc_ci": [
-          0.7736,
-          0.9041
+          0.7738,
+          0.9045
         ],
-        "pr_auc": 0.1338,
+        "pr_auc": 0.1441,
         "ece": 0.2669,
         "threshold": 0.5,
         "precision": 0.087,
@@ -1608,12 +1776,12 @@
       "positive": {
         "n": 181,
         "base_rate": 0.5249,
-        "auroc": 0.9594,
+        "auroc": 0.9595,
         "auroc_ci": [
           0.9303,
           0.9823
         ],
-        "pr_auc": 0.9669,
+        "pr_auc": 0.9671,
         "ece": 0.1575,
         "threshold": 0.5,
         "precision": 0.9853,
@@ -1623,9 +1791,9 @@
       "news_world": {
         "n": 197,
         "base_rate": 0.2183,
-        "auroc": 0.937,
+        "auroc": 0.9369,
         "auroc_ci": [
-          0.8885,
+          0.8883,
           0.9807
         ],
         "pr_auc": 0.8971,
@@ -1638,12 +1806,12 @@
       "news_sports": {
         "n": 197,
         "base_rate": 0.2487,
-        "auroc": 0.9761,
+        "auroc": 0.9769,
         "auroc_ci": [
-          0.9505,
-          0.9956
+          0.9525,
+          0.9958
         ],
-        "pr_auc": 0.941,
+        "pr_auc": 0.9525,
         "ece": 0.0542,
         "threshold": 0.5,
         "precision": 0.8958,
@@ -1653,12 +1821,12 @@
       "news_business": {
         "n": 197,
         "base_rate": 0.2487,
-        "auroc": 0.8959,
+        "auroc": 0.9046,
         "auroc_ci": [
-          0.8444,
-          0.9457
+          0.852,
+          0.953
         ],
-        "pr_auc": 0.7144,
+        "pr_auc": 0.8048,
         "ece": 0.1573,
         "threshold": 0.5,
         "precision": 0.6308,
@@ -1673,7 +1841,7 @@
           0.8837,
           0.955
         ],
-        "pr_auc": 0.779,
+        "pr_auc": 0.7776,
         "ece": 0.1583,
         "threshold": 0.5,
         "precision": 0.8205,
@@ -1742,5 +1910,41 @@
       "usd_per_1M_items_T4": 7.77
     }
   },
-  "wall_seconds": 1336.3
+  "wall_seconds": 1336.3,
+  "readout_check": {
+    "n": 16,
+    "max_abs_diff_with_final_norm": 0.8532898426055908,
+    "max_abs_diff_without_norm": 0.0003019571304321289,
+    "passed": true,
+    "hidden_state_is": "post-norm",
+    "p_gen": [
+      0.0,
+      0.0,
+      9.999999747378752e-05,
+      0.0,
+      9.999999747378752e-05,
+      0.0007999999797903001,
+      0.98089998960495,
+      0.0,
+      0.0003000000142492354,
+      0.0003000000142492354,
+      0.0,
+      0.0,
+      0.9926999807357788,
+      0.0,
+      0.008100000210106373,
+      0.00019999999494757503
+    ]
+  },
+  "zero_shot_rerun": {
+    "env": {
+      "python": "3.13.16",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.26.0",
+      "probehead": "0.1.0",
+      "gpu": "Tesla T4"
+    },
+    "seconds": 546.7,
+    "note": "calibrated on calib (Platt + F1 threshold); raw P(YES) at 0.5 in zero_shot_raw"
+  }
 }

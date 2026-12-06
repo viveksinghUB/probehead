@@ -83,6 +83,7 @@ class ToyAdapter(ModelAdapter):
         w = m.lm_head.weight
         gap = lambda v: (v @ (w[yes_id] - w[no_id])).numpy()
         return {"p_gen": torch.softmax(logits[:, [yes_id, no_id]], -1)[:, 0].numpy(),
+                "z_gen": (logits[:, yes_id] - logits[:, no_id]).numpy(),
                 "z_head_raw": gap(h), "z_head_norm": gap(m.norm(h))}
 
 
