@@ -13,6 +13,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import os
+import pickle
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
@@ -169,5 +170,21 @@ def _hash_value(h, v) -> None:
     elif hasattr(v, "tobytes") and hasattr(v, "mode") and hasattr(v, "size"):   # PIL image
         h.update(f"img{v.mode}{v.size}".encode())
         h.update(v.tobytes())
+    elif hasattr(v, "__array__") or type(v).__module__.split(".")[0] in ("torch", "pandas"):
+        a = np.asarray(v.detach().cpu() if hasattr(v, "detach") else v)     # tensors, Series, ...
+        h.update(f"nd{a.dtype}{a.shape}".encode())
+        h.update(np.ascontiguousarray(a).tobytes() if a.dtype != object else pickle.dumps(a.tolist()))
+    elif isinstance(v, (bool, int, float, complex, bytes)):
+        h.update(f"{type(v).__name__}:".encode() + (v if isinstance(v, bytes) else repr(v).encode()))
+    elif isinstance(v, dict):
+        h.update(f"map{len(v)}".encode())
+        for k in sorted(v, key=repr):
+            _hash_value(h, k)
+            _hash_value(h, v[k])
     else:
-        h.update(repr(v).encode())
+        try:                                     # exact content, never a truncated repr
+            h.update(b"pkl:" + pickle.dumps(v, protocol=4))
+        except Exception as e:
+            raise TypeError(f"Can't fingerprint a record value of type {type(v).__name__} for the "
+                            f"feature cache; use arrays, paths, text or PIL images, or pass cache=None."
+                            ) from e

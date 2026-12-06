@@ -104,16 +104,84 @@ def test_bundle_hmac(setup, tmp_path):
     with pytest.raises(ValueError, match="HMAC"):
         ph.Bundle.load(p, key="wrong")
     # an attacker edits the threshold and re-stamps the (unkeyed) version hash
-    import hashlib
-
-    from probehead.bank import _bundle_version
+    from probehead.bank import _content_digest, _file_entry
     m = json.load(open(f"{p}/manifest.json"))
     m["heads"]["eligible"]["threshold"] = 0.99
-    h = hashlib.sha256()
-    for x in m["heads"].values():
-        h.update(open(f"{p}/{x['file']}", "rb").read())
-    m["version"] = _bundle_version(m, h.hexdigest())
+    m["version"] = _content_digest(m, [_file_entry(p, x["file"]) for x in m["heads"].values()])[:12]
     json.dump(m, open(f"{p}/manifest.json", "w"))
     ph.Bundle.load(p)                                   # the checksum alone can't catch this...
     with pytest.raises(ValueError, match="HMAC"):
         ph.Bundle.load(p, key="s3cret")                 # ...the key does
+
+
+def test_hmac_covers_the_full_digest_and_rejects_empty_keys(setup, tmp_path):
+    data, _, feats = setup
+    bank = _fit(ph.HeadBank(feats, data, layer=8).add("eligible"))
+    with pytest.raises(ValueError, match="empty"):
+        bank.export(str(tmp_path / "e"), key="")
+    p = str(tmp_path / "b")
+    bank.export(p, key=b"k")
+    from probehead.bank import _content_digest, _file_entry, _sign
+    m = json.load(open(f"{p}/manifest.json"))
+    full = _content_digest(m, [_file_entry(p, x["file"]) for x in m["heads"].values()])
+    assert len(full) == 64 and m["hmac"] == _sign(b"k", full) and m["version"] == full[:12]
+
+
+def test_numpy_int_layers_and_bad_layers(setup, tmp_path):
+    data, bb, feats = setup
+    bank = _fit(ph.HeadBank(feats, data).add("eligible", layer=np.int64(6)))
+    bank.export(str(tmp_path / "b"))
+    b = ph.Bundle.load(str(tmp_path / "b"))
+    assert b.layers == [6] and isinstance(b.heads["eligible"].layer, int)
+    b.predict(feats)
+    with pytest.raises(TypeError):
+        ph.HeadBank(feats, data).add("x", task="eligible", layer=True)
+    with pytest.raises(AttributeError, match="no default layer"):
+        _ = ph.HeadBank(feats, data).view
+
+
+def test_bundle_rejects_dot_file_names(setup, tmp_path):
+    data, _, feats = setup
+    p = str(tmp_path / "b")
+    _fit(ph.HeadBank(feats, data, layer=8).add("eligible")).export(p)
+    m = json.load(open(f"{p}/manifest.json"))
+    m["heads"]["eligible"]["file"] = ".."
+    json.dump(m, open(f"{p}/manifest.json", "w"))
+    with pytest.raises(ValueError, match="plain file name"):
+        ph.Bundle.load(p)
+
+
+def test_single_pooling_features_serve_heads_that_read_it(setup):
+    data, _, feats = setup
+    bank = _fit(ph.HeadBank(feats, data).add("a", task="eligible", layer=8, pooling="mean"))
+    mean_only = feats.pooled("mean")
+    np.testing.assert_allclose(bank.predict(mean_only)["a"]["p"], bank.predict(feats)["a"]["p"])
+    with pytest.raises(ValueError, match="pooling"):
+        bank.predict(feats.pooled("last"))
+
+
+def test_format1_bundle_still_loads(setup, tmp_path):
+    """A bundle in the earlier format (concatenated-file version hash) loads and predicts."""
+    import hashlib
+
+    from probehead.bank import _bundle_version
+    data, _, _ = setup
+    feats = ph.Backbone("toy/causal-tiny", ph.Prompt("q?"), dtype="fp32").extract(
+        data, layers=[8], progress=False)                     # format 1 = single-pooling features
+    p = str(tmp_path / "b")
+    bank = _fit(ph.HeadBank(feats, data, layer=8).add("eligible"))
+    bank.export(p)
+    m = json.load(open(f"{p}/manifest.json"))
+    for k in ("layers", "source_pooling", "version"):
+        m.pop(k)
+    m.update(format="probehead-bundle/1", layer=8)
+    for h in m["heads"].values():
+        h.pop("layer"), h.pop("pooling")
+    d = hashlib.sha256()
+    for h in m["heads"].values():
+        d.update(open(f"{p}/{h['file']}", "rb").read())
+    m["version"] = _bundle_version(m, d.hexdigest())
+    json.dump(m, open(f"{p}/manifest.json", "w"))
+    b = ph.Bundle.load(p)
+    assert b.layer == 8
+    np.testing.assert_allclose(b.predict(feats.at(8))["eligible"]["p"], bank.predict(feats)["eligible"]["p"])

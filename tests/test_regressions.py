@@ -237,7 +237,9 @@ def test_checkpoint_io_is_append_only(data, tmp_path):
     bb.extract(data, layers=[8], ids=data.ids[:40], cache=str(tmp_path), batch_size=4,
                checkpoint_every=2, progress=False)
     c = ph.features.FeatureCache(str(tmp_path), bb.key)
-    assert len(c._shards(8)) == 1 and len(c.ids(8)) == 40   # compacted at the end
+    assert len(c._shards(8)) == 5 and len(c.ids(8)) == 40   # 4 checkpoints + final flush, appended
+    c.compact(8)
+    assert len(c._shards(8)) == 1 and len(c.ids(8)) == 40   # explicit compaction merges them
 
 
 def test_more_missing_label_forms():
@@ -310,3 +312,59 @@ def test_extract_on_truncated_backbone_defaults_to_serving_layer():
     bb = ph.Backbone("toy/causal-tiny", ph.Prompt("q?"), dtype="fp32").truncate(4)
     f = bb.extract(make_toy_dataset(8), progress=False)
     assert list(f.layers) == [4]
+
+
+
+def test_loaded_adapter_can_be_passed_and_keys_ignore_runtime_state():
+    from probehead.adapters.toy import ToyAdapter
+    unloaded = ph.Backbone("toy/causal-tiny", ph.Prompt("q?"), dtype="fp32", model_adapter=ToyAdapter())
+    impl = unloaded._ensure_loaded()
+    impl.lock = __import__("threading").Lock()                    # unpicklable runtime state
+    again = ph.Backbone("toy/causal-tiny", ph.Prompt("q?"), dtype="fp32", model_adapter=impl)
+    assert again.key == unloaded.key
+    assert again._impl is impl                                    # no copy of the weights
+    assert ph.Backbone("toy/causal-tiny", ph.Prompt("q?"), dtype="fp32",
+                       model_adapter=ToyAdapter(num_layers=6)).key != again.key
+    from probehead.backbone import AdapterRef
+    assert again.with_adapter(AdapterRef("/tmp/x", "h"))._impl.model is None   # fresh, unloaded
+
+
+def test_content_key_hashes_tensors_and_series_exactly():
+    torch = pytest.importorskip("torch")
+    a, b = torch.zeros(6, 2000), torch.zeros(6, 2000)
+    b[3, 1500] = 1
+    d = ph.Dataset.from_records([{"id": "a", "input": a}, {"id": "b", "input": b}])
+    assert d.content_key("a").split("#")[1] != d.content_key("b").split("#")[1]
+    pd = pytest.importorskip("pandas")
+    s1, s2 = pd.Series(np.zeros(5000)), pd.Series(np.zeros(5000))
+    s2[4000] = 1
+    d = ph.Dataset.from_records([{"id": "a", "input": s1}, {"id": "b", "input": s2}])
+    assert d.content_key("a").split("#")[1] != d.content_key("b").split("#")[1]
+
+
+def test_features_save_load_roundtrip_uses_dataset_ids(tmp_path):
+    from probehead.adapters.toy import make_toy_dataset
+    data = make_toy_dataset(40)
+    bb = ph.Backbone("toy/causal-tiny", ph.Prompt("q?"), dtype="fp32", pooling="last+mean")
+    f = bb.extract(data, layers=[4, 8], progress=False)
+    f.save(str(tmp_path), data)
+    g = ph.Features.load(str(tmp_path), bb, data)
+    assert g.ids == data.ids and g.pooling == "last+mean"
+    np.testing.assert_allclose(g.at(8).X, f.at(8).X)
+    ph.HeadBank(g, data, layer=8)                                 # usable directly
+    calls = {"n": 0}
+    impl, orig = bb._impl, bb._impl.readout
+    impl.readout = lambda *a, **k: calls.__setitem__("n", calls["n"] + 1) or orig(*a, **k)
+    bb.extract(data, layers=[4, 8], cache=str(tmp_path), progress=False)
+    assert calls["n"] == 0                                        # extract reuses what save wrote
+
+
+def test_small_incremental_extracts_do_not_compact(tmp_path):
+    import glob
+
+    from probehead.adapters.toy import make_toy_dataset
+    data = make_toy_dataset(40)
+    bb = ph.Backbone("toy/causal-tiny", ph.Prompt("q?"), dtype="fp32")
+    for i in range(0, 40, 8):
+        bb.extract(data, layers=[8], cache=str(tmp_path), ids=data.ids[i:i + 8], progress=False)
+    assert len(glob.glob(f"{tmp_path}/*/L8.*.npz")) == 5          # appended, not rewritten

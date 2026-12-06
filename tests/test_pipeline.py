@@ -191,8 +191,9 @@ def test_interrupted_extract_resumes_from_checkpoint(bb, data, tmp_path):
     with pytest.raises(KeyboardInterrupt):
         bb.extract(data, layers=[8], cache=str(tmp_path), batch_size=4, checkpoint_every=2, progress=False)
     impl.readout = orig
-    saved = ph.Features.load(str(tmp_path), bb.key)
+    saved = ph.Features.load(str(tmp_path), bb, data)
     assert saved is not None and len(saved.ids) == 16          # 2 checkpoints x 2 batches x 4
+    assert set(saved.ids) <= set(data.ids) and saved.pooling == bb.pooling
     seen = {"n": 0}
     impl.readout = lambda *a, **k: seen.__setitem__("n", seen["n"] + 1) or orig(*a, **k)
     full = bb.extract(data, layers=[8], cache=str(tmp_path), batch_size=4, progress=False)

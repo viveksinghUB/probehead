@@ -13,6 +13,7 @@ import copy
 import hashlib
 import hmac as _hmac
 import json
+import operator
 import os
 import pickle
 import re
@@ -56,6 +57,18 @@ class FittedHead:
 
     def proba(self, X):
         return self.platt(self.head.logit(X))
+
+
+def _as_layer(layer, what: str):
+    """None, "auto", or a plain int (numpy ints allowed; bools rejected)."""
+    if layer is None or layer == AUTO:
+        return layer
+    if isinstance(layer, (bool, np.bool_)):
+        raise TypeError(f"{what}: layer must be an int, 'auto' or None, not {layer!r}")
+    try:
+        return int(operator.index(layer))
+    except TypeError:
+        raise TypeError(f"{what}: layer must be an int, 'auto' or None, not {layer!r}") from None
 
 
 def _as_features(features) -> Features:
@@ -105,8 +118,12 @@ def _resolve_input(features, heads: dict[str, FittedHead], backbone_key: str, so
     if isinstance(features, (Features, FeatureView)):
         check_same(backbone_key, features.backbone_key, what)
         f = _as_features(features)
-        if f.pooling != source_pooling and not (source_pooling != "last+mean" and f.pooling == "last+mean"):
-            raise ValueError(f"{what} was fit on pooling='{source_pooling}' features, got '{f.pooling}'.")
+        ok = (f.pooling == source_pooling or f.pooling == "last+mean"
+              or all(fh.pooling == f.pooling for fh in heads.values()))
+        if not ok:
+            need = sorted({fh.pooling for fh in heads.values()})
+            raise ValueError(f"{what} has heads reading pooling {need}; got pooling='{f.pooling}' features. "
+                             f"Extract with pooling='last+mean'.")
         return lambda fh: _slice(f, fh.layer, fh.pooling)
     if not unsafe:
         raise TypeError(f"{what}.predict needs Features or a FeatureView so the backbone, layer and pooling "
@@ -130,6 +147,9 @@ class HeadBank:
     def __init__(self, features, data: Dataset, layer: int | None = None):
         self.features = _as_features(features)
         self.data = data
+        layer = _as_layer(layer, "HeadBank")
+        if layer == AUTO:
+            raise ValueError("HeadBank(layer=...) takes an int; use add(..., layer='auto') per head.")
         if layer is None and len(self.features.layers) == 1:
             layer = next(iter(self.features.layers))
         if layer is not None and layer not in self.features.layers:
@@ -149,6 +169,8 @@ class HeadBank:
 
     @property
     def view(self) -> FeatureView:          # backwards compatible: the default layer's view
+        if self.default_layer is None:
+            raise AttributeError("This head bank has no default layer; use bank.features.at(layer).")
         return self.features.pooled(self.features.pooling).at(self.default_layer)
 
     # ------------------------------------------------------------ build
@@ -156,6 +178,7 @@ class HeadBank:
             layer: int | str | None = None, pooling: str | None = None) -> HeadBank:
         """Add a head. ``task`` = label column (defaults to ``name``). The head object is
         copied, so one instance can be passed to several ``add`` calls safely."""
+        layer = _as_layer(layer, f"Head '{name}'")
         if pooling not in (None, AUTO, *POOLINGS):
             raise ValueError(f"pooling must be one of {POOLINGS}, 'auto' or None")
         if layer is None and self.default_layer is None:
@@ -291,7 +314,7 @@ class HeadBank:
         verifies, so edits by someone without the key are rejected.
         """
         os.makedirs(path, exist_ok=True)
-        heads_meta, digest = {}, hashlib.sha256()
+        heads_meta, files = {}, []
         for idx, (n, fh) in enumerate(self.heads.items()):
             stem = f"{idx:03d}_{re.sub(r'[^A-Za-z0-9_.-]+', '_', n)[:60]}"   # safe for any head name
             if isinstance(fh.head, LogisticHead):
@@ -303,8 +326,7 @@ class HeadBank:
                 with open(os.path.join(path, f), "wb") as fp:
                     pickle.dump(fh.head, fp)
                 kind = "pickle"
-            with open(os.path.join(path, f), "rb") as fp:
-                digest.update(fp.read())
+            files.append(_file_entry(path, f))
             heads_meta[n] = {"task": fh.task, "file": f, "kind": kind, "layer": fh.layer,
                              "pooling": fh.pooling, "platt": {"a": fh.platt.a, "c": fh.platt.c},
                              "threshold": fh.threshold, "threshold_rule": fh.threshold_rule,
@@ -324,9 +346,10 @@ class HeadBank:
                                     "adapter_hash": backbone.id.adapter_hash, "pooling": backbone.pooling,
                                     "frames": backbone.frames, "dtype": backbone.dtype,
                                     "prompt": backbone.prompt.__dict__}
-        manifest["version"] = _bundle_version(manifest, digest.hexdigest())
+        full = _content_digest(manifest, files)
+        manifest["version"] = full[:12]          # short id for display; the full digest is what's checked
         if key is not None:
-            manifest["hmac"] = _sign(key, manifest["version"])
+            manifest["hmac"] = _sign(key, full)
         with open(os.path.join(path, "manifest.json"), "w") as fp:
             json.dump(manifest, fp, indent=2, default=str)
         return manifest["version"]
@@ -345,9 +368,35 @@ def _bundle_version(manifest: dict, file_digest: str) -> str:
     return short_hash({"m": m, "w": file_digest})
 
 
-def _sign(key: bytes | str, version: str) -> str:
+def _legacy_pooling(manifest: dict) -> str:
+    """Format-1 bundles have no pooling field: heads read the whole extracted vector."""
+    return (manifest.get("backbone") or {}).get("pooling") or "last"
+
+
+def _file_entry(path: str, name: str) -> tuple[str, int, str]:
+    with open(os.path.join(path, name), "rb") as fp:
+        b = fp.read()
+    return name, len(b), hashlib.sha256(b).hexdigest()
+
+
+def _content_digest(manifest: dict, files: list[tuple[str, int, str]]) -> str:
+    """Full SHA-256 over the canonical manifest (without version/hmac) and each head file's
+    name, length and SHA-256 (length-prefixed, so file boundaries can't shift)."""
+    m = json.dumps(json.loads(json.dumps({k: v for k, v in manifest.items() if k not in ("version", "hmac")},
+                                         default=str)), sort_keys=True).encode()
+    h = hashlib.sha256()
+    h.update(len(m).to_bytes(8, "big") + m)
+    for name, size, hexd in files:
+        rec = f"{name}\0{size}\0{hexd}".encode()
+        h.update(len(rec).to_bytes(8, "big") + rec)
+    return h.hexdigest()
+
+
+def _sign(key: bytes | str, digest: str) -> str:
     k = key.encode() if isinstance(key, str) else key
-    return _hmac.new(k, version.encode(), hashlib.sha256).hexdigest()
+    if not k:
+        raise ValueError("The HMAC key must not be empty.")
+    return _hmac.new(k, digest.encode(), hashlib.sha256).hexdigest()
 
 
 class _FixedLinear(Head):
@@ -373,8 +422,8 @@ class Bundle:
     def __init__(self, manifest: dict, heads: dict[str, FittedHead]):
         self.manifest, self.heads = manifest, heads
         self.backbone_key = manifest["backbone_key"]
-        self.source_pooling = manifest.get("source_pooling", "last")
-        self.layers = manifest.get("layers") or [manifest["layer"]]
+        self.source_pooling = manifest.get("source_pooling") or _legacy_pooling(manifest)
+        self.layers = [int(k) for k in (manifest.get("layers") or [manifest["layer"]])]
         self.version = manifest["version"]
 
     @property
@@ -392,17 +441,24 @@ class Bundle:
         """
         with open(os.path.join(path, "manifest.json")) as fp:
             m = json.load(fp)
-        digest = hashlib.sha256()
         for h in m["heads"].values():
-            if os.path.basename(h["file"]) != h["file"]:
-                raise ValueError(f"Bundle file name {h['file']!r} must not contain a path.")
-            with open(os.path.join(path, h["file"]), "rb") as fp:
-                digest.update(fp.read())
-        if _bundle_version(m, digest.hexdigest()) != m["version"]:
+            f = h["file"]
+            if not f or f in (".", "..") or os.path.basename(f) != f or "\\" in f:
+                raise ValueError(f"Bundle file name {f!r} must be a plain file name.")
+        if m.get("format") == "probehead-bundle/1":          # legacy: concatenated files, short hash
+            digest = hashlib.sha256()
+            for h in m["heads"].values():
+                with open(os.path.join(path, h["file"]), "rb") as fp:
+                    digest.update(fp.read())
+            full, ok = None, _bundle_version(m, digest.hexdigest()) == m["version"]
+        else:
+            full = _content_digest(m, [_file_entry(path, h["file"]) for h in m["heads"].values()])
+            ok = full[:12] == m["version"]
+        if not ok:
             raise ValueError(f"Bundle at {path} does not match its version hash {m['version']}: "
                              f"files were modified or are incomplete.")
         if key is not None:
-            if "hmac" not in m or not _hmac.compare_digest(m["hmac"], _sign(key, m["version"])):
+            if full is None or "hmac" not in m or not _hmac.compare_digest(m["hmac"], _sign(key, full)):
                 raise ValueError(f"Bundle at {path} failed HMAC verification: not signed with this key, "
                                  f"or edited after signing.")
         elif "hmac" in m:
@@ -420,8 +476,8 @@ class Bundle:
                 with open(fpth, "rb") as fp:
                     head = pickle.load(fp)
             heads[n] = FittedHead(n, h["task"], head, Platt(**h["platt"]), h["threshold"],
-                                  h["threshold_rule"], h["info"], h.get("layer", m.get("layer")),
-                                  h.get("pooling", m.get("source_pooling", "last")))
+                                  h["threshold_rule"], h["info"], int(h.get("layer", m.get("layer"))),
+                                  h.get("pooling") or m.get("source_pooling") or _legacy_pooling(m))
         return cls(m, heads)
 
     def predict(self, features, band: float = BORDERLINE, *, unsafe: bool = False) -> dict:

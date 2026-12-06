@@ -43,3 +43,16 @@ Fixes from a second external review:
 - Results tables: means over the heads every method has; "where probehead loses" generated from the results;
   video/image F1 and ECE in the headline table; bolding only for the best value.
 - CI fails (instead of skipping) when tiny test models can't be built; tiny-model cache keyed by transformers version.
+
+Fixes from a third independent review:
+- Passing an already-loaded adapter to `Backbone` works again (no copying); backbone keys use the adapter's
+  constructor settings only, so loaded and unloaded adapters give the same key.
+- `Features.save(cache, data)` / `Features.load(cache, backbone, data)` use the content-keyed rows and return
+  the dataset's ids; caches record their pooling.
+- Bundle HMAC covers the full SHA-256 of the manifest and length-prefixed file digests (the 12-character version
+  is for display); empty keys are rejected; `.`/`..` file names are rejected; format-1 bundles still load.
+- Cache fingerprints hash tensors, Series and other array-likes by content (never a truncated `repr`).
+- NumPy integer layers are accepted and stored as ints.
+- `extract` compacts a layer only past 16 shards, so small incremental runs don't rewrite the cache.
+- A bank fit on `last+mean` features also serves single-pooling features when every head reads that pooling.
+- The benchmark-harness test skips cleanly in the sdist, which doesn't ship `benchmarks/`.

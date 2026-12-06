@@ -71,24 +71,33 @@ class Features:
         return sorted(self.layers)
 
     # ---------- cache (thin wrappers over FeatureCache) ----------
-    def save(self, cache_dir: str) -> str:
-        c = FeatureCache(cache_dir, self.backbone_key, self.num_layers)
+    def save(self, cache_dir: str, data, *, include_text: bool = True) -> str:
+        """Write to a cache that ``extract(cache=...)`` reuses. Rows are keyed by content,
+        so ``data`` must be the Dataset these features came from (``include_text`` as in the Prompt)."""
+        c = FeatureCache(cache_dir, self.backbone_key, self.num_layers, self.pooling)
+        keys = [data.content_key(i, include_text) for i in self.ids]
         for k, X in self.layers.items():
-            c.write(k, self.ids, X)
+            c.write(k, keys, X)
         return c.dir
 
     @classmethod
-    def load(cls, cache_dir: str, backbone_key: str, layers: list[int] | None = None) -> Features | None:
-        """All cached rows present in every requested layer (default: all cached layers)."""
-        c = FeatureCache(cache_dir, backbone_key)
+    def load(cls, cache_dir: str, backbone, data, layers: list[int] | None = None) -> Features | None:
+        """Cached features for the records of ``data`` (as ``backbone`` would extract them) that
+        are present in every requested layer (default: all cached layers). Ids are ``data``'s ids;
+        records whose content changed since caching are left out."""
+        c = FeatureCache(cache_dir, backbone.key)
         if not c.exists():
             return None
         layers = layers or c.layers()
         if not layers or any(k not in c.layers() for k in layers):
             return None
-        common = set.intersection(*(set(c.ids(k)) for k in layers))
-        ids = [i for i in c.ids(layers[0]) if i in common]
-        return c.get(ids, layers)
+        keys = {i: data.content_key(i, backbone.prompt.include_text) for i in data.ids}
+        have = set(keys.values()) - set(c.missing(list(keys.values()), layers))
+        ids = [i for i in data.ids if keys[i] in have]
+        if not ids:
+            return None
+        got = c.get([keys[i] for i in ids], layers)
+        return Features(ids, got.layers, got.backbone_key, got.num_layers, got.pooling)
 
     def subset(self, ids: list[str], layers: list[int]) -> Features:
         pos = {i: n for n, i in enumerate(self.ids)}
@@ -104,13 +113,18 @@ class FeatureCache:
     temp file + atomic rename, so an interrupted save never corrupts the cache, two
     processes writing to the same directory never overwrite each other, and checkpoint
     I/O grows linearly with the data. Reading merges all shards (later rows win).
-    ``compact`` merges a layer's shards into one file under a lock.
+    ``compact`` merges a layer's shards into one file under a lock; ``extract`` calls it only
+    once a layer has more than ``COMPACT_AT`` shards, so small incremental runs stay cheap.
     """
 
-    def __init__(self, cache_dir: str, backbone_key: str, num_layers: int | None = None):
+    COMPACT_AT = 16
+
+    def __init__(self, cache_dir: str, backbone_key: str, num_layers: int | None = None,
+                 pooling: str | None = None):
         self.dir = os.path.join(cache_dir, backbone_key)
         self.key = backbone_key
         self._num_layers = num_layers
+        self._pooling = pooling
         self._loaded: dict[int, tuple[tuple, list[str], np.ndarray]] = {}
 
     # ---- metadata
@@ -126,6 +140,12 @@ class FeatureCache:
     @property
     def num_layers(self) -> int:
         return self._num_layers or self._meta()["num_layers"]
+
+    @property
+    def pooling(self) -> str:
+        if self._pooling:
+            return self._pooling
+        return self._meta().get("pooling", "last") if self.exists() else "last"
 
     def _shards(self, k: int) -> list[str]:
         if not os.path.isdir(self.dir):
@@ -174,24 +194,26 @@ class FeatureCache:
             kid, X = self._read(k)
             pos = {i: n for n, i in enumerate(kid)}
             out[k] = X[[pos[i] for i in ids]]
-        return Features(list(ids), out, self.key, self.num_layers)
+        return Features(list(ids), out, self.key, self.num_layers, self.pooling)
 
     def write(self, k: int, ids: list[str], X: np.ndarray) -> None:
         """Append rows for layer ``k`` as a new shard (never rewrites existing data)."""
         os.makedirs(self.dir, exist_ok=True)
         if not self.exists():
             _atomic_write(os.path.join(self.dir, "meta.json"),
-                          lambda f: f.write(json.dumps({"backbone_key": self.key,
-                                                        "num_layers": self.num_layers}).encode()))
+                          lambda f: f.write(json.dumps({
+                              "backbone_key": self.key, "num_layers": self.num_layers,
+                              "pooling": self.pooling}).encode()))
         name = f"L{k}.{time.time_ns():020d}-{uuid.uuid4().hex[:8]}.npz"
         _atomic_write(os.path.join(self.dir, name),
                       lambda f: np.savez(f, ids=np.array(list(ids), dtype=str), X=np.asarray(X, np.float32)))
 
-    def compact(self, k: int) -> None:
-        """Merge layer ``k``'s shards into one (safe with concurrent writers)."""
+    def compact(self, k: int, *, min_shards: int = 2) -> None:
+        """Merge layer ``k``'s shards into one (safe with concurrent writers) when it has at
+        least ``min_shards`` of them. Rewrites the layer: O(cache size)."""
         with _DirLock(self.dir):
             shards = self._shards(k)
-            if len(shards) <= 1:
+            if len(shards) < max(2, min_shards):
                 return
             ids, X = self._read(k)
             name = f"L{k}.{time.time_ns():020d}-{uuid.uuid4().hex[:8]}.npz"

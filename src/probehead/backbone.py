@@ -69,12 +69,27 @@ class AdapterRef:
     hash: str
 
 
+_SIMPLE = (str, int, float, bool, type(None), tuple, list, dict)
+
+
+def _ctor_settings(adapter) -> dict:
+    """An adapter's constructor settings, read back from same-named attributes.
+
+    Runtime state (the loaded model, tokenizer, modules) is never included, so a loaded and
+    an unloaded adapter with the same settings give the same backbone key.
+    """
+    import inspect
+    params = [p for n, p in inspect.signature(type(adapter).__init__).parameters.items()
+              if n != "self" and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
+    return {p.name: getattr(adapter, p.name) for p in params
+            if hasattr(adapter, p.name) and isinstance(getattr(adapter, p.name), _SIMPLE)}
+
+
 def _options_fingerprint(model_adapter, options: dict) -> str:
     """Everything that changes features but isn't the model id or prompt."""
-    if model_adapter is not None:   # a ready-made adapter: use its simple settings
-        opts = {k: v for k, v in vars(model_adapter).items()
-                if isinstance(v, (str, int, float, bool, type(None), tuple, list, dict))}
-        opts = {"adapter": type(model_adapter).__name__, **opts}
+    if model_adapter is not None:   # a ready-made adapter: its class + constructor settings
+        opts = {"adapter": f"{type(model_adapter).__module__}.{type(model_adapter).__qualname__}",
+                **_ctor_settings(model_adapter)}
     else:
         opts = options
     return short_hash(opts) if opts else ""
@@ -108,7 +123,7 @@ class Backbone:
         self.frames, self.dtype, self.device = frames, dtype, device
         self.revision, self.adapter = revision, adapter
         self._impl = model_adapter
-        self._adapter_template = copy.deepcopy(model_adapter)   # unloaded, for with_adapter()
+        self._custom_adapter = model_adapter is not None
         self.adapter_options = dict(adapter_options or {})
         self.id = BackboneID(model=model, prompt_hash=prompt.hash, frames=frames, dtype=dtype,
                              revision=revision, adapter_hash=adapter.hash if adapter else None,
@@ -147,7 +162,21 @@ class Backbone:
                         pooling=self.pooling,
                         dtype=self.dtype, device=self.device, revision=self.revision, adapter=adapter,
                         adapter_options=self.adapter_options,
-                        model_adapter=copy.deepcopy(self._adapter_template))
+                        model_adapter=self._fresh_adapter() if self._custom_adapter else None)
+
+    def _fresh_adapter(self):
+        """A new, unloaded instance of the custom adapter with the same constructor settings."""
+        import inspect
+        impl = self._impl
+        settings = _ctor_settings(impl)
+        required = [n for n, p in inspect.signature(type(impl).__init__).parameters.items()
+                    if n != "self" and p.default is p.empty
+                    and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD)]
+        if any(n not in settings for n in required):
+            raise ValueError(f"Can't rebuild {type(impl).__name__} for the adapter backbone (constructor "
+                             f"settings {required} aren't stored as attributes). Build it yourself: "
+                             f"Backbone(..., adapter=ref, model_adapter={type(impl).__name__}(...)).")
+        return type(impl)(**copy.deepcopy(settings))
 
     def truncate(self, layer: int) -> Backbone:
         """Drop every decoder layer after ``layer`` (in place) for serving.
@@ -233,7 +262,7 @@ class Backbone:
         if len(set(want_ids)) != len(want_ids):
             raise ValueError("ids contains duplicates")
 
-        store = FeatureCache(cache, self.key, total) if cache else None
+        store = FeatureCache(cache, self.key, total, self.pooling) if cache else None
         # cache rows are keyed by content, not just id: edited records or a different text_col recompute
         ck = ({i: data.content_key(i, self.prompt.include_text) for i in want_ids} if store else {})
         missing_keys = set(store.missing([ck[i] for i in want_ids], want_layers)) if store else set()
@@ -273,7 +302,7 @@ class Backbone:
         if store:
             flush()
             for k in want_layers:
-                store.compact(k)
+                store.compact(k, min_shards=store.COMPACT_AT + 1)
             got = store.get([ck[i] for i in want_ids], want_layers)
             return Features(want_ids, got.layers, self.key, total, pooling=self.pooling)
         return Features(want_ids, {k: np.concatenate(v) for k, v in fresh.items()}, self.key, total,

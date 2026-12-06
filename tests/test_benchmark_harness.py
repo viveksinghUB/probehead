@@ -3,11 +3,15 @@ import os
 import sys
 
 import numpy as np
+import pytest
 
 import probehead as ph
 from probehead.adapters.toy import make_toy_dataset
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "benchmarks"))
+BENCH = os.path.join(os.path.dirname(__file__), "..", "benchmarks")
+if not os.path.exists(os.path.join(BENCH, "common.py")):      # the sdist ships tests, not benchmarks
+    pytest.skip("benchmarks/ not present", allow_module_level=True)
+sys.path.insert(0, BENCH)
 sys.path.insert(0, os.path.dirname(__file__))
 
 
