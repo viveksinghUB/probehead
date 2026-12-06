@@ -1518,14 +1518,14 @@
       "sms_spam": {
         "n": 199,
         "base_rate": 0.1005,
-        "auroc": 0.9437,
+        "auroc": 0.944,
         "auroc_ci": [
-          0.8815,
-          0.9888
+          0.8824,
+          0.9892
         ],
-        "pr_auc": 0.7885,
+        "pr_auc": 0.7897,
         "ece": 0.0328,
-        "threshold": 0.537,
+        "threshold": 0.5355,
         "precision": 0.8,
         "recall": 0.6,
         "f1": 0.6857
@@ -1533,14 +1533,14 @@
       "email_spam": {
         "n": 233,
         "base_rate": 0.5279,
-        "auroc": 0.9904,
+        "auroc": 0.9903,
         "auroc_ci": [
-          0.9783,
+          0.9781,
           0.9984
         ],
-        "pr_auc": 0.9932,
-        "ece": 0.0501,
-        "threshold": 0.6215,
+        "pr_auc": 0.9931,
+        "ece": 0.0451,
+        "threshold": 0.6253,
         "precision": 0.9831,
         "recall": 0.9431,
         "f1": 0.9627
@@ -1548,29 +1548,29 @@
       "toxic": {
         "n": 398,
         "base_rate": 0.4975,
-        "auroc": 0.8065,
+        "auroc": 0.8066,
         "auroc_ci": [
           0.7616,
-          0.8462
+          0.8466
         ],
         "pr_auc": 0.8086,
-        "ece": 0.0823,
-        "threshold": 0.4857,
-        "precision": 0.675,
-        "recall": 0.8182,
-        "f1": 0.7397
+        "ece": 0.0833,
+        "threshold": 0.5416,
+        "precision": 0.6957,
+        "recall": 0.8081,
+        "f1": 0.7477
       },
       "insult": {
         "n": 398,
         "base_rate": 0.3417,
-        "auroc": 0.7527,
+        "auroc": 0.7526,
         "auroc_ci": [
           0.6997,
           0.8009
         ],
-        "pr_auc": 0.6036,
-        "ece": 0.0765,
-        "threshold": 0.4441,
+        "pr_auc": 0.6041,
+        "ece": 0.0817,
+        "threshold": 0.4399,
         "precision": 0.5211,
         "recall": 0.7279,
         "f1": 0.6074
@@ -1589,19 +1589,19 @@
         "precision": null,
         "recall": null,
         "f1": null,
-        "pending": "Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py)."
+        "pending": "A rerun on a Kaggle T4 (2026-12-07) reproduced the raw scores exactly, but calibration flattened this head's scores to a constant (AUROC 0.5), which the calibrator should never do; under investigation. AUROC/PR-AUC here are ranking-only (raw scores); ECE/F1 pending the fix."
       },
       "identity_attack": {
         "n": 398,
         "base_rate": 0.0327,
-        "auroc": 0.842,
+        "auroc": 0.8417,
         "auroc_ci": [
-          0.7738,
-          0.9045
+          0.7734,
+          0.9041
         ],
         "pr_auc": 0.1441,
         "ece": 0.0083,
-        "threshold": 0.1368,
+        "threshold": 0.1358,
         "precision": 0.1765,
         "recall": 0.2308,
         "f1": 0.2
@@ -1611,12 +1611,12 @@
         "base_rate": 0.5249,
         "auroc": 0.9595,
         "auroc_ci": [
-          0.9303,
-          0.9823
+          0.9306,
+          0.9824
         ],
         "pr_auc": 0.9671,
-        "ece": 0.0438,
-        "threshold": 0.4743,
+        "ece": 0.0472,
+        "threshold": 0.4719,
         "precision": 0.9639,
         "recall": 0.8421,
         "f1": 0.8989
@@ -1624,14 +1624,14 @@
       "news_world": {
         "n": 197,
         "base_rate": 0.2183,
-        "auroc": 0.9369,
+        "auroc": 0.9367,
         "auroc_ci": [
-          0.8883,
-          0.9807
+          0.8881,
+          0.9806
         ],
-        "pr_auc": 0.8971,
+        "pr_auc": 0.8976,
         "ece": 0.0288,
-        "threshold": 0.4015,
+        "threshold": 0.3993,
         "precision": 0.85,
         "recall": 0.7907,
         "f1": 0.8193
@@ -1639,14 +1639,14 @@
       "news_sports": {
         "n": 197,
         "base_rate": 0.2487,
-        "auroc": 0.9769,
+        "auroc": 0.9766,
         "auroc_ci": [
-          0.9525,
+          0.9518,
           0.9958
         ],
-        "pr_auc": 0.9525,
+        "pr_auc": 0.9517,
         "ece": 0.0497,
-        "threshold": 0.6118,
+        "threshold": 0.6087,
         "precision": 0.9762,
         "recall": 0.8367,
         "f1": 0.9011
@@ -1654,14 +1654,14 @@
       "news_business": {
         "n": 197,
         "base_rate": 0.2487,
-        "auroc": 0.9046,
+        "auroc": 0.9044,
         "auroc_ci": [
-          0.852,
-          0.953
+          0.8524,
+          0.9526
         ],
-        "pr_auc": 0.8048,
-        "ece": 0.0677,
-        "threshold": 0.1807,
+        "pr_auc": 0.8027,
+        "ece": 0.0586,
+        "threshold": 0.1798,
         "precision": 0.5775,
         "recall": 0.8367,
         "f1": 0.6833
@@ -1669,30 +1669,30 @@
       "news_scitech": {
         "n": 197,
         "base_rate": 0.2843,
-        "auroc": 0.9238,
+        "auroc": 0.9236,
         "auroc_ci": [
-          0.8837,
-          0.955
+          0.8835,
+          0.9547
         ],
-        "pr_auc": 0.7776,
-        "ece": 0.0843,
-        "threshold": 0.2481,
-        "precision": 0.7018,
-        "recall": 0.7143,
-        "f1": 0.708
+        "pr_auc": 0.7771,
+        "ece": 0.0844,
+        "threshold": 0.2472,
+        "precision": 0.7119,
+        "recall": 0.75,
+        "f1": 0.7304
       }
     },
     "zero_shot_raw": {
       "sms_spam": {
         "n": 199,
         "base_rate": 0.1005,
-        "auroc": 0.9437,
+        "auroc": 0.944,
         "auroc_ci": [
-          0.8815,
-          0.9888
+          0.8824,
+          0.9892
         ],
-        "pr_auc": 0.7885,
-        "ece": 0.1878,
+        "pr_auc": 0.7897,
+        "ece": 0.188,
         "threshold": 0.5,
         "precision": 0.3333,
         "recall": 0.9,
@@ -1701,13 +1701,13 @@
       "email_spam": {
         "n": 233,
         "base_rate": 0.5279,
-        "auroc": 0.9904,
+        "auroc": 0.9903,
         "auroc_ci": [
-          0.9783,
+          0.9781,
           0.9984
         ],
-        "pr_auc": 0.9932,
-        "ece": 0.0399,
+        "pr_auc": 0.9931,
+        "ece": 0.04,
         "threshold": 0.5,
         "precision": 0.9826,
         "recall": 0.9187,
@@ -1716,10 +1716,10 @@
       "toxic": {
         "n": 398,
         "base_rate": 0.4975,
-        "auroc": 0.8065,
+        "auroc": 0.8066,
         "auroc_ci": [
           0.7616,
-          0.8462
+          0.8466
         ],
         "pr_auc": 0.8086,
         "ece": 0.2966,
@@ -1731,17 +1731,17 @@
       "insult": {
         "n": 398,
         "base_rate": 0.3417,
-        "auroc": 0.7527,
+        "auroc": 0.7526,
         "auroc_ci": [
           0.6997,
           0.8009
         ],
-        "pr_auc": 0.6036,
-        "ece": 0.3546,
+        "pr_auc": 0.6041,
+        "ece": 0.3552,
         "threshold": 0.5,
-        "precision": 0.4752,
-        "recall": 0.8456,
-        "f1": 0.6085
+        "precision": 0.473,
+        "recall": 0.8382,
+        "f1": 0.6048
       },
       "obscene": {
         "n": 398,
@@ -1761,28 +1761,28 @@
       "identity_attack": {
         "n": 398,
         "base_rate": 0.0327,
-        "auroc": 0.842,
+        "auroc": 0.8417,
         "auroc_ci": [
-          0.7738,
-          0.9045
+          0.7734,
+          0.9041
         ],
         "pr_auc": 0.1441,
         "ece": 0.2669,
         "threshold": 0.5,
-        "precision": 0.087,
+        "precision": 0.0862,
         "recall": 0.7692,
-        "f1": 0.1562
+        "f1": 0.155
       },
       "positive": {
         "n": 181,
         "base_rate": 0.5249,
         "auroc": 0.9595,
         "auroc_ci": [
-          0.9303,
-          0.9823
+          0.9306,
+          0.9824
         ],
         "pr_auc": 0.9671,
-        "ece": 0.1575,
+        "ece": 0.1574,
         "threshold": 0.5,
         "precision": 0.9853,
         "recall": 0.7053,
@@ -1791,13 +1791,13 @@
       "news_world": {
         "n": 197,
         "base_rate": 0.2183,
-        "auroc": 0.9369,
+        "auroc": 0.9367,
         "auroc_ci": [
-          0.8883,
-          0.9807
+          0.8881,
+          0.9806
         ],
-        "pr_auc": 0.8971,
-        "ece": 0.0723,
+        "pr_auc": 0.8976,
+        "ece": 0.0721,
         "threshold": 0.5,
         "precision": 0.8684,
         "recall": 0.7674,
@@ -1806,13 +1806,13 @@
       "news_sports": {
         "n": 197,
         "base_rate": 0.2487,
-        "auroc": 0.9769,
+        "auroc": 0.9766,
         "auroc_ci": [
-          0.9525,
+          0.9518,
           0.9958
         ],
-        "pr_auc": 0.9525,
-        "ece": 0.0542,
+        "pr_auc": 0.9517,
+        "ece": 0.0552,
         "threshold": 0.5,
         "precision": 0.8958,
         "recall": 0.8776,
@@ -1821,13 +1821,13 @@
       "news_business": {
         "n": 197,
         "base_rate": 0.2487,
-        "auroc": 0.9046,
+        "auroc": 0.9044,
         "auroc_ci": [
-          0.852,
-          0.953
+          0.8524,
+          0.9526
         ],
-        "pr_auc": 0.8048,
-        "ece": 0.1573,
+        "pr_auc": 0.8027,
+        "ece": 0.1571,
         "threshold": 0.5,
         "precision": 0.6308,
         "recall": 0.8367,
@@ -1836,13 +1836,13 @@
       "news_scitech": {
         "n": 197,
         "base_rate": 0.2843,
-        "auroc": 0.9238,
+        "auroc": 0.9236,
         "auroc_ci": [
-          0.8837,
-          0.955
+          0.8835,
+          0.9547
         ],
-        "pr_auc": 0.7776,
-        "ece": 0.1583,
+        "pr_auc": 0.7771,
+        "ece": 0.1584,
         "threshold": 0.5,
         "precision": 0.8205,
         "recall": 0.5714,
@@ -1939,13 +1939,25 @@
   "zero_shot_rerun": {
     "env": {
       "python": "3.13.16",
-      "torch": "2.14.1+cu130",
-      "transformers": "5.26.0",
+      "torch": "2.11.0+cu130",
+      "transformers": "5.20.2",
       "probehead": "0.1.0",
       "gpu": "Tesla T4"
     },
-    "seconds": 546.7,
-    "note": "calibrated on calib (Platt + F1 threshold); raw P(YES) at 0.5 in zero_shot_raw"
+    "seconds": 607.7,
+    "note": "calibrated on calib (Platt + F1 threshold); raw P(YES) at 0.5 in zero_shot_raw",
+    "heads": [
+      "sms_spam",
+      "email_spam",
+      "toxic",
+      "insult",
+      "identity_attack",
+      "positive",
+      "news_world",
+      "news_sports",
+      "news_business",
+      "news_scitech"
+    ]
   },
   "extract_note": "features came from the run's checkpointed cache; extraction throughput is in speed/speed_by_layer"
 }

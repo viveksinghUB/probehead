@@ -244,7 +244,7 @@ def glance_block() -> str:
             for task, row in rows.items():
                 if row.get("pending"):
                     lines.append(f"\\* {TITLES.get(r['benchmark'], r['benchmark']).split(':')[0]}: the "
-                                 f"`{task}` head's zero-shot F1/ECE are pending a GPU rerun, so the starred means "
+                                 f"`{task}` head's zero-shot F1/ECE are pending, so the starred means "
                                  f"leave `{task}` out for every method (same heads in every column). {row['pending']}")
     if lines[-1] != "":
         lines.append("")

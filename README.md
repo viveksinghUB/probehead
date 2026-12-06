@@ -36,11 +36,11 @@ Free Colab T4, public data, test split used once. Cost assumes $0.35/h (GCP on-d
 
 | task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |
 |---|---|---|---|---|
-| **Text**: 11 heads from one `Qwen3-4B-Instruct-2507` pass (spam ×2, toxicity ×4, sentiment, 4 topics); AUROC · F1 · ECE↓ | **0.957** · **0.855**\* · **0.034**\* | TF-IDF + LR: 0.896 · 0.743\* · 0.043\* | 0.888 · 0.721\* · 0.052\* | layer 36/36: $7.77 per 1M |
+| **Text**: 11 heads from one `Qwen3-4B-Instruct-2507` pass (spam ×2, toxicity ×4, sentiment, 4 topics); AUROC · F1 · ECE↓ | **0.957** · **0.855**\* · **0.034**\* | TF-IDF + LR: 0.896 · 0.743\* · 0.043\* | 0.888 · 0.724\* · 0.052\* | layer 36/36: $7.77 per 1M |
 | **Images**: CIFAR-10 (10 classes, 1782 training items, 429 test) with `Qwen3-VL-2B-Instruct` | 98.1% top-1 · F1 0.978 · ECE 0.013 | CLIP ViT-L/14 probe: 96.5% top-1 · F1 0.952 · ECE 0.011 | **98.6%** top-1 · F1 0.955 · ECE 0.012 | layer 28/28: $3.11 per 1M |
 | **Video**: UCF101 subset (10 classes, 255 training items, 75 test) with `Qwen3-VL-2B-Instruct` | **100.0%** top-1 · F1 0.923 · ECE 0.078 | CLIP ViT-L/14 probe: **100.0%** top-1 · F1 0.963 · ECE 0.061 | 92.0% top-1 · F1 0.894 · ECE 0.065 | layer 14/28: $7.63 per 1M |
 
-\* Text: the `obscene` head's zero-shot F1/ECE are pending a GPU rerun, so the starred means leave `obscene` out for every method (same heads in every column). Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
+\* Text: the `obscene` head's zero-shot F1/ECE are pending, so the starred means leave `obscene` out for every method (same heads in every column). A rerun on a Kaggle T4 (2026-12-07) reproduced the raw scores exactly, but calibration flattened this head's scores to a constant (AUROC 0.5), which the calibrator should never do; under investigation. AUROC/PR-AUC here are ranking-only (raw scores); ECE/F1 pending the fix.
 
 - **One read, many heads:** the 11 text heads share one forward pass ($7.77 per 1M texts for all of them). A deployment that only needs sms_spam, email_spam, news_sports reads layer 18/36: 2.0× faster, $3.89 per 1M.
 - **Readout check** (`verify_readout`, generation's P(YES) vs the linear read-out, max abs diff on 16 test items): Text (Qwen3-4B-Instruct-2507) 0.0003, Images (Qwen3-VL-2B-Instruct) 0.0037, Video (Qwen3-VL-2B-Instruct) 0.0008.
@@ -65,10 +65,10 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 | mean-pool, full depth | 0.949 | 0.855\* | 0.035\* |
 | token + mean-pool, full depth | 0.955 | 0.835\* | 0.037\* |
 | TF-IDF + LR | 0.896 | 0.743\* | 0.043\* |
-| zero-shot, same model (calibrated) | 0.888 | 0.721\* | 0.052\* |
+| zero-shot, same model (calibrated) | 0.888 | 0.724\* | 0.052\* |
 
-\* mean F1 covers the 10 heads every method has; `obscene` left out of all rows. Why: Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
-\* mean ECE covers the 10 heads every method has; `obscene` left out of all rows. Why: Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
+\* mean F1 covers the 10 heads every method has; `obscene` left out of all rows. Why: A rerun on a Kaggle T4 (2026-12-07) reproduced the raw scores exactly, but calibration flattened this head's scores to a constant (AUROC 0.5), which the calibrator should never do; under investigation. AUROC/PR-AUC here are ranking-only (raw scores); ECE/F1 pending the fix.
+\* mean ECE covers the 10 heads every method has; `obscene` left out of all rows. Why: A rerun on a Kaggle T4 (2026-12-07) reproduced the raw scores exactly, but calibration flattened this head's scores to a constant (AUROC 0.5), which the calibrator should never do; under investigation. AUROC/PR-AUC here are ranking-only (raw scores); ECE/F1 pending the fix.
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|

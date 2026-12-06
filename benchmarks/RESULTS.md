@@ -86,10 +86,10 @@ Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.
 | mean-pool, full depth | 0.949 | 0.855\* | 0.035\* |
 | token + mean-pool, full depth | 0.955 | 0.835\* | 0.037\* |
 | TF-IDF + LR | 0.896 | 0.743\* | 0.043\* |
-| zero-shot, same model (calibrated) | 0.888 | 0.721\* | 0.052\* |
+| zero-shot, same model (calibrated) | 0.888 | 0.724\* | 0.052\* |
 
-\* mean F1 covers the 10 heads every method has; `obscene` left out of all rows. Why: Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
-\* mean ECE covers the 10 heads every method has; `obscene` left out of all rows. Why: Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
+\* mean F1 covers the 10 heads every method has; `obscene` left out of all rows. Why: A rerun on a Kaggle T4 (2026-12-07) reproduced the raw scores exactly, but calibration flattened this head's scores to a constant (AUROC 0.5), which the calibrator should never do; under investigation. AUROC/PR-AUC here are ranking-only (raw scores); ECE/F1 pending the fix.
+\* mean ECE covers the 10 heads every method has; `obscene` left out of all rows. Why: A rerun on a Kaggle T4 (2026-12-07) reproduced the raw scores exactly, but calibration flattened this head's scores to a constant (AUROC 0.5), which the calibrator should never do; under investigation. AUROC/PR-AUC here are ranking-only (raw scores); ECE/F1 pending the fix.
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
@@ -105,14 +105,14 @@ Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.
 |---|---|---|---|---|---|---|---|
 | sms_spam | 199 (20) | 0.986 | **0.996** | 0.994 | 0.994 | 0.994 | 0.944 |
 | email_spam | 233 (123) | **1.000** | **1.000** | **1.000** | **1.000** | 0.999 | 0.990 |
-| toxic | 398 (198) | 0.905 | 0.898 | 0.887 | **0.909** | 0.783 | 0.806 |
+| toxic | 398 (198) | 0.905 | 0.898 | 0.887 | **0.909** | 0.783 | 0.807 |
 | insult | 398 (136) | **0.870** | 0.846 | 0.860 | **0.870** | 0.794 | 0.753 |
 | obscene | 398 (18) | 0.892 | 0.860 | 0.833 | 0.876 | **0.911** | 0.731 |
 | identity_attack | 398 (13) | **0.966** | 0.923 | **0.966** | 0.961 | 0.924 | 0.842 |
 | positive | 181 (95) | **0.975** | **0.974** | 0.967 | 0.970 | 0.700 | 0.960 |
 | news_world | 197 (43) | **0.990** | **0.989** | 0.989 | **0.990** | 0.955 | 0.937 |
 | news_sports | 197 (49) | 0.997 | **1.000** | 0.999 | **1.000** | 0.984 | 0.977 |
-| news_business | 197 (49) | **0.968** | 0.954 | **0.968** | 0.959 | 0.915 | 0.905 |
+| news_business | 197 (49) | **0.968** | 0.954 | **0.968** | 0.959 | 0.915 | 0.904 |
 | news_scitech | 197 (56) | 0.976 | 0.975 | 0.972 | **0.979** | 0.897 | 0.924 |
 | **mean** | | **0.957** | 0.947 | 0.949 | 0.955 | 0.896 | 0.888 |
 
@@ -122,7 +122,7 @@ Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.
 |---|---|---|---|---|---|---|---|
 | sms_spam | 199 (20) | **0.974** | 0.947 | 0.950 | **0.974** | 0.927 | 0.686 |
 | email_spam | 233 (123) | 0.988 | 0.988 | 0.988 | **0.992** | 0.988 | 0.963 |
-| toxic | 398 (198) | 0.828 | 0.810 | 0.815 | **0.835** | 0.725 | 0.740 |
+| toxic | 398 (198) | 0.828 | 0.810 | 0.815 | **0.835** | 0.725 | 0.748 |
 | insult | 398 (136) | 0.717 | 0.671 | **0.721** | 0.688 | 0.631 | 0.607 |
 | obscene | 398 (18) | 0.426 | 0.333 | 0.364 | 0.325 | **0.545** | –\* |
 | identity_attack | 398 (13) | **0.609** | 0.486 | **0.609** | 0.429 | 0.435 | 0.200 |
@@ -130,23 +130,23 @@ Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.
 | news_world | 197 (43) | 0.889 | 0.889 | **0.914** | 0.889 | 0.758 | 0.819 |
 | news_sports | 197 (49) | 0.938 | **0.979** | 0.959 | 0.970 | 0.851 | 0.901 |
 | news_business | 197 (49) | **0.854** | 0.796 | **0.854** | 0.789 | 0.682 | 0.683 |
-| news_scitech | 197 (56) | 0.872 | **0.873** | 0.847 | 0.870 | 0.714 | 0.708 |
-| **mean** (10 heads all methods have) | | 0.855 | 0.832 | **0.855** | 0.835 | 0.743 | 0.721 |
+| news_scitech | 197 (56) | 0.872 | **0.873** | 0.847 | 0.870 | 0.714 | 0.730 |
+| **mean** (10 heads all methods have) | | 0.855 | 0.832 | **0.855** | 0.835 | 0.743 | 0.724 |
 
 ### Calibration error, ECE (lower is better)
 
 | head | n test (pos) | probehead (val-selected) | decision token, full depth | mean-pool, full depth | token + mean-pool, full depth | TF-IDF + LR | zero-shot, same model (calibrated) |
 |---|---|---|---|---|---|---|---|
 | sms_spam | 199 (20) | 0.015 | 0.017 | 0.013 | 0.015 | 0.033 | 0.033 |
-| email_spam | 233 (123) | 0.029 | 0.018 | 0.023 | 0.019 | 0.029 | 0.050 |
-| toxic | 398 (198) | 0.039 | 0.044 | 0.029 | 0.034 | 0.057 | 0.082 |
-| insult | 398 (136) | 0.051 | 0.055 | 0.051 | 0.060 | 0.044 | 0.076 |
+| email_spam | 233 (123) | 0.029 | 0.018 | 0.023 | 0.019 | 0.029 | 0.045 |
+| toxic | 398 (198) | 0.039 | 0.044 | 0.029 | 0.034 | 0.057 | 0.083 |
+| insult | 398 (136) | 0.051 | 0.055 | 0.051 | 0.060 | 0.044 | 0.082 |
 | obscene | 398 (18) | 0.033 | 0.027 | 0.027 | 0.026 | 0.024 | –\* |
 | identity_attack | 398 (13) | 0.021 | 0.024 | 0.021 | 0.018 | 0.014 | 0.008 |
-| positive | 181 (95) | 0.055 | 0.051 | 0.089 | 0.061 | 0.064 | 0.044 |
+| positive | 181 (95) | 0.055 | 0.051 | 0.089 | 0.061 | 0.064 | 0.047 |
 | news_world | 197 (43) | 0.033 | 0.033 | 0.033 | 0.033 | 0.040 | 0.029 |
 | news_sports | 197 (49) | 0.030 | 0.030 | 0.031 | 0.026 | 0.033 | 0.050 |
-| news_business | 197 (49) | 0.026 | 0.058 | 0.026 | 0.060 | 0.055 | 0.068 |
+| news_business | 197 (49) | 0.026 | 0.058 | 0.026 | 0.060 | 0.055 | 0.059 |
 | news_scitech | 197 (56) | 0.039 | 0.042 | 0.028 | 0.048 | 0.065 | 0.084 |
 | mean (10 heads all methods have) | | 0.034 | 0.037 | 0.035 | 0.037 | 0.043 | 0.052 |
 
