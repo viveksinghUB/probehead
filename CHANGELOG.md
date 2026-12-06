@@ -23,8 +23,23 @@ First public release. Benchmarks (text, CIFAR-10, UCF101) in `benchmarks/`.
 Hardening from an independent pre-release review:
 - Bootstrap intervals never loop forever on single-class splits; `evaluate` warns and reports AUROC as missing.
 - `BackboneID` includes adapter options (max tokens, resolution, chat-template kwargs) and a feature-format version.
-- Feature cache: one file per layer, union of rows and layers, atomic writes; nothing is discarded or corrupted.
+- Feature cache: append-only shards per layer with atomic writes and locked compaction; nothing is discarded or corrupted.
 - `Bundle.load` verifies files against the version hash; pickled custom heads require `allow_pickle=True`.
 - Labels: NaN/None/"" are missing; non-binary values raise. The split column is optional for serving data.
 - `zero_shot(..., logit=True)` returns the exact logit gap (no probability saturation).
 - Video files are sampled without decoding the whole clip into memory.
+
+Fixes from a second external review:
+- `HeadBank.add` copies the head object: one instance passed to several heads no longer shares (and overwrites) weights.
+- Feature-cache rows are keyed by content (input and side text), so editing a record or changing `text_col` recomputes.
+- Per-head `layer=` and `pooling=` (including `"auto"`, chosen on val with the benchmarks' rule); one `last+mean`
+  pass serves every head; bundle format 2 records each head's layer and pooling (`Bundle.layers`). The benchmarks now
+  use this public API.
+- `predict` takes `Features`/`FeatureView`; raw arrays need `unsafe=True`.
+- Bundle version hash described as a checksum; optional HMAC signing with `key=`.
+- `with_adapter` keeps a custom `model_adapter`; `extract` on a truncated backbone defaults to the serving layer;
+  `select_layer(reference=0)` is honoured; dropped chat-template kwargs now warn.
+- NaN/empty split means "no split"; NaN/empty group on a split record is an error (no leakage bypass).
+- Results tables: means over the heads every method has; "where probehead loses" generated from the results;
+  video/image F1 and ECE in the headline table; bolding only for the best value.
+- CI fails (instead of skipping) when tiny test models can't be built; tiny-model cache keyed by transformers version.

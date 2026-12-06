@@ -99,7 +99,8 @@ def test_cache_union_never_discards_work(data, tmp_path):
 def test_cache_write_is_atomic(data, tmp_path, monkeypatch):
     bb = _bb()
     bb.extract(data, layers=[8], ids=data.ids[:40], cache=str(tmp_path), progress=False)
-    before = ph.features.FeatureCache(str(tmp_path), bb.key).get(data.ids[:40], [8]).at(8).X.copy()
+    before = bb.extract(data, layers=[8], ids=data.ids[:40], cache=str(tmp_path),
+                        progress=False).at(8).X.copy()
 
     def boom(f, **kw):
         f.write(b"partial")
@@ -109,7 +110,12 @@ def test_cache_write_is_atomic(data, tmp_path, monkeypatch):
     with pytest.raises(OSError):
         bb.extract(data, layers=[8], ids=data.ids[:80], cache=str(tmp_path), progress=False)
     monkeypatch.undo()
-    after = ph.features.FeatureCache(str(tmp_path), bb.key).get(data.ids[:40], [8]).at(8).X
+    impl, calls = bb._impl, []
+    orig = impl.readout
+    impl.readout = lambda *a, **k: calls.append(1) or orig(*a, **k)
+    after = bb.extract(data, layers=[8], ids=data.ids[:40], cache=str(tmp_path), progress=False).at(8).X
+    impl.readout = orig
+    assert not calls                              # served entirely from the intact cache
     np.testing.assert_array_equal(before, after)  # old file intact, no temp files left
     assert not [f for f in os.listdir(os.path.join(tmp_path, bb.key)) if f.endswith(".tmp")]
 
@@ -252,3 +258,55 @@ def test_group_missing_on_split_record_is_a_clear_error():
     with pytest.raises(ValueError, match="has no 'asset'"):
         ph.Dataset.from_records([{"id": "1", "split": "train"}], group_col="asset")
     ph.Dataset.from_records([{"id": "1"}], group_col="asset")   # serving rows: fine
+
+
+def test_cache_recomputes_when_content_or_text_col_changes(tmp_path):
+    """Review 3 / F2: same ids, different content or side text -> fresh features, not stale ones."""
+    bb = _bb()
+    base = make_toy_dataset(60)
+    a = bb.extract(base, layers=[8], cache=str(tmp_path), progress=False).at(8).X.copy()
+    recs = [dict(r) for r in base.records]
+    recs[0]["input"] = recs[0]["input"] + 1.0                       # edit one record under the same id
+    edited = ph.Dataset.from_records(recs, text_col=None, group_col="asset")
+    impl, calls = bb._impl, []
+    orig = impl.readout
+    impl.readout = lambda *x, **k: calls.append(len(x[0])) or orig(*x, **k)
+    b = bb.extract(edited, layers=[8], cache=str(tmp_path), progress=False).at(8).X
+    impl.readout = orig
+    assert sum(calls) == 1                                          # only the edited row recomputed
+    assert not np.allclose(a[0], b[0]) and np.allclose(a[1:], b[1:])
+    with_text = ph.Dataset.from_records([dict(r, caption="buy now") for r in base.records],
+                                        text_col="caption", group_col="asset")
+    keys_plain = {base.content_key(i) for i in base.ids}
+    keys_text = {with_text.content_key(i) for i in with_text.ids}
+    assert not keys_plain & keys_text                               # text_col changes every key
+
+
+def test_nan_split_is_unsplit_and_nan_group_is_an_error():
+    nan = float("nan")
+    recs = [{"id": "a", "input": "x", "split": nan, "label": 1, "g": "1"},
+            {"id": "b", "input": "y", "split": "train", "label": 0, "g": "2"}]
+    d = ph.Dataset.from_records(recs, group_col="g")
+    assert d.split_ids("train") == ["b"] and recs[0]["split"] is nan     # caller's records untouched
+    with pytest.raises(ValueError, match="has no 'g'"):
+        ph.Dataset.from_records([{"id": "a", "input": "x", "split": "train", "label": 1, "g": nan},
+                                 {"id": "b", "input": "y", "split": "test", "label": 0, "g": "x"}],
+                                group_col="g")
+
+
+def test_with_adapter_keeps_custom_model_adapter():
+    from probehead.adapters.toy import ToyAdapter
+    from probehead.backbone import AdapterRef
+    ad = ToyAdapter()
+    bb = ph.Backbone("toy/causal-tiny", ph.Prompt("q?"), dtype="fp32", model_adapter=ad)
+    assert bb.num_layers == 8                                       # loads the original
+    lora = bb.with_adapter(AdapterRef("/tmp/none", "h1"))
+    assert isinstance(lora._impl, ToyAdapter) and lora._impl is not ad
+    assert lora.key != bb.key
+
+
+def test_extract_on_truncated_backbone_defaults_to_serving_layer():
+    from probehead.adapters.toy import make_toy_dataset
+    bb = ph.Backbone("toy/causal-tiny", ph.Prompt("q?"), dtype="fp32").truncate(4)
+    f = bb.extract(make_toy_dataset(8), progress=False)
+    assert list(f.layers) == [4]

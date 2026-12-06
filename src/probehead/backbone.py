@@ -7,6 +7,7 @@ adapter; the rest of the library doesn't change.
 """
 from __future__ import annotations
 
+import copy
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -107,6 +108,7 @@ class Backbone:
         self.frames, self.dtype, self.device = frames, dtype, device
         self.revision, self.adapter = revision, adapter
         self._impl = model_adapter
+        self._adapter_template = copy.deepcopy(model_adapter)   # unloaded, for with_adapter()
         self.adapter_options = dict(adapter_options or {})
         self.id = BackboneID(model=model, prompt_hash=prompt.hash, frames=frames, dtype=dtype,
                              revision=revision, adapter_hash=adapter.hash if adapter else None,
@@ -144,7 +146,8 @@ class Backbone:
         return Backbone(self.model, self.prompt, modality=self.modality, frames=self.frames,
                         pooling=self.pooling,
                         dtype=self.dtype, device=self.device, revision=self.revision, adapter=adapter,
-                        adapter_options=self.adapter_options)
+                        adapter_options=self.adapter_options,
+                        model_adapter=copy.deepcopy(self._adapter_template))
 
     def truncate(self, layer: int) -> Backbone:
         """Drop every decoder layer after ``layer`` (in place) for serving.
@@ -217,6 +220,8 @@ class Backbone:
         """
         impl = self._ensure_loaded()
         total = self.full_layers or impl.num_layers
+        if layers == "auto" and self.truncated_at is not None:
+            layers = [self.truncated_at]          # a truncated model serves one layer
         want_layers = auto_layers(total) if layers == "auto" else sorted(set(layers))
         bad = [k for k in want_layers if not 1 <= k <= impl.num_layers]
         if bad:
@@ -229,7 +234,10 @@ class Backbone:
             raise ValueError("ids contains duplicates")
 
         store = FeatureCache(cache, self.key, total) if cache else None
-        todo = store.missing(want_ids, want_layers) if store else want_ids
+        # cache rows are keyed by content, not just id: edited records or a different text_col recompute
+        ck = ({i: data.content_key(i, self.prompt.include_text) for i in want_ids} if store else {})
+        missing_keys = set(store.missing([ck[i] for i in want_ids], want_layers)) if store else set()
+        todo = [i for i in want_ids if ck[i] in missing_keys] if store else want_ids
         fresh: dict[int, list] = {k: [] for k in want_layers}
         done_ids: list[str] = []
         n_done = 0
@@ -237,7 +245,7 @@ class Backbone:
         def flush():
             if store and done_ids:
                 for k in want_layers:
-                    store.write(k, done_ids, np.concatenate(fresh[k]))
+                    store.write(k, [ck[i] for i in done_ids], np.concatenate(fresh[k]))
 
         for b in range(0, len(todo), batch_size):
             batch = [data.record(i) for i in todo[b:b + batch_size]]
@@ -266,5 +274,7 @@ class Backbone:
             flush()
             for k in want_layers:
                 store.compact(k)
-            return store.get(want_ids, want_layers)
-        return Features(want_ids, {k: np.concatenate(v) for k, v in fresh.items()}, self.key, total)
+            got = store.get([ck[i] for i in want_ids], want_layers)
+            return Features(want_ids, got.layers, self.key, total, pooling=self.pooling)
+        return Features(want_ids, {k: np.concatenate(v) for k, v in fresh.items()}, self.key, total,
+                        pooling=self.pooling)

@@ -3,6 +3,8 @@
 Needs network access to the Hugging Face Hub for config/tokenizer files only.
 Skipped automatically when transformers or the Hub is unavailable.
 """
+import os
+
 import numpy as np
 import pytest
 
@@ -42,7 +44,9 @@ def _tiny(builder):
     import tiny_models
     try:
         return getattr(tiny_models, builder)()
-    except Exception as e:  # no network / hub hiccup
+    except Exception as e:  # no network / hub hiccup; on CI that's a failure, not a skip
+        if os.environ.get("CI"):
+            raise
         pytest.skip(f"could not build tiny model: {e}")
 
 

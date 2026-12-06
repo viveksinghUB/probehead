@@ -13,6 +13,8 @@ Options (``Backbone(..., adapter_options={...})``):
 """
 from __future__ import annotations
 
+import warnings
+
 from ..backbone import ModelAdapter
 from ..prompt import Prompt
 from . import hf_common as hc
@@ -43,6 +45,9 @@ def chat_ids(apply_chat_template, msgs, kwargs) -> list[int]:
         except (TypeError, ValueError) as e:  # unsupported kwarg -> try simpler
             last = e
             continue
+        if kwargs and not kw:
+            warnings.warn(f"The chat template rejected {sorted(kwargs)}; they were dropped. Features "
+                          f"won't reflect those options.", stacklevel=3)
         ids = out["input_ids"] if isinstance(out, dict) or hasattr(out, "keys") else out
         if hasattr(ids, "tolist"):
             ids = ids.tolist()

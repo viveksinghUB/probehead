@@ -36,12 +36,14 @@ def head_table(r: dict, metric: str) -> str:
             s = f3(v) + ("\\*" if v is None and heads[k].get(t, {}).get("pending") else "")
             cells.append(f"**{s}**" if v is not None and abs(v - best) < 5e-4 else s)
         lines.append(f"| {t} | {row['n']} ({pos}) | " + " | ".join(cells) + " |")
-    means = [mean_metric(heads[k], tasks, metric) for k, _ in methods]
+    ct = common_tasks(heads, [k for k, _ in methods], metric)
+    means = [mean_metric(heads[k], ct, metric) for k, _ in methods]
     best = max((m for m in means if m is not None), default=None) if metric != "ece" else \
         min((m for m in means if m is not None), default=None)
     cells = [("**" + f3(m) + "**") if m is not None and best is not None and abs(m - best) < 5e-4 else f3(m)
              for m in means]
-    lines.append("| **mean** | | " + " | ".join(cells) + " |")
+    label = "**mean**" if len(ct) == len(tasks) else f"**mean** ({len(ct)} heads all methods have)"
+    lines.append(f"| {label} | | " + " | ".join(cells) + " |")
     return "\n".join(lines)
 
 
@@ -52,6 +54,46 @@ def pending(rows: dict, tasks, metric) -> int:
 def mean_metric(rows: dict, tasks, metric):
     vals = [rows[t][metric] for t in tasks if t in rows and rows[t].get(metric) is not None]
     return sum(vals) / len(vals) if vals else None
+
+
+def common_tasks(heads: dict, methods, metric) -> list:
+    """Heads every compared method has a value for: means are only comparable on these."""
+    tasks = list(heads["probehead_auto"])
+    return [t for t in tasks if all(heads[k].get(t, {}).get(metric) is not None for k in methods if k in heads)]
+
+
+def _bold_if_best(vals: dict, k: str, fmt, lower=False):
+    v = vals[k]
+    have = [x for x in vals.values() if x is not None]
+    best = (min if lower else max)(have) if have else None
+    s = fmt(v)
+    return f"**{s}**" if v is not None and best is not None and abs(v - best) < 5e-4 else s
+
+
+def losses(r: dict, margin: float = 0.005) -> list[str]:
+    """Where a baseline beats probehead, from the JSON: per-head test AUROC (> margin),
+    mean F1 / ECE over the common head set (> margin), and top-1 accuracy."""
+    h, out = r["heads"], []
+    base = [(k, n) for k, n in METHODS if k in h and k != "probehead_auto" and not k.startswith("full_")]
+    for t, row in h["probehead_auto"].items():
+        mine = row.get("auroc")
+        wins = [f"{n} {h[k][t]['auroc']:.3f}" for k, n in base
+                if mine is not None and (h[k].get(t, {}).get("auroc") or 0) > mine + margin]
+        if wins:
+            out.append(f"`{t}` AUROC: {', '.join(wins)} vs {mine:.3f}")
+    for m, lower in (("f1", False), ("ece", True)):
+        ct = common_tasks(h, ["probehead_auto"] + [k for k, _ in base], m)
+        mine = mean_metric(h["probehead_auto"], ct, m)
+        for k, n in base:
+            v = mean_metric(h[k], ct, m)
+            if mine is not None and v is not None and ((v < mine - margin) if lower else (v > mine + margin)):
+                out.append(f"mean {m.upper()}{' (lower is better)' if lower else ''}: {n} {v:.3f} vs {mine:.3f}")
+    acc = {k: v for k, v in (r.get("top1_accuracy") or {}).items() if not k.startswith("full_")}
+    if acc:
+        best_k = max(acc, key=acc.get)
+        if best_k != "probehead_auto" and acc[best_k] > acc["probehead_auto"]:
+            out.append(f"top-1: {dict(METHODS).get(best_k, best_k)} {acc[best_k]:.1%} vs {acc['probehead_auto']:.1%}")
+    return out
 
 
 def speed_table(r: dict) -> str:
@@ -78,15 +120,20 @@ def summary(r: dict) -> str:
     lines = ["| method | mean AUROC | mean F1 | mean ECE ↓ |" + (" top-1 acc |" if "top1_accuracy" in r else ""),
              "|---|---|---|---|" + ("---|" if "top1_accuracy" in r else "")]
     notes = []
+    methods = [k for k, _ in METHODS if k in heads]
+    common = {m: common_tasks(heads, methods, m) for m in ("auroc", "f1", "ece")}
+    for m, ts in common.items():
+        dropped = [t for t in tasks if t not in ts]
+        if dropped:
+            notes.append(f"\\* mean {m.upper()} covers the {len(ts)} heads every method has; "
+                         f"{', '.join(f'`{t}`' for t in dropped)} left out of all rows. "
+                         f"Why: {' '.join({heads[k][t]['pending'] for k in methods for t in dropped if heads[k].get(t, {}).get('pending')})}")
     for k, n in METHODS:
         if k not in heads:
             continue
-        a, f, e = (mean_metric(heads[k], tasks, m) for m in ("auroc", "f1", "ece"))
-        star = "\\*" if pending(heads[k], tasks, "f1") else ""
-        if star:
-            notes += [f"\\* {n}: F1/ECE pending for `{t}` (mean over the other heads). {heads[k][t]['pending']}"
-                      for t in tasks if heads[k].get(t, {}).get("pending")]
-        row = f"| {n} | {f3(a)} | {f3(f)}{star} | {f3(e)}{star} |"
+        a, f, e = (mean_metric(heads[k], common[m], m) for m in ("auroc", "f1", "ece"))
+        star = {m: "\\*" if len(common[m]) < len(tasks) else "" for m in common}
+        row = f"| {n} | {f3(a)}{star['auroc']} | {f3(f)}{star['f1']} | {f3(e)}{star['ece']} |"
         if "top1_accuracy" in r:
             row += f" {f3(r['top1_accuracy'].get(k))} |"
         lines.append(row)
@@ -106,7 +153,7 @@ def speed_line(r: dict) -> str:
 def main():
     out = ["# Benchmark results", "",
            "Generated by `benchmarks/make_tables.py` from `benchmarks/results/*.json`. "
-           "Test splits are never used for any choice. Bold = best in row. "
+           "Test splits are never used for any choice. Bold = best in row (no bolding for ECE). "
            f"Cost assumes ${T4_PRICE}/h for a T4 (GCP on-demand list price). Zero-shot is calibrated with the same "
            "recipe as every other method (Platt + F1 threshold on the calib split); its raw τ = 0.5 numbers are in the "
            "JSON under `zero_shot_raw`.", ""]
@@ -160,13 +207,19 @@ def glance_block() -> str:
     if t:
         h = t["heads"]
         tasks = list(h["probehead_auto"])
-        mm = lambda k: (mean_metric(h[k], tasks, "auroc"), mean_metric(h[k], tasks, "f1"), mean_metric(h[k], tasks, "ece"))
-        a, b, c = mm("probehead_auto"), mm("tfidf_lr"), mm("zero_shot")
-        star = "\\*" if pending(h["zero_shot"], tasks, "f1") else ""
+        cmp_ = ("probehead_auto", "tfidf_lr", "zero_shot")
+        ct = {m: common_tasks(h, cmp_, m) for m in ("auroc", "f1", "ece")}
+        mm = {k: {m: mean_metric(h[k], ct[m], m) for m in ct} for k in cmp_ if k in h}
+        def cell(k):
+            parts = []
+            for m, lower in (("auroc", False), ("f1", False), ("ece", True)):
+                star = "\\*" if len(ct[m]) < len(tasks) else ""
+                parts.append(_bold_if_best({j: mm[j][m] for j in mm}, k, f3, lower) + star)
+            return " · ".join(parts)
         cut = t["shared_cut_layer"]
         lines.append(f"| **Text**: {len(tasks)} heads from one `{t['model'].split('/')[-1]}` pass "
-                     f"(spam ×2, toxicity ×4, sentiment, 4 topics) | **AUROC {a[0]:.3f}** · F1 {a[1]:.3f} · ECE {a[2]:.3f} "
-                     f"| TF-IDF + LR: {b[0]:.3f} · {b[1]:.3f} · {b[2]:.3f} | {c[0]:.3f} · {c[1]:.3f}{star} · {c[2]:.3f}{star} "
+                     f"(spam ×2, toxicity ×4, sentiment, 4 topics); AUROC · F1 · ECE↓ | {cell('probehead_auto')} "
+                     f"| TF-IDF + LR: {cell('tfidf_lr')} | {cell('zero_shot')} "
                      f"| layer {cut}/{t['layers_total']}: ${_cost(t, cut)['usd_per_1M_items_T4']:.2f} per 1M |")
     for key, label in (("image_multihead", "**Images**: CIFAR-10"), ("video_multihead", "**Video**: UCF101 subset")):
         r = by.get(key)
@@ -174,9 +227,15 @@ def glance_block() -> str:
             continue
         acc, cut = r["top1_accuracy"], r["shared_cut_layer"]
         best = max(acc["probehead_auto"], acc["clip_l14_probe"], acc.get("zero_shot", 0))
-        f = lambda k, acc=acc, best=best: (f"**{acc[k]:.1%}**" if abs(acc[k] - best) < 1e-9 else f"{acc[k]:.1%}")
+        h = r["heads"]
+        ks = [k for k in ("probehead_auto", "clip_l14_probe", "zero_shot") if k in h]
+        fe = {m: common_tasks(h, ks, m) for m in ("f1", "ece")}
+        def f(k, acc=acc, best=best, h=h, fe=fe):
+            top = f"**{acc[k]:.1%}**" if abs(acc[k] - best) < 1e-9 else f"{acc[k]:.1%}"
+            return (f"{top} top-1 · F1 {f3(mean_metric(h[k], fe['f1'], 'f1'))}"
+                    f" · ECE {f3(mean_metric(h[k], fe['ece'], 'ece'))}")
         lines.append(f"| {label} ({len(r['classes'])} classes, {r['splits']['train']} training items, "
-                     f"{r['splits']['test']} test) with `{r['model'].split('/')[-1]}` | {f('probehead_auto')} top-1 "
+                     f"{r['splits']['test']} test) with `{r['model'].split('/')[-1]}` | {f('probehead_auto')} "
                      f"| CLIP ViT-L/14 probe: {f('clip_l14_probe')} | {f('zero_shot')} "
                      f"| layer {cut}/{r['layers_total']}: ${_cost(r, cut)['usd_per_1M_items_T4']:.2f} per 1M |")
     lines += [""]
@@ -184,9 +243,9 @@ def glance_block() -> str:
         for rows in r["heads"].values():
             for task, row in rows.items():
                 if row.get("pending"):
-                    lines.append(f"\\* {TITLES.get(r['benchmark'], r['benchmark']).split(':')[0]} zero-shot, "
-                                 f"`{task}` head: F1/ECE pending a GPU rerun, so those two means cover the other heads. "
-                                 f"{row['pending']}")
+                    lines.append(f"\\* {TITLES.get(r['benchmark'], r['benchmark']).split(':')[0]}: the "
+                                 f"`{task}` head's zero-shot F1/ECE are pending a GPU rerun, so the starred means "
+                                 f"leave `{task}` out for every method (same heads in every column). {row['pending']}")
     if lines[-1] != "":
         lines.append("")
     if t:
@@ -205,8 +264,11 @@ def glance_block() -> str:
         lines.append("- **Readout check** (`verify_readout`, generation's P(YES) vs the linear read-out, max abs diff on "
                      "16 test items): " + ", ".join(f"{m} {min(c['max_abs_diff_with_final_norm'], c['max_abs_diff_without_norm']):.4f}"
                                                  for m, c in rc) + ".")
-    lines.append("- **Where probehead loses:** see the tables: TF-IDF also solves spam, a CLIP probe (a much smaller model) is a strong "
-                 "baseline for scene-level image/video labels, and calibrated zero-shot wins on CIFAR-10 top-1.")
+    for b, r in by.items():
+        lost = losses(r)
+        if lost:
+            lines.append(f"- **Where probehead loses ({TITLES.get(b, b).split(':')[0].lower()}):** "
+                         + "; ".join(lost) + ".")
     return "\n".join(lines)
 
 

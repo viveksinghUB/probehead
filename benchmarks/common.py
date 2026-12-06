@@ -11,6 +11,7 @@ import numpy as np
 
 import probehead as ph
 from probehead.calibrate import Platt, choose_threshold  # noqa: F401
+from probehead.features import POOLINGS
 from probehead.metrics import auroc, bootstrap_ci, ece, pr_auc, precision_recall_f1
 
 SPLITS = (("train", 0.60), ("val", 0.13), ("calib", 0.13), ("test", 0.14))
@@ -116,56 +117,42 @@ def save(results: dict, path: str) -> None:
     print("saved", path)
 
 
-POOL_NAMES = {"last": "decision token", "mean": "mean-pool", "last+mean": "decision token + mean-pool"}
-
-
-def pooled_views(feats: ph.Features) -> dict[str, ph.Features]:
-    """Split ``last+mean`` features into the three pooling variants (same rows, same layers)."""
-    D = next(iter(feats.layers.values())).shape[1] // 2
-    def part(a, b, tag):
-        return ph.Features(feats.ids, {k: v[:, a:b] for k, v in feats.layers.items()},
-                           f"{feats.backbone_key}:{tag}", feats.num_layers)
-    return {"last": part(0, D, "last"), "mean": part(D, 2 * D, "mean"), "last+mean": feats}
-
-
-def _bank_eval(view: ph.Features, data: ph.Dataset, task: str, layer: int, test_ids):
-    import warnings
-    bank = ph.HeadBank(view, data, layer=layer).add(task)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        bank.fit()
-    row = bank.evaluate("test", n_boot=500).rows[task]
-    p = bank.predict(view.subset(test_ids, [layer]).at(layer))[task]["p"]
-    return row, p, bank
-
-
 def evaluate_variants(feats: ph.Features, data: ph.Dataset, tasks: list[str]) -> dict:
     """Per head: choose pooling + layer on VALIDATION only, then evaluate on test once.
 
-    Returns heads[method][task] rows, choices[task], test probabilities per method,
-    and the fitted auto-selected banks (for export).
+    Uses the library's own per-head selection (``layer="auto", pooling="auto"``), so the
+    numbers in the README come from exactly what users get. Baselines: each pooling at
+    full depth. Returns heads[method][task] rows, choices[task], test probabilities per
+    method, and the fitted bank (for export).
     """
-    views = pooled_views(feats)
+    import warnings
     L = max(feats.available_layers)
-    test_ids = data.split_ids("test")
-    heads = {"probehead_auto": {}, **{f"full_{p}": {} for p in views}}
-    probs = {m: {} for m in heads}
-    choices, banks = {}, {}
+    bank = ph.HeadBank(feats, data)
     for task in tasks:
-        best = None
-        for pname, view in views.items():
-            c = ph.select_layer(view, data, task, n_boot=300)
-            val = next(r["auroc"] for r in c.rows if r["layer"] == c.layer)
-            cand = (round(val, 4), -c.layer, pname, c)
-            best = cand if best is None or cand[:2] > best[:2] else best
-            row, p, _ = _bank_eval(view, data, task, L, test_ids)
-            heads[f"full_{pname}"][task], probs[f"full_{pname}"][task] = row, p
-        val, _, pname, c = best
-        choices[task] = {"pooling": pname, "layer": c.layer, "val_auroc": val, "rows": c.rows}
-        row, p, bank = _bank_eval(views[pname], data, task, c.layer, test_ids)
-        heads["probehead_auto"][task], probs["probehead_auto"][task], banks[task] = row, p, bank
-        print(f"{task:16s} -> {pname:10s} layer {c.layer:3d}  val {val:.3f}  test {row['auroc']:.3f}")
-    return {"heads": heads, "choices": choices, "probs": probs, "banks": banks}
+        bank.add(f"probehead_auto/{task}", task=task, layer="auto", pooling="auto")
+        for p in POOLINGS:
+            bank.add(f"full_{p}/{task}", task=task, layer=L, pooling=p)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        bank.fit(select_n_boot=300)
+        rows = bank.evaluate("test", n_boot=500).rows
+    out = bank.predict(feats.subset(data.split_ids("test"), bank.layers))
+    heads, probs, choices = {}, {}, {}
+    for name, row in rows.items():
+        method, task = name.split("/", 1)
+        heads.setdefault(method, {})[task] = row
+        probs.setdefault(method, {})[task] = out[name]["p"]
+    for task in tasks:
+        fh = bank.heads[f"probehead_auto/{task}"]
+        sel = fh.info["selection"]
+        choices[task] = {"pooling": fh.pooling, "layer": fh.layer, "val_auroc": sel["val_auroc"],
+                         "rows": (sel["layer_rows"] or {}).get(fh.pooling)}
+        print(f"{task:16s} -> {fh.pooling:10s} layer {fh.layer:3d}  val {sel['val_auroc']:.3f}  "
+              f"test {heads['probehead_auto'][task]['auroc']:.3f}")
+    return {"heads": heads, "choices": choices, "probs": probs, "bank": bank}
+
+
+POOL_NAMES = {"last": "decision token", "mean": "mean-pool", "last+mean": "decision token + mean-pool"}
 
 
 def zero_shot_eval(model: str, impl, num_layers: int, data: ph.Dataset, questions: dict[str, str], *,

@@ -9,8 +9,10 @@ from __future__ import annotations
 import os
 
 import torch
+import transformers
 
-CACHE = os.path.expanduser("~/.cache/probehead-tiny")
+# keyed by transformers version: configs saved by one version can load differently in another
+CACHE = os.path.expanduser(f"~/.cache/probehead-tiny/tf-{transformers.__version__}")
 
 
 def _save(model, tok_or_proc, name):

@@ -36,15 +36,17 @@ Free Colab T4, public data, test split used once. Cost assumes $0.35/h (GCP on-d
 
 | task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |
 |---|---|---|---|---|
-| **Text**: 11 heads from one `Qwen3-4B-Instruct-2507` pass (spam ×2, toxicity ×4, sentiment, 4 topics) | **AUROC 0.957** · F1 0.816 · ECE 0.034 | TF-IDF + LR: 0.896 · 0.725 · 0.041 | 0.888 · 0.721\* · 0.052\* | layer 36/36: $7.77 per 1M |
-| **Images**: CIFAR-10 (10 classes, 1782 training items, 429 test) with `Qwen3-VL-2B-Instruct` | 98.1% top-1 | CLIP ViT-L/14 probe: 96.5% | **98.6%** | layer 28/28: $3.11 per 1M |
-| **Video**: UCF101 subset (10 classes, 255 training items, 75 test) with `Qwen3-VL-2B-Instruct` | **100.0%** top-1 | CLIP ViT-L/14 probe: **100.0%** | 92.0% | layer 14/28: $7.63 per 1M |
+| **Text**: 11 heads from one `Qwen3-4B-Instruct-2507` pass (spam ×2, toxicity ×4, sentiment, 4 topics); AUROC · F1 · ECE↓ | **0.957** · **0.855**\* · **0.034**\* | TF-IDF + LR: 0.896 · 0.743\* · 0.043\* | 0.888 · 0.721\* · 0.052\* | layer 36/36: $7.77 per 1M |
+| **Images**: CIFAR-10 (10 classes, 1782 training items, 429 test) with `Qwen3-VL-2B-Instruct` | 98.1% top-1 · F1 0.978 · ECE 0.013 | CLIP ViT-L/14 probe: 96.5% top-1 · F1 0.952 · ECE 0.011 | **98.6%** top-1 · F1 0.955 · ECE 0.012 | layer 28/28: $3.11 per 1M |
+| **Video**: UCF101 subset (10 classes, 255 training items, 75 test) with `Qwen3-VL-2B-Instruct` | **100.0%** top-1 · F1 0.923 · ECE 0.078 | CLIP ViT-L/14 probe: **100.0%** top-1 · F1 0.963 · ECE 0.061 | 92.0% top-1 · F1 0.894 · ECE 0.065 | layer 14/28: $7.63 per 1M |
 
-\* Text zero-shot, `obscene` head: F1/ECE pending a GPU rerun, so those two means cover the other heads. Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
+\* Text: the `obscene` head's zero-shot F1/ECE are pending a GPU rerun, so the starred means leave `obscene` out for every method (same heads in every column). Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
 
 - **One read, many heads:** the 11 text heads share one forward pass ($7.77 per 1M texts for all of them). A deployment that only needs sms_spam, email_spam, news_sports reads layer 18/36: 2.0× faster, $3.89 per 1M.
 - **Readout check** (`verify_readout`, generation's P(YES) vs the linear read-out, max abs diff on 16 test items): Text (Qwen3-4B-Instruct-2507) 0.0003, Images (Qwen3-VL-2B-Instruct) 0.0037, Video (Qwen3-VL-2B-Instruct) 0.0008.
-- **Where probehead loses:** see the tables: TF-IDF also solves spam, a CLIP probe (a much smaller model) is a strong baseline for scene-level image/video labels, and calibrated zero-shot wins on CIFAR-10 top-1.
+- **Where probehead loses (text):** `sms_spam` AUROC: TF-IDF + LR 0.994 vs 0.986; `obscene` AUROC: TF-IDF + LR 0.911 vs 0.892.
+- **Where probehead loses (images):** top-1: zero-shot, same model (calibrated) 98.6% vs 98.1%.
+- **Where probehead loses (video):** `is_BalanceBeam` AUROC: CLIP ViT-L/14 probe 1.000, zero-shot, same model (calibrated) 1.000 vs 0.979; mean F1: CLIP ViT-L/14 probe 0.963 vs 0.923; mean ECE (lower is better): CLIP ViT-L/14 probe 0.061 vs 0.078; mean ECE (lower is better): zero-shot, same model (calibrated) 0.065 vs 0.078.
 <!-- /GLANCE -->
 
 <!-- RESULTS -->
@@ -58,14 +60,15 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 
 | method | mean AUROC | mean F1 | mean ECE ↓ |
 |---|---|---|---|
-| probehead (val-selected) | 0.957 | 0.816 | 0.034 |
-| decision token, full depth | 0.947 | 0.787 | 0.036 |
-| mean-pool, full depth | 0.949 | 0.811 | 0.034 |
-| token + mean-pool, full depth | 0.955 | 0.788 | 0.036 |
-| TF-IDF + LR | 0.896 | 0.725 | 0.041 |
+| probehead (val-selected) | 0.957 | 0.855\* | 0.034\* |
+| decision token, full depth | 0.947 | 0.832\* | 0.037\* |
+| mean-pool, full depth | 0.949 | 0.855\* | 0.035\* |
+| token + mean-pool, full depth | 0.955 | 0.835\* | 0.037\* |
+| TF-IDF + LR | 0.896 | 0.743\* | 0.043\* |
 | zero-shot, same model (calibrated) | 0.888 | 0.721\* | 0.052\* |
 
-\* zero-shot, same model (calibrated): F1/ECE pending for `obscene` (mean over the other heads). Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
+\* mean F1 covers the 10 heads every method has; `obscene` left out of all rows. Why: Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
+\* mean ECE covers the 10 heads every method has; `obscene` left out of all rows. Why: Platt fit a negative slope on this head's calib split and reversed its ranking (library bug, fixed: calibration now never reverses order). AUROC/PR-AUC are ranking-only, so they equal the raw values exactly; ECE/F1 need a GPU rerun (benchmarks/rerun_zero_shot.py).
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
@@ -148,7 +151,29 @@ bank.export("bundle/", backbone=bb)                  # versioned, no pickle for 
 ```
 
 Serving: `bb.truncate(choice.layer)` drops the unused layers (less memory, faster), and
-`ph.Bundle.load("bundle/").predict(bb.extract(new_data, layers=[choice.layer]).at(choice.layer))`.
+`ph.Bundle.load("bundle/").predict(bb.extract(new_data, layers=[choice.layer]))`.
+`predict` takes `Features` (or one layer's `FeatureView`) so it can check the backbone, layer and pooling;
+a bare array needs `unsafe=True`.
+
+### Each head picks its own layer and pooling
+
+Extract once with `pooling="last+mean"` at the candidate layers; every head reads its own slice of that pass.
+`"auto"` chooses on validation (the same rule the benchmarks use).
+
+```python
+bb = ph.Backbone(model, prompt, pooling="last+mean")
+feats = bb.extract(data, layers="auto", cache="feats/")
+bank = (ph.HeadBank(feats, data)
+        .add("spam", layer="auto", pooling="auto")     # cheapest good layer, best pooling, on val
+        .add("toxic", layer=18, pooling="mean")
+        .fit())
+bank.export("bundle/", backbone=bb)
+b = ph.Bundle.load("bundle/")
+b.predict(bb.extract(new_data, layers=b.layers))       # one pass serves every head
+```
+
+Bundles carry a version hash that catches corrupted or edited files. It is a checksum, not a signature;
+for that, pass a secret: `bank.export(path, key=secret)` and `Bundle.load(path, key=secret)` (HMAC-SHA256).
 
 ### Images, documents and video
 
@@ -182,7 +207,8 @@ Qwen4's hyper-connections give each layer four residual streams; probehead reads
   deepest layer you need.
 - **Pooling is a choice, made on validation.** `pooling="last"` reads the decision token, `"mean"` averages
   every token, `"last+mean"` keeps both. Which wins depends on the task and prompt, so the benchmarks pick it
-  per head on the validation split (never on test) and report every variant.
+  per head on the validation split (never on test) and report every variant; `HeadBank` does the same with
+  `pooling="auto"`.
 
 ## Guard rails (the boring part that makes numbers trustworthy)
 
@@ -192,8 +218,9 @@ Qwen4's hyper-connections give each layer four residual streams; probehead reads
 | `group_col` leakage check | reposts or near-duplicates on both sides of a split |
 | Platt with smoothed targets, threshold in the middle of tied gaps | saturated probabilities and missed positives on easy tasks |
 | `BackboneID` (model + revision + prompt + frames + dtype + pooling + adapter options + LoRA hash) on caches, heads and bundles | heads silently running on the wrong model, prompt or settings (pin `revision=` too: a chat template changed on the Hub isn't visible otherwise) |
-| Atomic, per-layer feature cache with checkpoints | lost or corrupted features when a long GPU job is interrupted |
-| Bundles verified against their version hash; pickled custom heads need `allow_pickle=True` | tampered bundles and code execution from untrusted files |
+| Atomic, append-only feature cache with checkpoints | lost or corrupted features when a long GPU job is interrupted |
+| Bundles verified against their version hash (optional HMAC key); pickled custom heads need `allow_pickle=True` | corrupted or edited bundles (edits by anyone without the key, if you sign) and code execution from untrusted files |
+| Feature cache rows keyed by content (input + side text), not just id | stale features after you edit a record or change `text_col` |
 | Non-finite feature check | fp16 overflow turning into garbage scores |
 | Truncation test: cut model == cached layer-k features | serving a different model than you evaluated |
 

@@ -11,6 +11,8 @@ scores are inflated. ``Dataset`` checks this when it is built.
 from __future__ import annotations
 
 import csv
+import hashlib
+import os
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
@@ -39,7 +41,8 @@ class Dataset:
         if len(set(ids)) != len(ids):
             raise ValueError(f"Duplicate values in id column '{self.id_col}'.")
         self._index = {i: n for n, i in enumerate(ids)}
-        bad = {r.get(self.split_col) for r in self.records} - set(SPLITS) - {None, ""}
+        # NaN / "" / None split = not in any split (serving data)
+        bad = {s for s in (r.get(self.split_col) for r in self.records) if not _is_missing(s)} - set(SPLITS)
         if bad:
             raise ValueError(f"Unknown split names {bad}; use {SPLITS} (or leave empty for serving data).")
         if self.group_col:
@@ -74,6 +77,18 @@ class Dataset:
             out.append(_parse_label(self.records[self._index[i]].get(task), task, i))
         return np.asarray(out, dtype=int)
 
+    def content_key(self, id_: str, include_text: bool = True) -> str:
+        """``id#hash`` of what the model will read for this record: the input (image/video
+        bytes, text, or file path + size + mtime) and, if used, the side text. Cache rows are
+        keyed by this, so editing a record or switching ``text_col`` never reuses stale features."""
+        r = self.record(id_)
+        h = hashlib.blake2b(digest_size=12)
+        _hash_value(h, r.get(self.input_col))
+        h.update(b"|text|")
+        if self.text_col and include_text:
+            _hash_value(h, r.get(self.text_col))
+        return f"{id_}#{h.hexdigest()}"
+
     def record(self, id_: str) -> dict:
         return self.records[self._index[id_]]
 
@@ -85,9 +100,9 @@ class Dataset:
         seen: dict[Any, str] = {}
         for r in self.records:
             g, s = r.get(self.group_col), r.get(self.split_col)
-            if s in (None, ""):
+            if _is_missing(s):
                 continue
-            if g is None:
+            if _is_missing(g):
                 raise ValueError(f"Record {r.get(self.id_col)!r} in split '{s}' has no '{self.group_col}'.")
             if g in seen and seen[g] != s:
                 raise LeakageError(
@@ -132,3 +147,27 @@ def _parse_label(v, task, rid) -> int:
         return int(v)
     raise ValueError(f"Label {v!r} for task '{task}' (record {rid}) is not binary. Heads are yes/no: "
                      f"encode a multi-class label as one 0/1 column per class.")
+
+
+def _hash_value(h, v) -> None:
+    """Feed a record value into a hash: arrays/images by bytes, files by path + size + mtime."""
+    if v is None or _is_missing(v):
+        h.update(b"<none>")
+    elif isinstance(v, np.ndarray):
+        h.update(f"nd{v.dtype}{v.shape}".encode())
+        h.update(np.ascontiguousarray(v).tobytes())
+    elif isinstance(v, str):
+        if len(v) < 4096 and os.path.isfile(v):
+            st = os.stat(v)
+            h.update(f"file:{os.path.abspath(v)}:{st.st_size}:{st.st_mtime_ns}".encode())
+        else:
+            h.update(b"str:" + v.encode("utf-8", "surrogatepass"))
+    elif isinstance(v, (list, tuple)):
+        h.update(f"seq{len(v)}".encode())
+        for x in v:
+            _hash_value(h, x)
+    elif hasattr(v, "tobytes") and hasattr(v, "mode") and hasattr(v, "size"):   # PIL image
+        h.update(f"img{v.mode}{v.size}".encode())
+        h.update(v.tobytes())
+    else:
+        h.update(repr(v).encode())

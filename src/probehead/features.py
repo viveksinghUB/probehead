@@ -18,14 +18,17 @@ import numpy as np
 
 from .ids import check_same
 
+POOLINGS = ("last", "mean", "last+mean")
+
 
 @dataclass
 class FeatureView:
-    """Features at one layer: the input to heads."""
+    """Features at one layer (and one pooling): the input to heads."""
     X: np.ndarray            # (n, d), float32
     ids: list[str]
     layer: int
     backbone_key: str
+    pooling: str = "last"
 
     def rows(self, ids: list[str]) -> np.ndarray:
         pos = {i: n for n, i in enumerate(self.ids)}
@@ -41,11 +44,27 @@ class Features:
     layers: dict[int, np.ndarray]   # layer -> (n, d)
     backbone_key: str
     num_layers: int                 # total decoder layers in the full model
+    pooling: str = "last"           # how these vectors were pooled ("last", "mean", "last+mean")
 
     def at(self, layer: int) -> FeatureView:
         if layer not in self.layers:
             raise KeyError(f"Layer {layer} not extracted; have {sorted(self.layers)}")
-        return FeatureView(self.layers[layer], self.ids, layer, self.backbone_key)
+        return FeatureView(self.layers[layer], self.ids, layer, self.backbone_key, self.pooling)
+
+    def pooled(self, pooling: str) -> Features:
+        """The same rows with another pooling. A ``last+mean`` read contains all three:
+        ``last`` is its first half, ``mean`` its second half (no new forward pass)."""
+        if pooling not in POOLINGS:
+            raise ValueError(f"pooling must be one of {POOLINGS}")
+        if pooling == self.pooling:
+            return self
+        if self.pooling != "last+mean":
+            raise ValueError(f"These features were extracted with pooling='{self.pooling}'; "
+                             f"extract with pooling='last+mean' to get '{pooling}' too.")
+        d = next(iter(self.layers.values())).shape[1] // 2
+        sl = slice(0, d) if pooling == "last" else slice(d, 2 * d)
+        return Features(self.ids, {k: v[:, sl] for k, v in self.layers.items()},
+                        self.backbone_key, self.num_layers, pooling)
 
     @property
     def available_layers(self) -> list[int]:
@@ -75,7 +94,7 @@ class Features:
         pos = {i: n for n, i in enumerate(self.ids)}
         idx = [pos[i] for i in ids]
         return Features(list(ids), {k: self.layers[k][idx] for k in layers},
-                        self.backbone_key, self.num_layers)
+                        self.backbone_key, self.num_layers, self.pooling)
 
 
 class FeatureCache:
