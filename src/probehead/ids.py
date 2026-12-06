@@ -1,0 +1,51 @@
+"""Identity of a backbone and of everything derived from it.
+
+Every cached feature file, head and exported bundle is stamped with a
+``BackboneID`` key. Loading a head against features from a different backbone
+(another base model, another LoRA adapter, another prompt, frame count or
+dtype) raises ``BackboneMismatch`` instead of silently giving wrong answers.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass, replace
+
+
+class BackboneMismatch(ValueError):
+    """Raised when artifacts built for one backbone are used with another."""
+
+
+def short_hash(obj) -> str:
+    blob = json.dumps(obj, sort_keys=True, default=str).encode()
+    return hashlib.sha256(blob).hexdigest()[:12]
+
+
+@dataclass(frozen=True)
+class BackboneID:
+    model: str                       # e.g. "Qwen/Qwen2.5-VL-7B-Instruct"
+    prompt_hash: str                 # hash of the Prompt (question + answer opener)
+    frames: int                      # frames sampled per video (VLMs)
+    dtype: str                       # "bf16", "fp32", ...
+    revision: str | None = None      # model revision / commit, if pinned
+    adapter_hash: str | None = None  # LoRA adapter hash, None for the frozen base
+    modality: str = "auto"          # "text", "vision" or "auto"
+
+    @property
+    def key(self) -> str:
+        return short_hash(asdict(self))
+
+    def with_adapter(self, adapter_hash: str) -> BackboneID:
+        return replace(self, adapter_hash=adapter_hash)
+
+    def describe(self) -> str:
+        a = f" + adapter {self.adapter_hash}" if self.adapter_hash else " (frozen)"
+        return f"{self.model}{a} · {self.frames} frames · {self.dtype} · key {self.key}"
+
+
+def check_same(expected: str, got: str, what: str) -> None:
+    if expected != got:
+        raise BackboneMismatch(
+            f"{what} was built for backbone {expected}, but these features come from "
+            f"backbone {got}. Re-extract features or refit the heads for this backbone."
+        )

@@ -1,0 +1,145 @@
+"""Shared helpers for Hugging Face models (transformers 4.5x and 5.x)."""
+from __future__ import annotations
+
+import numpy as np
+
+DTYPES = {"bf16": "bfloat16", "fp16": "float16", "fp32": "float32"}
+
+
+def load_kwargs(dtype: str, device: str | None) -> dict:
+    """``dtype=`` on transformers >= 4.56 (and 5.x), ``torch_dtype=`` before."""
+    import torch
+    import transformers
+    from packaging.version import Version
+
+    if dtype not in DTYPES:
+        raise ValueError(f"dtype must be one of {sorted(DTYPES)}")
+    key = "dtype" if Version(transformers.__version__) >= Version("4.56") else "torch_dtype"
+    kw = {key: getattr(torch, DTYPES[dtype])}
+    if device == "cpu":
+        kw["device_map"] = None
+    else:
+        kw["device_map"] = device or "auto"
+    return kw
+
+
+def decoder_of(model):
+    """The language decoder (the module holding ``.layers`` and the final norm)."""
+    m = model.get_base_model() if hasattr(model, "get_base_model") else model  # PEFT
+    for path in ("model.language_model", "language_model.model", "language_model", "model"):
+        obj = m
+        try:
+            for p in path.split("."):
+                obj = getattr(obj, p)
+        except AttributeError:
+            continue
+        if hasattr(obj, "layers"):
+            return obj
+    if hasattr(m, "get_decoder"):
+        d = m.get_decoder()
+        if hasattr(d, "layers"):
+            return d
+    raise AttributeError(f"Can't find decoder layers in {type(m).__name__}")
+
+
+def forward_module(model):
+    """The module to call for hidden states without computing vocabulary logits."""
+    m = model.get_base_model() if hasattr(model, "get_base_model") else model
+    return getattr(m, "model", m)
+
+
+def final_norm(decoder):
+    """The decoder's final norm, or None (e.g. Qwen4 ends with a hyper-connection mixer)."""
+    for name in ("norm", "final_layernorm", "ln_f", "final_norm"):
+        if hasattr(decoder, name):
+            return getattr(decoder, name)
+    return None
+
+
+def text_config(model):
+    cfg = model.config
+    return getattr(cfg, "text_config", cfg)
+
+
+class _StopForward(Exception):
+    pass
+
+
+def hooked_readout(model, run, layers: list[int]) -> dict[int, np.ndarray]:
+    """Run ``run()`` and capture, at the last position, the output of decoder layers ``layers``.
+
+    Reading layer outputs directly (instead of ``output_hidden_states``) gives one
+    definition of "layer k features" for every architecture: the raw residual
+    stream after layer k (for Qwen4 that is all hyper-connection streams). The
+    forward pass stops right after the deepest requested layer (early exit).
+    Inputs must be left-padded so the last position is the readout token.
+    """
+    dec = decoder_of(model)
+    got: dict[int, np.ndarray] = {}
+    top = max(layers)
+
+    def make(k):
+        def hook(_mod, _inp, out):
+            t = out[0] if isinstance(out, (tuple, list)) else out
+            got[k] = t[:, -1, :].float().cpu().numpy()
+            if k == top:
+                raise _StopForward
+        return hook
+
+    handles = [dec.layers[k - 1].register_forward_hook(make(k)) for k in layers]
+    try:
+        run()
+    except _StopForward:
+        pass
+    finally:
+        for h in handles:
+            h.remove()
+    missing = [k for k in layers if k not in got]
+    if missing:
+        raise RuntimeError(f"Layers {missing} did not run; is the model truncated below them?")
+    return got
+
+
+def truncate(model, k: int, num_layers: int) -> None:
+    """Keep only the first ``k`` decoder layers, in place (weights for the rest are freed).
+
+    Features are read from layer outputs by hooks, so a truncated model returns
+    exactly the layer-k features that ``extract`` cached from the full model.
+    """
+    import torch
+
+    if not 1 <= k <= num_layers:
+        raise ValueError(f"k must be in 1..{num_layers}")
+    if k == num_layers:
+        return
+    dec = decoder_of(model)
+    dec.layers = torch.nn.ModuleList(list(dec.layers)[:k])
+    for cfg in {id(model.config): model.config, id(text_config(model)): text_config(model)}.values():
+        if getattr(cfg, "num_hidden_layers", None):
+            cfg.num_hidden_layers = k
+        lt = getattr(cfg, "layer_types", None)
+        if lt is not None and len(lt) > k:
+            cfg.layer_types = list(lt)[:k]
+
+
+def single_token_id(tokenizer, text: str) -> int:
+    ids = tokenizer.encode(text, add_special_tokens=False)
+    if len(ids) != 1:
+        raise ValueError(f"Answer '{text}' is {len(ids)} tokens {ids}; pick a single-token answer.")
+    return ids[0]
+
+
+def answer_scores_from(out_logits, last_hidden, model, yes_id, no_id):
+    """p_gen from real logits and the two linear-head readings of the last hidden state."""
+    import torch
+
+    logits = out_logits[:, -1, :].float()
+    w = model.get_output_embeddings().weight
+    d = (w[yes_id] - w[no_id]).float()
+    norm = final_norm(decoder_of(model))
+    with torch.inference_mode():
+        h = last_hidden
+        z_raw = h.float() @ d
+        z_norm = norm(h).float() @ d if norm is not None else z_raw
+    return {"p_gen": torch.softmax(logits[:, [yes_id, no_id]], -1)[:, 0].cpu().numpy(),
+            "z_head_raw": z_raw.cpu().numpy(), "z_head_norm": z_norm.cpu().numpy()}
