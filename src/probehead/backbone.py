@@ -190,11 +190,13 @@ class Backbone:
 
     # ------------------------------------------------------------ extraction
     def extract(self, data: Dataset, layers: list[int] | str = "auto", *, cache: str | None = None,
-                batch_size: int = 4, ids: list[str] | None = None, progress: bool = True) -> Features:
+                batch_size: int = 4, ids: list[str] | None = None, progress: bool = True,
+                checkpoint_every: int = 200) -> Features:
         """One forward pass per batch; hidden states at every requested layer.
 
         With ``cache``, features are stored under the backbone key and only
-        missing records are computed on the next call.
+        missing records are computed on the next call. The cache is also saved every
+        ``checkpoint_every`` batches, so an interrupted run resumes where it stopped.
         """
         impl = self._ensure_loaded()
         total = self.full_layers or impl.num_layers
@@ -227,6 +229,10 @@ class Backbone:
                     out[k].append(arr)
                 if progress:
                     print(f"\rextract {min(b + batch_size, len(todo))}/{len(todo)}", end="", flush=True)
+                if cache and checkpoint_every and (b // batch_size + 1) % checkpoint_every == 0:
+                    done = todo[: b + len(batch)]
+                    part = Features(done, {k: np.concatenate(v) for k, v in out.items()}, self.key, total)
+                    (cached.merge(part) if cached else part).save(cache)
             if progress:
                 print()
             new = Features(todo, {k: np.concatenate(v) for k, v in out.items()}, self.key, total)

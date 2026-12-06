@@ -175,3 +175,28 @@ def test_non_finite_features_raise(data):
     impl.readout = bad
     with pytest.raises(FloatingPointError, match="fp16 overflow"):
         bb.extract(data, layers=[4], ids=data.ids[:4], progress=False)
+
+
+def test_interrupted_extract_resumes_from_checkpoint(bb, data, tmp_path):
+    impl = bb._impl
+    orig, calls = impl.readout, {"n": 0}
+
+    def flaky(*a, **k):
+        calls["n"] += 1
+        if calls["n"] == 6:
+            raise KeyboardInterrupt
+        return orig(*a, **k)
+
+    impl.readout = flaky
+    with pytest.raises(KeyboardInterrupt):
+        bb.extract(data, layers=[8], cache=str(tmp_path), batch_size=4, checkpoint_every=2, progress=False)
+    impl.readout = orig
+    saved = so.Features.load(str(tmp_path), bb.key)
+    assert saved is not None and len(saved.ids) == 16          # 2 checkpoints x 2 batches x 4
+    seen = {"n": 0}
+    impl.readout = lambda *a, **k: seen.__setitem__("n", seen["n"] + 1) or orig(*a, **k)
+    full = bb.extract(data, layers=[8], cache=str(tmp_path), batch_size=4, progress=False)
+    impl.readout = orig
+    assert seen["n"] == -(-(len(data.ids) - 16) // 4)            # only the missing rows were computed
+    fresh = bb.extract(data, layers=[8], batch_size=4, progress=False)
+    np.testing.assert_allclose(full.at(8).X, fresh.at(8).X, atol=1e-6)
