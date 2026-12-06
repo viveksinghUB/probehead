@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]
+        transformers: ["transformers==4.57.6", "transformers>=5.26"]
+        exclude:
+          - python: "3.10"          # transformers 5.x needs a newer Python
+            transformers: "transformers>=5.26"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install (CPU torch)
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]" "${{ matrix.transformers }}"
+      - name: Lint
+        run: ruff check .
+      - name: Tests (tiny random Qwen3 / Qwen4 / Qwen2.5-VL models on CPU)
+        run: pytest -q

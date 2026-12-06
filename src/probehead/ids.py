@@ -30,6 +30,7 @@ class BackboneID:
     revision: str | None = None      # model revision / commit, if pinned
     adapter_hash: str | None = None  # LoRA adapter hash, None for the frozen base
     modality: str = "auto"          # "text", "vision" or "auto"
+    pooling: str = "last"           # "last", "mean" or "last+mean"
 
     @property
     def key(self) -> str:
@@ -40,7 +41,8 @@ class BackboneID:
 
     def describe(self) -> str:
         a = f" + adapter {self.adapter_hash}" if self.adapter_hash else " (frozen)"
-        return f"{self.model}{a} · {self.frames} frames · {self.dtype} · key {self.key}"
+        p = "" if self.pooling == "last" else f" · pooling {self.pooling}"
+        return f"{self.model}{a} · {self.frames} frames · {self.dtype}{p} · key {self.key}"
 
 
 def check_same(expected: str, got: str, what: str) -> None:

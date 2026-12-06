@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use probehead, please cite it as below."
+title: "probehead: fast, calibrated multi-head classifiers on any LLM or VLM"
+authors:
+  - family-names: Singh
+    given-names: Vivek
+version: 0.1.0
+date-released: 2026-12-06
+license: Apache-2.0
+repository-code: "https://github.com/viveksinghUB/probehead"
+keywords:
+  - linear probe
+  - classification
+  - vision-language models
+  - calibration

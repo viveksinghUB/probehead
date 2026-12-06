@@ -109,8 +109,11 @@ class HFVisionAdapter(ModelAdapter):
         msgs.append({"role": "user", "content": [
             {"type": kind}, {"type": "text", "text": prompt.render(record_text)}]})
         tpl = self.processor.apply_chat_template
+        kw = hc.template_kwargs(getattr(self.processor, "chat_template", None)
+                                or getattr(self.processor.tokenizer, "chat_template", None),
+                                self.chat_template_kwargs)
         try:
-            chat = tpl(msgs, tokenize=False, add_generation_prompt=True, **self.chat_template_kwargs)
+            chat = tpl(msgs, tokenize=False, add_generation_prompt=True, **kw)
         except (TypeError, ValueError):
             chat = tpl(msgs, tokenize=False, add_generation_prompt=True)
         return chat + prompt.answer_opener
@@ -134,14 +137,14 @@ class HFVisionAdapter(ModelAdapter):
             enc = self.processor(**kw)
         return enc.to(self.model.device)
 
-    def readout(self, records, prompt, *, frames, layers, input_col, text_col):
+    def readout(self, records, prompt, *, frames, layers, input_col, text_col, pooling="last"):
         enc = self._inputs(records, prompt, frames, input_col, text_col)
         fwd = hc.forward_module(self.model)
 
         def run():
             with self.torch.inference_mode():
                 fwd(**enc, use_cache=False)
-        return hc.hooked_readout(self.model, run, layers)
+        return hc.hooked_readout(self.model, run, layers, enc.get("attention_mask"), pooling)
 
     def token_id(self, text: str) -> int:
         return hc.single_token_id(self.processor.tokenizer, text)

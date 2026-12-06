@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0 (2026-12-06)
+
+First public release.
+
+- `Backbone` for any Hugging Face text LLM (`HFTextAdapter`) or VLM (`HFVisionAdapter`: images,
+  documents and video). Tested architectures: Qwen3, Qwen4 (MoE, hyper-connections), Qwen2.5-VL, Qwen3-VL.
+  Works with transformers 4.57 and 5.x.
+- Decision-token readout through forward hooks, with early exit at the deepest requested layer.
+- `verify_readout`: proves the readout equals generation's own P(YES).
+- `zero_shot`: generation baseline from the same model.
+- `select_layer`: cheapest layer that is no worse than full depth (paired bootstrap, non-inferiority).
+- `Backbone.truncate`: drop the unused layers for serving; reproduces cached features exactly.
+- `HeadBank`: many heads on one feature vector; L2 logistic heads (C on val, warm-started),
+  Platt with smoothed targets and per-head threshold rules on calib, test-reopen warnings,
+  policy layer (any fired / top reason / soft-OR), versioned bundles (no pickle for linear heads).
+- Guards: `BackboneID` mismatch errors, group leakage checks.
+- `adapt()` LoRA interface (training lands in 0.2) and `load_adapter` for PEFT adapters.

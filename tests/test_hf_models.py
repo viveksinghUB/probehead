@@ -105,3 +105,24 @@ def test_heads_on_real_features(case):
     bank.fit()
     out = bank.predict(feats.at(bb.num_layers))
     assert out[task]["p"].shape == (len(data.ids),)
+
+
+@pytest.mark.parametrize("pooling", ["mean", "last+mean"])
+def test_pooling_batch_invariant_and_truncation_exact(case, pooling):
+    """Mean pooling must ignore padding (batch 1 == batch 4) and survive truncation exactly."""
+    builder, path, modality, prompt, bb, data = case
+    L = bb.num_layers
+    k = max(1, L // 2)
+    pb = ph.Backbone(path, prompt, modality=modality, dtype="fp32", device="cpu", frames=4, pooling=pooling)
+    assert pb.key != bb.key                                   # pooling is part of the identity
+    f4 = pb.extract(data, layers=[k, L], batch_size=4, progress=False)
+    f1 = pb.extract(data, layers=[k, L], batch_size=1, progress=False)
+    np.testing.assert_allclose(f4.at(L).X, f1.at(L).X, atol=2e-4, rtol=1e-3)
+    last = bb.extract(data, layers=[L], batch_size=4, progress=False).at(L).X
+    if pooling == "last+mean":
+        assert f4.at(L).X.shape[1] == 2 * last.shape[1]
+        np.testing.assert_allclose(f4.at(L).X[:, : last.shape[1]], last, atol=2e-4, rtol=1e-3)
+    cut = ph.Backbone(path, prompt, modality=modality, dtype="fp32", device="cpu", frames=4,
+                      pooling=pooling).truncate(k)
+    np.testing.assert_allclose(cut.extract(data, layers=[k], batch_size=4, progress=False).at(k).X,
+                               f4.at(k).X, atol=2e-4, rtol=1e-3)

@@ -33,11 +33,12 @@ class ModelAdapter(ABC):
 
     @abstractmethod
     def readout(self, records: list[dict], prompt: Prompt, *, frames: int, layers: list[int],
-                input_col: str, text_col: str | None) -> dict[int, np.ndarray]:
-        """For a batch of records return {layer: (batch, hidden) float32}.
+                input_col: str, text_col: str | None, pooling: str = "last") -> dict[int, np.ndarray]:
+        """For a batch of records return {layer: (batch, features) float32}.
 
-        ``layer`` = number of decoder layers applied (1..num_layers). The vector
-        is the hidden state of the last prompt token (the end of the answer opener).
+        ``layer`` = number of decoder layers applied (1..num_layers). pooling "last" is
+        the hidden state of the last prompt token (the end of the answer opener);
+        "mean" averages all real tokens; "last+mean" concatenates both.
         """
 
     # Optional: token_id / answer_scores (readout check, zero-shot baseline) and truncate.
@@ -82,17 +83,21 @@ class Backbone:
     """
 
     def __init__(self, model: str, prompt: Prompt, *, modality: str | None = None, frames: int = 6,
+                 pooling: str = "last",
                  dtype: str = "bf16", device: str | None = None, revision: str | None = None,
                  adapter: AdapterRef | None = None, model_adapter: ModelAdapter | None = None,
                  adapter_options: dict | None = None):
         if modality not in (None, "text", "vision"):
             raise ValueError("modality must be 'text', 'vision' or None")
+        if pooling not in ("last", "mean", "last+mean"):
+            raise ValueError("pooling must be 'last', 'mean' or 'last+mean'")
+        self.pooling = pooling
         self.model, self.prompt, self.modality = model, prompt, modality
         self.frames, self.dtype, self.device = frames, dtype, device
         self.revision, self.adapter = revision, adapter
         self.id = BackboneID(model=model, prompt_hash=prompt.hash, frames=frames, dtype=dtype,
                              revision=revision, adapter_hash=adapter.hash if adapter else None,
-                             modality=modality or "auto")
+                             modality=modality or "auto", pooling=pooling)
         self._impl = model_adapter
         self.adapter_options = dict(adapter_options or {})
         self._loaded = False
@@ -125,6 +130,7 @@ class Backbone:
         """Same base model and prompt plus a LoRA adapter: a *new* backbone key, so
         features, heads and bundles from the frozen base won't load against it."""
         return Backbone(self.model, self.prompt, modality=self.modality, frames=self.frames,
+                        pooling=self.pooling,
                         dtype=self.dtype, device=self.device, revision=self.revision, adapter=adapter,
                         adapter_options=self.adapter_options)
 
@@ -210,9 +216,15 @@ class Backbone:
             for b in range(0, len(todo), batch_size):
                 batch = [data.record(i) for i in todo[b:b + batch_size]]
                 res = impl.readout(batch, self.prompt, frames=self.frames, layers=want_layers,
-                                   input_col=data.input_col, text_col=data.text_col)
+                                   input_col=data.input_col, text_col=data.text_col, pooling=self.pooling)
                 for k in want_layers:
-                    out[k].append(np.asarray(res[k], dtype=np.float32))
+                    arr = np.asarray(res[k], dtype=np.float32)
+                    if not np.isfinite(arr).all():
+                        bad_ids = [batch[j][data.id_col] for j in np.where(~np.isfinite(arr).all(1))[0]]
+                        raise FloatingPointError(
+                            f"Non-finite features at layer {k} for {bad_ids[:5]} (dtype={self.dtype}). "
+                            f"This is usually fp16 overflow: use dtype='bf16' (Ampere+ GPUs) or 'fp32'.")
+                    out[k].append(arr)
                 if progress:
                     print(f"\rextract {min(b + batch_size, len(todo))}/{len(todo)}", end="", flush=True)
             if progress:

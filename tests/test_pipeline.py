@@ -159,3 +159,19 @@ def test_threshold_rules():
     assert so.choose_threshold(p, y, {"precision": 1.0}) == 0.9
     assert so.choose_threshold(p, y, {"recall": 1.0}) == 0.6
     assert so.choose_threshold(p, y, 0.42) == 0.42
+
+
+def test_non_finite_features_raise(data):
+    bb = so.Backbone("toy/causal-tiny", so.Prompt(question="nan?"), dtype="fp32")
+    impl = bb._ensure_loaded()
+    orig = impl.readout
+
+    def bad(*a, **k):
+        out = orig(*a, **k)
+        for v in out.values():
+            v[0, 0] = np.nan
+        return out
+
+    impl.readout = bad
+    with pytest.raises(FloatingPointError, match="fp16 overflow"):
+        bb.extract(data, layers=[4], ids=data.ids[:4], progress=False)

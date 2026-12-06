@@ -44,7 +44,7 @@ class ToyAdapter(ModelAdapter):
         h = int(short_hash(prompt.question + prompt.answer_opener), 16)
         return torch.tensor([(h >> (12 * i)) % 4096 for i in range(4)])
 
-    def _last_states(self, records, prompt, frames, input_col, upto):
+    def _last_states(self, records, prompt, frames, input_col, upto, keep_all=False):
         m = self.model
         vids = [np.asarray(r[input_col], dtype=np.float32)[:frames] for r in records]
         x = m.inp(torch.from_numpy(np.stack(vids)))                       # (B, F, d)
@@ -55,15 +55,18 @@ class ToyAdapter(ModelAdapter):
         out = {}
         for k, layer in enumerate(m.layers, start=1):
             h = layer(h, src_mask=mask)
-            out[k] = h[:, -1, :]
+            out[k] = h if keep_all else h[:, -1, :]
             if k >= upto:
                 break
         return out
 
     @torch.no_grad()
-    def readout(self, records, prompt, *, frames, layers, input_col, text_col):
-        st = self._last_states(records, prompt, frames, input_col, max(layers))
-        return {k: st[k].numpy().copy() for k in layers}
+    def readout(self, records, prompt, *, frames, layers, input_col, text_col, pooling="last"):
+        st = self._last_states(records, prompt, frames, input_col, max(layers), keep_all=pooling != "last")
+        if pooling == "last":
+            return {k: st[k].numpy().copy() for k in layers}
+        from .hf_common import pool
+        return {k: pool(st[k], None, pooling).numpy() for k in layers}
 
     def truncate(self, k: int) -> None:
         self.model.layers = self.model.layers[:k]

@@ -65,8 +65,26 @@ class _StopForward(Exception):
     pass
 
 
-def hooked_readout(model, run, layers: list[int]) -> dict[int, np.ndarray]:
-    """Run ``run()`` and capture, at the last position, the output of decoder layers ``layers``.
+POOLINGS = ("last", "mean", "last+mean")
+
+
+def pool(t, mask, pooling: str):
+    """t: (B, T, D) layer output; mask: (B, T) attention mask (1 = real token) or None."""
+    import torch
+
+    last = t[:, -1, :].float()
+    if pooling == "last":
+        return last
+    m = (torch.ones(t.shape[:2], device=t.device) if mask is None else mask.to(t.device)).float()
+    mean = (t.float() * m.unsqueeze(-1)).sum(1) / m.sum(1, keepdim=True).clamp(min=1.0)  # fp32: no overflow
+    return mean if pooling == "mean" else torch.cat([last, mean], dim=-1)
+
+
+def hooked_readout(model, run, layers: list[int], mask=None, pooling: str = "last") -> dict[int, np.ndarray]:
+    """Run ``run()`` and capture the output of decoder layers ``layers``, pooled.
+
+    pooling: "last" (the decision token), "mean" (masked mean over all tokens) or
+    "last+mean" (both, concatenated).
 
     Reading layer outputs directly (instead of ``output_hidden_states``) gives one
     definition of "layer k features" for every architecture: the raw residual
@@ -81,7 +99,7 @@ def hooked_readout(model, run, layers: list[int]) -> dict[int, np.ndarray]:
     def make(k):
         def hook(_mod, _inp, out):
             t = out[0] if isinstance(out, (tuple, list)) else out
-            got[k] = t[:, -1, :].float().cpu().numpy()
+            got[k] = pool(t, mask, pooling).cpu().numpy()
             if k == top:
                 raise _StopForward
         return hook
@@ -143,3 +161,13 @@ def answer_scores_from(out_logits, last_hidden, model, yes_id, no_id):
         z_norm = norm(h).float() @ d if norm is not None else z_raw
     return {"p_gen": torch.softmax(logits[:, [yes_id, no_id]], -1)[:, 0].cpu().numpy(),
             "z_head_raw": z_raw.cpu().numpy(), "z_head_norm": z_norm.cpu().numpy()}
+
+
+def template_kwargs(template, kwargs: dict) -> dict:
+    """Keep only options the chat template actually references (e.g. ``enable_thinking``
+    for Qwen3/Qwen4); passing unknown ones makes some processors warn or fail."""
+    if isinstance(template, dict):
+        template = " ".join(str(v) for v in template.values())
+    if not template:
+        return {}
+    return {k: v for k, v in kwargs.items() if k in template}

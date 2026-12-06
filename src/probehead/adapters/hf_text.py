@@ -104,7 +104,8 @@ class HFTextAdapter(ModelAdapter):
         if prompt.system:
             msgs.append({"role": "system", "content": prompt.system})
         msgs.append({"role": "user", "content": prompt.render(self._clip(text))})
-        ids = chat_ids(self.tokenizer.apply_chat_template, msgs, self.chat_template_kwargs)
+        kw = hc.template_kwargs(getattr(self.tokenizer, "chat_template", None), self.chat_template_kwargs)
+        ids = chat_ids(self.tokenizer.apply_chat_template, msgs, kw)
         return ids + self.tokenizer.encode(prompt.answer_opener, add_special_tokens=False)
 
     def _inputs(self, records, prompt, input_col):
@@ -112,14 +113,14 @@ class HFTextAdapter(ModelAdapter):
         return {k: v.to(self.model.device) for k, v in enc.items()}
 
     # ------------------------------------------------------------------ API
-    def readout(self, records, prompt, *, frames, layers, input_col, text_col):
+    def readout(self, records, prompt, *, frames, layers, input_col, text_col, pooling="last"):
         enc = self._inputs(records, prompt, input_col)
         fwd = hc.forward_module(self.model)
 
         def run():
             with self.torch.inference_mode():
                 fwd(**enc, use_cache=False)
-        return hc.hooked_readout(self.model, run, layers)
+        return hc.hooked_readout(self.model, run, layers, enc.get("attention_mask"), pooling)
 
     def token_id(self, text: str) -> int:
         return hc.single_token_id(self.tokenizer, text)
