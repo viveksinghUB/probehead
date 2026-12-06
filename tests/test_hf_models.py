@@ -44,6 +44,8 @@ def _tiny(builder):
     import tiny_models
     try:
         return getattr(tiny_models, builder)()
+    except ImportError as e:  # architecture not in this transformers version (e.g. Qwen4 on 4.57)
+        pytest.skip(f"not available in transformers {transformers.__version__}: {e}")
     except Exception as e:  # no network / hub hiccup; on CI that's a failure, not a skip
         if os.environ.get("CI"):
             raise
