@@ -119,7 +119,7 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 pip install "probehead[hf]"          # or: pip install "probehead[hf] @ git+https://github.com/viveksinghUB/probehead"
 ```
 
-Requires PyTorch ≥ 2.4. Tested with `transformers` 4.57 and 5.26 on Python 3.10–3.13 (Qwen4 needs ≥ 5.26).
+Requires PyTorch ≥ 2.6 (safe `torch.load` defaults). Tested with `transformers` 4.57 and 5.26 on Python 3.10–3.13 (Qwen4 needs ≥ 5.26).
 
 ## Quickstart: one backbone, many heads (text)
 
@@ -215,6 +215,48 @@ Linear probes on LLM hidden states are well known; probehead's contribution is p
 Related research: *Decoder-as-a-Probe* (an LVLM decoder linearised into a prompt-programmable probe) and work
 showing that prompt conditioning makes the LVLM last token beat the vision backbone for few-shot classification.
 
+## FAQ
+
+**Does it work with API models (OpenAI, Anthropic, Gemini)?**
+No. It needs hidden states, so it runs open-weight models locally or on your GPU.
+
+**Which models are supported?**
+Any Hugging Face chat model through `HFTextAdapter`, and Qwen-style VLMs through `HFVisionAdapter`. The test suite
+runs Qwen3, Qwen4 (MoE, text) and Qwen2.5-VL; the benchmarks use Qwen3-4B and Qwen3-VL-2B. Other families (Llama,
+Gemma, Mistral) should work through the text adapter but aren't in CI yet. Reports are welcome via the
+"Model support" issue template.
+
+**How much labelled data do I need?**
+In the benchmarks each text head trained on roughly 900–1,800 examples, the CIFAR-10 heads on 1,782 images
+and the UCF101 heads on 255 clips (10 classes).
+Linear heads on a large model need far less data than fine-tuning, but there's no learning-curve study yet. Run
+`select_layer` and `evaluate` on your own data: the confidence intervals tell you whether you have enough.
+
+**Multi-class or multi-label?**
+Heads are binary. Multi-label: one head per label. Multi-class: one head per class and take the argmax of the
+calibrated probabilities (that's how the CIFAR-10 and UCF101 top-1 numbers are computed).
+
+**How does it compare with fine-tuning the model?**
+Not benchmarked yet. Fine-tuning (LoRA, or `*ForSequenceClassification`) trains one model per task on a GPU;
+probehead trains every head on a CPU in seconds from one shared, frozen read. LoRA adaptation (`ph.adapt`) and a
+head-to-head comparison are planned for 0.2.
+
+**What hardware do I need?**
+Whatever runs the model's forward pass. The benchmarks ran on a free Colab T4 (16 GB) with a 4B text model and a
+2B VLM in fp16. Use `dtype="bf16"` on Ampere or newer GPUs. CPU works for small models and for the tests. Apple
+`mps` isn't tested.
+
+**Can I add a head later without re-running the model?**
+Yes. Features are cached (`extract(..., cache=...)`), so new heads, new labels or a new threshold rule refit on a
+CPU in seconds. Only a new prompt, model or pooling needs a new forward pass.
+
+**Is it robust to adversarial or prompt-injection inputs?**
+Not specifically. The text you classify sits inside the prompt. See [SECURITY.md](https://github.com/viveksinghUB/probehead/blob/main/SECURITY.md)
+for mitigations, and test on adversarial examples before using it for moderation or abuse detection.
+
+**Does it ship trained classifiers?**
+No weights or bundles are shipped. You bring the model and the labels.
+
 ## Limitations
 
 - Easy, label-rich text tasks (spam) are also solved by TF-IDF, and for scene-level video/image labels a CLIP
@@ -228,6 +270,8 @@ showing that prompt conditioning makes the LVLM last token beat the vision backb
 - Small calibration sets give noisier probabilities (the video benchmark calibrates on 30 clips; compare its ECE with the other benchmarks).
 - Linear heads read what the backbone already represents. If a concept isn't there, add LoRA (`ph.adapt`,
   coming in 0.2) or use a bigger model.
+- Inputs to classify are part of the prompt, so prompt injection can try to steer the decision; test on
+  adversarial data for safety-critical uses (see SECURITY.md).
 - fp16 can overflow on some models; prefer bf16 where the GPU supports it (the library raises a clear error).
 - Qwen4 vision needs `trust_remote_code=True` (Qwen's processor isn't in transformers yet). Only text Qwen4
   is covered by CI.

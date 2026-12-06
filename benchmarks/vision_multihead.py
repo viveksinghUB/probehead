@@ -55,7 +55,15 @@ def ucf_dataset(frames: int = 8, size: int = 224, root: str = "/content/ucf") ->
     if not os.path.isdir(root):
         tar = hf_hub_download("sayakpaul/ucf101-subset", "UCF101_subset.tar.gz", repo_type="dataset")
         with tarfile.open(tar) as t:
-            t.extractall(root)
+            try:
+                t.extractall(root, filter="data")      # blocks absolute paths, '..', links outside root
+            except TypeError:                          # Python < 3.12 without the filter backport
+                base = os.path.realpath(root)
+                for m in t.getmembers():
+                    dest = os.path.realpath(os.path.join(root, m.name))
+                    if not dest.startswith(base + os.sep) or m.issym() or m.islnk():
+                        raise ValueError(f"Unsafe path in archive: {m.name}") from None
+                t.extractall(root)
     base = next(os.path.join(d, x) for d, ds, _ in os.walk(root) for x in ds if x == "train")
     base = os.path.dirname(base)
     classes = sorted(os.listdir(os.path.join(base, "train")))

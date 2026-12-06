@@ -100,6 +100,7 @@ class HFVisionAdapter(ModelAdapter):
             from peft import PeftModel
             model = PeftModel.from_pretrained(model, adapter_path)
         self.model = model.eval()
+        self.resolved_revision = getattr(model.config, "_commit_hash", None)   # exact Hub commit used
         cfg = hc.text_config(model)
         self.num_layers = cfg.num_hidden_layers
         self.hidden_size = cfg.hidden_size * (getattr(cfg, "hc_count", None) or 1)  # Qwen4: all streams

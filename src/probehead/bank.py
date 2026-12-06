@@ -200,7 +200,15 @@ class HeadBank:
                     "layer": self.view.layer, "heads": heads_meta}
         if backbone is not None:
             check_same(self.backbone_key, backbone.key, "This head bank")
+            resolved = getattr(backbone._impl, "resolved_revision", None) if backbone._impl else None
+            if backbone.revision is None and not backbone.model.startswith("toy/"):
+                warnings.warn(
+                    f"Exporting a bundle for '{backbone.model}' without a pinned revision. The model or its "
+                    f"chat template can change on the Hub; pass Backbone(..., revision='<commit>'). "
+                    f"The commit "
+                    f"used now is recorded as resolved_revision={resolved!r}.", stacklevel=2)
             manifest["backbone"] = {"model": backbone.model, "revision": backbone.revision,
+                                    "resolved_revision": resolved,
                                     "adapter_hash": backbone.id.adapter_hash,
                                     "frames": backbone.frames, "dtype": backbone.dtype,
                                     "prompt": backbone.prompt.__dict__}

@@ -126,3 +126,15 @@ def test_pooling_batch_invariant_and_truncation_exact(case, pooling):
                       pooling=pooling).truncate(k)
     np.testing.assert_allclose(cut.extract(data, layers=[k], batch_size=4, progress=False).at(k).X,
                                f4.at(k).X, atol=2e-4, rtol=1e-3)
+
+
+def test_export_records_revision_and_warns_when_unpinned(case, tmp_path):
+    _, _, _, _, bb, data = case
+    task = "spam" if "spam" in data.records[0] else "label"
+    feats = bb.extract(data, layers=[bb.num_layers], progress=False)
+    bank = ph.HeadBank(feats, data, layer=bb.num_layers).add(task, head=ph.LogisticHead(Cs=(1.0,))).fit()
+    with pytest.warns(UserWarning, match="pinned revision"):
+        bank.export(str(tmp_path / "b"), backbone=bb)
+    import json
+    manifest = json.load(open(tmp_path / "b" / "manifest.json"))
+    assert "resolved_revision" in manifest["backbone"]
