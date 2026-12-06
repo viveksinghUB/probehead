@@ -117,5 +117,33 @@ def main():
     return out
 
 
+TITLES = {"text_multihead": "Text: 11 heads, one forward pass",
+          "image_multihead": "Images: CIFAR-10, 11 heads",
+          "video_multihead": "Video: UCF101 (10 actions)"}
+
+
+def readme_block() -> str:
+    out = ["## Results (free Colab T4)", "",
+           "Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) "
+           "made on validation/calibration data; test is used once. Full per-head tables: "
+           "[benchmarks/RESULTS.md](benchmarks/RESULTS.md). Raw numbers: `benchmarks/results/*.json`.", ""]
+    order = {k: i for i, k in enumerate(TITLES)}
+    runs = [json.load(open(p)) for p in glob.glob(os.path.join(HERE, "results", "*.json"))]
+    for r in sorted((r for r in runs if "heads" in r), key=lambda r: order.get(r["benchmark"], 99)):
+        out += [f"### {TITLES.get(r['benchmark'], r['benchmark'])} · `{r['model']}`", "",
+                f"{r['records']} items · test {r['splits']['test']} · prompt *\"{r['prompt']}\"*", "",
+                summary(r), "", speed_table(r), ""]
+    return "\n".join(out)
+
+
+def update_readme() -> None:
+    path = os.path.join(HERE, "..", "README.md")
+    s = open(path).read()
+    a, b = s.index("<!-- RESULTS -->"), s.index("<!-- /RESULTS -->")
+    s = s[:a] + "<!-- RESULTS -->\n" + readme_block() + "\n" + s[b:]
+    open(path, "w").write(s)
+
+
 if __name__ == "__main__":
     main()
+    update_readme()

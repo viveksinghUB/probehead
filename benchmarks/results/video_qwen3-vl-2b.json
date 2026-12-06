@@ -1,0 +1,1588 @@
+{
+  "benchmark": "video_multihead",
+  "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "dtype": "fp16",
+  "env": {
+    "python": "3.13.16",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.26.0",
+    "probehead": "0.1.0",
+    "gpu": "Tesla T4"
+  },
+  "records": 405,
+  "splits": {
+    "train": 260,
+    "val": 40,
+    "calib": 30,
+    "test": 75
+  },
+  "classes": [
+    "ApplyEyeMakeup",
+    "ApplyLipstick",
+    "Archery",
+    "BabyCrawling",
+    "BalanceBeam",
+    "BandMarching",
+    "BaseballPitch",
+    "Basketball",
+    "BasketballDunk",
+    "BenchPress"
+  ],
+  "layers_total": 28,
+  "prompt": "Watch the video and classify the action.",
+  "extract_seconds_all_layers": 38.5,
+  "layer_choice": {
+    "is_ApplyEyeMakeup": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": -3.3306690738754695e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 5.82867087928182e-17,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 0.9828571428571429,
+          "delta": -0.016948843616766997,
+          "lo": -0.06614583333333332,
+          "hi": 0.0,
+          "passes": false
+        },
+        {
+          "layer": 20,
+          "auroc": 0.9771428571428571,
+          "delta": -0.023373010071291014,
+          "lo": -0.09027777777777779,
+          "hi": 0.0,
+          "passes": false
+        },
+        {
+          "layer": 22,
+          "auroc": 0.9828571428571429,
+          "delta": -0.01812072255052705,
+          "lo": -0.06769607843137258,
+          "hi": 0.0,
+          "passes": false
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": 3.7007434154171887e-19,
+          "lo": 0.0,
+          "hi": 5.82867087928182e-17,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_ApplyLipstick": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": 1.1102230246251566e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 0.9909909909909911,
+          "delta": -0.007695881480406439,
+          "lo": -0.04062499999999999,
+          "hi": 1.1102230246251565e-16,
+          "passes": false
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": 1.1102230246251566e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": 7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": -7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_Archery": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": 3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": 1.8503717077085942e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": -7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": 1.1102230246251566e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_BabyCrawling": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": 3.7007434154171884e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": 3.7007434154171884e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": 3.3306690738754695e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": 7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": 1.8503717077085942e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_BalanceBeam": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": 3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": 1.4802973661668755e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": 1.8503717077085942e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": 7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_BandMarching": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": 2.220446049250313e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": -7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": 1.1102230246251566e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": 1.1102230246251566e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": 2.960594732333751e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_BaseballPitch": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": 1.1102230246251566e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": -7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 0.9930555555555556,
+          "delta": -0.006285905418973211,
+          "lo": -0.03603603603603611,
+          "hi": 1.1102230246251565e-16,
+          "passes": false
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": 7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": 7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_Basketball": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": -3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": 3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": -2.960594732333751e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": -7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": 3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_BasketballDunk": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": -1.8503717077085942e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": -7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": -1.1102230246251566e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": -2.220446049250313e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": -1.1102230246251566e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    },
+    "is_BenchPress": {
+      "pooling": "last",
+      "layer": 14,
+      "val_auroc": 1.0,
+      "rows": [
+        {
+          "layer": 14,
+          "auroc": 1.0,
+          "delta": -3.7007434154171887e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 17,
+          "auroc": 1.0,
+          "delta": 7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 20,
+          "auroc": 1.0,
+          "delta": -7.401486830834377e-19,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 22,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 25,
+          "auroc": 1.0,
+          "delta": -1.4802973661668755e-18,
+          "lo": -1.1102230246251565e-16,
+          "hi": 1.1102230246251565e-16,
+          "passes": true
+        },
+        {
+          "layer": 28,
+          "auroc": 1.0,
+          "delta": 0.0,
+          "lo": 0.0,
+          "hi": 0.0,
+          "passes": true
+        }
+      ]
+    }
+  },
+  "shared_cut_layer": 14,
+  "heads": {
+    "probehead_auto": {
+      "is_ApplyEyeMakeup": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0694,
+        "threshold": 0.1882,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_ApplyLipstick": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0738,
+        "threshold": 0.3737,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_Archery": {
+        "n": 75,
+        "base_rate": 0.0933,
+        "auroc": 0.9811,
+        "auroc_ci": [
+          0.9441,
+          1.0
+        ],
+        "pr_auc": 0.8929,
+        "ece": 0.0924,
+        "threshold": 0.2427,
+        "precision": 0.5,
+        "recall": 0.8571,
+        "f1": 0.6316,
+        "borderline_share": 0.0133
+      },
+      "is_BabyCrawling": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.074,
+        "threshold": 0.4147,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BalanceBeam": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 0.9894,
+        "auroc_ci": [
+          0.9456,
+          1.0
+        ],
+        "pr_auc": 0.8929,
+        "ece": 0.0904,
+        "threshold": 0.2687,
+        "precision": 0.3636,
+        "recall": 1.0,
+        "f1": 0.5333,
+        "borderline_share": 0.0
+      },
+      "is_BandMarching": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0852,
+        "threshold": 0.2474,
+        "precision": 0.8182,
+        "recall": 1.0,
+        "f1": 0.9,
+        "borderline_share": 0.0133
+      },
+      "is_BaseballPitch": {
+        "n": 75,
+        "base_rate": 0.1333,
+        "auroc": 0.9846,
+        "auroc_ci": [
+          0.9479,
+          1.0
+        ],
+        "pr_auc": 0.9426,
+        "ece": 0.0708,
+        "threshold": 0.4009,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8889,
+        "borderline_share": 0.0
+      },
+      "is_Basketball": {
+        "n": 75,
+        "base_rate": 0.1467,
+        "auroc": 0.9972,
+        "auroc_ci": [
+          0.9875,
+          1.0
+        ],
+        "pr_auc": 0.9842,
+        "ece": 0.0667,
+        "threshold": 0.4316,
+        "precision": 1.0,
+        "recall": 0.8182,
+        "f1": 0.9,
+        "borderline_share": 0.0133
+      },
+      "is_BasketballDunk": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0711,
+        "threshold": 0.4351,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BenchPress": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 0.9848,
+        "auroc_ci": [
+          0.9558,
+          1.0
+        ],
+        "pr_auc": 0.9149,
+        "ece": 0.0841,
+        "threshold": 0.4067,
+        "precision": 1.0,
+        "recall": 0.6667,
+        "f1": 0.8,
+        "borderline_share": 0.0
+      }
+    },
+    "full_last": {
+      "is_ApplyEyeMakeup": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0613,
+        "threshold": 0.288,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_ApplyLipstick": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 0.9577,
+        "auroc_ci": [
+          0.8816,
+          1.0
+        ],
+        "pr_auc": 0.6833,
+        "ece": 0.0696,
+        "threshold": 0.4782,
+        "precision": 1.0,
+        "recall": 0.5,
+        "f1": 0.6667,
+        "borderline_share": 0.0
+      },
+      "is_Archery": {
+        "n": 75,
+        "base_rate": 0.0933,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0756,
+        "threshold": 0.4146,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0133
+      },
+      "is_BabyCrawling": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0616,
+        "threshold": 0.4221,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BalanceBeam": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0509,
+        "threshold": 0.3736,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BandMarching": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.056,
+        "threshold": 0.3294,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BaseballPitch": {
+        "n": 75,
+        "base_rate": 0.1333,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0798,
+        "threshold": 0.3619,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_Basketball": {
+        "n": 75,
+        "base_rate": 0.1467,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.1106,
+        "threshold": 0.3394,
+        "precision": 1.0,
+        "recall": 0.9091,
+        "f1": 0.9524,
+        "borderline_share": 0.0
+      },
+      "is_BasketballDunk": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0835,
+        "threshold": 0.4369,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BenchPress": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0605,
+        "threshold": 0.4237,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      }
+    },
+    "full_mean": {
+      "is_ApplyEyeMakeup": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0637,
+        "threshold": 0.3143,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_ApplyLipstick": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 0.9507,
+        "auroc_ci": [
+          0.8758,
+          1.0
+        ],
+        "pr_auc": 0.475,
+        "ece": 0.0429,
+        "threshold": 0.4186,
+        "precision": 0.4,
+        "recall": 0.5,
+        "f1": 0.4444,
+        "borderline_share": 0.0133
+      },
+      "is_Archery": {
+        "n": 75,
+        "base_rate": 0.0933,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0827,
+        "threshold": 0.369,
+        "precision": 1.0,
+        "recall": 0.7143,
+        "f1": 0.8333,
+        "borderline_share": 0.0267
+      },
+      "is_BabyCrawling": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0583,
+        "threshold": 0.4231,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BalanceBeam": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0522,
+        "threshold": 0.408,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BandMarching": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0612,
+        "threshold": 0.224,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BaseballPitch": {
+        "n": 75,
+        "base_rate": 0.1333,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0557,
+        "threshold": 0.4134,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_Basketball": {
+        "n": 75,
+        "base_rate": 0.1467,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0852,
+        "threshold": 0.407,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BasketballDunk": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0683,
+        "threshold": 0.4416,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BenchPress": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0561,
+        "threshold": 0.4152,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      }
+    },
+    "full_last+mean": {
+      "is_ApplyEyeMakeup": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0619,
+        "threshold": 0.2914,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_ApplyLipstick": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 0.9577,
+        "auroc_ci": [
+          0.8816,
+          1.0
+        ],
+        "pr_auc": 0.6833,
+        "ece": 0.0625,
+        "threshold": 0.4402,
+        "precision": 0.6667,
+        "recall": 0.5,
+        "f1": 0.5714,
+        "borderline_share": 0.0267
+      },
+      "is_Archery": {
+        "n": 75,
+        "base_rate": 0.0933,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0781,
+        "threshold": 0.3977,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0133
+      },
+      "is_BabyCrawling": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0597,
+        "threshold": 0.418,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BalanceBeam": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0508,
+        "threshold": 0.3939,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BandMarching": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0568,
+        "threshold": 0.2789,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BaseballPitch": {
+        "n": 75,
+        "base_rate": 0.1333,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0659,
+        "threshold": 0.3907,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_Basketball": {
+        "n": 75,
+        "base_rate": 0.1467,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0939,
+        "threshold": 0.3749,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BasketballDunk": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0729,
+        "threshold": 0.4445,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BenchPress": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0575,
+        "threshold": 0.418,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      }
+    },
+    "clip_l14_probe": {
+      "is_ApplyEyeMakeup": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0619,
+        "threshold": 0.4777,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0133
+      },
+      "is_ApplyLipstick": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0578,
+        "threshold": 0.4357,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0133
+      },
+      "is_Archery": {
+        "n": 75,
+        "base_rate": 0.0933,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0692,
+        "threshold": 0.4147,
+        "precision": 1.0,
+        "recall": 0.7143,
+        "f1": 0.8333,
+        "borderline_share": 0.0133
+      },
+      "is_BabyCrawling": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0525,
+        "threshold": 0.3922,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BalanceBeam": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.049,
+        "threshold": 0.3997,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BandMarching": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0553,
+        "threshold": 0.1958,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BaseballPitch": {
+        "n": 75,
+        "base_rate": 0.1333,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0577,
+        "threshold": 0.3641,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_Basketball": {
+        "n": 75,
+        "base_rate": 0.1467,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0721,
+        "threshold": 0.4367,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BasketballDunk": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0618,
+        "threshold": 0.4354,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      },
+      "is_BenchPress": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0508,
+        "threshold": 0.417,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "borderline_share": 0.0
+      }
+    },
+    "zero_shot": {
+      "is_ApplyEyeMakeup": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0152,
+        "threshold": 0.5,
+        "precision": 0.8571,
+        "recall": 1.0,
+        "f1": 0.9231
+      },
+      "is_ApplyLipstick": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0121,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.8571
+      },
+      "is_Archery": {
+        "n": 75,
+        "base_rate": 0.0933,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0348,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 0.5714,
+        "f1": 0.7273
+      },
+      "is_BabyCrawling": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.003,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_BalanceBeam": {
+        "n": 75,
+        "base_rate": 0.0533,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0029,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_BandMarching": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0086,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_BaseballPitch": {
+        "n": 75,
+        "base_rate": 0.1333,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0065,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "is_Basketball": {
+        "n": 75,
+        "base_rate": 0.1467,
+        "auroc": 0.929,
+        "auroc_ci": [
+          0.857,
+          0.9843
+        ],
+        "pr_auc": 0.5613,
+        "ece": 0.0738,
+        "threshold": 0.5,
+        "precision": 0.6471,
+        "recall": 1.0,
+        "f1": 0.7857
+      },
+      "is_BasketballDunk": {
+        "n": 75,
+        "base_rate": 0.08,
+        "auroc": 0.9287,
+        "auroc_ci": [
+          0.8521,
+          0.986
+        ],
+        "pr_auc": 0.4151,
+        "ece": 0.0914,
+        "threshold": 0.5,
+        "precision": 0.3571,
+        "recall": 0.8333,
+        "f1": 0.5
+      },
+      "is_BenchPress": {
+        "n": 75,
+        "base_rate": 0.12,
+        "auroc": 1.0,
+        "auroc_ci": [
+          1.0,
+          1.0
+        ],
+        "pr_auc": 1.0,
+        "ece": 0.0028,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "top1_accuracy": {
+    "probehead_auto": 0.9733,
+    "full_last": 0.9733,
+    "full_mean": 1.0,
+    "full_last+mean": 0.9867,
+    "clip_l14_probe": 1.0,
+    "zero_shot": 0.8933
+  },
+  "speed": {
+    "full_depth": {
+      "layer": 28,
+      "items": 75,
+      "seconds": 6.89,
+      "items_per_s": 10.89,
+      "ms_per_item": 91.83,
+      "usd_per_1M_items_T4": 8.93
+    },
+    "cut": {
+      "layer": 14,
+      "items": 75,
+      "seconds": 5.27,
+      "items_per_s": 14.24,
+      "ms_per_item": 70.23,
+      "usd_per_1M_items_T4": 6.83
+    }
+  },
+  "speed_by_layer": {
+    "14": {
+      "layer": 14,
+      "items": 75,
+      "seconds": 5.3,
+      "items_per_s": 14.14,
+      "ms_per_item": 70.72,
+      "usd_per_1M_items_T4": 6.88
+    }
+  },
+  "wall_seconds": 559.6
+}

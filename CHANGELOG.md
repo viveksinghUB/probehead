@@ -2,12 +2,14 @@
 
 ## 0.1.0 (2026-12-06)
 
-First public release.
+First public release. Benchmarks (text, CIFAR-10, UCF101) in `benchmarks/`.
 
 - `Backbone` for any Hugging Face text LLM (`HFTextAdapter`) or VLM (`HFVisionAdapter`: images,
   documents and video). Tested architectures: Qwen3, Qwen4 (MoE, hyper-connections), Qwen2.5-VL, Qwen3-VL.
   Works with transformers 4.57 and 5.x.
-- Decision-token readout through forward hooks, with early exit at the deepest requested layer.
+- Readout through forward hooks with early exit at the deepest requested layer; `pooling` = decision token,
+  mean over tokens, or both (padding-invariant, exact under truncation).
+- `extract` checkpoints its cache, so interrupted runs resume; clear error on non-finite (fp16-overflow) features.
 - `verify_readout`: proves the readout equals generation's own P(YES).
 - `zero_shot`: generation baseline from the same model.
 - `select_layer`: cheapest layer that is no worse than full depth (paired bootstrap, non-inferiority).

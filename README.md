@@ -27,14 +27,88 @@ text / image / video ──► your LLM or VLM ──► hidden state at the dec
                                                                                             └─► …any new head, trained on a CPU in seconds
 ```
 
+## At a glance (free Colab T4, public data, test split used once)
+
+| | probehead | best baseline | zero-shot, same model |
+|---|---|---|---|
+| **Text**, 11 heads from **one** forward pass of Qwen3-4B (spam ×2, toxicity ×4, sentiment, 4 topics) | **AUROC 0.957**, F1 0.816, ECE 0.034 | TF-IDF + LR: 0.896 / 0.725 / 0.041 | 0.887 / 0.636 / 0.167 |
+| **Images**, CIFAR-10 with Qwen3-VL-2B (1,782 training images) | **98.1% top-1** | CLIP ViT-L/14 probe: 96.5% | 97.9% |
+| **Video**, UCF101 subset (10 actions, 75 test videos) | 97.3% top-1 | CLIP ViT-L/14 probe: **100%** | 89.3% |
+
+- **Cheaper than full depth:** spam heads read layer 18 of 36 → **2.0× faster, ≈ $3.89 per 1M messages** on a T4,
+  and every extra head on the same read is free.
+- **Calibrated:** probabilities you can threshold (ECE 0.034 vs 0.167 for asking the same model).
+- **Honest caveats:** on the small, scene-heavy UCF101 subset a CLIP probe is better; spam is also solved by
+  TF-IDF. probehead's edge is semantic tasks and many heads at once. Details and per-head tables below.
+
 <!-- RESULTS -->
-> Benchmark tables (text, images, video on a free Colab T4) are being generated and will appear here.
+## Results (free Colab T4)
+
+Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) made on validation/calibration data; test is used once. Full per-head tables: [benchmarks/RESULTS.md](benchmarks/RESULTS.md). Raw numbers: `benchmarks/results/*.json`.
+
+### Text: 11 heads, one forward pass · `Qwen/Qwen3-4B-Instruct-2507`
+
+8960 items · test 1208 · prompt *"Read the following text and classify it."*
+
+| method | mean AUROC | mean F1 | mean ECE ↓ |
+|---|---|---|---|
+| probehead (val-selected) | 0.957 | 0.816 | 0.034 |
+| decision token, full depth | 0.947 | 0.787 | 0.036 |
+| mean-pool, full depth | 0.949 | 0.811 | 0.034 |
+| token + mean-pool, full depth | 0.955 | 0.788 | 0.036 |
+| TF-IDF + LR | 0.896 | 0.725 | 0.041 |
+| zero-shot (same model) | 0.887 | 0.636 | 0.167 |
+
+| read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
+|---|---|---|---|---|---|
+| 18 / 36 | sms_spam (mean), email_spam (mean), news_sports (last+mean) | 25.0 | 40.0 | 2.01× | $3.89 |
+| 25 / 36 | toxic (mean), insult (mean) | 17.9 | 55.9 | 1.44× | $5.43 |
+| 29 / 36 | obscene (last+mean), positive (last) | 15.5 | 64.7 | 1.24× | $6.29 |
+| 32 / 36 | news_scitech (mean) | 14.1 | 71.2 | 1.13× | $6.92 |
+| 36 / 36 | identity_attack (mean), news_world (last+mean), news_business (mean) | 12.5 | 79.9 | 1.00× | $7.77 |
+
+### Images: CIFAR-10, 11 heads · `Qwen/Qwen3-VL-2B-Instruct`
+
+3000 items · test 429 · prompt *"Look at the image and classify it."*
+
+| method | mean AUROC | mean F1 | mean ECE ↓ | top-1 acc |
+|---|---|---|---|---|
+| probehead (val-selected) | 1.000 | 0.978 | 0.013 | 0.981 |
+| decision token, full depth | 1.000 | 0.981 | 0.010 | 0.984 |
+| mean-pool, full depth | 1.000 | 0.981 | 0.011 | 0.988 |
+| token + mean-pool, full depth | 1.000 | 0.982 | 0.010 | 0.988 |
+| CLIP ViT-L/14 probe | 0.999 | 0.952 | 0.011 | 0.965 |
+| zero-shot (same model) | 0.996 | 0.914 | 0.015 | 0.979 |
+
+| read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
+|---|---|---|---|---|---|
+| 14 / 28 | is_airplane (last), is_automobile (last), is_cat (mean), is_deer (mean), is_dog (mean), is_frog (mean), is_horse (last), is_ship (mean), is_truck (mean), animal (last) | 42.1 | 23.8 | 1.33× | $2.31 |
+| 28 / 28 | is_bird (last) | 31.3 | 32.0 | 0.99× | $3.11 |
+
+### Video: UCF101 (10 actions) · `Qwen/Qwen3-VL-2B-Instruct`
+
+405 items · test 75 · prompt *"Watch the video and classify the action."*
+
+| method | mean AUROC | mean F1 | mean ECE ↓ | top-1 acc |
+|---|---|---|---|---|
+| probehead (val-selected) | 0.994 | 0.865 | 0.078 | 0.973 |
+| decision token, full depth | 0.996 | 0.962 | 0.071 | 0.973 |
+| mean-pool, full depth | 0.995 | 0.928 | 0.063 | 1.000 |
+| token + mean-pool, full depth | 0.996 | 0.957 | 0.066 | 0.987 |
+| CLIP ViT-L/14 probe | 1.000 | 0.983 | 0.059 | 1.000 |
+| zero-shot (same model) | 0.986 | 0.879 | 0.025 | 0.893 |
+
+| read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
+|---|---|---|---|---|---|
+| 14 / 28 | is_ApplyEyeMakeup (last), is_ApplyLipstick (last), is_Archery (last), is_BabyCrawling (last), is_BalanceBeam (last), is_BandMarching (last), is_BaseballPitch (last), is_Basketball (last), is_BasketballDunk (last), is_BenchPress (last) | 14.1 | 70.7 | 1.30× | $6.88 |
+| 28 / 28 | – | 10.9 | 91.8 | 1.00× | $8.93 |
+
 <!-- /RESULTS -->
 
 ## Install
 
 ```bash
-pip install "probehead[hf] @ git+https://github.com/viveksinghUB/probehead"
+pip install "probehead[hf]"          # or: pip install "probehead[hf] @ git+https://github.com/viveksinghUB/probehead"
 ```
 
 Requires PyTorch. Works with `transformers` 4.57+ and 5.x (Qwen4 needs ≥ 5.26).
@@ -133,8 +207,12 @@ showing that prompt conditioning makes the LVLM last token beat the vision backb
 
 ## Limitations
 
-- Easy, label-rich text tasks (spam) are also solved by TF-IDF; probehead's edge is on semantic tasks, many
-  heads at once, and images/video. The benchmark tables show both.
+- Easy, label-rich text tasks (spam) are also solved by TF-IDF, and for scene-level video/image labels a CLIP
+  probe is a strong, cheaper baseline (it won on our small UCF101 subset). probehead's edge is semantic tasks
+  and many heads from one read. The benchmark tables show every comparison.
+- Validation selection breaks ties toward the cheaper layer, so on saturated tasks it can trade a few tenths of
+  a point for speed (CIFAR-10: 98.1% at half depth vs 98.8% at full depth).
+- Small calibration sets give noisier probabilities (video: 30 calibration clips, ECE 0.078).
 - Linear heads read what the backbone already represents. If a concept isn't there, add LoRA (`ph.adapt`,
   coming in 0.2) or use a bigger model.
 - fp16 can overflow on some models; prefer bf16 where the GPU supports it (the library raises a clear error).
