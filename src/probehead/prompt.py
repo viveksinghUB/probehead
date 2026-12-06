@@ -25,6 +25,8 @@ class Prompt:
 
     def render(self, text: str | None = None) -> str:
         """The user message: the question, then the record's text if any."""
+        if isinstance(text, float) and text != text:   # NaN from pandas
+            text = None
         if self.include_text and text:
             return f"{self.question}\n\n{self.text_label}:\n{text}"
         return self.question

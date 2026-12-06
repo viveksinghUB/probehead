@@ -6,7 +6,7 @@
 Text · images · documents · video. One forward pass, many questions. Ships no weights.
 
 [![CI](https://github.com/viveksinghUB/probehead/actions/workflows/ci.yml/badge.svg)](https://github.com/viveksinghUB/probehead/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/viveksinghUB/probehead/blob/main/LICENSE)
 ![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)
 ![transformers](https://img.shields.io/badge/transformers-4.57%20%7C%205.x-orange)
 
@@ -20,6 +20,8 @@ into a production classifier without generating a single token:
 2. **Read that one vector** at a layer chosen by a statistical test, and stop the forward pass there.
 3. **Put small calibrated heads on it**: spam, toxicity, sentiment, topic, … all from the *same* read.
 
+Illustrative:
+
 ```
 text / image / video ──► your LLM or VLM ──► hidden state at the decision token (layer k) ──┬─► spam?        0.97
                          (frozen, cut at k)                                                 ├─► toxic?       0.03
@@ -27,24 +29,25 @@ text / image / video ──► your LLM or VLM ──► hidden state at the dec
                                                                                             └─► …any new head, trained on a CPU in seconds
 ```
 
-## At a glance (free Colab T4, public data, test split used once)
+<!-- GLANCE -->
+## At a glance
 
-| | probehead | best baseline | zero-shot, same model |
-|---|---|---|---|
-| **Text**, 11 heads from **one** forward pass of Qwen3-4B (spam ×2, toxicity ×4, sentiment, 4 topics) | **AUROC 0.957**, F1 0.816, ECE 0.034 | TF-IDF + LR: 0.896 / 0.725 / 0.041 | 0.887 / 0.636 / 0.167 |
-| **Images**, CIFAR-10 with Qwen3-VL-2B (1,782 training images) | **98.1% top-1** | CLIP ViT-L/14 probe: 96.5% | 97.9% |
-| **Video**, UCF101 subset (10 actions, 75 test videos) | 97.3% top-1 | CLIP ViT-L/14 probe: **100%** | 89.3% |
+Free Colab T4, public data, test split used once. Cost assumes $0.35/h (GCP on-demand T4).
 
-- **Cheaper than full depth:** spam heads read layer 18 of 36 → **2.0× faster, ≈ $3.89 per 1M messages** on a T4,
-  and every extra head on the same read is free.
-- **Calibrated:** probabilities you can threshold (ECE 0.034 vs 0.167 for asking the same model).
-- **Honest caveats:** on the small, scene-heavy UCF101 subset a CLIP probe is better; spam is also solved by
-  TF-IDF. probehead's edge is semantic tasks and many heads at once. Details and per-head tables below.
+| task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |
+|---|---|---|---|---|
+| **Text**: 11 heads from one `Qwen3-4B-Instruct-2507` pass (spam ×2, toxicity ×4, sentiment, 4 topics) | **AUROC 0.957** · F1 0.816 · ECE 0.034 | TF-IDF + LR: 0.896 · 0.725 · 0.041 | 0.887 · 0.636 · 0.167 | layer 36/36: $7.77 per 1M |
+| **Images**: CIFAR-10 (10 classes, 1782 training items, 429 test) with `Qwen3-VL-2B-Instruct` | **98.1%** top-1 | CLIP ViT-L/14 probe: 96.5% | 97.9% | layer 28/28: $3.11 per 1M |
+| **Video**: UCF101 subset (10 classes, 260 training items, 75 test) with `Qwen3-VL-2B-Instruct` | 97.3% top-1 | CLIP ViT-L/14 probe: **100.0%** | 89.3% | layer 14/28: $6.88 per 1M |
+
+- **One read, many heads:** the 11 text heads share one forward pass ($7.77 per 1M texts for all of them). A deployment that only needs sms_spam, email_spam, news_sports reads layer 18/36: 2.0× faster, $3.89 per 1M.
+- **Where probehead loses:** see the tables: TF-IDF also solves spam, and a CLIP probe is a strong, cheaper baseline for scene-level image/video labels.
+<!-- /GLANCE -->
 
 <!-- RESULTS -->
 ## Results (free Colab T4)
 
-Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) made on validation/calibration data; test is used once. Full per-head tables: [benchmarks/RESULTS.md](benchmarks/RESULTS.md). Raw numbers: `benchmarks/results/*.json`.
+Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) made on validation/calibration data; test is used once. Cost assumes $0.35/h for a T4. Full per-head tables: [benchmarks/RESULTS.md](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/RESULTS.md). Raw numbers: `benchmarks/results/*.json`.
 
 ### Text: 11 heads, one forward pass · `Qwen/Qwen3-4B-Instruct-2507`
 
@@ -57,7 +60,7 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 | mean-pool, full depth | 0.949 | 0.811 | 0.034 |
 | token + mean-pool, full depth | 0.955 | 0.788 | 0.036 |
 | TF-IDF + LR | 0.896 | 0.725 | 0.041 |
-| zero-shot (same model) | 0.887 | 0.636 | 0.167 |
+| zero-shot, same model (calibrated) | 0.887 | 0.636 | 0.167 |
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
@@ -78,7 +81,7 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 | mean-pool, full depth | 1.000 | 0.981 | 0.011 | 0.988 |
 | token + mean-pool, full depth | 1.000 | 0.982 | 0.010 | 0.988 |
 | CLIP ViT-L/14 probe | 0.999 | 0.952 | 0.011 | 0.965 |
-| zero-shot (same model) | 0.996 | 0.914 | 0.015 | 0.979 |
+| zero-shot, same model (calibrated) | 0.996 | 0.914 | 0.015 | 0.979 |
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
@@ -96,7 +99,7 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 | mean-pool, full depth | 0.995 | 0.928 | 0.063 | 1.000 |
 | token + mean-pool, full depth | 0.996 | 0.957 | 0.066 | 0.987 |
 | CLIP ViT-L/14 probe | 1.000 | 0.983 | 0.059 | 1.000 |
-| zero-shot (same model) | 0.986 | 0.879 | 0.025 | 0.893 |
+| zero-shot, same model (calibrated) | 0.986 | 0.879 | 0.025 | 0.893 |
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
@@ -111,7 +114,7 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 pip install "probehead[hf]"          # or: pip install "probehead[hf] @ git+https://github.com/viveksinghUB/probehead"
 ```
 
-Requires PyTorch. Works with `transformers` 4.57+ and 5.x (Qwen4 needs ≥ 5.26).
+Requires PyTorch ≥ 2.4. Tested with `transformers` 4.57 and 5.26 on Python 3.10–3.13 (Qwen4 needs ≥ 5.26).
 
 ## Quickstart: one backbone, many heads (text)
 
@@ -167,7 +170,7 @@ Qwen4's hyper-connections give each layer four residual streams; probehead reads
 
 - **Generation already is a linear head.** P(YES) over {YES, NO} = σ((w_YES − w_NO) · h). probehead
   re-fits that head on your labels, calibrates it, and adds as many more as you like.
-  `verify_readout` checks this identity on your model (it held to within 0.003 on Qwen2.5-VL-3B in fp16).
+  `verify_readout` checks this identity on your model (results for the benchmark models are listed above).
 - **The decision forms before the last layer.** `select_layer` fits the same head at several depths and
   keeps the cheapest one whose paired-bootstrap 95% lower bound of ΔAUROC is ≥ −0.005 versus full depth.
   Because decoders are causal, one pass with hooks gives every depth at once, and the forward pass stops at the
@@ -183,7 +186,9 @@ Qwen4's hyper-connections give each layer four residual streams; probehead reads
 | Four splits, one job each (train / val / calib / test) and a warning when test is reopened | tuning on the numbers you report |
 | `group_col` leakage check | reposts or near-duplicates on both sides of a split |
 | Platt with smoothed targets, threshold in the middle of tied gaps | saturated probabilities and missed positives on easy tasks |
-| `BackboneID` (model + revision + prompt + frames + dtype + LoRA hash) on caches, heads and bundles | heads silently running on the wrong model or prompt |
+| `BackboneID` (model + revision + prompt + frames + dtype + pooling + adapter options + LoRA hash) on caches, heads and bundles | heads silently running on the wrong model, prompt or settings (pin `revision=` too: a chat template changed on the Hub isn't visible otherwise) |
+| Atomic, per-layer feature cache with checkpoints | lost or corrupted features when a long GPU job is interrupted |
+| Bundles verified against their version hash; pickled custom heads need `allow_pickle=True` | tampered bundles and code execution from untrusted files |
 | Non-finite feature check | fp16 overflow turning into garbage scores |
 | Truncation test: cut model == cached layer-k features | serving a different model than you evaluated |
 
@@ -198,7 +203,7 @@ Linear probes on LLM hidden states are well known; probehead's contribution is p
 | Modalities | text, image, doc, video | text | mostly text | per model | text |
 | Many heads from one forward pass | ✅ | – | – | one model per task | one model per task |
 | Layer selection with a significance test + real truncation | ✅ | layer sweep / auto | analysis only | – | – |
-| Calibration + per-head thresholds | ✅ | – | – | – | – |
+| Calibration + per-head thresholds | ✅ (Platt + rules) | probability calibration for its SVM probe; no threshold rules | – | – | – |
 | Readout verified against generation | ✅ | – | – | – | – |
 | GPU training needed | no (heads on CPU) | no | no | yes | yes (small) |
 
@@ -208,11 +213,12 @@ showing that prompt conditioning makes the LVLM last token beat the vision backb
 ## Limitations
 
 - Easy, label-rich text tasks (spam) are also solved by TF-IDF, and for scene-level video/image labels a CLIP
-  probe is a strong, cheaper baseline (it won on our small UCF101 subset). probehead's edge is semantic tasks
+  probe (a much smaller model) is a strong baseline (it won on our small UCF101 subset). probehead's edge is semantic tasks
   and many heads from one read. The benchmark tables show every comparison.
 - Validation selection breaks ties toward the cheaper layer, so on saturated tasks it can trade a few tenths of
-  a point for speed (CIFAR-10: 98.1% at half depth vs 98.8% at full depth).
-- Small calibration sets give noisier probabilities (video: 30 calibration clips, ECE 0.078).
+  a point for speed. A bank runs at the depth of its deepest head: on CIFAR-10, 10 of 11 heads chose layer 14
+  but the bird head chose 28/28, so the full 11-head system runs at full depth.
+- Small calibration sets give noisier probabilities (the video benchmark calibrates on 30 clips; compare its ECE with the other benchmarks).
 - Linear heads read what the backbone already represents. If a concept isn't there, add LoRA (`ph.adapt`,
   coming in 0.2) or use a bigger model.
 - fp16 can overflow on some models; prefer bf16 where the GPU supports it (the library raises a clear error).
@@ -226,5 +232,5 @@ showing that prompt conditioning makes the LVLM last token beat the vision backb
 
 ## Contributing & citation
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). If probehead helps your work, please cite it via [CITATION.cff](CITATION.cff).
+See [CONTRIBUTING.md](https://github.com/viveksinghUB/probehead/blob/main/CONTRIBUTING.md). If probehead helps your work, please cite it via [CITATION.cff](https://github.com/viveksinghUB/probehead/blob/main/CITATION.cff).
 Apache-2.0.

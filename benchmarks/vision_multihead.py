@@ -7,6 +7,7 @@ Baselines: CLIP ViT-L/14 linear probe (same head recipe) and VLM zero-shot
 """
 from __future__ import annotations
 
+import hashlib
 import io
 import os
 import tarfile
@@ -14,7 +15,7 @@ import time
 import warnings
 
 import numpy as np
-from common import env_info, evaluate_variants, save, scores_report, split_of, throughput
+from common import env_info, evaluate_variants, save, split_of, throughput, zero_shot_eval
 
 import probehead as ph
 
@@ -63,7 +64,7 @@ def ucf_dataset(frames: int = 8, size: int = 224, root: str = "/content/ucf") ->
         for ci, c in enumerate(classes):
             files = sorted(x for x in os.listdir(os.path.join(base, given, c)) if x.endswith(".avi"))
             groups = sorted({"_".join(f.split("_")[1:3]) for f in files},      # v_Class_g08_c01 -> Class_g08
-                            key=lambda g: split_of(g, "ucf"))
+                            key=lambda g: hashlib.sha256(f"ucf:{g}".encode()).hexdigest())  # deterministic
             val_groups = set(groups[:max(1, round(0.15 * len(groups)))])        # >= 1 group per class
             for f in files:
                 group = "_".join(f.split("_")[1:3])
@@ -109,6 +110,12 @@ def clip_features(data: ph.Dataset, model="openai/clip-vit-large-patch14", batch
     if device == "cuda":
         torch.cuda.empty_cache()
     return out
+
+
+def readable(name: str) -> str:
+    """'ApplyEyeMakeup' -> 'apply eye makeup', 'airplane' -> 'airplane'."""
+    import re
+    return re.sub(r"(?<!^)(?=[A-Z])", " ", name).lower()
 
 
 def top1(data: ph.Dataset, probs: dict[str, np.ndarray], names: list[str]) -> float:
@@ -170,17 +177,14 @@ def run(kind="image", model="Qwen/Qwen3-VL-2B-Instruct", dtype="fp16", batch_siz
     print("clip top-1", acc["clip_l14_probe"])
 
     if zero_shot:
-        heads["zero_shot"], zprobs = {}, {}
-        for n in names:
-            zbb = ph.Backbone(model, ph.Prompt(question=zq.format(n.replace("_", " ")) + " Answer YES or NO.",
-                                               answer_opener='{"answer": "'),
-                              modality="vision", dtype=dtype, device=device, frames=frames,
-                              model_adapter=bb._impl)
-            zbb._loaded, zbb.full_layers = True, L
-            p = zbb.zero_shot(data, "YES", "NO", ids=test_ids, batch_size=batch_size)
-            zprobs[f"is_{n}"] = p
-            heads["zero_shot"][f"is_{n}"] = scores_report(data.labels(f"is_{n}", test_ids), p, tau=0.5)
-        acc["zero_shot"] = top1(data, zprobs, names)
+        qs = {f"is_{n}": zq.format(readable(n)) for n in names}
+        if kind == "image":
+            qs["animal"] = "Is there an animal in this photo?"
+        zs = zero_shot_eval(model, bb._impl, L, data, qs, modality="vision", dtype=dtype, device=device,
+                            frames=frames, batch_size=batch_size)
+        heads["zero_shot"], heads["zero_shot_raw"] = zs["calibrated"], zs["raw"]
+        acc["zero_shot"] = top1(data, zs["probs"], names)
+        res["readout_check"] = zs["readout_check"]
         print("zero-shot top-1", acc["zero_shot"])
     res["heads"], res["top1_accuracy"] = heads, acc
 

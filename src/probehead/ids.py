@@ -11,6 +11,9 @@ import hashlib
 import json
 from dataclasses import asdict, dataclass, replace
 
+# Bump when the meaning of cached features changes, so old caches are never reused.
+FEATURE_VERSION = "1"
+
 
 class BackboneMismatch(ValueError):
     """Raised when artifacts built for one backbone are used with another."""
@@ -31,6 +34,8 @@ class BackboneID:
     adapter_hash: str | None = None  # LoRA adapter hash, None for the frozen base
     modality: str = "auto"          # "text", "vision" or "auto"
     pooling: str = "last"           # "last", "mean" or "last+mean"
+    options_hash: str = ""          # adapter options (max tokens, resolution, chat template kwargs, ...)
+    feature_version: str = FEATURE_VERSION
 
     @property
     def key(self) -> str:

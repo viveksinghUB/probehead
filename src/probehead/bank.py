@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import pickle
+import re
 import warnings
 from dataclasses import dataclass, field
 
@@ -149,12 +150,21 @@ class HeadBank:
         rows = {}
         for n, fh in self.heads.items():
             X, y = self._xy(split, fh.task)
+            if len(y) == 0:
+                warnings.warn(f"Head '{n}': no labelled '{split}' rows; skipped.", stacklevel=2)
+                continue
             p = fh.platt(fh.head.logit(X))
-            a, lo, hi = bootstrap_ci(y, p, auroc, n=n_boot)
+            if len(np.unique(y)) < 2:
+                warnings.warn(f"Head '{n}': '{split}' has a single class; AUROC/PR-AUC are undefined.",
+                              stacklevel=2)
+                a = lo = hi = pr = None
+            else:
+                a, lo, hi = bootstrap_ci(y, p, auroc, n=n_boot)
+                a, lo, hi, pr = round(a, 4), round(lo, 4), round(hi, 4), round(pr_auc(y, p), 4)
             P, R, F = precision_recall_f1(y, p >= fh.threshold)
             rows[n] = {"n": int(len(y)), "base_rate": round(float(y.mean()), 4),
-                       "auroc": round(a, 4), "auroc_ci": (round(lo, 4), round(hi, 4)),
-                       "pr_auc": round(pr_auc(y, p), 4), "ece": round(ece(y, p), 4),
+                       "auroc": a, "auroc_ci": (lo, hi),
+                       "pr_auc": pr, "ece": round(ece(y, p), 4),
                        "threshold": round(fh.threshold, 4), "precision": round(P, 4),
                        "recall": round(R, 4), "f1": round(F, 4),
                        "borderline_share": round(float((np.abs(p - fh.threshold) < BORDERLINE).mean()), 4)}
@@ -165,13 +175,14 @@ class HeadBank:
         """Write a servable bundle: manifest.json + head weights. Returns the version hash."""
         os.makedirs(path, exist_ok=True)
         heads_meta, digest = {}, hashlib.sha256()
-        for n, fh in self.heads.items():
+        for idx, (n, fh) in enumerate(self.heads.items()):
+            stem = f"{idx:03d}_{re.sub(r'[^A-Za-z0-9_.-]+', '_', n)[:60]}"   # safe for any head name
             if isinstance(fh.head, LogisticHead):
-                f = f"{n}.npz"
+                f = f"{stem}.npz"
                 np.savez(os.path.join(path, f), w=fh.head.w, b=np.array(fh.head.b))
                 kind = "logistic"
             else:
-                f = f"{n}.pkl"
+                f = f"{stem}.pkl"
                 with open(os.path.join(path, f), "wb") as fp:
                     pickle.dump(fh.head, fp)
                 kind = "pickle"
@@ -189,10 +200,16 @@ class HeadBank:
                                     "adapter_hash": backbone.id.adapter_hash,
                                     "frames": backbone.frames, "dtype": backbone.dtype,
                                     "prompt": backbone.prompt.__dict__}
-        manifest["version"] = short_hash({"m": manifest, "w": digest.hexdigest()})
+        manifest["version"] = _bundle_version(manifest, digest.hexdigest())
         with open(os.path.join(path, "manifest.json"), "w") as fp:
             json.dump(manifest, fp, indent=2, default=str)
         return manifest["version"]
+
+
+def _bundle_version(manifest: dict, file_digest: str) -> str:
+    """Hash of the manifest (JSON-normalised, without its version) and all head files."""
+    m = json.loads(json.dumps({k: v for k, v in manifest.items() if k != "version"}, default=str))
+    return short_hash({"m": m, "w": file_digest})
 
 
 class _FixedLinear(Head):
@@ -217,18 +234,35 @@ class Bundle:
         self.version = manifest["version"]
 
     @classmethod
-    def load(cls, path: str) -> Bundle:
+    def load(cls, path: str, allow_pickle: bool = False) -> Bundle:
+        """Load a bundle. Files are checked against the manifest's version hash.
+
+        Linear heads are plain arrays. Custom heads are pickled, and unpickling can run
+        arbitrary code, so they load only with ``allow_pickle=True`` (trusted bundles only).
+        """
         with open(os.path.join(path, "manifest.json")) as fp:
             m = json.load(fp)
+        digest = hashlib.sha256()
+        for h in m["heads"].values():
+            if os.path.basename(h["file"]) != h["file"]:
+                raise ValueError(f"Bundle file name {h['file']!r} must not contain a path.")
+            with open(os.path.join(path, h["file"]), "rb") as fp:
+                digest.update(fp.read())
+        if _bundle_version(m, digest.hexdigest()) != m["version"]:
+            raise ValueError(f"Bundle at {path} does not match its version hash {m['version']}: "
+                             f"files were modified or are incomplete.")
         heads = {}
         for n, h in m["heads"].items():
             fpth = os.path.join(path, h["file"])
             if h["kind"] == "logistic":
-                z = np.load(fpth)
-                head = _FixedLinear(z["w"], z["b"])
+                with np.load(fpth, allow_pickle=False) as z:
+                    head = _FixedLinear(z["w"], z["b"])
             else:
+                if not allow_pickle:
+                    raise ValueError(f"Head '{n}' is pickled (a custom head). Unpickling can run code: "
+                                     f"pass allow_pickle=True only for bundles you trust.")
                 with open(fpth, "rb") as fp:
-                    head = pickle.load(fp)  # only load bundles you trust
+                    head = pickle.load(fp)
             heads[n] = FittedHead(n, h["task"], head, Platt(**h["platt"]), h["threshold"],
                                   h["threshold_rule"], h["info"])
         return cls(m, heads)
@@ -259,7 +293,9 @@ class Report:
             for c in cols:
                 v = r[c]
                 if c == "auroc_ci":
-                    s = f"{v[0]:.3f}–{v[1]:.3f}"
+                    s = "–" if v[0] is None else f"{v[0]:.3f}–{v[1]:.3f}"
+                elif v is None:
+                    s = "–"
                 else:
                     s = f"{v}" if isinstance(v, int) else f"{v:.3f}"
                 cells.append(s.rjust(10 if c != "auroc_ci" else 18))

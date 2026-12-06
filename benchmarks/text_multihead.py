@@ -17,7 +17,7 @@ import time
 
 import numpy as np
 import pandas as pd
-from common import env_info, evaluate_variants, save, scores_report, split_of, tfidf_baseline, throughput
+from common import env_info, evaluate_variants, save, split_of, tfidf_baseline, throughput, zero_shot_eval
 
 import probehead as ph
 
@@ -110,15 +110,9 @@ def run(model="Qwen/Qwen3-4B-Instruct-2507", n=1500, dtype="fp16", batch_size=16
     heads["tfidf_lr"] = {t: tfidf_baseline(data, t) for t in TASKS}
 
     if zero_shot:
-        heads["zero_shot"] = {}
-        for task, q in ZS.items():
-            ids = [i for i in data.split_ids("test") if data.labels(task, [i])[0] >= 0]
-            zbb = ph.Backbone(model, ph.Prompt(question=q + " Answer YES or NO.", answer_opener='{"answer": "'),
-                              dtype=dtype, device=device, model_adapter=bb._impl)  # pooling irrelevant here
-            zbb._loaded, zbb.full_layers = True, L
-            p = zbb.zero_shot(data, "YES", "NO", ids=ids, batch_size=batch_size)
-            heads["zero_shot"][task] = scores_report(data.labels(task, ids), p, tau=0.5)
-            print(task, "zero-shot AUROC", heads["zero_shot"][task]["auroc"])
+        zs = zero_shot_eval(model, bb._impl, L, data, ZS, dtype=dtype, device=device, batch_size=batch_size)
+        heads["zero_shot"], heads["zero_shot_raw"] = zs["calibrated"], zs["raw"]
+        res["readout_check"] = zs["readout_check"]
     res["heads"] = heads
 
     ids = data.split_ids("test")[:512]

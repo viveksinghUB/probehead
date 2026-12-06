@@ -39,9 +39,9 @@ class Dataset:
         if len(set(ids)) != len(ids):
             raise ValueError(f"Duplicate values in id column '{self.id_col}'.")
         self._index = {i: n for n, i in enumerate(ids)}
-        bad = {r[self.split_col] for r in self.records} - set(SPLITS)
+        bad = {r.get(self.split_col) for r in self.records} - set(SPLITS) - {None, ""}
         if bad:
-            raise ValueError(f"Unknown split names {bad}; use {SPLITS}.")
+            raise ValueError(f"Unknown split names {bad}; use {SPLITS} (or leave empty for serving data).")
         if self.group_col:
             self.check_leakage()
 
@@ -61,15 +61,18 @@ class Dataset:
         return [str(r[self.id_col]) for r in self.records]
 
     def split_ids(self, split: str) -> list[str]:
-        return [str(r[self.id_col]) for r in self.records if r[self.split_col] == split]
+        return [str(r[self.id_col]) for r in self.records if r.get(self.split_col) == split]
 
     def labels(self, task: str, ids: list[str]) -> np.ndarray:
-        """Binary labels for ``task`` in the order of ``ids``. Missing labels -> -1."""
+        """Binary labels for ``task`` in the order of ``ids``. Missing labels -> -1.
+
+        Accepted: 0/1, True/False, "0"/"1", "true"/"false", "yes"/"no". Missing:
+        absent key, None, "", NaN. Anything else raises (heads are binary).
+        """
         out = []
         for i in ids:
-            v = self.records[self._index[i]].get(task, "")
-            out.append(-1 if v in ("", None) else int(float(v)))
-        return np.asarray(out)
+            out.append(_parse_label(self.records[self._index[i]].get(task), task, i))
+        return np.asarray(out, dtype=int)
 
     def record(self, id_: str) -> dict:
         return self.records[self._index[id_]]
@@ -81,10 +84,35 @@ class Dataset:
     def check_leakage(self) -> None:
         seen: dict[Any, str] = {}
         for r in self.records:
-            g, s = r[self.group_col], r[self.split_col]
+            g, s = r[self.group_col], r.get(self.split_col)
+            if s in (None, ""):
+                continue
             if g in seen and seen[g] != s:
                 raise LeakageError(
                     f"Group '{g}' appears in both '{seen[g]}' and '{s}'. "
                     f"Split by '{self.group_col}' so reposts can't straddle splits."
                 )
             seen.setdefault(g, s)
+
+
+_TRUE = {"1", "1.0", "true", "yes", "y", "t"}
+_FALSE = {"0", "0.0", "false", "no", "n", "f"}
+
+
+def _parse_label(v, task, rid) -> int:
+    if v is None or (isinstance(v, float) and np.isnan(v)) or (isinstance(v, str) and v.strip() == ""):
+        return -1
+    if isinstance(v, (bool, np.bool_)):
+        return int(v)
+    if isinstance(v, str):
+        t = v.strip().lower()
+        if t in _TRUE:
+            return 1
+        if t in _FALSE:
+            return 0
+        if t == "nan":
+            return -1
+    elif isinstance(v, (int, float, np.integer, np.floating)) and float(v) in (0.0, 1.0):
+        return int(v)
+    raise ValueError(f"Label {v!r} for task '{task}' (record {rid}) is not binary. Heads are yes/no: "
+                     f"encode a multi-class label as one 0/1 column per class.")

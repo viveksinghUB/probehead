@@ -1,0 +1,5 @@
+include LICENSE README.md CHANGELOG.md CITATION.cff
+graft tests
+prune benchmarks
+prune examples
+global-exclude __pycache__ *.py[cod] *.egg-info

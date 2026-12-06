@@ -14,8 +14,8 @@ from dataclasses import dataclass
 import numpy as np
 
 from .data import Dataset
-from .features import Features
-from .ids import BackboneID
+from .features import FeatureCache, Features
+from .ids import BackboneID, short_hash
 from .prompt import Prompt
 
 
@@ -68,6 +68,17 @@ class AdapterRef:
     hash: str
 
 
+def _options_fingerprint(model_adapter, options: dict) -> str:
+    """Everything that changes features but isn't the model id or prompt."""
+    if model_adapter is not None:   # a ready-made adapter: use its simple settings
+        opts = {k: v for k, v in vars(model_adapter).items()
+                if isinstance(v, (str, int, float, bool, type(None), tuple, list, dict))}
+        opts = {"adapter": type(model_adapter).__name__, **opts}
+    else:
+        opts = options
+    return short_hash(opts) if opts else ""
+
+
 def auto_layers(num_layers: int) -> list[int]:
     """Candidate cut depths: from half depth to full depth."""
     fr = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
@@ -95,11 +106,12 @@ class Backbone:
         self.model, self.prompt, self.modality = model, prompt, modality
         self.frames, self.dtype, self.device = frames, dtype, device
         self.revision, self.adapter = revision, adapter
-        self.id = BackboneID(model=model, prompt_hash=prompt.hash, frames=frames, dtype=dtype,
-                             revision=revision, adapter_hash=adapter.hash if adapter else None,
-                             modality=modality or "auto", pooling=pooling)
         self._impl = model_adapter
         self.adapter_options = dict(adapter_options or {})
+        self.id = BackboneID(model=model, prompt_hash=prompt.hash, frames=frames, dtype=dtype,
+                             revision=revision, adapter_hash=adapter.hash if adapter else None,
+                             modality=modality or "auto", pooling=pooling,
+                             options_hash=_options_fingerprint(model_adapter, self.adapter_options))
         self._loaded = False
         self.full_layers: int | None = None
         self.truncated_at: int | None = None
@@ -205,38 +217,45 @@ class Backbone:
         if bad:
             raise ValueError(f"Layers {bad} out of range 1..{impl.num_layers}"
                              + (f" (truncated at {self.truncated_at})" if self.truncated_at else ""))
-        want_ids = ids if ids is not None else data.ids
+        want_ids = [str(i) for i in (ids if ids is not None else data.ids)]
+        if not want_ids:
+            raise ValueError("No records to extract.")
+        if len(set(want_ids)) != len(want_ids):
+            raise ValueError("ids contains duplicates")
 
-        cached = Features.load(cache, self.key) if cache else None
-        if cached is not None and not set(want_layers) <= set(cached.layers):
-            cached = None  # a new layer was requested; recompute once
-        have = set(cached.ids) if cached else set()
-        todo = [i for i in want_ids if i not in have]
+        store = FeatureCache(cache, self.key, total) if cache else None
+        todo = store.missing(want_ids, want_layers) if store else want_ids
+        fresh: dict[int, list] = {k: [] for k in want_layers}
+        done_ids: list[str] = []
 
-        if todo:
-            out: dict[int, list] = {k: [] for k in want_layers}
-            for b in range(0, len(todo), batch_size):
-                batch = [data.record(i) for i in todo[b:b + batch_size]]
-                res = impl.readout(batch, self.prompt, frames=self.frames, layers=want_layers,
-                                   input_col=data.input_col, text_col=data.text_col, pooling=self.pooling)
+        def flush():
+            if store and done_ids:
                 for k in want_layers:
-                    arr = np.asarray(res[k], dtype=np.float32)
-                    if not np.isfinite(arr).all():
-                        bad_ids = [batch[j][data.id_col] for j in np.where(~np.isfinite(arr).all(1))[0]]
-                        raise FloatingPointError(
-                            f"Non-finite features at layer {k} for {bad_ids[:5]} (dtype={self.dtype}). "
-                            f"This is usually fp16 overflow: use dtype='bf16' (Ampere+ GPUs) or 'fp32'.")
-                    out[k].append(arr)
-                if progress:
-                    print(f"\rextract {min(b + batch_size, len(todo))}/{len(todo)}", end="", flush=True)
-                if cache and checkpoint_every and (b // batch_size + 1) % checkpoint_every == 0:
-                    done = todo[: b + len(batch)]
-                    part = Features(done, {k: np.concatenate(v) for k, v in out.items()}, self.key, total)
-                    (cached.merge(part) if cached else part).save(cache)
+                    store.write(k, done_ids, np.concatenate(fresh[k]))
+
+        for b in range(0, len(todo), batch_size):
+            batch = [data.record(i) for i in todo[b:b + batch_size]]
+            res = impl.readout(batch, self.prompt, frames=self.frames, layers=want_layers,
+                               input_col=data.input_col, text_col=data.text_col, pooling=self.pooling)
+            arrs = {k: np.asarray(res[k], dtype=np.float32) for k in want_layers}
+            for k, arr in arrs.items():           # validate the whole batch before keeping any of it
+                if not np.isfinite(arr).all():
+                    bad_ids = [batch[j][data.id_col] for j in np.where(~np.isfinite(arr).all(1))[0]]
+                    flush()                       # keep the good batches already done
+                    raise FloatingPointError(
+                        f"Non-finite features at layer {k} for {bad_ids[:5]} (dtype={self.dtype}). "
+                        f"This is usually fp16 overflow: use dtype='bf16' (Ampere+ GPUs) or 'fp32'.")
+            for k, arr in arrs.items():
+                fresh[k].append(arr)
+            done_ids.extend(str(r[data.id_col]) for r in batch)
             if progress:
-                print()
-            new = Features(todo, {k: np.concatenate(v) for k, v in out.items()}, self.key, total)
-            cached = cached.merge(new) if cached else new
-            if cache:
-                cached.save(cache)
-        return cached.subset(want_ids, want_layers)
+                print(f"\rextract {len(done_ids)}/{len(todo)}", end="", flush=True)
+            if store and checkpoint_every and (b // batch_size + 1) % checkpoint_every == 0:
+                flush()
+                fresh, done_ids = {k: [] for k in want_layers}, []
+        if progress and todo:
+            print()
+        if store:
+            flush()
+            return store.get(want_ids, want_layers)
+        return Features(want_ids, {k: np.concatenate(v) for k, v in fresh.items()}, self.key, total)

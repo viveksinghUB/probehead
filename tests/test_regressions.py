@@ -1,0 +1,193 @@
+"""Regression tests for issues found in the pre-release review (one test per finding)."""
+import os
+import signal
+
+import numpy as np
+import pytest
+
+import probehead as ph
+from probehead.adapters.toy import make_toy_dataset
+from probehead.metrics import bootstrap_ci, paired_bootstrap
+
+PROMPT = ph.Prompt(question="ok?")
+
+
+@pytest.fixture(scope="module")
+def data():
+    return make_toy_dataset(400)
+
+
+def _bb(**kw):
+    return ph.Backbone("toy/causal-tiny", PROMPT, dtype="fp32", **kw)
+
+
+class _Timeout:
+    def __init__(self, s):
+        self.s = s
+
+    def __enter__(self):
+        signal.signal(signal.SIGALRM, lambda *_: (_ for _ in ()).throw(TimeoutError("hung")))
+        signal.alarm(self.s)
+
+    def __exit__(self, *a):
+        signal.alarm(0)
+
+
+# 1. bootstrap must never hang ---------------------------------------------------
+def test_bootstrap_single_class_raises_instead_of_hanging():
+    y = np.zeros(50, int)
+    with _Timeout(5), pytest.raises(ValueError, match="both classes"):
+        bootstrap_ci(y, np.random.rand(50))
+    with _Timeout(5), pytest.raises(ValueError, match="both classes"):
+        paired_bootstrap(y, np.random.rand(50), np.random.rand(50))
+
+
+def test_bootstrap_extremely_rare_class_is_bounded():
+    y = np.zeros(2000, int)
+    y[0] = 1
+    with _Timeout(20):
+        try:
+            bootstrap_ci(y, np.random.rand(2000), n=200)
+        except RuntimeError as e:          # acceptable: a clear error instead of a hang
+            assert "too rare" in str(e)
+
+
+def test_evaluate_single_class_split_warns_and_returns(data):
+    for r in data.records:
+        if r["split"] == "test":
+            r["promo_single"] = 0
+        else:
+            r["promo_single"] = r["promo"]
+    feats = _bb().extract(data, layers=[8], progress=False)
+    bank = ph.HeadBank(feats, data, layer=8).add("promo_single").fit()
+    with _Timeout(10), pytest.warns(UserWarning, match="single class"):
+        rows = bank.evaluate("test", n_boot=50).rows
+    assert rows["promo_single"]["auroc"] is None and rows["promo_single"]["ece"] >= 0
+    str(bank.evaluate("test", n_boot=10))   # report prints with missing values
+
+
+# 2. cache key includes adapter options ---------------------------------------------
+def test_adapter_options_change_the_key_and_the_cache(data, tmp_path):
+    a = ph.Backbone("toy/causal-tiny", PROMPT, dtype="fp32", adapter_options={"seed": 0})
+    b = ph.Backbone("toy/causal-tiny", PROMPT, dtype="fp32", adapter_options={"seed": 1})
+    assert a.key != b.key
+    fa = a.extract(data, layers=[8], ids=data.ids[:20], cache=str(tmp_path), progress=False)
+    fb = b.extract(data, layers=[8], ids=data.ids[:20], cache=str(tmp_path), progress=False)
+    assert not np.allclose(fa.at(8).X, fb.at(8).X)
+
+
+# 3. cache keeps the union of rows and layers ------------------------------------------
+def test_cache_union_never_discards_work(data, tmp_path):
+    bb = _bb()
+    ids = data.ids
+    bb.extract(data, layers="auto", ids=ids[:200], cache=str(tmp_path), progress=False)
+    bb.extract(data, layers=[5], ids=ids[200:300], cache=str(tmp_path), progress=False)
+    c = ph.features.FeatureCache(str(tmp_path), bb.key)
+    assert c.layers() == [4, 5, 6, 7, 8]
+    assert len(c.ids(5)) == 300 and len(c.ids(8)) == 200
+    impl, calls = bb._impl, []
+    orig = impl.readout
+    impl.readout = lambda *a, **k: calls.append(len(a[0])) or orig(*a, **k)
+    f = bb.extract(data, layers=[5, 8], ids=ids[:300], cache=str(tmp_path), batch_size=50, progress=False)
+    impl.readout = orig
+    assert sum(calls) == 100                      # only the 100 rows missing at layer 8
+    fresh = bb.extract(data, layers=[5, 8], ids=ids[:300], progress=False)
+    np.testing.assert_allclose(f.at(8).X, fresh.at(8).X, atol=1e-6)
+    np.testing.assert_allclose(f.at(5).X, fresh.at(5).X, atol=1e-6)
+
+
+def test_cache_write_is_atomic(data, tmp_path, monkeypatch):
+    bb = _bb()
+    bb.extract(data, layers=[8], ids=data.ids[:40], cache=str(tmp_path), progress=False)
+    before = ph.features.FeatureCache(str(tmp_path), bb.key).get(data.ids[:40], [8]).at(8).X.copy()
+
+    def boom(f, **kw):
+        f.write(b"partial")
+        raise OSError("disk died mid-write")
+
+    monkeypatch.setattr(ph.features.np, "savez", boom)
+    with pytest.raises(OSError):
+        bb.extract(data, layers=[8], ids=data.ids[:80], cache=str(tmp_path), progress=False)
+    monkeypatch.undo()
+    after = ph.features.FeatureCache(str(tmp_path), bb.key).get(data.ids[:40], [8]).at(8).X
+    np.testing.assert_array_equal(before, after)  # old file intact, no temp files left
+    assert not [f for f in os.listdir(os.path.join(tmp_path, bb.key)) if f.endswith(".tmp")]
+
+
+# 4. bundles ------------------------------------------------------------------------
+def test_bundle_pickle_needs_opt_in_and_tamper_is_detected(data, tmp_path):
+    from sklearn.linear_model import LogisticRegression
+    feats = _bb().extract(data, layers=[8], progress=False)
+    bank = (ph.HeadBank(feats, data, layer=8)
+            .add("eligible/v2", task="eligible")                       # '/' in a head name
+            .add("custom", task="promo", head=ph.SklearnHead(LogisticRegression(max_iter=500))))
+    bank.fit()
+    path = str(tmp_path / "b")
+    bank.export(path)
+    with pytest.raises(ValueError, match="allow_pickle"):
+        ph.Bundle.load(path)
+    b = ph.Bundle.load(path, allow_pickle=True)
+    np.testing.assert_allclose(b.predict(feats.at(8))["eligible/v2"]["p"],
+                               bank.predict(feats.at(8))["eligible/v2"]["p"])
+    npz = [f for f in os.listdir(path) if f.endswith(".npz")][0]
+    with open(os.path.join(path, npz), "ab") as f:
+        f.write(b"x")
+    with pytest.raises(ValueError, match="version hash"):
+        ph.Bundle.load(path, allow_pickle=True)
+
+
+# 5. labels ---------------------------------------------------------------------------
+def test_label_parsing():
+    recs = [{"id": str(i), "input": None, "split": "train", "y": v}
+            for i, v in enumerate([1, 0, float("nan"), None, "", "yes", "False", True, np.int64(1)])]
+    d = ph.Dataset.from_records(recs, text_col=None)
+    assert d.labels("y", d.ids).tolist() == [1, 0, -1, -1, -1, 1, 0, 1, 1]
+    bad = ph.Dataset.from_records([{"id": "a", "input": None, "split": "train", "y": 2}], text_col=None)
+    with pytest.raises(ValueError, match="not binary"):
+        bad.labels("y", ["a"])
+
+
+# 6. serving data needs no split ---------------------------------------------------------
+def test_dataset_without_split_for_serving(data, tmp_path):
+    feats = _bb().extract(data, layers=[8], progress=False)
+    bank = ph.HeadBank(feats, data, layer=8).add("eligible").fit()
+    bank.export(str(tmp_path / "b"))
+    new = ph.Dataset.from_records([{"id": f"n{i}", "input": data.record(data.ids[i])["input"]}
+                                   for i in range(3)], text_col=None)
+    out = ph.Bundle.load(str(tmp_path / "b")).predict(_bb().extract(new, layers=[8], progress=False).at(8))
+    assert out["eligible"]["p"].shape == (3,)
+
+
+# 7. misc ---------------------------------------------------------------------------------
+def test_select_layer_bad_reference(data):
+    feats = _bb().extract(data, layers=[4, 8], progress=False)
+    with pytest.raises(ValueError, match="reference layer 6"):
+        ph.select_layer(feats, data, "eligible", reference=6, n_boot=20)
+
+
+def test_missing_text_renders_as_question_only():
+    assert PROMPT.render(None) == "ok?" and PROMPT.render(float("nan")) == "ok?"
+    from probehead.adapters.hf_text import HFTextAdapter
+    assert HFTextAdapter()._clip(None) == "" and HFTextAdapter()._clip(float("nan")) == ""
+
+
+def test_video_file_sampling_is_streamed_and_even(tmp_path):
+    av = pytest.importorskip("av")
+    from probehead.adapters.hf_vision import as_media, sample_frames
+    path = str(tmp_path / "clip.mp4")
+    with av.open(path, "w") as c:
+        s = c.add_stream("mpeg4", rate=10)
+        s.width, s.height, s.pix_fmt = 32, 32, "yuv420p"
+        for i in range(40):
+            frame = av.VideoFrame.from_ndarray(np.full((32, 32, 3), i * 6, np.uint8), format="rgb24")
+            for p in s.encode(frame):
+                c.mux(p)
+        for p in s.encode():
+            c.mux(p)
+    fr = sample_frames(path, 5)
+    assert fr.shape == (5, 32, 32, 3)
+    assert fr[0].mean() < fr[-1].mean()          # evenly spaced from start to end
+    kind, media = as_media(path, frames=5)
+    assert kind == "video" and media.shape[0] == 6  # same even count as array inputs
+    kind, media = as_media(np.zeros((40, 32, 32, 3), np.uint8), frames=5)
+    assert media.shape[0] == 6

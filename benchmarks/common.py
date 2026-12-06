@@ -10,7 +10,7 @@ import time
 import numpy as np
 
 import probehead as ph
-from probehead.calibrate import Platt, choose_threshold
+from probehead.calibrate import Platt, choose_threshold  # noqa: F401
 from probehead.metrics import auroc, bootstrap_ci, ece, pr_auc, precision_recall_f1
 
 SPLITS = (("train", 0.60), ("val", 0.13), ("calib", 0.13), ("test", 0.14))
@@ -166,3 +166,33 @@ def evaluate_variants(feats: ph.Features, data: ph.Dataset, tasks: list[str]) ->
         heads["probehead_auto"][task], probs["probehead_auto"][task], banks[task] = row, p, bank
         print(f"{task:16s} -> {pname:10s} layer {c.layer:3d}  val {val:.3f}  test {row['auroc']:.3f}")
     return {"heads": heads, "choices": choices, "probs": probs, "banks": banks}
+
+
+def zero_shot_eval(model: str, impl, num_layers: int, data: ph.Dataset, questions: dict[str, str], *,
+                   modality=None, dtype="fp16", device="cuda", frames=8, batch_size=16) -> dict:
+    """Zero-shot baseline with the SAME recipe as every other method.
+
+    P(YES) from the model's own logits on calib and test; Platt + F1 threshold fit on
+    calib; report on test. The raw P(YES) at τ = 0.5 is kept as ``raw`` for reference.
+    Also runs ``verify_readout`` once (the readout-vs-generation identity).
+    """
+    cal, raw, probs = {}, {}, {}
+    readout = None
+    for task, q in questions.items():
+        zbb = ph.Backbone(model, ph.Prompt(question=q + " Answer YES or NO.", answer_opener='{"answer": "'),
+                          modality=modality, dtype=dtype, device=device, frames=frames, model_adapter=impl)
+        zbb._loaded, zbb.full_layers = True, num_layers
+        ids = {s: [i for i in data.split_ids(s) if data.labels(task, [i])[0] >= 0] for s in ("calib", "test")}
+        p = {s: zbb.zero_shot(data, "YES", "NO", ids=ids[s], batch_size=batch_size) for s in ids}
+        y = {s: data.labels(task, ids[s]) for s in ids}
+        z = {s: np.log(np.clip(p[s], 1e-6, 1 - 1e-6) / np.clip(1 - p[s], 1e-6, 1)) for s in ids}
+        pl = Platt.fit(z["calib"], y["calib"])
+        tau = choose_threshold(pl(z["calib"]), y["calib"], "f1")
+        cal[task] = scores_report(y["test"], pl(z["test"]), tau)
+        raw[task] = scores_report(y["test"], p["test"], tau=0.5)
+        probs[task] = pl(z["test"])
+        if readout is None:
+            readout = zbb.verify_readout(data, "YES", "NO", n=16, ids=ids["test"], batch_size=batch_size)
+        print(f"{task:16s} zero-shot AUROC {cal[task]['auroc']:.3f}  ECE raw {raw[task]['ece']:.3f} -> "
+              f"calibrated {cal[task]['ece']:.3f}")
+    return {"calibrated": cal, "raw": raw, "probs": probs, "readout_check": readout}

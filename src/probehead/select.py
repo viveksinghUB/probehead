@@ -62,6 +62,8 @@ def select_layer(features: Features, data: Dataset, task: str, *, margin: float 
                  head_factory=LogisticHead, seed: int = 0) -> LayerChoice:
     layers = features.available_layers
     ref = reference or max(layers)
+    if ref not in layers:
+        raise ValueError(f"reference layer {ref} was not extracted; have {layers}")
     s_ref, y, _ = _val_scores(features.at(ref), data, task, split, head_factory)
     rows = []
     for k in layers:

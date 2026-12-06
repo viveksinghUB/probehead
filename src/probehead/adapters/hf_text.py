@@ -93,7 +93,9 @@ class HFTextAdapter(ModelAdapter):
         self.pad_id = next(x for x in (t.pad_token_id, t.eos_token_id, 0) if x is not None)
 
     # ------------------------------------------------------------------ inputs
-    def _clip(self, text: str) -> str:
+    def _clip(self, text) -> str:
+        if text is None or (isinstance(text, float) and text != text):   # None / NaN -> empty
+            return ""
         ids = self.tokenizer.encode(str(text), add_special_tokens=False)
         if len(ids) <= self.max_input_tokens:
             return str(text)

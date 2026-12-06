@@ -21,16 +21,37 @@ VIDEO_EXT = {".mp4", ".mov", ".avi", ".webm", ".mkv", ".m4v"}
 
 
 def sample_frames(path: str, n: int) -> np.ndarray:
+    """n evenly spaced RGB frames, converting only those frames (memory ~ n frames, not the video)."""
     try:
         import av
     except ImportError as e:  # pragma: no cover
         raise ImportError("pip install av  (needed to read video files)") from e
     with av.open(path) as c:
-        frames = [f.to_ndarray(format="rgb24") for f in c.decode(video=0)]
-    if not frames:
+        total = c.streams.video[0].frames
+    if not total:                         # container doesn't store a count: count without converting
+        with av.open(path) as c:
+            total = sum(1 for _ in c.decode(video=0))
+    if not total:
         raise ValueError(f"No frames decoded from {path}")
-    idx = np.linspace(0, len(frames) - 1, n).round().astype(int)
-    return np.stack([frames[i] for i in idx])
+    want = np.linspace(0, total - 1, n).round().astype(int)
+    need = {int(i): (want == i).sum() for i in np.unique(want)}
+    out = []
+    with av.open(path) as c:
+        for i, f in enumerate(c.decode(video=0)):
+            if i in need:
+                arr = f.to_ndarray(format="rgb24")
+                out.extend([arr] * need[i])
+                if len(out) >= n:
+                    break
+    if not out:
+        raise ValueError(f"No frames decoded from {path}")
+    while len(out) < n:                   # stored count was optimistic
+        out.append(out[-1])
+    return np.stack(out)
+
+
+def _even(n: int) -> int:
+    return n + (n % 2)   # Qwen video patches pair frames; keep the count even
 
 
 def as_media(x, frames: int):
@@ -39,7 +60,7 @@ def as_media(x, frames: int):
 
     if isinstance(x, str):
         if os.path.splitext(x)[1].lower() in VIDEO_EXT:
-            return "video", sample_frames(x, frames)
+            return "video", sample_frames(x, _even(frames))
         return "image", Image.open(x).convert("RGB")
     if isinstance(x, Image.Image):
         return "image", x.convert("RGB")
@@ -50,8 +71,7 @@ def as_media(x, frames: int):
     if arr.ndim == 3:
         return "image", Image.fromarray(arr.astype(np.uint8))
     if arr.ndim == 4:
-        n = frames + (frames % 2)  # Qwen video patches pair frames; keep the count even
-        idx = np.linspace(0, len(arr) - 1, n).round().astype(int)
+        idx = np.linspace(0, len(arr) - 1, _even(frames)).round().astype(int)
         return "video", arr[idx].astype(np.uint8)
     raise ValueError(f"Can't interpret input with shape {arr.shape}")
 
