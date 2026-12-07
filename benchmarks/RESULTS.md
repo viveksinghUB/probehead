@@ -293,3 +293,73 @@ Environment: `{'python': '3.13.16', 'torch': '2.11.0+cu130', 'transformers': '5.
 | mean | | 0.078 | 0.068 | 0.064 | 0.065 | 0.061 | 0.065 |
 
 Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.26.0', 'probehead': '0.1.0', 'gpu': 'Tesla T4'}` · wall time 10 min
+
+## video_multihead · `Qwen/Qwen3-VL-8B-Instruct` (fp16)
+
+405 items, splits {'train': 255, 'val': 45, 'calib': 30, 'test': 75}. Prompt: *"Watch the video and classify the action."* (one prompt, one forward pass for all heads).
+
+| method | mean AUROC | mean F1 | mean ECE ↓ | top-1 acc |
+|---|---|---|---|---|
+| probehead (val-selected) | 0.998 | 0.915 | 0.071 | 0.947 |
+| decision token, full depth | 0.996 | 0.962 | 0.067 | 0.973 |
+| mean-pool, full depth | 0.994 | 0.908 | 0.068 | 1.000 |
+| token + mean-pool, full depth | 0.996 | 0.945 | 0.066 | 1.000 |
+| CLIP ViT-L/14 probe | 0.999 | 0.963 | 0.061 | 1.000 |
+| zero-shot, same model (calibrated) | 0.993 | 0.933 | 0.068 | 1.000 |
+
+| read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
+|---|---|---|---|---|---|
+| 18 / 36 | is_ApplyEyeMakeup (last), is_ApplyLipstick (last), is_Archery (last), is_BabyCrawling (last), is_BalanceBeam (last), is_BandMarching (last), is_BaseballPitch (last), is_Basketball (last), is_BasketballDunk (last), is_BenchPress (last) | 5.5 | 182.6 | 1.55× | $35.50 |
+| 36 / 36 | – | 3.5 | 283.4 | 1.00× | $55.10 |
+
+**Top-1 accuracy (argmax over class heads):** probehead (val-selected) 0.947 · decision token, full depth 0.973 · mean-pool, full depth 1.000 · token + mean-pool, full depth 1.000 · CLIP ViT-L/14 probe 1.000 · zero-shot, same model (calibrated) 1.000
+
+### AUROC (test)
+
+| head | n test (pos) | probehead (val-selected) | decision token, full depth | mean-pool, full depth | token + mean-pool, full depth | CLIP ViT-L/14 probe | zero-shot, same model (calibrated) |
+|---|---|---|---|---|---|---|---|
+| is_ApplyEyeMakeup | 75 (6) | 0.988 | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_ApplyLipstick | 75 (4) | 0.993 | 0.958 | 0.937 | 0.958 | 0.993 | **1.000** |
+| is_Archery | 75 (7) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_BabyCrawling | 75 (9) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_BalanceBeam | 75 (4) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_BandMarching | 75 (9) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_BaseballPitch | 75 (10) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_Basketball | 75 (11) | 0.996 | **1.000** | **1.000** | **1.000** | **1.000** | 0.936 |
+| is_BasketballDunk | 75 (6) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_BenchPress | 75 (9) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | 0.997 |
+| **mean** | | 0.998 | 0.996 | 0.994 | 0.996 | **0.999** | 0.993 |
+
+### F1 at the calibrated threshold (test)
+
+| head | n test (pos) | probehead (val-selected) | decision token, full depth | mean-pool, full depth | token + mean-pool, full depth | CLIP ViT-L/14 probe | zero-shot, same model (calibrated) |
+|---|---|---|---|---|---|---|---|
+| is_ApplyEyeMakeup | 75 (6) | 0.667 | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_ApplyLipstick | 75 (4) | 0.667 | 0.667 | 0.250 | 0.571 | 0.800 | **1.000** |
+| is_Archery | 75 (7) | **1.000** | **1.000** | 0.833 | 0.923 | 0.833 | **1.000** |
+| is_BabyCrawling | 75 (9) | 0.947 | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_BalanceBeam | 75 (4) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_BandMarching | 75 (9) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | 0.900 |
+| is_BaseballPitch | 75 (10) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** |
+| is_Basketball | 75 (11) | 0.870 | 0.952 | **1.000** | 0.952 | **1.000** | 0.786 |
+| is_BasketballDunk | 75 (6) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | 0.706 |
+| is_BenchPress | 75 (9) | **1.000** | **1.000** | **1.000** | **1.000** | **1.000** | 0.941 |
+| **mean** | | 0.915 | 0.962 | 0.908 | 0.945 | **0.963** | 0.933 |
+
+### Calibration error, ECE (lower is better)
+
+| head | n test (pos) | probehead (val-selected) | decision token, full depth | mean-pool, full depth | token + mean-pool, full depth | CLIP ViT-L/14 probe | zero-shot, same model (calibrated) |
+|---|---|---|---|---|---|---|---|
+| is_ApplyEyeMakeup | 75 (6) | 0.088 | 0.054 | 0.056 | 0.054 | 0.073 | 0.045 |
+| is_ApplyLipstick | 75 (4) | 0.057 | 0.077 | 0.079 | 0.075 | 0.061 | 0.048 |
+| is_Archery | 75 (7) | 0.066 | 0.076 | 0.088 | 0.080 | 0.069 | 0.076 |
+| is_BabyCrawling | 75 (9) | 0.066 | 0.058 | 0.060 | 0.058 | 0.053 | 0.043 |
+| is_BalanceBeam | 75 (4) | 0.056 | 0.046 | 0.046 | 0.046 | 0.049 | 0.050 |
+| is_BandMarching | 75 (9) | 0.060 | 0.063 | 0.073 | 0.067 | 0.054 | 0.082 |
+| is_BaseballPitch | 75 (10) | 0.075 | 0.064 | 0.070 | 0.066 | 0.058 | 0.071 |
+| is_Basketball | 75 (11) | 0.093 | 0.087 | 0.083 | 0.088 | 0.077 | 0.091 |
+| is_BasketballDunk | 75 (6) | 0.075 | 0.086 | 0.070 | 0.075 | 0.062 | 0.098 |
+| is_BenchPress | 75 (9) | 0.077 | 0.055 | 0.052 | 0.053 | 0.051 | 0.072 |
+| mean | | 0.071 | 0.067 | 0.068 | 0.066 | 0.061 | 0.068 |
+
+Environment: `{'python': '3.13.16', 'torch': '2.11.0+cu130', 'transformers': '5.20.2', 'probehead': '0.1.0', 'gpu': 'Tesla T4'}` · wall time 19 min

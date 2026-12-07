@@ -53,6 +53,8 @@ Same data, splits and protocol; only the model changes. Models that don't fit on
 |---|---|---|---|---|---|---|
 | Text | `Qwen3-4B-Instruct-2507` | 1 | 0.957 · 0.816 · 0.034 | – | 0.888 · 0.670 · 0.048 | layer 36/36: $7.77 per 1M |
 | Text | `Qwen3-8B` | 2 | 0.957 · 0.797 · 0.034 | – | 0.861 · 0.649 · 0.050 | layer 36/36: $27.27 per 1M |
+| Video | `Qwen3-VL-2B-Instruct` | 1 | 0.998 · 0.923 · 0.078 | 100.0% | 0.988 · 0.894 · 0.065 | layer 14/28: $7.63 per 1M |
+| Video | `Qwen3-VL-8B-Instruct` | 2 | 0.998 · 0.915 · 0.071 | 94.7% | 0.993 · 0.933 · 0.068 | layer 18/36: $35.50 per 1M |
 
 - `Qwen3-8B`: a hybrid reasoning model, run with reasoning off (`enable_thinking=False`, probehead's default). The 4B text model is the non-reasoning `Instruct-2507` release; Qwen has no 8B release of that kind.
 <!-- /GLANCE -->
@@ -140,6 +142,24 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 |---|---|---|---|---|---|
 | 14 / 28 | is_ApplyEyeMakeup (last), is_ApplyLipstick (last), is_Archery (last), is_BabyCrawling (last), is_BalanceBeam (last), is_BandMarching (last), is_BaseballPitch (mean), is_Basketball (mean), is_BasketballDunk (last), is_BenchPress (last) | 12.7 | 78.5 | 1.31× | $7.63 |
 | 28 / 28 | – | 9.8 | 102.4 | 1.00× | $9.96 |
+
+### Video: UCF101 (10 actions) · `Qwen/Qwen3-VL-8B-Instruct` · 2 × T4
+
+405 items · test 75 · prompt *"Watch the video and classify the action."*
+
+| method | mean AUROC | mean F1 | mean ECE ↓ | top-1 acc |
+|---|---|---|---|---|
+| probehead (val-selected) | 0.998 | 0.915 | 0.071 | 0.947 |
+| decision token, full depth | 0.996 | 0.962 | 0.067 | 0.973 |
+| mean-pool, full depth | 0.994 | 0.908 | 0.068 | 1.000 |
+| token + mean-pool, full depth | 0.996 | 0.945 | 0.066 | 1.000 |
+| CLIP ViT-L/14 probe | 0.999 | 0.963 | 0.061 | 1.000 |
+| zero-shot, same model (calibrated) | 0.993 | 0.933 | 0.068 | 1.000 |
+
+| read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
+|---|---|---|---|---|---|
+| 18 / 36 | is_ApplyEyeMakeup (last), is_ApplyLipstick (last), is_Archery (last), is_BabyCrawling (last), is_BalanceBeam (last), is_BandMarching (last), is_BaseballPitch (last), is_Basketball (last), is_BasketballDunk (last), is_BenchPress (last) | 5.5 | 182.6 | 1.55× | $35.50 |
+| 36 / 36 | – | 3.5 | 283.4 | 1.00× | $55.10 |
 
 <!-- /RESULTS -->
 
@@ -300,6 +320,10 @@ No. You bring the model and the labels.
 - `select_layer` breaks ties toward the cheaper layer, so on saturated tasks it can trade a few tenths of a
   point for speed. A bank runs at the depth of its deepest head: on CIFAR-10, 10 of 11 heads chose layer 14 but
   the bird head chose 28/28, so the 11-head bank runs at full depth.
+- With a small validation split, many choices can tie at a perfect validation score, and ties go to the cheapest
+  layer. On the UCF101 subset (45 validation clips) with `Qwen3-VL-8B-Instruct`, all 10 heads tied at validation
+  AUROC 1.000 and took layer 18 with the answer token: 94.7% top-1 on test, where full-depth mean pooling reached
+  100%. Use a larger validation split, or fix `layer=`/`pooling=` yourself, when validation saturates.
 - The text benchmark removes exact duplicate texts only. Civil Comments contains near-duplicates, which may
   inflate every method's text scores. Use `group_col` on your own data where possible.
 - The video benchmark calibrates on 30 clips, so its calibration error is noisier than the others.
