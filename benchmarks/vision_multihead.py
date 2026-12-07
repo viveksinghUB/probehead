@@ -137,7 +137,7 @@ def top1(data: ph.Dataset, probs: dict[str, np.ndarray], names: list[str]) -> fl
 # ------------------------------------------------------------------ run
 def run(kind="image", model="Qwen/Qwen3-VL-2B-Instruct", dtype="fp16", batch_size=16, frames=8,
         per_class=300, out=None, zero_shot=True, device="cuda", clip_model="openai/clip-vit-large-patch14",
-        ucf_root="/content/ucf"):
+        ucf_root="/content/ucf", cache=None):
     t0 = time.time()
     if kind == "image":
         data, names = cifar_dataset(per_class), CIFAR
@@ -160,7 +160,7 @@ def run(kind="image", model="Qwen/Qwen3-VL-2B-Instruct", dtype="fp16", batch_siz
            "prompt": question}
 
     t = time.time()
-    feats = bb.extract(data, layers="auto", batch_size=batch_size)
+    feats = bb.extract(data, layers="auto", batch_size=batch_size, cache=cache)
     res["extract_seconds_all_layers"] = round(time.time() - t, 1)
 
     ev = evaluate_variants(feats, data, tasks)
@@ -181,7 +181,8 @@ def run(kind="image", model="Qwen/Qwen3-VL-2B-Instruct", dtype="fp16", batch_siz
             warnings.simplefilter("ignore")
             bank.fit()
         heads["clip_l14_probe"][task] = bank.evaluate("test", n_boot=500).rows[task]
-        clip_probs[task] = bank.predict(np.stack([clip[i] for i in test_ids]))[task]["p"]
+        test_view = ph.FeatureView(np.stack([clip[i] for i in test_ids]), test_ids, 0, "clip")
+        clip_probs[task] = bank.predict(test_view)[task]["p"]
     acc["clip_l14_probe"] = top1(data, clip_probs, names)
     print("clip top-1", acc["clip_l14_probe"])
 
