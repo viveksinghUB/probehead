@@ -44,6 +44,17 @@ One NVIDIA T4 GPU (16 GB), public datasets, each test split used once. Cost = me
 - **Where probehead loses (text):** `sms_spam` AUROC: TF-IDF + LR 0.994 vs probehead 0.986; `obscene` AUROC: TF-IDF + LR 0.911 vs probehead 0.892.
 - **Where probehead loses (images):** top-1: zero-shot, same model (calibrated) 98.6% vs probehead 98.1%.
 - **Where probehead loses (video):** `is_BalanceBeam` AUROC: CLIP ViT-L/14 probe 1.000, zero-shot, same model (calibrated) 1.000 vs probehead 0.979; mean F1: CLIP ViT-L/14 probe 0.963 vs probehead 0.923; mean ECE (lower is better): CLIP ViT-L/14 probe 0.061, zero-shot, same model (calibrated) 0.065 vs probehead 0.078.
+
+### Model size
+
+Same data, splits and protocol; only the model changes. Models that don't fit one T4 run split across two (`device="auto"`), and their cost counts both GPUs.
+
+| benchmark | model | GPUs | probehead AUROC · F1 · ECE↓ | top-1 | zero-shot (calibrated) AUROC · F1 · ECE↓ | serving cost, all heads |
+|---|---|---|---|---|---|---|
+| Text | `Qwen3-4B-Instruct-2507` | 1 | 0.957 · 0.816 · 0.034 | – | 0.888 · 0.670 · 0.048 | layer 36/36: $7.77 per 1M |
+| Text | `Qwen3-8B` | 2 | 0.957 · 0.797 · 0.034 | – | 0.861 · 0.649 · 0.050 | layer 36/36: $27.27 per 1M |
+
+- `Qwen3-8B`: a hybrid reasoning model, run with reasoning off (`enable_thinking=False`, probehead's default). The 4B text model is the non-reasoning `Instruct-2507` release; Qwen has no 8B release of that kind.
 <!-- /GLANCE -->
 
 <!-- RESULTS -->
@@ -71,6 +82,28 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 | 29 / 36 | obscene (last+mean), positive (last) | 15.5 | 64.7 | 1.24× | $6.29 |
 | 32 / 36 | news_scitech (mean) | 14.1 | 71.2 | 1.13× | $6.92 |
 | 36 / 36 | identity_attack (mean), news_world (last+mean), news_business (mean) | 12.5 | 79.9 | 1.00× | $7.77 |
+
+### Text: 11 heads, one forward pass · `Qwen/Qwen3-8B` · 2 × T4
+
+8960 items · test 1208 · prompt *"Read the following text and classify it."*
+
+| method | mean AUROC | mean F1 | mean ECE ↓ |
+|---|---|---|---|
+| probehead (val-selected) | 0.957 | 0.797 | 0.034 |
+| decision token, full depth | 0.946 | 0.785 | 0.044 |
+| mean-pool, full depth | 0.949 | 0.777 | 0.038 |
+| token + mean-pool, full depth | 0.953 | 0.796 | 0.036 |
+| TF-IDF + LR | 0.896 | 0.725 | 0.041 |
+| zero-shot, same model (calibrated) | 0.861 | 0.649 | 0.050 |
+
+| read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
+|---|---|---|---|---|---|
+| 18 / 36 | sms_spam (last+mean), email_spam (mean), obscene (last+mean) | 13.6 | 73.5 | 1.91× | $14.30 |
+| 22 / 36 | positive (last+mean) | 11.7 | 85.6 | 1.64× | $16.64 |
+| 25 / 36 | news_world (last+mean), news_sports (mean) | 10.1 | 98.6 | 1.42× | $19.18 |
+| 29 / 36 | toxic (last+mean) | 8.8 | 113.2 | 1.24× | $22.00 |
+| 32 / 36 | news_scitech (mean) | 8.0 | 124.8 | 1.12× | $24.27 |
+| 36 / 36 | insult (last+mean), identity_attack (last+mean), news_business (mean) | 7.1 | 140.2 | 1.00× | $27.27 |
 
 ### Images: CIFAR-10, 11 heads · `Qwen/Qwen3-VL-2B-Instruct`
 

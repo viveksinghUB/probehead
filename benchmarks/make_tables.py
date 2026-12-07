@@ -243,7 +243,16 @@ def scale_block() -> str:
                          f"{' · '.join(f3(v) for v in p)} | {'–' if acc is None else f'{acc:.1%}'} | "
                          f"{' · '.join(f3(v) for v in z)} | layer {cut}/{r['layers_total']}: "
                          f"${_cost(r, cut)['usd_per_1M_items_T4']:.2f} per 1M |")
+    notes = [f"- `{m.split('/')[-1]}`: {n}" for m, n in MODEL_NOTES.items()
+             if any(r["model"] == m for rs in groups.values() for r in rs)]
+    if notes:
+        lines += [""] + notes
     return "\n".join(lines)
+
+
+MODEL_NOTES = {"Qwen/Qwen3-8B": "a hybrid reasoning model, run with reasoning off (`enable_thinking=False`, "
+                                "probehead's default). The 4B text model is the non-reasoning `Instruct-2507` "
+                                "release; Qwen has no 8B release of that kind."}
 
 
 def _cost(r, layer):

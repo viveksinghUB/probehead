@@ -149,6 +149,81 @@ Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.
 
 Environment: `{'python': '3.13.16', 'torch': '2.14.1+cu130', 'transformers': '5.26.0', 'probehead': '0.1.0', 'gpu': 'Tesla T4'}` · wall time 22 min
 
+## text_multihead · `Qwen/Qwen3-8B` (fp16)
+
+8960 items, splits {'train': 5406, 'val': 1197, 'calib': 1149, 'test': 1208}. Prompt: *"Read the following text and classify it."* (one prompt, one forward pass for all heads).
+
+| method | mean AUROC | mean F1 | mean ECE ↓ |
+|---|---|---|---|
+| probehead (val-selected) | 0.957 | 0.797 | 0.034 |
+| decision token, full depth | 0.946 | 0.785 | 0.044 |
+| mean-pool, full depth | 0.949 | 0.777 | 0.038 |
+| token + mean-pool, full depth | 0.953 | 0.796 | 0.036 |
+| TF-IDF + LR | 0.896 | 0.725 | 0.041 |
+| zero-shot, same model (calibrated) | 0.861 | 0.649 | 0.050 |
+
+| read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
+|---|---|---|---|---|---|
+| 18 / 36 | sms_spam (last+mean), email_spam (mean), obscene (last+mean) | 13.6 | 73.5 | 1.91× | $14.30 |
+| 22 / 36 | positive (last+mean) | 11.7 | 85.6 | 1.64× | $16.64 |
+| 25 / 36 | news_world (last+mean), news_sports (mean) | 10.1 | 98.6 | 1.42× | $19.18 |
+| 29 / 36 | toxic (last+mean) | 8.8 | 113.2 | 1.24× | $22.00 |
+| 32 / 36 | news_scitech (mean) | 8.0 | 124.8 | 1.12× | $24.27 |
+| 36 / 36 | insult (last+mean), identity_attack (last+mean), news_business (mean) | 7.1 | 140.2 | 1.00× | $27.27 |
+
+### AUROC (test)
+
+| head | n test (pos) | probehead (val-selected) | decision token, full depth | mean-pool, full depth | token + mean-pool, full depth | TF-IDF + LR | zero-shot, same model (calibrated) |
+|---|---|---|---|---|---|---|---|
+| sms_spam | 199 (20) | 0.996 | 0.994 | **0.998** | 0.994 | 0.994 | 0.953 |
+| email_spam | 233 (123) | **1.000** | **1.000** | **1.000** | **1.000** | 0.999 | 0.980 |
+| toxic | 398 (198) | **0.917** | 0.887 | 0.895 | 0.904 | 0.783 | 0.777 |
+| insult | 398 (136) | 0.862 | 0.834 | **0.864** | 0.862 | 0.794 | 0.740 |
+| obscene | 398 (18) | 0.900 | 0.855 | 0.818 | 0.860 | **0.911** | 0.670 |
+| identity_attack | 398 (13) | **0.969** | 0.961 | 0.967 | **0.969** | 0.924 | 0.794 |
+| positive | 181 (95) | 0.977 | **0.982** | 0.973 | 0.981 | 0.700 | 0.886 |
+| news_world | 197 (43) | 0.982 | 0.976 | **0.988** | 0.984 | 0.955 | 0.913 |
+| news_sports | 197 (49) | **1.000** | **1.000** | **1.000** | **1.000** | 0.984 | 0.971 |
+| news_business | 197 (49) | **0.965** | 0.950 | **0.965** | 0.959 | 0.915 | 0.886 |
+| news_scitech | 197 (56) | 0.963 | 0.968 | 0.965 | **0.970** | 0.897 | 0.902 |
+| **mean** | | **0.957** | 0.946 | 0.949 | 0.953 | 0.896 | 0.861 |
+
+### F1 at the calibrated threshold (test)
+
+| head | n test (pos) | probehead (val-selected) | decision token, full depth | mean-pool, full depth | token + mean-pool, full depth | TF-IDF + LR | zero-shot, same model (calibrated) |
+|---|---|---|---|---|---|---|---|
+| sms_spam | 199 (20) | **0.950** | 0.927 | 0.905 | 0.905 | 0.927 | 0.727 |
+| email_spam | 233 (123) | 0.988 | **1.000** | 0.992 | 0.996 | 0.988 | 0.941 |
+| toxic | 398 (198) | 0.824 | 0.815 | 0.823 | **0.828** | 0.725 | 0.727 |
+| insult | 398 (136) | **0.700** | 0.654 | 0.694 | **0.700** | 0.631 | 0.608 |
+| obscene | 398 (18) | 0.386 | 0.333 | 0.300 | 0.478 | **0.545** | 0.261 |
+| identity_attack | 398 (13) | 0.455 | **0.476** | 0.444 | 0.455 | 0.435 | 0.131 |
+| positive | 181 (95) | 0.924 | **0.925** | 0.893 | 0.899 | 0.714 | 0.823 |
+| news_world | 197 (43) | 0.889 | **0.902** | 0.860 | 0.892 | 0.758 | 0.744 |
+| news_sports | 197 (49) | 0.970 | 0.957 | **0.980** | 0.957 | 0.851 | 0.800 |
+| news_business | 197 (49) | **0.820** | 0.796 | **0.820** | 0.793 | 0.682 | 0.655 |
+| news_scitech | 197 (56) | **0.865** | 0.848 | 0.830 | 0.850 | 0.714 | 0.719 |
+| **mean** | | **0.797** | 0.785 | 0.777 | 0.796 | 0.725 | 0.649 |
+
+### Calibration error, ECE (lower is better)
+
+| head | n test (pos) | probehead (val-selected) | decision token, full depth | mean-pool, full depth | token + mean-pool, full depth | TF-IDF + LR | zero-shot, same model (calibrated) |
+|---|---|---|---|---|---|---|---|
+| sms_spam | 199 (20) | 0.016 | 0.019 | 0.013 | 0.016 | 0.033 | 0.016 |
+| email_spam | 233 (123) | 0.026 | 0.025 | 0.030 | 0.021 | 0.029 | 0.067 |
+| toxic | 398 (198) | 0.040 | 0.047 | 0.042 | 0.034 | 0.057 | 0.084 |
+| insult | 398 (136) | 0.054 | 0.085 | 0.061 | 0.054 | 0.044 | 0.067 |
+| obscene | 398 (18) | 0.029 | 0.038 | 0.032 | 0.043 | 0.024 | 0.019 |
+| identity_attack | 398 (13) | 0.024 | 0.021 | 0.021 | 0.024 | 0.014 | 0.009 |
+| positive | 181 (95) | 0.059 | 0.071 | 0.061 | 0.052 | 0.064 | 0.048 |
+| news_world | 197 (43) | 0.022 | 0.029 | 0.043 | 0.024 | 0.040 | 0.076 |
+| news_sports | 197 (49) | 0.031 | 0.028 | 0.033 | 0.029 | 0.033 | 0.054 |
+| news_business | 197 (49) | 0.045 | 0.068 | 0.045 | 0.048 | 0.055 | 0.041 |
+| news_scitech | 197 (56) | 0.035 | 0.048 | 0.033 | 0.051 | 0.065 | 0.072 |
+| mean | | 0.034 | 0.044 | 0.038 | 0.036 | 0.041 | 0.050 |
+
+Environment: `{'python': '3.13.16', 'torch': '2.11.0+cu130', 'transformers': '5.20.2', 'probehead': '0.1.0', 'gpu': 'Tesla T4'}` · wall time 59 min
+
 ## video_multihead · `Qwen/Qwen3-VL-2B-Instruct` (fp16)
 
 405 items, splits {'train': 255, 'val': 45, 'calib': 30, 'test': 75}. Prompt: *"Watch the video and classify the action."* (one prompt, one forward pass for all heads).
