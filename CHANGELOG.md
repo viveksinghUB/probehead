@@ -25,4 +25,5 @@ First public release.
 - `load_adapter`: use a LoRA adapter trained with PEFT (implemented; not covered by tests).
   `adapt` (LoRA training) raises `NotImplementedError` until 0.2.
 - Benchmarks in `benchmarks/`: text (11 heads), CIFAR-10 and a UCF101 subset, with TF-IDF, CLIP and calibrated
-  zero-shot baselines.
+  zero-shot baselines, each at two model sizes (Qwen3-4B / Qwen3-8B, Qwen3-VL-2B / Qwen3-VL-8B).
+- Models larger than one GPU load across several with `device="auto"`.
