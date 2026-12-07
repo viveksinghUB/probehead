@@ -53,6 +53,8 @@ Same data, splits and protocol; only the model changes. Models that don't fit on
 |---|---|---|---|---|---|---|
 | Text | `Qwen3-4B-Instruct-2507` | 1 | 0.957 · 0.816 · 0.034 | – | 0.888 · 0.670 · 0.048 | layer 36/36: $7.77 per 1M |
 | Text | `Qwen3-8B` | 2 | 0.957 · 0.797 · 0.034 | – | 0.861 · 0.649 · 0.050 | layer 36/36: $27.27 per 1M |
+| Images | `Qwen3-VL-2B-Instruct` | 1 | 1.000 · 0.978 · 0.013 | 98.1% | 0.997 · 0.955 · 0.012 | layer 28/28: $3.11 per 1M |
+| Images | `Qwen3-VL-8B-Instruct` | 2 | 0.999 · 0.972 · 0.011 | 97.0% | 0.997 · 0.953 · 0.013 | layer 32/36: $16.68 per 1M |
 | Video | `Qwen3-VL-2B-Instruct` | 1 | 0.998 · 0.923 · 0.078 | 100.0% | 0.988 · 0.894 · 0.065 | layer 14/28: $7.63 per 1M |
 | Video | `Qwen3-VL-8B-Instruct` | 2 | 0.998 · 0.915 · 0.071 | 94.7% | 0.993 · 0.933 · 0.068 | layer 18/36: $35.50 per 1M |
 
@@ -124,6 +126,25 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 |---|---|---|---|---|---|
 | 14 / 28 | is_airplane (last), is_automobile (last), is_cat (mean), is_deer (mean), is_dog (mean), is_frog (mean), is_horse (last), is_ship (mean), is_truck (mean), animal (last) | 42.1 | 23.8 | 1.33× | $2.31 |
 | 28 / 28 | is_bird (last) | 31.3 | 32.0 | 0.99× | $3.11 |
+
+### Images: CIFAR-10, 11 heads · `Qwen/Qwen3-VL-8B-Instruct` · 2 × T4
+
+3000 items · test 429 · prompt *"Look at the image and classify it."*
+
+| method | mean AUROC | mean F1 | mean ECE ↓ | top-1 acc |
+|---|---|---|---|---|
+| probehead (val-selected) | 0.999 | 0.972 | 0.011 | 0.970 |
+| decision token, full depth | 1.000 | 0.973 | 0.009 | 0.979 |
+| mean-pool, full depth | 1.000 | 0.972 | 0.009 | 0.970 |
+| token + mean-pool, full depth | 1.000 | 0.975 | 0.009 | 0.972 |
+| CLIP ViT-L/14 probe | 0.999 | 0.952 | 0.011 | 0.965 |
+| zero-shot, same model (calibrated) | 0.997 | 0.953 | 0.013 | 0.979 |
+
+| read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
+|---|---|---|---|---|---|
+| 18 / 36 | is_airplane (mean), is_automobile (last), is_cat (mean), is_deer (mean), is_dog (mean), is_frog (mean), is_horse (last), is_ship (last), is_truck (last), animal (last) | 16.9 | 59.4 | 1.59× | $11.54 |
+| 32 / 36 | is_bird (mean) | 11.7 | 85.8 | 1.10× | $16.68 |
+| 36 / 36 | – | 10.6 | 94.4 | 1.00× | $18.36 |
 
 ### Video: UCF101 (10 actions) · `Qwen/Qwen3-VL-2B-Instruct`
 
