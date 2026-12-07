@@ -190,10 +190,60 @@ TITLES = {"text_multihead": "Text: 11 heads, one forward pass",
 REPO = "https://github.com/viveksinghUB/probehead/blob/main"
 
 
+# The headline table uses these models; other runs of the same benchmark appear in "Model size".
+PRIMARY = {"text_multihead": "Qwen/Qwen3-4B-Instruct-2507", "image_multihead": "Qwen/Qwen3-VL-2B-Instruct",
+           "video_multihead": "Qwen/Qwen3-VL-2B-Instruct"}
+
+
+def _gpus(r) -> int:
+    return int(r["speed"]["full_depth"].get("gpus", 1))
+
+
 def _load_runs():
     order = {k: i for i, k in enumerate(TITLES)}
     runs = [json.load(open(p)) for p in glob.glob(os.path.join(HERE, "results", "*.json"))]
-    return sorted((r for r in runs if "heads" in r), key=lambda r: order.get(r["benchmark"], 99))
+    return sorted((r for r in runs if "heads" in r),
+                  key=lambda r: (order.get(r["benchmark"], 99), r["model"] != PRIMARY.get(r["benchmark"]),
+                                 r["layers_total"]))
+
+
+def _primary_runs() -> dict:
+    by = {}
+    for r in _load_runs():
+        by.setdefault(r["benchmark"], r)          # sorted: the PRIMARY model comes first
+    return by
+
+
+def _means(r, k):
+    h = r["heads"].get(k) or {}
+    ts = list(r["heads"]["probehead_auto"])
+    return [mean_metric(h, ts, m) for m in ("auroc", "f1", "ece")]
+
+
+def scale_block() -> str:
+    """Same benchmark, several model sizes (only benchmarks run with more than one model)."""
+    runs = _load_runs()
+    groups = {}
+    for r in runs:
+        groups.setdefault(r["benchmark"], []).append(r)
+    groups = {b: rs for b, rs in groups.items() if len(rs) > 1}
+    if not groups:
+        return ""
+    lines = ["### Model size", "",
+             "Same data, splits and protocol; only the model changes. Models that don't fit one T4 run split across "
+             "two (`device=\"auto\"`), and their cost counts both GPUs.", "",
+             "| benchmark | model | GPUs | probehead AUROC · F1 · ECE↓ | top-1 | zero-shot (calibrated) AUROC · F1 · ECE↓ "
+             "| serving cost, all heads |", "|---|---|---|---|---|---|---|"]
+    for b, rs in groups.items():
+        for r in rs:
+            p, z = _means(r, "probehead_auto"), _means(r, "zero_shot")
+            acc = (r.get("top1_accuracy") or {}).get("probehead_auto")
+            cut = r["shared_cut_layer"]
+            lines.append(f"| {TITLES.get(b, b).split(':')[0]} | `{r['model'].split('/')[-1]}` | {_gpus(r)} | "
+                         f"{' · '.join(f3(v) for v in p)} | {'–' if acc is None else f'{acc:.1%}'} | "
+                         f"{' · '.join(f3(v) for v in z)} | layer {cut}/{r['layers_total']}: "
+                         f"${_cost(r, cut)['usd_per_1M_items_T4']:.2f} per 1M |")
+    return "\n".join(lines)
 
 
 def _cost(r, layer):
@@ -203,7 +253,7 @@ def _cost(r, layer):
 
 def glance_block() -> str:
     """The README headline table, generated from the results JSON (no hand-typed numbers)."""
-    by = {r["benchmark"]: r for r in _load_runs()}
+    by = _primary_runs()
     lines = ["## At a glance", "",
              f"One NVIDIA T4 GPU (16 GB), public datasets, each test split used once. Cost = measured throughput × ${T4_PRICE}/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately).",
              "", "| task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |",
@@ -274,17 +324,21 @@ def glance_block() -> str:
         if lost:
             lines.append(f"- **Where probehead loses ({TITLES.get(b, b).split(':')[0].lower()}):** "
                          + "; ".join(lost) + ".")
+    sb = scale_block()
+    if sb:
+        lines += ["", sb]
     return "\n".join(lines)
 
 
 def readme_block() -> str:
-    out = ["## Results (one NVIDIA T4)", "",
+    out = ["## Results (NVIDIA T4)", "",
            "Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) "
            f"made on validation/calibration data; test is used once. Cost = measured throughput × ${T4_PRICE}/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately). "
            f"Full per-head tables: [benchmarks/RESULTS.md]({REPO}/benchmarks/RESULTS.md). "
            "Raw numbers: `benchmarks/results/*.json`.", ""]
     for r in _load_runs():
-        out += [f"### {TITLES.get(r['benchmark'], r['benchmark'])} · `{r['model']}`", "",
+        gp = f" · {_gpus(r)} × T4" if _gpus(r) > 1 else ""
+        out += [f"### {TITLES.get(r['benchmark'], r['benchmark'])} · `{r['model']}`{gp}", "",
                 f"{r['records']} items · test {r['splits']['test']} · prompt *\"{r['prompt']}\"*", "",
                 summary(r), "", speed_table(r), ""]
     return "\n".join(out)

@@ -47,7 +47,7 @@ One NVIDIA T4 GPU (16 GB), public datasets, each test split used once. Cost = me
 <!-- /GLANCE -->
 
 <!-- RESULTS -->
-## Results (one NVIDIA T4)
+## Results (NVIDIA T4)
 
 Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) made on validation/calibration data; test is used once. Cost = measured throughput × $0.35/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately). Full per-head tables: [benchmarks/RESULTS.md](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/RESULTS.md). Raw numbers: `benchmarks/results/*.json`.
 
