@@ -156,9 +156,9 @@ def answer_scores_from(out_logits, last_hidden, model, yes_id, no_id):
     d = (w[yes_id] - w[no_id]).float()
     norm = final_norm(decoder_of(model))
     with torch.inference_mode():
-        h = last_hidden
+        h = last_hidden.to(d.device)            # layers may sit on another GPU (device_map="auto")
         z_raw = h.float() @ d
-        z_norm = norm(h).float() @ d if norm is not None else z_raw
+        z_norm = norm(h).float().to(d.device) @ d if norm is not None else z_raw
     return {"p_gen": torch.softmax(logits[:, [yes_id, no_id]], -1)[:, 0].cpu().numpy(),
             "z_gen": (logits[:, yes_id] - logits[:, no_id]).cpu().numpy(),   # exact log-odds
             "z_head_raw": z_raw.cpu().numpy(), "z_head_norm": z_norm.cpu().numpy()}

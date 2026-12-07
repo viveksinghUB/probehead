@@ -93,6 +93,7 @@ def clip_features(data: ph.Dataset, model="openai/clip-vit-large-patch14", batch
     from PIL import Image
     from transformers import CLIPModel, CLIPProcessor
 
+    device = "cuda" if device == "auto" else device       # CLIP fits on one GPU
     dt = torch.float16 if device == "cuda" else torch.float32
     m = CLIPModel.from_pretrained(model, dtype=dt).to(device).eval()
     proc = CLIPProcessor.from_pretrained(model)

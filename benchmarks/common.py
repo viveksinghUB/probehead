@@ -95,9 +95,17 @@ def throughput(bb: ph.Backbone, data: ph.Dataset, layer: int, ids, batch_size: i
         torch.cuda.synchronize()
     dt = time.time() - t
     ips = len(ids) / dt
+    n_gpu = gpus_used(bb)
     return {"layer": layer, "items": len(ids), "seconds": round(dt, 2), "items_per_s": round(ips, 2),
-            "ms_per_item": round(1000 / ips, 2),
-            "usd_per_1M_items_T4": round(1e6 / ips / 3600 * T4_DOLLARS_PER_HOUR, 2)}
+            "ms_per_item": round(1000 / ips, 2), "gpus": n_gpu,
+            "usd_per_1M_items_T4": round(1e6 / ips / 3600 * T4_DOLLARS_PER_HOUR * n_gpu, 2)}
+
+
+def gpus_used(bb: ph.Backbone) -> int:
+    """GPUs the model is spread over (device_map="auto" can use several); cost counts all of them."""
+    model = getattr(bb._impl, "model", None)
+    devs = {str(v) for v in (getattr(model, "hf_device_map", None) or {}).values()} - {"cpu", "disk"}
+    return max(1, len(devs))
 
 
 def env_info() -> dict:
