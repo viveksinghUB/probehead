@@ -56,3 +56,10 @@ Fixes from a third independent review:
 - `extract` compacts a layer only past 16 shards, so small incremental runs don't rewrite the cache.
 - A bank fit on `last+mean` features also serves single-pooling features when every head reads that pooling.
 - The benchmark-harness test skips cleanly in the sdist, which doesn't ship `benchmarks/`.
+
+Calibration fix (found by the zero-shot rerun):
+- `Platt.fit` could diverge on skewed scores (undamped Newton reached a slope of ~4e9 on the `obscene` zero-shot
+  scores, so every probability saturated and AUROC fell to 0.5). It now starts from the base-rate model and only
+  accepts steps that lower the loss, so it always reaches the single optimum; where the old fit converged, results
+  agree to 1e-8. The logistic function no longer overflows. Regression test uses the real scores.
+- Benchmarks: the text zero-shot baseline is complete for all 11 heads (rerun on a Kaggle T4).

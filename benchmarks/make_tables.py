@@ -200,7 +200,7 @@ def glance_block() -> str:
     """The README headline table, generated from the results JSON (no hand-typed numbers)."""
     by = {r["benchmark"]: r for r in _load_runs()}
     lines = ["## At a glance", "",
-             f"Free Colab T4, public data, test split used once. Cost assumes ${T4_PRICE}/h (GCP on-demand T4).",
+             f"Free T4 GPUs (Colab; the text zero-shot baseline was rerun on Kaggle), public data, test split used once. Cost assumes ${T4_PRICE}/h (GCP on-demand T4).",
              "", "| task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |",
              "|---|---|---|---|---|"]
     t = by.get("text_multihead")

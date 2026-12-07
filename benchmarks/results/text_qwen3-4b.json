@@ -1580,16 +1580,15 @@
         "base_rate": 0.0452,
         "auroc": 0.7311,
         "auroc_ci": [
-          0.6032,
-          0.8498
+          0.6028,
+          0.8499
         ],
-        "pr_auc": 0.1755,
-        "ece": null,
-        "threshold": null,
-        "precision": null,
-        "recall": null,
-        "f1": null,
-        "pending": "A rerun on a Kaggle T4 (2026-12-07) reproduced the raw scores exactly, but calibration flattened this head's scores to a constant (AUROC 0.5), which the calibrator should never do; under investigation. AUROC/PR-AUC here are ranking-only (raw scores); ECE/F1 pending the fix."
+        "pr_auc": 0.1753,
+        "ece": 0.0111,
+        "threshold": 0.2259,
+        "precision": 0.1667,
+        "recall": 0.1111,
+        "f1": 0.1333
       },
       "identity_attack": {
         "n": 398,
@@ -1951,13 +1950,15 @@
       "email_spam",
       "toxic",
       "insult",
+      "obscene",
       "identity_attack",
       "positive",
       "news_world",
       "news_sports",
       "news_business",
       "news_scitech"
-    ]
+    ],
+    "obscene_note": "Scores from a Kaggle T4 run (2026-12-07); calibrated after fixing Platt divergence (undamped Newton reached a~4e9 on this head's skewed scores). Scores kept in tests/data/obscene_zero_shot_scores.npz."
   },
   "extract_note": "features came from the run's checkpointed cache; extraction throughput is in speed/speed_by_layer"
 }

@@ -368,3 +368,36 @@ def test_small_incremental_extracts_do_not_compact(tmp_path):
     for i in range(0, 40, 8):
         bb.extract(data, layers=[8], cache=str(tmp_path), ids=data.ids[i:i + 8], progress=False)
     assert len(glob.glob(f"{tmp_path}/*/L8.*.npz")) == 5          # appended, not rewritten
+
+
+def test_platt_does_not_diverge_on_skewed_real_scores():
+    """Zero-shot logit gaps for the `obscene` head (Qwen3-4B, Civil Comments calib split):
+    most mass near -18 with a long right tail. Undamped Newton diverged to a ~ 4e9 and every
+    probability saturated (AUROC 0.5). The damped fit must keep the ranking and stay sane."""
+    import os
+    import warnings
+
+    from probehead.calibrate import Platt
+    from probehead.metrics import auroc
+    d = np.load(os.path.join(os.path.dirname(__file__), "data", "obscene_zero_shot_scores.npz"))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")                           # no overflow, no fallback
+        pl = Platt.fit(d["z_calib"], d["y_calib"])
+        p = pl(d["z_test"])
+    assert 0 < pl.a < 1 and np.isfinite(pl.c)
+    assert len(np.unique(p)) == len(np.unique(d["z_test"]))     # ranking kept exactly
+    assert abs(auroc(d["y_test"], p) - auroc(d["y_test"], d["z_test"])) < 1e-12
+    assert 0.0 < p.min() and p.max() < 1.0
+
+
+def test_platt_matches_undamped_newton_where_that_converged():
+    from probehead.calibrate import Platt
+    rng = np.random.default_rng(0)
+    y = (rng.random(800) < 0.2).astype(int)
+    z = rng.normal(0, 2, 800) + 2.5 * y
+    pl = Platt.fit(z, y)
+    # the optimum's gradient (smoothed targets) is zero
+    n_pos, n_neg = y.sum(), (1 - y).sum()
+    t = np.where(y == 1, (n_pos + 1) / (n_pos + 2), 1 / (n_neg + 2))
+    p = pl(z)
+    assert abs(np.sum(p - t)) < 1e-6 and abs(np.sum((p - t) * z)) < 1e-5

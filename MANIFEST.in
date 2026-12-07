@@ -3,3 +3,4 @@ graft tests
 prune benchmarks
 prune examples
 global-exclude __pycache__ *.py[cod] *.egg-info
+recursive-include tests/data *.npz
