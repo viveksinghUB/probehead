@@ -8,3 +8,4 @@ feats/
 bundle*/
 *.npz
 .ipynb_checkpoints/
+!tests/data/*.npz
