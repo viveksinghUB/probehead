@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "probehead"
 version = "0.1.0"
-description = "Turn any LLM or VLM into a fast, calibrated multi-head classifier: text, images, documents and video. Ships no weights."
+description = "Calibrated multi-head classifiers from the hidden states of open-weight LLMs and VLMs (text, images, video). Ships no weights."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "Apache-2.0"
