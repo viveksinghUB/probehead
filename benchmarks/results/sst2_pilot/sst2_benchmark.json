@@ -1,0 +1,365 @@
+{
+  "benchmark": "SST-2 sentiment classification pilot",
+  "dataset": "stanfordnlp/sst2",
+  "dataset_partitions": {
+    "fit_source": "official train",
+    "held_out_test": "official labelled validation"
+  },
+  "split_sizes": {
+    "train": 1600,
+    "val": 200,
+    "calib": 200,
+    "test": 872
+  },
+  "seed": 42,
+  "test_note": "Official labelled validation partition used as held-out test; official hidden-label test partition not used.",
+  "task": "binary positive sentiment",
+  "prompt": "Is the sentiment of this sentence positive?",
+  "model": "Qwen/Qwen3-0.6B",
+  "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "runtime": {
+    "device": "mps",
+    "dtype": "bf16",
+    "layers": 28,
+    "batch_size": 16,
+    "Qwen/Qwen3-4B-Instruct-2507": {
+      "device": "mps",
+      "dtype": "bf16",
+      "layers": 36,
+      "batch_size_zero_shot": 8,
+      "batch_size_extract": 8
+    }
+  },
+  "qwen_zero_shot": {
+    "method": "P(YES | YES, NO) >= 0.5 at answer token",
+    "seconds": 86.4,
+    "accuracy": 0.5138,
+    "macro_f1": 0.3477,
+    "positive_precision": 0.5115,
+    "positive_recall": 1.0,
+    "auroc": 0.856,
+    "pr_auc": 0.8574,
+    "ece_10_bins": 0.4224,
+    "confusion_matrix_negative_positive": [
+      [
+        4,
+        424
+      ],
+      [
+        0,
+        444
+      ]
+    ]
+  },
+  "qwen_probehead": {
+    "method": "Logistic head on full-depth hidden state; C selected on val, Platt calibration and F1 threshold on calib",
+    "seconds_extract": 244.04,
+    "threshold": 0.241793,
+    "accuracy": 0.8463,
+    "macro_f1": 0.8439,
+    "positive_precision": 0.7892,
+    "positive_recall": 0.9527,
+    "auroc": 0.9459,
+    "pr_auc": 0.946,
+    "ece_10_bins": 0.0399,
+    "confusion_matrix_negative_positive": [
+      [
+        315,
+        113
+      ],
+      [
+        21,
+        423
+      ]
+    ]
+  },
+  "chatgpt": {
+    "status": "complete",
+    "model": "gpt-6-luna",
+    "prompt": "Is the sentiment of this sentence positive? Answer YES or NO only.",
+    "n_test": 872,
+    "wall_seconds": 276.03,
+    "mean_request_seconds": 1.2631,
+    "input_tokens": 39429,
+    "output_tokens": 4360,
+    "probabilities_available": false,
+    "probability_metrics_note": "Responses returned hard YES/NO labels; AUROC, PR-AUC, and ECE are not reported for this arm.",
+    "accuracy": 0.9128,
+    "macro_f1": 0.9126,
+    "positive_precision": 0.9868,
+    "positive_recall": 0.8401,
+    "confusion_matrix_negative_positive": [
+      [
+        423,
+        5
+      ],
+      [
+        71,
+        373
+      ]
+    ],
+    "estimated_token_cost_usd_at_catalog_rates": 0.006123
+  },
+  "dataset_revision": "8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb",
+  "created_at_utc": "2026-12-09T18:33:14+00:00",
+  "paired_bootstrap_comparisons": {
+    "chatgpt_minus_qwen_probehead": {
+      "accuracy": {
+        "mean_delta": 0.0665,
+        "ci95": [
+          0.0378,
+          0.0952
+        ]
+      },
+      "macro_f1": {
+        "mean_delta": 0.0686,
+        "ci95": [
+          0.0399,
+          0.0975
+        ]
+      }
+    },
+    "chatgpt_minus_qwen_zero_shot": {
+      "accuracy": {
+        "mean_delta": 0.3994,
+        "ci95": [
+          0.3567,
+          0.4427
+        ]
+      },
+      "macro_f1": {
+        "mean_delta": 0.565,
+        "ci95": [
+          0.5364,
+          0.594
+        ]
+      }
+    },
+    "chatgpt_minus_qwen3_4b_zero_shot": {
+      "accuracy": {
+        "mean_delta": 0.0173,
+        "ci95": [
+          0.0011,
+          0.0344
+        ]
+      },
+      "macro_f1": {
+        "mean_delta": 0.0174,
+        "ci95": [
+          0.001,
+          0.0345
+        ]
+      }
+    },
+    "chatgpt_minus_qwen3_4b_probehead": {
+      "accuracy": {
+        "mean_delta": -0.0209,
+        "ci95": [
+          -0.0401,
+          -0.0023
+        ]
+      },
+      "macro_f1": {
+        "mean_delta": -0.0212,
+        "ci95": [
+          -0.04,
+          -0.0026
+        ]
+      }
+    },
+    "qwen3_4b_zero_shot_minus_qwen06_zero_shot": {
+      "accuracy": {
+        "mean_delta": 0.3821,
+        "ci95": [
+          0.3394,
+          0.4255
+        ]
+      },
+      "macro_f1": {
+        "mean_delta": 0.5476,
+        "ci95": [
+          0.5168,
+          0.5764
+        ]
+      }
+    },
+    "qwen3_4b_probehead_minus_qwen06_probehead": {
+      "accuracy": {
+        "mean_delta": 0.0874,
+        "ci95": [
+          0.0608,
+          0.1147
+        ]
+      },
+      "macro_f1": {
+        "mean_delta": 0.0898,
+        "ci95": [
+          0.0628,
+          0.1172
+        ]
+      }
+    },
+    "qwen3_4b_finetune_minus_baselines": {
+      "qwen3_4b_zero_shot": {
+        "accuracy": {
+          "mean_delta": 0.0322,
+          "ci95": [
+            0.0161,
+            0.0493
+          ]
+        },
+        "macro_f1": {
+          "mean_delta": 0.0326,
+          "ci95": [
+            0.0163,
+            0.0498
+          ]
+        }
+      },
+      "qwen3_4b_probehead": {
+        "accuracy": {
+          "mean_delta": -0.0059,
+          "ci95": [
+            -0.0183,
+            0.0069
+          ]
+        },
+        "macro_f1": {
+          "mean_delta": -0.0059,
+          "ci95": [
+            -0.0185,
+            0.0069
+          ]
+        }
+      },
+      "chatgpt": {
+        "accuracy": {
+          "mean_delta": 0.015,
+          "ci95": [
+            -0.0034,
+            0.0321
+          ]
+        },
+        "macro_f1": {
+          "mean_delta": 0.0152,
+          "ci95": [
+            -0.0033,
+            0.0326
+          ]
+        }
+      }
+    }
+  },
+  "models": {
+    "Qwen/Qwen3-4B-Instruct-2507": {
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "dtype": "bf16",
+      "device": "mps",
+      "layers": 36
+    },
+    "Qwen/Qwen3-0.6B": {
+      "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+      "dtype": "fp32 for original smoke; bf16 MPS for SST-2 benchmark",
+      "benchmark_device": "mps",
+      "benchmark_dtype": "bf16",
+      "layers": 28
+    }
+  },
+  "qwen3_4b_zero_shot": {
+    "method": "P(YES | YES, NO) >= 0.5 at answer token",
+    "seconds": 229.01,
+    "accuracy": 0.8956,
+    "macro_f1": 0.8952,
+    "positive_precision": 0.9732,
+    "positive_recall": 0.8176,
+    "auroc": 0.9646,
+    "pr_auc": 0.9705,
+    "ece_10_bins": 0.0918,
+    "confusion_matrix_negative_positive": [
+      [
+        418,
+        10
+      ],
+      [
+        81,
+        363
+      ]
+    ]
+  },
+  "qwen3_4b_probehead": {
+    "method": "Logistic head on full-depth hidden state; C selected on val, Platt calibration and F1 threshold on calib",
+    "seconds_extract": 616.16,
+    "threshold": 0.697753,
+    "accuracy": 0.9335,
+    "macro_f1": 0.9335,
+    "positive_precision": 0.9707,
+    "positive_recall": 0.8964,
+    "auroc": 0.9789,
+    "pr_auc": 0.9735,
+    "ece_10_bins": 0.0145,
+    "confusion_matrix_negative_positive": [
+      [
+        416,
+        12
+      ],
+      [
+        46,
+        398
+      ]
+    ]
+  },
+  "qwen3_4b_lora_finetune": {
+    "status": "complete",
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "adapter_path": "outputs/qwen3-4b-sst2-lora",
+    "method": "PEFT LoRA; next-token cross-entropy on the YES/NO decision token",
+    "best_epoch": 1,
+    "validation_binary_cross_entropy": 3.01845,
+    "test_binary_cross_entropy": 3.31471,
+    "train_examples": 1600,
+    "validation_examples": 200,
+    "test_examples": 872,
+    "epochs_run": 2,
+    "lora": {
+      "r": 8,
+      "alpha": 16,
+      "dropout": 0.05,
+      "target_modules": [
+        "q_proj",
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "gate_proj",
+        "up_proj",
+        "down_proj"
+      ]
+    },
+    "optimizer": {
+      "name": "AdamW",
+      "learning_rate": 0.0001,
+      "weight_decay": 0.01,
+      "batch_size": 4,
+      "gradient_accumulation": 2
+    },
+    "seconds_total": 2657.56,
+    "device": "mps",
+    "dtype": "bf16",
+    "accuracy": 0.9278,
+    "macro_f1": 0.9277,
+    "positive_precision": 0.9774,
+    "positive_recall": 0.8784,
+    "auroc": 0.9875,
+    "pr_auc": 0.9883,
+    "ece_10_bins": 0.0907,
+    "confusion_matrix_negative_positive": [
+      [
+        419,
+        9
+      ],
+      [
+        54,
+        390
+      ]
+    ]
+  }
+}

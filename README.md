@@ -454,6 +454,8 @@ The task prompt was *“Is the sentiment of this sentence positive?”* Local Qw
 
 GPT returned hard labels, so probability metrics are unavailable for that arm. Probehead and LoRA are supervised methods trained with labeled examples; the zero-shot arms are not, so the table is descriptive rather than a comparison under equal supervision. Paired bootstrap intervals for the LoRA comparisons with Qwen3-4B probehead and GPT-6 Luna include zero. The benchmark reproduction work is tracked in [issue #5](https://github.com/viveksinghUB/probehead/issues/5).
 
+Full run artifacts: [report](benchmarks/results/sst2_pilot/sst2_benchmark.md), [metrics and run configuration](benchmarks/results/sst2_pilot/sst2_benchmark.json), and full per-example CSVs for [Qwen3-0.6B plus GPT-6 Luna](benchmarks/results/sst2_pilot/sst2_benchmark_predictions.csv), [Qwen3-4B](benchmarks/results/sst2_pilot/sst2_qwen3_4b_predictions.csv), [GPT-6 Luna raw responses](benchmarks/results/sst2_pilot/sst2_chatgpt_predictions.csv), and [Qwen3-4B LoRA](benchmarks/results/sst2_pilot/sst2_finetune_predictions.csv).
+
 ## Contributing & citation
 
 Issues and pull requests are welcome: see [CONTRIBUTING.md](https://github.com/viveksinghUB/probehead/blob/main/CONTRIBUTING.md). To cite probehead, use
