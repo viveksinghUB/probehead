@@ -287,11 +287,11 @@ def highlights_block() -> str:
         users = [x for x, c in t["layer_choice"].items() if c["layer"] == early]
         if early and users and early < t["layers_total"]:
             e = sb[str(early)]
-            out.append(f"- **Faster model pass when every head can read an earlier layer:** the forward pass (the slow part: "
-                       f"scoring 11 heads takes 0.05 ms per text on a CPU) takes {e['ms_per_item']:.0f} ms per text at layer {early}/{t['layers_total']} "
-                       f"vs {full['ms_per_item']:.0f} ms at full depth on a T4 (${e['usd_per_1M_items_T4']:.2f} vs "
-                       f"${full['usd_per_1M_items_T4']:.2f} per 1M). In the text benchmark, "
-                       f"{', '.join(f'`{u}`' for u in users)} chose layer {early}; a bank serving all "
+            out.append(f"- **Faster when every head can read an earlier layer:** the model's forward pass is the slow "
+                       f"part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer {early} of "
+                       f"{t['layers_total']} takes {e['ms_per_item']:.0f} ms per text instead of {full['ms_per_item']:.0f} ms "
+                       f"on a T4 (${e['usd_per_1M_items_T4']:.2f} vs ${full['usd_per_1M_items_T4']:.2f} per 1M). In the text "
+                       f"benchmark, {', '.join(f'`{u}`' for u in users)} chose layer {early}; a bank serving all "
                        f"{len(t['layer_choice'])} heads still runs to layer {t['shared_cut_layer']}.")
     vis = [r for b, r in by.items() if b != "text_multihead"]
     if vis:

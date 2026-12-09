@@ -22,7 +22,7 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 - **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.957, vs 0.896 for TF-IDF + logistic regression and 0.888 for asking the same model zero-shot.
 - **Largest gains over TF-IDF:** `positive` 0.975 vs 0.700, `toxic` 0.905 vs 0.783, `news_scitech` 0.976 vs 0.897 (test AUROC, probehead vs TF-IDF).
 - **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.034 on average (mean ECE).
-- **Faster model pass when every head can read an earlier layer:** the forward pass (the slow part: scoring 11 heads takes 0.05 ms per text on a CPU) takes 40 ms per text at layer 18/36 vs 80 ms at full depth on a T4 ($3.89 vs $7.77 per 1M). In the text benchmark, `sms_spam`, `email_spam`, `news_sports` chose layer 18; a bank serving all 11 heads still runs to layer 36.
+- **Faster when every head can read an earlier layer:** the model's forward pass is the slow part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer 18 of 36 takes 40 ms per text instead of 80 ms on a T4 ($3.89 vs $7.77 per 1M). In the text benchmark, `sms_spam`, `email_spam`, `news_sports` chose layer 18; a bank serving all 11 heads still runs to layer 36.
 - **Images and video too:** CIFAR-10 98.1% top-1 with `Qwen3-VL-2B-Instruct`; UCF101 subset (10 actions) 100.0% top-1 with `Qwen3-VL-2B-Instruct`.
 <!-- /HIGHLIGHTS -->
 
