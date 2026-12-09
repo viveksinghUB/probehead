@@ -22,7 +22,7 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 - **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.957, vs 0.896 for TF-IDF + logistic regression and 0.888 for asking the same model zero-shot.
 - **Largest gains over TF-IDF:** `positive` 0.975 vs 0.700, `toxic` 0.905 vs 0.783, `news_scitech` 0.976 vs 0.897 (test AUROC, probehead vs TF-IDF).
 - **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.034 on average (mean ECE).
-- **Cheaper serving when an earlier layer is enough:** `sms_spam`, `email_spam`, `news_sports` chose layer 18/36, which runs at 2.0× the full-depth throughput ($3.89 vs $7.77 per 1M items on a T4).
+- **Faster model pass when every head can read an earlier layer:** the forward pass (the slow part: scoring 11 heads takes 0.05 ms per text on a CPU) takes 40 ms per text at layer 18/36 vs 80 ms at full depth on a T4 ($3.89 vs $7.77 per 1M). In the text benchmark, `sms_spam`, `email_spam`, `news_sports` chose layer 18; a bank serving all 11 heads still runs to layer 36.
 - **Images and video too:** CIFAR-10 98.1% top-1 with `Qwen3-VL-2B-Instruct`; UCF101 subset (10 actions) 100.0% top-1 with `Qwen3-VL-2B-Instruct`.
 <!-- /HIGHLIGHTS -->
 
@@ -121,6 +121,9 @@ bundle = ph.Bundle.load("bundle/")
 out = bundle.predict(bb.extract(new_data, layers=bundle.layers))
 out["spam"]["p"], out["spam"]["decision"]             # calibrated probability and thresholded decision
 ```
+
+The model's forward pass is the slow step. Scoring 11 heads on its output took 0.05 ms per text on a 2-core CPU,
+against 40–80 ms per text for the Qwen3-4B forward pass on a T4.
 
 `predict` takes `Features` (or one layer's `FeatureView`), so it can check that the backbone, layer and pooling
 match what the heads were trained on. A plain array needs `unsafe=True`.
