@@ -454,6 +454,8 @@ GPT returned hard labels, so probability metrics are unavailable for that arm. P
 
 Full run artifacts: [report](benchmarks/results/sst2_pilot/sst2_benchmark.md), [metrics and run configuration](benchmarks/results/sst2_pilot/sst2_benchmark.json), and full per-example CSVs for [GPT-6 Luna predictions with text and labels](benchmarks/results/sst2_pilot/sst2_chatgpt_full_predictions.csv), [Qwen3-4B](benchmarks/results/sst2_pilot/sst2_qwen3_4b_predictions.csv), [GPT-6 Luna raw responses](benchmarks/results/sst2_pilot/sst2_chatgpt_predictions.csv), and [Qwen3-4B LoRA](benchmarks/results/sst2_pilot/sst2_finetune_predictions.csv).
 
+To reconstruct the pinned splits and recompute metrics and paired bootstrap intervals from these predictions, see the [reproduction instructions](benchmarks/sst2_pilot/README.md). A warmed local inference speed comparison between the LoRA and probehead paths is recorded in [the profile](benchmarks/results/sst2_pilot/inference_profile.json).
+
 ## Contributing & citation
 
 Issues and pull requests are welcome: see [CONTRIBUTING.md](https://github.com/viveksinghUB/probehead/blob/main/CONTRIBUTING.md). To cite probehead, use
