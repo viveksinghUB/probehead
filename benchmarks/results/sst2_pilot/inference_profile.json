@@ -32,9 +32,22 @@
     }
   ],
   "environment": {
-    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
     "machine": "arm64",
-    "python": "3.10.9",
-    "torch": "2.4.0.dev20240501"
+    "python": "3.14.3",
+    "torch": "2.15.0"
+  },
+  "chatgpt_reference": {
+    "model": "gpt-6-luna",
+    "examples": 872,
+    "wall_seconds": 276.03,
+    "concurrent_requests": 4,
+    "end_to_end_examples_per_second": 3.16,
+    "mean_request_latency_seconds": 1.313,
+    "p50_request_latency_seconds": 1.057,
+    "p95_request_latency_seconds": 2.625,
+    "latency_sample_n": 128,
+    "latency_sample_seed": 42,
+    "note": "Previously recorded full-test API run; includes network/provider latency and used 4 concurrent requests. Not a hardware-only inference measurement."
   }
 }
