@@ -445,8 +445,6 @@ The task prompt was *“Is the sentiment of this sentence positive?”* Local Qw
 
 | Method | Accuracy | Macro-F1 | AUROC | PR-AUC | ECE |
 |---|---:|---:|---:|---:|---:|
-| Qwen3-0.6B zero-shot | 0.514 | 0.348 | 0.856 | 0.857 | 0.422 |
-| Qwen3-0.6B probehead | 0.846 | 0.844 | 0.946 | 0.946 | 0.040 |
 | Qwen3-4B zero-shot | 0.896 | 0.895 | 0.965 | 0.971 | 0.092 |
 | Qwen3-4B probehead | **0.934** | **0.934** | 0.979 | 0.974 | 0.015 |
 | Qwen3-4B LoRA fine-tuned | 0.928 | 0.928 | 0.988 | 0.988 | 0.091 |
@@ -454,7 +452,7 @@ The task prompt was *“Is the sentiment of this sentence positive?”* Local Qw
 
 GPT returned hard labels, so probability metrics are unavailable for that arm. Probehead and LoRA are supervised methods trained with labeled examples; the zero-shot arms are not, so the table is descriptive rather than a comparison under equal supervision. Paired bootstrap intervals for the LoRA comparisons with Qwen3-4B probehead and GPT-6 Luna include zero. The benchmark reproduction work is tracked in [issue #5](https://github.com/viveksinghUB/probehead/issues/5).
 
-Full run artifacts: [report](benchmarks/results/sst2_pilot/sst2_benchmark.md), [metrics and run configuration](benchmarks/results/sst2_pilot/sst2_benchmark.json), and full per-example CSVs for [Qwen3-0.6B plus GPT-6 Luna](benchmarks/results/sst2_pilot/sst2_benchmark_predictions.csv), [Qwen3-4B](benchmarks/results/sst2_pilot/sst2_qwen3_4b_predictions.csv), [GPT-6 Luna raw responses](benchmarks/results/sst2_pilot/sst2_chatgpt_predictions.csv), and [Qwen3-4B LoRA](benchmarks/results/sst2_pilot/sst2_finetune_predictions.csv).
+Full run artifacts: [report](benchmarks/results/sst2_pilot/sst2_benchmark.md), [metrics and run configuration](benchmarks/results/sst2_pilot/sst2_benchmark.json), and full per-example CSVs for [GPT-6 Luna predictions with text and labels](benchmarks/results/sst2_pilot/sst2_chatgpt_full_predictions.csv), [Qwen3-4B](benchmarks/results/sst2_pilot/sst2_qwen3_4b_predictions.csv), [GPT-6 Luna raw responses](benchmarks/results/sst2_pilot/sst2_chatgpt_predictions.csv), and [Qwen3-4B LoRA](benchmarks/results/sst2_pilot/sst2_finetune_predictions.csv).
 
 ## Contributing & citation
 
