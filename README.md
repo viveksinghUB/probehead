@@ -456,6 +456,8 @@ Full run artifacts: [report](benchmarks/results/sst2_pilot/sst2_benchmark.md), [
 
 To reconstruct the pinned splits and recompute metrics and paired bootstrap intervals from these predictions, see the [reproduction instructions](benchmarks/sst2_pilot/README.md). A warmed local inference speed comparison between the LoRA and probehead paths is recorded in [the profile](benchmarks/results/sst2_pilot/inference_profile.json).
 
+The local warmed profile measured 112 examples after 16 warmups per arm, batch size 8: probehead processed 1.40 examples/s (79.8s) and LoRA scoring 1.12 examples/s (99.9s). For context, the separate GPT-6 Luna run completed all 872 API requests in 276.0s at four concurrent requests (3.16 examples/s); sampled per-request latency was 1.06s at p50 and 2.63s at p95. The GPT figure includes network/provider latency and used different concurrency and batching, so it is an end-to-end service reference, not a hardware-only or strictly apples-to-apples comparison.
+
 ## Contributing & citation
 
 Issues and pull requests are welcome: see [CONTRIBUTING.md](https://github.com/viveksinghUB/probehead/blob/main/CONTRIBUTING.md). To cite probehead, use
