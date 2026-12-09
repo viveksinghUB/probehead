@@ -2,8 +2,8 @@
 
 # probehead
 
-**Calibrated multi-head classifiers from the hidden states of open-weight LLMs and VLMs.**<br>
-Text · images · video. One forward pass, many heads. Ships no weights.
+**Turn an open-weight LLM or VLM into many calibrated classifiers, from one forward pass.**<br>
+Text · images · video · ships no weights · Apache-2.0
 
 [![CI](https://github.com/viveksinghUB/probehead/actions/workflows/ci.yml/badge.svg)](https://github.com/viveksinghUB/probehead/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/viveksinghUB/probehead/blob/main/LICENSE)
@@ -12,14 +12,23 @@ Text · images · video. One forward pass, many heads. Ships no weights.
 
 </div>
 
-probehead turns a Hugging Face chat model or vision-language model that you choose into a set of binary
-classifiers, without generating text:
+You pick a Hugging Face model and bring labelled examples. probehead reads the model's hidden state at the point
+where it would answer, and fits a small calibrated classifier ("head") per label on top. Spam, toxicity,
+sentiment, topic, object or action: every head reads the same forward pass, and each fits in under a second on a CPU.
 
-1. **Prompt up to the answer.** The prompt ends with an answer opener such as `{"label": "`. The hidden state
-   at that last token is what the model uses to predict the label's first token.
-2. **Read that vector** at the layers you ask for. The forward pass stops at the deepest one.
-3. **Fit small calibrated heads on it** (logistic regression on a CPU): spam, toxicity, sentiment, topic, …
-   all from the same read.
+## Why probehead
+
+<!-- HIGHLIGHTS -->
+- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.957, vs 0.896 for TF-IDF + logistic regression and 0.888 for asking the same model zero-shot.
+- **Largest gains over TF-IDF:** `positive` 0.975 vs 0.700, `toxic` 0.905 vs 0.783, `news_scitech` 0.976 vs 0.897 (test AUROC, probehead vs TF-IDF).
+- **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.034 on average (mean ECE).
+- **Cheaper serving when an earlier layer is enough:** `sms_spam`, `email_spam`, `news_sports` chose layer 18/36, which runs at 2.0× the full-depth throughput ($3.89 vs $7.77 per 1M items on a T4).
+- **Images and video too:** CIFAR-10 98.1% top-1 with `Qwen3-VL-2B-Instruct`; UCF101 subset (10 actions) 100.0% top-1 with `Qwen3-VL-2B-Instruct`.
+<!-- /HIGHLIGHTS -->
+
+Numbers are from the benchmarks below: public datasets, one NVIDIA T4, each test split used once.
+
+## How it works, in three steps
 
 ```
 text / image / video ──► your LLM or VLM ──► hidden state at the answer token (layer k) ──┬─► head: spam
@@ -28,8 +37,158 @@ text / image / video ──► your LLM or VLM ──► hidden state at the ans
                                                                                           └─► … add heads without re-running the model
 ```
 
+1. **Prompt up to the answer.** The prompt ends with an answer opener such as `{"label": "`. The hidden state at
+   that last token is what the model uses to predict the label's first token.
+2. **Read that vector** at the layers you ask for. The forward pass stops at the deepest one.
+3. **Fit a calibrated head per label** (logistic regression + Platt calibration + a threshold rule) on a CPU.
+
+## Try it in a minute (no GPU, no download)
+
+probehead includes a tiny built-in model and a synthetic dataset with two labels, so you can see the whole loop
+on a laptop:
+
+```python
+import probehead as ph
+from probehead.adapters.toy import make_toy_dataset
+
+data = make_toy_dataset(600)                                   # synthetic inputs, labels "eligible" and "promo"
+bb = ph.Backbone("toy/causal-tiny", ph.Prompt("Classify this."), dtype="fp32")
+feats = bb.extract(data, layers="auto", progress=False)        # one pass, hidden states at several layers
+bank = ph.HeadBank(feats, data, layer=8).add("eligible").add("promo").fit()
+print(bank.evaluate("test"))                                   # AUROC with CI, ECE, precision/recall/F1 per head
+```
+
+This runs in about 8 seconds on a 2-core CPU. With a real model the code is the same: only the model name and the data change.
+
+## Install
+
+```bash
+pip install "probehead[hf]"
+```
+
+Requires Python ≥ 3.10 and PyTorch ≥ 2.6. CI runs Python 3.10–3.12 with `transformers` 4.57 and Python 3.12–3.13
+with `transformers` ≥ 5.26.
+
+## Quickstart with your own data
+
+A CSV with an `id`, an `input`, a `split` (`train`, `val`, `calib` or `test`) and one column per label (0/1; leave a
+cell empty where the label is unknown):
+
+```python
+import probehead as ph
+
+data = ph.Dataset.from_csv("messages.csv")           # columns: id, input, split, spam, toxic, positive
+
+bb = ph.Backbone("Qwen/Qwen3-4B-Instruct-2507",
+                 ph.Prompt("Read the following text and classify it.", answer_opener='{"label": "'),
+                 dtype="bf16")                        # use "fp16" on GPUs without bf16 (e.g. T4)
+
+print(bb.verify_readout(data, "YES", "NO"))           # checks the read-out against the model's own P(YES)
+feats = bb.extract(data, layers="auto", cache="feats/")
+
+choice = ph.select_layer(feats, data, task="spam")    # cheapest layer not worse than full depth (on val)
+print(choice.report())
+
+bank = ph.HeadBank(feats, data, layer=choice.layer)
+bank.add("spam").add("toxic", threshold={"precision": 0.9}).add("positive")
+bank.fit()                                            # C on val, calibration + threshold on calib
+print(bank.evaluate("test"))
+
+bank.export("bundle/", backbone=bb)                   # servable bundle; linear heads saved as .npz (no pickle)
+```
+
+What each split is for: **train** fits the heads, **val** picks settings (layer, pooling, regularisation),
+**calib** calibrates probabilities and sets thresholds, **test** reports the result. probehead warns if you evaluate
+test more than once.
+
+## What you can build
+
+Examples from the benchmarks, all trained and evaluated with the code above:
+
+| Input | Model in the benchmarks | Heads |
+|---|---|---|
+| Messages and comments | `Qwen3-4B-Instruct-2507` | SMS spam, email spam, toxic, insult, obscene, identity attack, positive sentiment, 4 news topics |
+| Images | `Qwen3-VL-2B-Instruct` | 10 CIFAR-10 objects, "animal" |
+| Video | `Qwen3-VL-2B-Instruct` | 10 UCF101 actions |
+
+## Guides
+
+### Serve a bundle
+
+```python
+bb = bb.truncate(choice.layer)                        # drop the layers above the one the heads read
+bundle = ph.Bundle.load("bundle/")
+out = bundle.predict(bb.extract(new_data, layers=bundle.layers))
+out["spam"]["p"], out["spam"]["decision"]             # calibrated probability and thresholded decision
+```
+
+`predict` takes `Features` (or one layer's `FeatureView`), so it can check that the backbone, layer and pooling
+match what the heads were trained on. A plain array needs `unsafe=True`.
+
+Bundles carry a version hash that detects corrupted or edited files. It is a checksum, not a signature; to sign a
+bundle, pass a secret: `bank.export(path, key=secret)` and `ph.Bundle.load(path, key=secret)` (HMAC-SHA256).
+
+### Let each head pick its own layer and pooling
+
+Extract once with `pooling="last+mean"` at the candidate layers; each head reads its own slice of that pass.
+`"auto"` chooses on the validation split.
+
+```python
+bb = ph.Backbone(model, prompt, pooling="last+mean")
+feats = bb.extract(data, layers="auto", cache="feats/")
+bank = (ph.HeadBank(feats, data)
+        .add("spam", layer="auto", pooling="auto")      # chosen on val
+        .add("toxic", layer=18, pooling="mean")
+        .fit())
+bank.export("bundle/", backbone=bb)
+b = ph.Bundle.load("bundle/")
+b.predict(bb.extract(new_data, layers=b.layers))        # one pass serves every head
+```
+
+### Images and video
+
+Same API with a vision-language model (`modality="vision"`). `input` can be a PIL image, an `H×W×3` array, an
+image path, a list of frames, a `T×H×W×3` array or a video file (`.mp4`, `.mov`, `.avi`, `.webm`, `.mkv`, `.m4v`;
+frames are sampled evenly). `text_col` adds a caption or transcript to the prompt.
+
+```python
+bb = ph.Backbone("Qwen/Qwen3-VL-2B-Instruct", ph.Prompt("Watch the video and classify it."),
+                 modality="vision", frames=8, dtype="bf16")
+```
+
+### Models larger than one GPU
+
+`device="auto"` spreads the model over the available GPUs. The 8B benchmarks below ran this way on two T4s.
+
+```python
+bb = ph.Backbone("Qwen/Qwen3-8B", prompt, dtype="fp16", device="auto")
+```
+
+### Qwen4 (text)
+
+```python
+bb = ph.Backbone("Qwen/Qwen4-35B-A3B", prompt, dtype="bf16", device="auto")
+```
+
+Needs `transformers` ≥ 5.26. In the `transformers` Qwen4 implementation each layer outputs several residual
+streams; probehead reads all of them, so features are wider than the hidden size. CI covers Qwen4 text with a tiny
+random model; the released checkpoint is not benchmarked. Qwen4 image and video input is not tested.
+
+## Is probehead a good fit?
+
+**Good fit**
+- Several labels on the same inputs: one forward pass serves all of them, and you can add a head later from cached
+  features without re-running the model.
+- You need probabilities you can act on: heads are calibrated, and thresholds can target a precision or recall.
+- You can run an open-weight model and have labelled examples. Benchmark heads trained on 255 to about 1,800 each.
+
+**Consider something else**
+- Keyword-like tasks: TF-IDF + logistic regression matched or beat probehead on SMS spam in the benchmarks.
+- You can only call models through an API: probehead needs hidden states.
+- You want to change the model itself: LoRA training (`ph.adapt`) is planned for 0.2.
+
 <!-- GLANCE -->
-## At a glance
+## Benchmarks
 
 One NVIDIA T4 GPU (16 GB), public datasets, each test split used once. Cost = measured throughput × $0.35/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately).
 
@@ -61,8 +220,99 @@ Same data, splits and protocol; only the model changes. Models that don't fit on
 - `Qwen3-8B`: a hybrid reasoning model, run with reasoning off (`enable_thinking=False`, probehead's default). The 4B text model is the non-reasoning `Instruct-2507` release; Qwen has no 8B release of that kind.
 <!-- /GLANCE -->
 
+## How it works, in detail
+
+- **Generation is a linear read-out.** For a YES/NO answer, P(YES) = σ((w_YES − w_NO) · h), where h is the
+  normalised last hidden state and w are rows of the output embedding. probehead fits its own logistic-regression
+  heads on h (or on h from an earlier layer). `verify_readout` checks this identity on your model.
+- **Earlier layers are often as good.** `select_layer` fits the same head at several depths and keeps the cheapest
+  one whose paired-bootstrap 95% lower bound of ΔAUROC versus full depth is ≥ −0.005. In the benchmarks, 8 of 11
+  text heads, 10 of 11 CIFAR-10 heads and all 10 UCF101 heads chose a layer below full depth. Forward hooks capture
+  every requested layer in one pass, and the pass stops at the deepest one.
+- **Pooling is chosen on validation.** `pooling="last"` reads the answer token, `"mean"` averages all tokens,
+  `"last+mean"` keeps both. `pooling="auto"` picks per head on the validation split.
+
+## Guard rails
+
+| Guard | What it prevents |
+|---|---|
+| Four splits with one job each (train / val / calib / test); a warning when test is evaluated again | tuning on the numbers you report |
+| `group_col` leakage check | the same group (e.g. reposts) on both sides of a split |
+| Platt calibration with smoothed targets; the threshold sits in the middle of a tied gap | saturated probabilities on easy tasks |
+| Backbone key (model, revision, prompt, frames, dtype, pooling, adapter options, LoRA hash) on caches, heads and bundles | heads running on a different model, prompt or settings. Also pin `revision=`: a changed chat template on the Hub is not visible otherwise |
+| Append-only feature cache with atomic writes and checkpoints | lost or corrupted features when a long GPU job is interrupted |
+| Cache rows keyed by content (input + side text), not just id | stale features after you edit a record or change `text_col` |
+| Bundles verified against their version hash (optional HMAC key); pickled custom heads need `allow_pickle=True` | loading corrupted or edited bundles; running code from untrusted files |
+| Error on non-finite features | fp16 overflow turning into meaningless scores |
+
+## FAQ
+
+**Does it work with API models (OpenAI, Anthropic, Gemini)?**
+No. It needs hidden states, so it runs open-weight models on your own hardware.
+
+**Which models are supported?**
+Hugging Face chat models through `HFTextAdapter` and Qwen-style VLMs through `HFVisionAdapter`. CI runs tiny random
+Qwen3, Qwen4 (text) and Qwen2.5-VL models; the benchmarks use Qwen3-4B-Instruct-2507, Qwen3-8B, Qwen3-VL-2B-Instruct
+and Qwen3-VL-8B-Instruct. Other model families are not tested. Please report results with the "Model support" issue
+template.
+
+**Does a bigger model help?**
+Not on these benchmarks: the 8B models matched or trailed the 4B/2B models and cost 3.5–5.4× more to serve (see
+"Model size" above). Test on your own data before paying for a larger model.
+
+**How much labelled data do I need?**
+There is no learning-curve study. In the benchmarks, each text head trained on roughly 900–1,800 examples, each
+CIFAR-10 head on 1,782 images and each UCF101 head on 255 clips. Run `select_layer` and `evaluate` on your data; the
+confidence intervals show how precise the estimates are.
+
+**Multi-class or multi-label?**
+Heads are binary. Multi-label: one head per label. Multi-class: one head per class, then take the argmax of the
+calibrated probabilities (this is how the CIFAR-10 and UCF101 top-1 numbers are computed).
+
+**How does it compare with fine-tuning?**
+Not benchmarked. LoRA training (`ph.adapt`) is planned for 0.2; in 0.1.0 it raises `NotImplementedError`.
+
+**What hardware do I need?**
+Enough to run the model's forward pass. The benchmarks ran on one NVIDIA T4 (16 GB) in fp16 for the 4B and 2B models,
+and on two T4s for the 8B models. Heads train on a CPU. Apple `mps` is not tested.
+
+**Can I add a head later without re-running the model?**
+Yes. With `extract(..., cache=...)`, new heads, new labels or a new threshold rule refit from the cached features. A
+new prompt, model or pooling needs a new forward pass.
+
+**Is it robust to prompt injection?**
+Not specifically. The text you classify is part of the prompt. See [SECURITY.md](https://github.com/viveksinghUB/probehead/blob/main/SECURITY.md) and test on
+adversarial examples before using it for moderation or abuse detection.
+
+**Does it ship trained classifiers?**
+No. You bring the model and the labels.
+
+## Limitations
+
+- In the benchmarks, TF-IDF + logistic regression matched or beat probehead on some text heads (see "Where probehead
+  loses" above). On the UCF101 subset, a CLIP ViT-L/14 probe also reached 100% top-1 with higher mean F1 and lower ECE.
+- `select_layer` breaks ties toward the cheaper layer, so on saturated tasks it can trade a few tenths of a point for
+  speed. A bank runs at the depth of its deepest head: on CIFAR-10, 10 of 11 heads chose layer 14 but the bird head
+  chose 28/28, so the 11-head bank runs at full depth.
+- With a small validation split, many choices can tie at a perfect validation score, and ties go to the cheapest
+  layer. On the UCF101 subset (45 validation clips) with `Qwen3-VL-8B-Instruct`, all 10 heads tied at validation
+  AUROC 1.000 and took layer 18 with the answer token: 94.7% top-1 on test, where full-depth mean pooling reached
+  100%. Use a larger validation split, or fix `layer=`/`pooling=` yourself, when validation saturates.
+- The text benchmark removes exact duplicate texts only. Civil Comments contains near-duplicates, which may inflate
+  every method's text scores. Use `group_col` on your own data where possible.
+- The video benchmark calibrates on 30 clips, so its calibration error is noisier than the others.
+- Linear heads can only use what the backbone already represents.
+- The input is part of the prompt, so prompt injection can try to steer the decision (see SECURITY.md).
+- fp16 can overflow on some models; probehead raises an error on non-finite features. Use bf16 where the GPU
+  supports it.
+
+## Roadmap
+
+- 0.2: `ph.adapt()` LoRA training, with a frozen-vs-adapted comparison.
+- Later: audio input, cascades.
+
 <!-- RESULTS -->
-## Results (NVIDIA T4)
+## Detailed results
 
 Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) made on validation/calibration data; test is used once. Cost = measured throughput × $0.35/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately). Full per-head tables: [benchmarks/RESULTS.md](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/RESULTS.md). Raw numbers: `benchmarks/results/*.json`.
 
@@ -184,181 +434,7 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 
 <!-- /RESULTS -->
 
-## Install
-
-```bash
-pip install "probehead[hf]"
-# or from GitHub: pip install "probehead[hf] @ git+https://github.com/viveksinghUB/probehead"
-```
-
-Requires Python ≥ 3.10 and PyTorch ≥ 2.6. CI runs Python 3.10–3.12 with `transformers` 4.57 and
-Python 3.12–3.13 with `transformers` ≥ 5.26. Qwen4 needs `transformers` ≥ 5.26.
-
-## Quickstart: one backbone, many heads (text)
-
-```python
-import probehead as ph
-
-data = ph.Dataset.from_csv("messages.csv")          # columns: id, input, split, spam, toxic, positive
-# split ∈ {train, val, calib, test}; leave a label empty where it's unknown
-
-bb = ph.Backbone("Qwen/Qwen3-4B-Instruct-2507",
-                 ph.Prompt("Read the following text and classify it.", answer_opener='{"label": "'),
-                 dtype="bf16")                       # use "fp16" on GPUs without bf16 (e.g. T4)
-
-print(bb.verify_readout(data, "YES", "NO"))          # compares the read-out with the model's own P(YES)
-feats = bb.extract(data, layers="auto", cache="feats/")
-
-choice = ph.select_layer(feats, data, task="spam")   # cheapest layer not worse than full depth (on val)
-print(choice.report())
-
-bank = ph.HeadBank(feats, data, layer=choice.layer)
-bank.add("spam").add("toxic", threshold={"precision": 0.9}).add("positive")
-bank.fit()                                           # CPU: C on val, Platt + threshold on calib
-print(bank.evaluate("test"))                         # AUROC with CI, PR-AUC, ECE, precision/recall/F1
-
-bank.export("bundle/", backbone=bb)                  # linear heads are saved as .npz (no pickle)
-```
-
-Serving: `bb.truncate(choice.layer)` removes the layers above `choice.layer`, then
-`ph.Bundle.load("bundle/").predict(bb.extract(new_data, layers=[choice.layer]))`.
-`predict` takes `Features` (or one layer's `FeatureView`) so it can check the backbone, layer and pooling;
-a plain array needs `unsafe=True`.
-
-Fitting one head on 1,800 examples takes under a second on a 2-core CPU.
-
-### Each head picks its own layer and pooling
-
-Extract once with `pooling="last+mean"` at the candidate layers; each head reads its own slice of that pass.
-`"auto"` chooses on the validation split.
-
-```python
-bb = ph.Backbone(model, prompt, pooling="last+mean")
-feats = bb.extract(data, layers="auto", cache="feats/")
-bank = (ph.HeadBank(feats, data)
-        .add("spam", layer="auto", pooling="auto")     # chosen on val
-        .add("toxic", layer=18, pooling="mean")
-        .fit())
-bank.export("bundle/", backbone=bb)
-b = ph.Bundle.load("bundle/")
-b.predict(bb.extract(new_data, layers=b.layers))       # one pass serves every head
-```
-
-Bundles carry a version hash that detects corrupted or edited files. It is a checksum, not a signature;
-to sign a bundle, pass a secret: `bank.export(path, key=secret)` and `Bundle.load(path, key=secret)` (HMAC-SHA256).
-
-### Images and video
-
-Same API with a VLM (`modality="vision"`). `input` can be a PIL image, an `H×W×3` array, an image path,
-a list of frames, a `T×H×W×3` array or a video file (`.mp4`, `.mov`, `.avi`, `.webm`, `.mkv`, `.m4v`; frames
-are sampled evenly). `text_col` adds a caption or transcript to the prompt.
-
-```python
-bb = ph.Backbone("Qwen/Qwen3-VL-2B-Instruct", ph.Prompt("Watch the video and classify it."),
-                 modality="vision", frames=8, dtype="bf16")
-```
-
-### Qwen4 (text)
-
-```python
-bb = ph.Backbone("Qwen/Qwen4-35B-A3B", prompt, dtype="bf16")
-```
-
-In the `transformers` Qwen4 implementation each layer outputs several residual streams; probehead reads all
-of them, so features are wider than the hidden size. CI covers Qwen4 text with a tiny random model. Qwen4 image
-and video input is not tested.
-
-## How it works
-
-- **Generation is a linear read-out.** For a YES/NO answer, P(YES) = σ((w_YES − w_NO) · h), where h is the
-  normalised last hidden state and w are rows of the output embedding. probehead fits its own logistic-regression
-  heads on h (or on h from an earlier layer). `verify_readout` checks this identity on your model; the
-  benchmark results are listed above.
-- **Earlier layers are often as good.** `select_layer` fits the same head at several depths and keeps the
-  cheapest one whose paired-bootstrap 95% lower bound of ΔAUROC versus full depth is ≥ −0.005. In the benchmarks,
-  8 of 11 text heads, 10 of 11 CIFAR-10 heads and all 10 UCF101 heads chose a layer below full depth.
-  Forward hooks capture every requested layer in one pass, and the pass stops at the deepest one.
-- **Pooling is chosen on validation.** `pooling="last"` reads the answer token, `"mean"` averages all tokens,
-  `"last+mean"` keeps both. `pooling="auto"` picks per head on the validation split.
-
-## Guard rails
-
-| Guard | What it prevents |
-|---|---|
-| Four splits with one job each (train / val / calib / test); a warning when test is evaluated again | tuning on the numbers you report |
-| `group_col` leakage check | the same group (e.g. reposts) on both sides of a split |
-| Platt calibration with smoothed targets; the threshold sits in the middle of a tied gap | saturated probabilities on easy tasks |
-| Backbone key (model, revision, prompt, frames, dtype, pooling, adapter options, LoRA hash) on caches, heads and bundles | heads running on a different model, prompt or settings. Also pin `revision=`: a changed chat template on the Hub is not visible otherwise |
-| Append-only feature cache with atomic writes and checkpoints | lost or corrupted features when a long GPU job is interrupted |
-| Cache rows keyed by content (input + side text), not just id | stale features after you edit a record or change `text_col` |
-| Bundles verified against their version hash (optional HMAC key); pickled custom heads need `allow_pickle=True` | loading corrupted or edited bundles; running code from untrusted files |
-| Error on non-finite features | fp16 overflow turning into meaningless scores |
-
-## FAQ
-
-**Does it work with API models (OpenAI, Anthropic, Gemini)?**
-No. It needs hidden states, so it runs open-weight models on your own hardware.
-
-**Which models are supported?**
-Hugging Face chat models through `HFTextAdapter` and Qwen-style VLMs through `HFVisionAdapter`. CI runs tiny
-random Qwen3, Qwen4 (text) and Qwen2.5-VL models; the benchmarks use Qwen3-4B-Instruct-2507 and
-Qwen3-VL-2B-Instruct. Other model families are not tested. Please report results with the "Model support"
-issue template.
-
-**How much labelled data do I need?**
-There is no learning-curve study. In the benchmarks, each text head trained on roughly 900–1,800 examples,
-each CIFAR-10 head on 1,782 images and each UCF101 head on 255 clips. Run `select_layer` and `evaluate` on
-your data; the confidence intervals show how precise the estimates are.
-
-**Multi-class or multi-label?**
-Heads are binary. Multi-label: one head per label. Multi-class: one head per class, then take the argmax of the
-calibrated probabilities (this is how the CIFAR-10 and UCF101 top-1 numbers are computed).
-
-**How does it compare with fine-tuning?**
-Not benchmarked. LoRA training (`ph.adapt`) is planned for 0.2; in 0.1.0 it raises `NotImplementedError`.
-
-**What hardware do I need?**
-Enough to run the model's forward pass. The benchmarks ran on one NVIDIA T4 (16 GB) in fp16 with a 4B text
-model and a 2B VLM. Heads train on a CPU. Apple `mps` is not tested.
-
-**Can I add a head later without re-running the model?**
-Yes. With `extract(..., cache=...)`, new heads, new labels or a new threshold rule refit from the cached
-features. A new prompt, model or pooling needs a new forward pass.
-
-**Is it robust to prompt injection?**
-Not specifically. The text you classify is part of the prompt. See
-[SECURITY.md](https://github.com/viveksinghUB/probehead/blob/main/SECURITY.md) and test on adversarial
-examples before using it for moderation or abuse detection.
-
-**Does it ship trained classifiers?**
-No. You bring the model and the labels.
-
-## Limitations
-
-- In the benchmarks, TF-IDF + logistic regression matched or beat probehead on some text heads (see "Where
-  probehead loses" above). On the UCF101 subset, a CLIP ViT-L/14 probe also reached 100% top-1 with higher
-  mean F1 and lower ECE.
-- `select_layer` breaks ties toward the cheaper layer, so on saturated tasks it can trade a few tenths of a
-  point for speed. A bank runs at the depth of its deepest head: on CIFAR-10, 10 of 11 heads chose layer 14 but
-  the bird head chose 28/28, so the 11-head bank runs at full depth.
-- With a small validation split, many choices can tie at a perfect validation score, and ties go to the cheapest
-  layer. On the UCF101 subset (45 validation clips) with `Qwen3-VL-8B-Instruct`, all 10 heads tied at validation
-  AUROC 1.000 and took layer 18 with the answer token: 94.7% top-1 on test, where full-depth mean pooling reached
-  100%. Use a larger validation split, or fix `layer=`/`pooling=` yourself, when validation saturates.
-- The text benchmark removes exact duplicate texts only. Civil Comments contains near-duplicates, which may
-  inflate every method's text scores. Use `group_col` on your own data where possible.
-- The video benchmark calibrates on 30 clips, so its calibration error is noisier than the others.
-- Linear heads can only use what the backbone already represents.
-- The input is part of the prompt, so prompt injection can try to steer the decision (see SECURITY.md).
-- fp16 can overflow on some models; probehead raises an error on non-finite features. Use bf16 where the GPU
-  supports it.
-
-## Roadmap
-
-- 0.2: `ph.adapt()` LoRA training, with a frozen-vs-adapted comparison.
-- Later: audio input, cascades.
-
 ## Contributing & citation
 
-See [CONTRIBUTING.md](https://github.com/viveksinghUB/probehead/blob/main/CONTRIBUTING.md). To cite probehead, use
+Issues and pull requests are welcome: see [CONTRIBUTING.md](https://github.com/viveksinghUB/probehead/blob/main/CONTRIBUTING.md). To cite probehead, use
 [CITATION.cff](https://github.com/viveksinghUB/probehead/blob/main/CITATION.cff). Licensed under Apache-2.0.

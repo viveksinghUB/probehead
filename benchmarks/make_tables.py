@@ -260,10 +260,49 @@ def _cost(r, layer):
     return s
 
 
+DATASET = {"image_multihead": "CIFAR-10", "video_multihead": "UCF101 subset (10 actions)"}
+
+
+def highlights_block() -> str:
+    """Top-of-README highlights, computed from the primary runs (no hand-typed numbers)."""
+    by = _primary_runs()
+    out = []
+    t = by.get("text_multihead")
+    if t:
+        h = t["heads"]
+        ts = list(h["probehead_auto"])
+        m = {k: [mean_metric(h[k], ts, x) for x in ("auroc", "f1", "ece")] for k in ("probehead_auto", "tfidf_lr", "zero_shot")}
+        gains = sorted(ts, key=lambda x: h["probehead_auto"][x]["auroc"] - h["tfidf_lr"][x]["auroc"], reverse=True)[:3]
+        out.append(f"- **{len(ts)} classifiers from one forward pass.** On text (`{t['model'].split('/')[-1]}`), mean test "
+                   f"AUROC {m['probehead_auto'][0]:.3f}, vs {m['tfidf_lr'][0]:.3f} for TF-IDF + logistic regression and "
+                   f"{m['zero_shot'][0]:.3f} for asking the same model zero-shot.")
+        out.append("- **Largest gains over TF-IDF:** " + ", ".join(
+            f"`{x}` {h['probehead_auto'][x]['auroc']:.3f} vs {h['tfidf_lr'][x]['auroc']:.3f}" for x in gains)
+            + " (test AUROC, probehead vs TF-IDF).")
+        out.append(f"- **Calibrated probabilities:** on text, predicted probabilities differ from the observed "
+                   f"frequencies by {m['probehead_auto'][2]:.3f} on average (mean ECE).")
+        sb = t.get("speed_by_layer", {})
+        full = sb.get(str(t["layers_total"])) or t["speed"]["full_depth"]
+        early = min((int(k) for k in sb), default=None)
+        users = [x for x, c in t["layer_choice"].items() if c["layer"] == early]
+        if early and users and early < t["layers_total"]:
+            e = sb[str(early)]
+            out.append(f"- **Cheaper serving when an earlier layer is enough:** {', '.join(f'`{u}`' for u in users)} "
+                       f"chose layer {early}/{t['layers_total']}, which runs at {e['items_per_s'] / full['items_per_s']:.1f}× "
+                       f"the full-depth throughput (${e['usd_per_1M_items_T4']:.2f} vs ${full['usd_per_1M_items_T4']:.2f} "
+                       "per 1M items on a T4).")
+    vis = [r for b, r in by.items() if b != "text_multihead"]
+    if vis:
+        out.append("- **Images and video too:** " + "; ".join(
+            f"{DATASET.get(r['benchmark'], r['benchmark'])} "
+            f"{r['top1_accuracy']['probehead_auto']:.1%} top-1 with `{r['model'].split('/')[-1]}`" for r in vis) + ".")
+    return "\n".join(out)
+
+
 def glance_block() -> str:
     """The README headline table, generated from the results JSON (no hand-typed numbers)."""
     by = _primary_runs()
-    lines = ["## At a glance", "",
+    lines = ["## Benchmarks", "",
              f"One NVIDIA T4 GPU (16 GB), public datasets, each test split used once. Cost = measured throughput × ${T4_PRICE}/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately).",
              "", "| task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |",
              "|---|---|---|---|---|"]
@@ -340,7 +379,7 @@ def glance_block() -> str:
 
 
 def readme_block() -> str:
-    out = ["## Results (NVIDIA T4)", "",
+    out = ["## Detailed results", "",
            "Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) "
            f"made on validation/calibration data; test is used once. Cost = measured throughput × ${T4_PRICE}/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately). "
            f"Full per-head tables: [benchmarks/RESULTS.md]({REPO}/benchmarks/RESULTS.md). "
@@ -361,6 +400,8 @@ def _replace(s: str, tag: str, body: str) -> str:
 def update_readme() -> None:
     path = os.path.join(HERE, "..", "README.md")
     s = open(path).read()
+    if "<!-- HIGHLIGHTS -->" in s:
+        s = _replace(s, "HIGHLIGHTS", highlights_block())
     s = _replace(s, "GLANCE", glance_block())
     s = _replace(s, "RESULTS", readme_block())
     open(path, "w").write(s)
