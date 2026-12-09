@@ -309,10 +309,24 @@ No. You bring the model and the labels.
 - fp16 can overflow on some models; probehead raises an error on non-finite features. Use bf16 where the GPU
   supports it.
 
-## Roadmap
+## LoRA adaptation
 
-- 0.2: `ph.adapt()` LoRA training, with a frozen-vs-adapted comparison.
-- Later: audio input, cascades.
+`ph.adapt()` trains a PEFT LoRA adapter for a binary text task on the `train` split. If present,
+the `val` split selects the best epoch; `calib` and `test` are not used. By default, the two output
+strings are inferred from the task column. Override them with `TrainConfig(extra={"label_texts":
+{"0": "negative", "1": "positive"}})`. Adaptation currently supports Hugging Face causal text
+models and the `attn` / `mlp` LoRA target groups.
+
+```python
+adapter = ph.adapt(
+    bb, data, task="positive",
+    lora=ph.LoRA(r=8, alpha=16, targets=("attn", "mlp")),
+    train=ph.TrainConfig(epochs=2, output_dir="adapters/sentiment"),
+)
+adapted_bb = bb.with_adapter(adapter)
+```
+
+Install the LoRA extra with `pip install "probehead[lora,hf]"`.
 
 <!-- RESULTS -->
 ## Detailed results

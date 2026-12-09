@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Implemented PEFT LoRA fine-tuning with `adapt()` for binary Hugging Face causal text models, including
+  validation-selected checkpoints, optional decision-plus-reason targets, warm starts, and saved adapter refs.
+
 ## 0.1.0
 
 First public release.
@@ -22,8 +27,7 @@ First public release.
 - Bundles: manifest plus `.npz` weights for linear heads (no pickle), version hash, optional HMAC signing,
   `Bundle.layers` for serving.
 - Guards: backbone-key mismatch errors, group leakage check.
-- `load_adapter`: use a LoRA adapter trained with PEFT (implemented; not covered by tests).
-  `adapt` (LoRA training) raises `NotImplementedError` until 0.2.
+- `load_adapter`: use a LoRA adapter trained with PEFT.
 - Benchmarks in `benchmarks/`: text (11 heads), CIFAR-10 and a UCF101 subset, with TF-IDF, CLIP and calibrated
   zero-shot baselines, each at two model sizes (Qwen3-4B / Qwen3-8B, Qwen3-VL-2B / Qwen3-VL-8B).
 - Models larger than one GPU load across several with `device="auto"`.
