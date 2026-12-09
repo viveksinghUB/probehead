@@ -437,6 +437,23 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 
 <!-- /RESULTS -->
 
+### SST-2 sentiment pilot: local Qwen vs. hosted GPT
+
+This pilot compares zero-shot classification, a supervised probehead, supervised LoRA fine-tuning, and a hosted GPT baseline. It uses [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2) at dataset revision `8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb`. A balanced sample of 2,000 examples was drawn from the official training partition with seed 42 and split into 1,600 train, 200 validation, and 200 calibration examples. Exact sentence duplicates with the test partition were excluded. The 872 labeled examples in the official validation partition were held out as test and evaluated once; the hidden-label test partition was not used.
+
+The task prompt was *“Is the sentiment of this sentence positive?”* Local Qwen zero-shot scores use `P(YES | YES, NO)` at the answer token with a 0.5 cutoff. The probehead is a logistic linear head over the full-depth hidden state: regularization was selected on validation, then Platt calibration and an F1 threshold were fit on calibration data. The Qwen backbone stayed frozen. The LoRA arm used PEFT with rank 8, alpha 16, dropout 0.05, two epochs, and validation loss to select the checkpoint. GPT-6 Luna received the same question plus *“Answer YES or NO only”* and returned hard labels.
+
+| Method | Accuracy | Macro-F1 | AUROC | PR-AUC | ECE |
+|---|---:|---:|---:|---:|---:|
+| Qwen3-0.6B zero-shot | 0.514 | 0.348 | 0.856 | 0.857 | 0.422 |
+| Qwen3-0.6B probehead | 0.846 | 0.844 | 0.946 | 0.946 | 0.040 |
+| Qwen3-4B zero-shot | 0.896 | 0.895 | 0.965 | 0.971 | 0.092 |
+| Qwen3-4B probehead | **0.934** | **0.934** | 0.979 | 0.974 | 0.015 |
+| Qwen3-4B LoRA fine-tuned | 0.928 | 0.928 | 0.988 | 0.988 | 0.091 |
+| GPT-6 Luna | 0.913 | 0.913 | — | — | — |
+
+GPT returned hard labels, so probability metrics are unavailable for that arm. Probehead and LoRA are supervised methods trained with labeled examples; the zero-shot arms are not, so the table is descriptive rather than a comparison under equal supervision. Paired bootstrap intervals for the LoRA comparisons with Qwen3-4B probehead and GPT-6 Luna include zero. The benchmark reproduction work is tracked in [issue #5](https://github.com/viveksinghUB/probehead/issues/5).
+
 ## Contributing & citation
 
 Issues and pull requests are welcome: see [CONTRIBUTING.md](https://github.com/viveksinghUB/probehead/blob/main/CONTRIBUTING.md). To cite probehead, use
