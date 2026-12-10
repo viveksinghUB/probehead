@@ -437,6 +437,27 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 
 <!-- /RESULTS -->
 
+### SST-2 sentiment pilot: local Qwen vs. hosted GPT
+
+This pilot compares zero-shot classification, a supervised probehead, supervised LoRA fine-tuning, and a hosted GPT baseline. It uses [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2) at dataset revision `8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb`. A balanced sample of 2,000 examples was drawn from the official training partition with seed 42 and split into 1,600 train, 200 validation, and 200 calibration examples. Exact sentence duplicates with the test partition were excluded. The 872 labeled examples in the official validation partition were held out as test and evaluated once; the hidden-label test partition was not used.
+
+The task prompt was *“Is the sentiment of this sentence positive?”* Local Qwen zero-shot scores use `P(YES | YES, NO)` at the answer token with a 0.5 cutoff. The probehead is a logistic linear head over the full-depth hidden state: regularization was selected on validation, then Platt calibration and an F1 threshold were fit on calibration data. The Qwen backbone stayed frozen. The LoRA arm used PEFT with rank 8, alpha 16, dropout 0.05, two epochs, and validation loss to select the checkpoint. GPT-6 Luna received the same question plus *“Answer YES or NO only”* and returned hard labels.
+
+| Method | Accuracy | Macro-F1 | AUROC | PR-AUC | ECE |
+|---|---:|---:|---:|---:|---:|
+| Qwen3-4B zero-shot | 0.896 | 0.895 | 0.965 | 0.971 | 0.092 |
+| Qwen3-4B probehead | **0.934** | **0.934** | 0.979 | 0.974 | 0.015 |
+| Qwen3-4B LoRA fine-tuned | 0.928 | 0.928 | 0.988 | 0.988 | 0.091 |
+| GPT-6 Luna | 0.913 | 0.913 | — | — | — |
+
+GPT returned hard labels, so probability metrics are unavailable for that arm. Probehead and LoRA are supervised methods trained with labeled examples; the zero-shot arms are not, so the table is descriptive rather than a comparison under equal supervision. Paired bootstrap intervals for the LoRA comparisons with Qwen3-4B probehead and GPT-6 Luna include zero. The benchmark reproduction work is tracked in [issue #5](https://github.com/viveksinghUB/probehead/issues/5).
+
+Full run artifacts: [report](benchmarks/results/sst2_pilot/sst2_benchmark.md), [metrics and run configuration](benchmarks/results/sst2_pilot/sst2_benchmark.json), and full per-example CSVs for [GPT-6 Luna predictions with text and labels](benchmarks/results/sst2_pilot/sst2_chatgpt_full_predictions.csv), [Qwen3-4B](benchmarks/results/sst2_pilot/sst2_qwen3_4b_predictions.csv), [GPT-6 Luna raw responses](benchmarks/results/sst2_pilot/sst2_chatgpt_predictions.csv), and [Qwen3-4B LoRA](benchmarks/results/sst2_pilot/sst2_finetune_predictions.csv).
+
+To reconstruct the pinned splits and recompute metrics and paired bootstrap intervals from these predictions, see the [reproduction instructions](benchmarks/sst2_pilot/README.md). A warmed local inference speed comparison between the LoRA and probehead paths is recorded in [the profile](benchmarks/results/sst2_pilot/inference_profile.json).
+
+The local warmed profile measured 112 examples after 16 warmups per arm, batch size 8: probehead processed 1.40 examples/s (79.8s) and LoRA scoring 1.12 examples/s (99.9s). For context, the separate GPT-6 Luna run completed all 872 API requests in 276.0s at four concurrent requests (3.16 examples/s); sampled per-request latency was 1.06s at p50 and 2.63s at p95. The GPT figure includes network/provider latency and used different concurrency and batching, so it is an end-to-end service reference, not a hardware-only or strictly apples-to-apples comparison.
+
 ## Contributing & citation
 
 Issues and pull requests are welcome: see [CONTRIBUTING.md](https://github.com/viveksinghUB/probehead/blob/main/CONTRIBUTING.md). To cite probehead, use

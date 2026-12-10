@@ -1,0 +1,53 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "test_texts": 128,
+  "sample_seed": 42,
+  "warmup_examples_per_arm": 16,
+  "measurement": "single pass over remaining held-out texts; load time excluded",
+  "results": [
+    {
+      "name": "probehead_full_depth",
+      "examples": 112,
+      "batch_size": 8,
+      "measured_batches": 14,
+      "wall_seconds": 79.831,
+      "examples_per_second": 1.4,
+      "mean_batch_ms": 5702.2,
+      "layers": 36,
+      "dtype": "bf16",
+      "device": "mps",
+      "measured_work": "full transformer forward + final hidden-state readout"
+    },
+    {
+      "name": "lora_yes_no_scoring",
+      "examples": 112,
+      "batch_size": 8,
+      "measured_batches": 14,
+      "wall_seconds": 99.902,
+      "examples_per_second": 1.12,
+      "mean_batch_ms": 7135.87,
+      "dtype": "bf16",
+      "device": "mps",
+      "measured_work": "full transformer forward + YES/NO score"
+    }
+  ],
+  "environment": {
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.14.3",
+    "torch": "2.15.0"
+  },
+  "chatgpt_reference": {
+    "model": "gpt-6-luna",
+    "examples": 872,
+    "wall_seconds": 276.03,
+    "concurrent_requests": 4,
+    "end_to_end_examples_per_second": 3.16,
+    "mean_request_latency_seconds": 1.313,
+    "p50_request_latency_seconds": 1.057,
+    "p95_request_latency_seconds": 2.625,
+    "latency_sample_n": 128,
+    "latency_sample_seed": 42,
+    "note": "Previously recorded full-test API run; includes network/provider latency and used 4 concurrent requests. Not a hardware-only inference measurement."
+  }
+}
