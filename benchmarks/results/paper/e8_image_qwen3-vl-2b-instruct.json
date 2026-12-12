@@ -862,6 +862,3556 @@
         }
       },
       "seconds": 321.3
+    },
+    "1": {
+      "splits": {
+        "train": 1800,
+        "val": 390,
+        "calib": 390,
+        "test": 420
+      },
+      "summary": {
+        "probehead_auto": {
+          "auroc": 0.9997,
+          "f1": 0.9766,
+          "ece": 0.0139,
+          "top1": 0.9880952380952381
+        },
+        "full_last+mean": {
+          "auroc": 0.9995,
+          "f1": 0.9769,
+          "ece": 0.0119,
+          "top1": 0.9809523809523809
+        },
+        "clip_l14_probe": {
+          "auroc": 0.9995,
+          "f1": 0.9732,
+          "ece": 0.0136,
+          "top1": 0.9785714285714285
+        },
+        "zero_shot": {
+          "auroc": 0.9962,
+          "f1": 0.9534,
+          "ece": 0.0145,
+          "top1": 0.9619047619047619
+        }
+      },
+      "heads": {
+        "probehead_auto": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0138,
+            "threshold": 0.3133,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0112,
+            "threshold": 0.394,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 25,
+            "pooling": "mean",
+            "auroc": 0.9998,
+            "auroc_ci": [
+              0.9991,
+              1.0
+            ],
+            "pr_auc": 0.9984,
+            "ece": 0.0121,
+            "threshold": 0.4489,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9989,
+            "auroc_ci": [
+              0.9964,
+              1.0
+            ],
+            "pr_auc": 0.9916,
+            "ece": 0.0159,
+            "threshold": 0.4608,
+            "precision": 0.9512,
+            "recall": 0.9286,
+            "f1": 0.9398,
+            "borderline_share": 0.0
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9994,
+              1.0
+            ],
+            "pr_auc": 0.9989,
+            "ece": 0.0155,
+            "threshold": 0.2961,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647,
+            "borderline_share": 0.0024
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last+mean",
+            "auroc": 0.9989,
+            "auroc_ci": [
+              0.9966,
+              1.0
+            ],
+            "pr_auc": 0.9915,
+            "ece": 0.0112,
+            "threshold": 0.3661,
+            "precision": 0.975,
+            "recall": 0.9286,
+            "f1": 0.9512,
+            "borderline_share": 0.0
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0166,
+            "threshold": 0.3796,
+            "precision": 1.0,
+            "recall": 0.9524,
+            "f1": 0.9756,
+            "borderline_share": 0.0024
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0189,
+            "threshold": 0.5142,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "f1": 0.963,
+            "borderline_share": 0.0048
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.01,
+            "threshold": 0.4705,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9996,
+            "auroc_ci": [
+              0.9985,
+              1.0
+            ],
+            "pr_auc": 0.997,
+            "ece": 0.0156,
+            "threshold": 0.382,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0123,
+            "threshold": 0.2308,
+            "precision": 0.9921,
+            "recall": 1.0,
+            "f1": 0.996,
+            "borderline_share": 0.0024
+          }
+        },
+        "full_last+mean": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0135,
+            "threshold": 0.158,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882,
+            "borderline_share": 0.0024
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0117,
+            "threshold": 0.2856,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9993,
+            "auroc_ci": [
+              0.9978,
+              1.0
+            ],
+            "pr_auc": 0.9947,
+            "ece": 0.0116,
+            "threshold": 0.3093,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647,
+            "borderline_share": 0.0
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9984,
+            "auroc_ci": [
+              0.9953,
+              1.0
+            ],
+            "pr_auc": 0.9887,
+            "ece": 0.0142,
+            "threshold": 0.4028,
+            "precision": 0.9512,
+            "recall": 0.9286,
+            "f1": 0.9398,
+            "borderline_share": 0.0
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9998,
+            "auroc_ci": [
+              0.9992,
+              1.0
+            ],
+            "pr_auc": 0.9984,
+            "ece": 0.0126,
+            "threshold": 0.3963,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9996,
+            "auroc_ci": [
+              0.9981,
+              1.0
+            ],
+            "pr_auc": 0.9958,
+            "ece": 0.0098,
+            "threshold": 0.5487,
+            "precision": 0.975,
+            "recall": 0.9286,
+            "f1": 0.9512,
+            "borderline_share": 0.0024
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0136,
+            "threshold": 0.2578,
+            "precision": 0.9545,
+            "recall": 1.0,
+            "f1": 0.9767,
+            "borderline_share": 0.0
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0142,
+            "threshold": 0.2238,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9994,
+              1.0
+            ],
+            "pr_auc": 0.9989,
+            "ece": 0.0097,
+            "threshold": 0.3536,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647,
+            "borderline_share": 0.0024
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9976,
+            "auroc_ci": [
+              0.9919,
+              1.0
+            ],
+            "pr_auc": 0.9887,
+            "ece": 0.01,
+            "threshold": 0.3088,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0024
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0101,
+            "threshold": 0.2947,
+            "precision": 0.9921,
+            "recall": 1.0,
+            "f1": 0.996,
+            "borderline_share": 0.0024
+          }
+        },
+        "clip_l14_probe": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0144,
+            "threshold": 0.436,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "f1": 0.963,
+            "borderline_share": 0.0
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0084,
+            "threshold": 0.3967,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0157,
+            "threshold": 0.1553,
+            "precision": 0.9333,
+            "recall": 1.0,
+            "f1": 0.9655,
+            "borderline_share": 0.0
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9973,
+            "auroc_ci": [
+              0.9924,
+              1.0
+            ],
+            "pr_auc": 0.9708,
+            "ece": 0.0172,
+            "threshold": 0.399,
+            "precision": 0.9318,
+            "recall": 0.9762,
+            "f1": 0.9535,
+            "borderline_share": 0.0024
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9981,
+            "auroc_ci": [
+              0.9946,
+              1.0
+            ],
+            "pr_auc": 0.9885,
+            "ece": 0.0142,
+            "threshold": 0.1545,
+            "precision": 0.9091,
+            "recall": 0.9524,
+            "f1": 0.9302,
+            "borderline_share": 0.0048
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9989,
+              1.0
+            ],
+            "pr_auc": 0.9978,
+            "ece": 0.0157,
+            "threshold": 0.3404,
+            "precision": 0.9756,
+            "recall": 0.9524,
+            "f1": 0.9639,
+            "borderline_share": 0.0
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0184,
+            "threshold": 0.2383,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.999,
+              1.0
+            ],
+            "pr_auc": 0.9979,
+            "ece": 0.0102,
+            "threshold": 0.1988,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9989,
+              1.0
+            ],
+            "pr_auc": 0.9978,
+            "ece": 0.0101,
+            "threshold": 0.1662,
+            "precision": 0.9545,
+            "recall": 1.0,
+            "f1": 0.9767,
+            "borderline_share": 0.0
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0133,
+            "threshold": 0.2257,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0024
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0118,
+            "threshold": 0.555,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0024
+          }
+        },
+        "zero_shot": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9997,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0067,
+            "threshold": 0.34,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.017,
+            "threshold": 0.4183,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9888,
+            "auroc_ci": [
+              0.9643,
+              1.0
+            ],
+            "pr_auc": 0.9739,
+            "ece": 0.0136,
+            "threshold": 0.5859,
+            "precision": 0.9756,
+            "recall": 0.9524,
+            "f1": 0.9639
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9953,
+            "auroc_ci": [
+              0.9887,
+              0.9993
+            ],
+            "pr_auc": 0.9425,
+            "ece": 0.0209,
+            "threshold": 0.6987,
+            "precision": 0.973,
+            "recall": 0.8571,
+            "f1": 0.9114
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9962,
+            "auroc_ci": [
+              0.9917,
+              0.9992
+            ],
+            "pr_auc": 0.971,
+            "ece": 0.0208,
+            "threshold": 0.4617,
+            "precision": 0.8478,
+            "recall": 0.9286,
+            "f1": 0.8864
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9933,
+            "auroc_ci": [
+              0.9792,
+              0.9999
+            ],
+            "pr_auc": 0.9737,
+            "ece": 0.017,
+            "threshold": 0.1964,
+            "precision": 0.9302,
+            "recall": 0.9524,
+            "f1": 0.9412
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9995,
+            "auroc_ci": [
+              0.9981,
+              1.0
+            ],
+            "pr_auc": 0.9962,
+            "ece": 0.0133,
+            "threshold": 0.3765,
+            "precision": 0.9318,
+            "recall": 0.9762,
+            "f1": 0.9535
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9937,
+            "auroc_ci": [
+              0.9786,
+              1.0
+            ],
+            "pr_auc": 0.9832,
+            "ece": 0.0113,
+            "threshold": 0.3664,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.994,
+            "auroc_ci": [
+              0.9873,
+              0.9987
+            ],
+            "pr_auc": 0.9545,
+            "ece": 0.0145,
+            "threshold": 0.3662,
+            "precision": 0.8298,
+            "recall": 0.9286,
+            "f1": 0.8764
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9983,
+            "auroc_ci": [
+              0.9946,
+              1.0
+            ],
+            "pr_auc": 0.9907,
+            "ece": 0.0106,
+            "threshold": 0.5794,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "auroc": 0.9988,
+            "auroc_ci": [
+              0.9969,
+              1.0
+            ],
+            "pr_auc": 0.9992,
+            "ece": 0.0134,
+            "threshold": 0.5149,
+            "precision": 0.9843,
+            "recall": 0.996,
+            "f1": 0.9901
+          }
+        }
+      },
+      "choices": {
+        "is_airplane": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_automobile": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_bird": {
+          "pooling": "mean",
+          "layer": 25,
+          "val_auroc": 0.9977
+        },
+        "is_cat": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9994
+        },
+        "is_deer": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9998
+        },
+        "is_dog": {
+          "pooling": "last+mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_frog": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "is_horse": {
+          "pooling": "last",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_ship": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_truck": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "animal": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        }
+      },
+      "seconds": 322.0
+    },
+    "2": {
+      "splits": {
+        "train": 1800,
+        "val": 390,
+        "calib": 390,
+        "test": 420
+      },
+      "summary": {
+        "probehead_auto": {
+          "auroc": 0.999,
+          "f1": 0.9705,
+          "ece": 0.0123,
+          "top1": 0.9738095238095238
+        },
+        "full_last+mean": {
+          "auroc": 0.9997,
+          "f1": 0.9838,
+          "ece": 0.0122,
+          "top1": 0.9809523809523809
+        },
+        "clip_l14_probe": {
+          "auroc": 0.9972,
+          "f1": 0.9656,
+          "ece": 0.0121,
+          "top1": 0.9619047619047619
+        },
+        "zero_shot": {
+          "auroc": 0.9982,
+          "f1": 0.9428,
+          "ece": 0.015,
+          "top1": 0.9714285714285714
+        }
+      },
+      "heads": {
+        "probehead_auto": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0139,
+            "threshold": 0.5776,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0024
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0106,
+            "threshold": 0.3896,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9991,
+            "auroc_ci": [
+              0.9974,
+              1.0
+            ],
+            "pr_auc": 0.9926,
+            "ece": 0.0114,
+            "threshold": 0.1128,
+            "precision": 0.9111,
+            "recall": 0.9762,
+            "f1": 0.9425,
+            "borderline_share": 0.0
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9961,
+            "auroc_ci": [
+              0.9892,
+              0.9998
+            ],
+            "pr_auc": 0.9776,
+            "ece": 0.0144,
+            "threshold": 0.1758,
+            "precision": 0.8913,
+            "recall": 0.9762,
+            "f1": 0.9318,
+            "borderline_share": 0.0024
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last+mean",
+            "auroc": 0.9998,
+            "auroc_ci": [
+              0.9991,
+              1.0
+            ],
+            "pr_auc": 0.9984,
+            "ece": 0.0113,
+            "threshold": 0.4765,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9988,
+              1.0
+            ],
+            "pr_auc": 0.9973,
+            "ece": 0.0137,
+            "threshold": 0.2446,
+            "precision": 0.913,
+            "recall": 1.0,
+            "f1": 0.9545,
+            "borderline_share": 0.0024
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.999,
+              1.0
+            ],
+            "pr_auc": 0.9979,
+            "ece": 0.0118,
+            "threshold": 0.167,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0024
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last",
+            "auroc": 0.9953,
+            "auroc_ci": [
+              0.9836,
+              1.0
+            ],
+            "pr_auc": 0.9848,
+            "ece": 0.0086,
+            "threshold": 0.3683,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0024
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9988,
+              1.0
+            ],
+            "pr_auc": 0.9973,
+            "ece": 0.0124,
+            "threshold": 0.2027,
+            "precision": 0.9333,
+            "recall": 1.0,
+            "f1": 0.9655,
+            "borderline_share": 0.0024
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9986,
+              1.0
+            ],
+            "pr_auc": 0.9975,
+            "ece": 0.0123,
+            "threshold": 0.3764,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647,
+            "borderline_share": 0.0024
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 14,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.015,
+            "threshold": 0.5545,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          }
+        },
+        "full_last+mean": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0127,
+            "threshold": 0.1348,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882,
+            "borderline_share": 0.0024
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0094,
+            "threshold": 0.4487,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9992,
+            "auroc_ci": [
+              0.9972,
+              1.0
+            ],
+            "pr_auc": 0.9939,
+            "ece": 0.0104,
+            "threshold": 0.1695,
+            "precision": 0.9318,
+            "recall": 0.9762,
+            "f1": 0.9535,
+            "borderline_share": 0.0024
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9987,
+            "auroc_ci": [
+              0.996,
+              1.0
+            ],
+            "pr_auc": 0.9911,
+            "ece": 0.0167,
+            "threshold": 0.3529,
+            "precision": 0.975,
+            "recall": 0.9286,
+            "f1": 0.9512,
+            "borderline_share": 0.0048
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0117,
+            "threshold": 0.4053,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0162,
+            "threshold": 0.3916,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9988,
+              1.0
+            ],
+            "pr_auc": 0.9977,
+            "ece": 0.0136,
+            "threshold": 0.2123,
+            "precision": 0.9545,
+            "recall": 1.0,
+            "f1": 0.9767,
+            "borderline_share": 0.0024
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0084,
+            "threshold": 0.3544,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0024
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0142,
+            "threshold": 0.4271,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9991,
+            "auroc_ci": [
+              0.9969,
+              1.0
+            ],
+            "pr_auc": 0.994,
+            "ece": 0.0123,
+            "threshold": 0.4671,
+            "precision": 1.0,
+            "recall": 0.9524,
+            "f1": 0.9756,
+            "borderline_share": 0.0
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0087,
+            "threshold": 0.5391,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          }
+        },
+        "clip_l14_probe": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9987,
+              1.0
+            ],
+            "pr_auc": 0.9974,
+            "ece": 0.0123,
+            "threshold": 0.4579,
+            "precision": 1.0,
+            "recall": 0.9524,
+            "f1": 0.9756,
+            "borderline_share": 0.0
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0134,
+            "threshold": 0.4318,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.996,
+            "auroc_ci": [
+              0.9884,
+              0.9998
+            ],
+            "pr_auc": 0.979,
+            "ece": 0.009,
+            "threshold": 0.4405,
+            "precision": 1.0,
+            "recall": 0.881,
+            "f1": 0.9367,
+            "borderline_share": 0.0024
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9979,
+            "auroc_ci": [
+              0.9941,
+              0.9999
+            ],
+            "pr_auc": 0.985,
+            "ece": 0.0154,
+            "threshold": 0.2784,
+            "precision": 0.9111,
+            "recall": 0.9762,
+            "f1": 0.9425,
+            "borderline_share": 0.0024
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9984,
+            "auroc_ci": [
+              0.9947,
+              1.0
+            ],
+            "pr_auc": 0.9895,
+            "ece": 0.0121,
+            "threshold": 0.5106,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0024
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.979,
+            "auroc_ci": [
+              0.943,
+              0.9998
+            ],
+            "pr_auc": 0.96,
+            "ece": 0.0132,
+            "threshold": 0.422,
+            "precision": 0.9737,
+            "recall": 0.881,
+            "f1": 0.925,
+            "borderline_share": 0.0
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0159,
+            "threshold": 0.1774,
+            "precision": 0.9545,
+            "recall": 1.0,
+            "f1": 0.9767,
+            "borderline_share": 0.0071
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9995,
+            "auroc_ci": [
+              0.9976,
+              1.0
+            ],
+            "pr_auc": 0.9962,
+            "ece": 0.0074,
+            "threshold": 0.2916,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0067,
+            "threshold": 0.4403,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9984,
+            "auroc_ci": [
+              0.9951,
+              1.0
+            ],
+            "pr_auc": 0.9895,
+            "ece": 0.013,
+            "threshold": 0.5102,
+            "precision": 1.0,
+            "recall": 0.9048,
+            "f1": 0.95,
+            "borderline_share": 0.0
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              0.9998,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0149,
+            "threshold": 0.5229,
+            "precision": 0.996,
+            "recall": 1.0,
+            "f1": 0.998,
+            "borderline_share": 0.0024
+          }
+        },
+        "zero_shot": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.009,
+            "threshold": 0.1759,
+            "precision": 0.9333,
+            "recall": 1.0,
+            "f1": 0.9655
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9989,
+              1.0
+            ],
+            "pr_auc": 0.9972,
+            "ece": 0.0154,
+            "threshold": 0.5043,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9987,
+            "auroc_ci": [
+              0.9964,
+              0.9999
+            ],
+            "pr_auc": 0.99,
+            "ece": 0.014,
+            "threshold": 0.2849,
+            "precision": 0.9111,
+            "recall": 0.9762,
+            "f1": 0.9425
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9976,
+            "auroc_ci": [
+              0.994,
+              0.9997
+            ],
+            "pr_auc": 0.981,
+            "ece": 0.0207,
+            "threshold": 0.5163,
+            "precision": 0.973,
+            "recall": 0.8571,
+            "f1": 0.9114
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9957,
+            "auroc_ci": [
+              0.9907,
+              0.999
+            ],
+            "pr_auc": 0.9682,
+            "ece": 0.0205,
+            "threshold": 0.5989,
+            "precision": 0.9487,
+            "recall": 0.881,
+            "f1": 0.9136
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9996,
+            "auroc_ci": [
+              0.9983,
+              1.0
+            ],
+            "pr_auc": 0.9959,
+            "ece": 0.0245,
+            "threshold": 0.5067,
+            "precision": 0.9744,
+            "recall": 0.9048,
+            "f1": 0.9383
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9986,
+            "auroc_ci": [
+              0.9961,
+              0.9999
+            ],
+            "pr_auc": 0.9888,
+            "ece": 0.0141,
+            "threshold": 0.2006,
+            "precision": 0.8542,
+            "recall": 0.9762,
+            "f1": 0.9111
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0109,
+            "threshold": 0.4222,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9939,
+            "auroc_ci": [
+              0.9862,
+              0.9987
+            ],
+            "pr_auc": 0.9601,
+            "ece": 0.0119,
+            "threshold": 0.4724,
+            "precision": 0.9231,
+            "recall": 0.8571,
+            "f1": 0.8889
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9968,
+            "auroc_ci": [
+              0.9913,
+              0.9998
+            ],
+            "pr_auc": 0.9796,
+            "ece": 0.0113,
+            "threshold": 0.5207,
+            "precision": 0.9744,
+            "recall": 0.9048,
+            "f1": 0.9383
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0129,
+            "threshold": 0.3871,
+            "precision": 0.9921,
+            "recall": 1.0,
+            "f1": 0.996
+          }
+        }
+      },
+      "choices": {
+        "is_airplane": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_automobile": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_bird": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9977
+        },
+        "is_cat": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9976
+        },
+        "is_deer": {
+          "pooling": "last+mean",
+          "layer": 14,
+          "val_auroc": 0.9998
+        },
+        "is_dog": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "is_frog": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9998
+        },
+        "is_horse": {
+          "pooling": "last",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_ship": {
+          "pooling": "last",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_truck": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "animal": {
+          "pooling": "last",
+          "layer": 14,
+          "val_auroc": 1.0
+        }
+      },
+      "seconds": 328.6
+    },
+    "3": {
+      "splits": {
+        "train": 1800,
+        "val": 390,
+        "calib": 390,
+        "test": 420
+      },
+      "summary": {
+        "probehead_auto": {
+          "auroc": 0.9974,
+          "f1": 0.9612,
+          "ece": 0.0115,
+          "top1": 0.9595238095238096
+        },
+        "full_last+mean": {
+          "auroc": 0.9982,
+          "f1": 0.963,
+          "ece": 0.0111,
+          "top1": 0.9666666666666667
+        },
+        "clip_l14_probe": {
+          "auroc": 0.9978,
+          "f1": 0.9651,
+          "ece": 0.0107,
+          "top1": 0.9619047619047619
+        },
+        "zero_shot": {
+          "auroc": 0.9962,
+          "f1": 0.931,
+          "ece": 0.0115,
+          "top1": 0.9571428571428572
+        }
+      },
+      "heads": {
+        "probehead_auto": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9987,
+            "auroc_ci": [
+              0.9963,
+              1.0
+            ],
+            "pr_auc": 0.9915,
+            "ece": 0.0153,
+            "threshold": 0.3532,
+            "precision": 0.9756,
+            "recall": 0.9524,
+            "f1": 0.9639,
+            "borderline_share": 0.0
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9998,
+            "auroc_ci": [
+              0.9992,
+              1.0
+            ],
+            "pr_auc": 0.9984,
+            "ece": 0.0096,
+            "threshold": 0.5673,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "f1": 0.963,
+            "borderline_share": 0.0024
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9948,
+            "auroc_ci": [
+              0.983,
+              1.0
+            ],
+            "pr_auc": 0.9819,
+            "ece": 0.0117,
+            "threshold": 0.2351,
+            "precision": 0.9302,
+            "recall": 0.9524,
+            "f1": 0.9412,
+            "borderline_share": 0.0
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9965,
+            "auroc_ci": [
+              0.9913,
+              0.9995
+            ],
+            "pr_auc": 0.9745,
+            "ece": 0.0143,
+            "threshold": 0.1716,
+            "precision": 0.8696,
+            "recall": 0.9524,
+            "f1": 0.9091,
+            "borderline_share": 0.0
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.999,
+            "auroc_ci": [
+              0.9965,
+              1.0
+            ],
+            "pr_auc": 0.9934,
+            "ece": 0.009,
+            "threshold": 0.3895,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last",
+            "auroc": 0.9831,
+            "auroc_ci": [
+              0.951,
+              0.9989
+            ],
+            "pr_auc": 0.9549,
+            "ece": 0.0089,
+            "threshold": 0.4663,
+            "precision": 0.9459,
+            "recall": 0.8333,
+            "f1": 0.8861,
+            "borderline_share": 0.0024
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9994,
+              1.0
+            ],
+            "pr_auc": 0.9989,
+            "ece": 0.0149,
+            "threshold": 0.1656,
+            "precision": 0.9333,
+            "recall": 1.0,
+            "f1": 0.9655,
+            "borderline_share": 0.0
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0149,
+            "threshold": 0.4223,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882,
+            "borderline_share": 0.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0083,
+            "threshold": 0.3486,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.007,
+            "threshold": 0.2913,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 14,
+            "pooling": "last",
+            "auroc": 0.9998,
+            "auroc_ci": [
+              0.9993,
+              1.0
+            ],
+            "pr_auc": 0.9999,
+            "ece": 0.0125,
+            "threshold": 0.3022,
+            "precision": 0.9882,
+            "recall": 0.996,
+            "f1": 0.9921,
+            "borderline_share": 0.0
+          }
+        },
+        "full_last+mean": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9985,
+            "auroc_ci": [
+              0.9948,
+              1.0
+            ],
+            "pr_auc": 0.9913,
+            "ece": 0.0115,
+            "threshold": 0.4419,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "f1": 0.963,
+            "borderline_share": 0.0024
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0105,
+            "threshold": 0.5689,
+            "precision": 1.0,
+            "recall": 0.9524,
+            "f1": 0.9756,
+            "borderline_share": 0.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.998,
+            "auroc_ci": [
+              0.9938,
+              1.0
+            ],
+            "pr_auc": 0.9887,
+            "ece": 0.0124,
+            "threshold": 0.188,
+            "precision": 0.9302,
+            "recall": 0.9524,
+            "f1": 0.9412,
+            "borderline_share": 0.0024
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9943,
+            "auroc_ci": [
+              0.9885,
+              0.9983
+            ],
+            "pr_auc": 0.9588,
+            "ece": 0.0144,
+            "threshold": 0.292,
+            "precision": 0.875,
+            "recall": 0.8333,
+            "f1": 0.8537,
+            "borderline_share": 0.0071
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.996,
+            "auroc_ci": [
+              0.9863,
+              1.0
+            ],
+            "pr_auc": 0.9857,
+            "ece": 0.0067,
+            "threshold": 0.2914,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9953,
+            "auroc_ci": [
+              0.9896,
+              1.0
+            ],
+            "pr_auc": 0.973,
+            "ece": 0.0131,
+            "threshold": 0.4332,
+            "precision": 1.0,
+            "recall": 0.881,
+            "f1": 0.9367,
+            "borderline_share": 0.0
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9991,
+            "auroc_ci": [
+              0.9969,
+              1.0
+            ],
+            "pr_auc": 0.9926,
+            "ece": 0.0178,
+            "threshold": 0.2538,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "f1": 0.963,
+            "borderline_share": 0.0024
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9993,
+            "auroc_ci": [
+              0.9976,
+              1.0
+            ],
+            "pr_auc": 0.9931,
+            "ece": 0.0095,
+            "threshold": 0.2474,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882,
+            "borderline_share": 0.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0065,
+            "threshold": 0.4289,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0097,
+            "threshold": 0.3147,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0095,
+            "threshold": 0.3341,
+            "precision": 0.9921,
+            "recall": 1.0,
+            "f1": 0.996,
+            "borderline_share": 0.0
+          }
+        },
+        "clip_l14_probe": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9995,
+            "auroc_ci": [
+              0.9983,
+              1.0
+            ],
+            "pr_auc": 0.9962,
+            "ece": 0.0053,
+            "threshold": 0.7506,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "f1": 0.963,
+            "borderline_share": 0.0024
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0098,
+            "threshold": 0.3686,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.999,
+              1.0
+            ],
+            "pr_auc": 0.9978,
+            "ece": 0.0183,
+            "threshold": 0.2277,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647,
+            "borderline_share": 0.0024
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.996,
+            "auroc_ci": [
+              0.9912,
+              0.9994
+            ],
+            "pr_auc": 0.9652,
+            "ece": 0.0091,
+            "threshold": 0.3194,
+            "precision": 0.8667,
+            "recall": 0.9286,
+            "f1": 0.8966,
+            "borderline_share": 0.0
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9987,
+            "auroc_ci": [
+              0.9963,
+              1.0
+            ],
+            "pr_auc": 0.9862,
+            "ece": 0.0114,
+            "threshold": 0.2741,
+            "precision": 0.9333,
+            "recall": 1.0,
+            "f1": 0.9655,
+            "borderline_share": 0.0
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9832,
+            "auroc_ci": [
+              0.9619,
+              0.9963
+            ],
+            "pr_auc": 0.9393,
+            "ece": 0.013,
+            "threshold": 0.3288,
+            "precision": 0.9737,
+            "recall": 0.881,
+            "f1": 0.925,
+            "borderline_share": 0.0
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9992,
+            "auroc_ci": [
+              0.9976,
+              1.0
+            ],
+            "pr_auc": 0.9932,
+            "ece": 0.0158,
+            "threshold": 0.2748,
+            "precision": 0.9302,
+            "recall": 0.9524,
+            "f1": 0.9412,
+            "borderline_share": 0.0095
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0095,
+            "threshold": 0.3019,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882,
+            "borderline_share": 0.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0036,
+            "threshold": 0.2751,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0125,
+            "threshold": 0.1289,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882,
+            "borderline_share": 0.0024
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9998,
+            "auroc_ci": [
+              0.9993,
+              1.0
+            ],
+            "pr_auc": 0.9999,
+            "ece": 0.0095,
+            "threshold": 0.4376,
+            "precision": 0.9921,
+            "recall": 1.0,
+            "f1": 0.996,
+            "borderline_share": 0.0
+          }
+        },
+        "zero_shot": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9986,
+            "auroc_ci": [
+              0.996,
+              1.0
+            ],
+            "pr_auc": 0.9904,
+            "ece": 0.0057,
+            "threshold": 0.5417,
+            "precision": 1.0,
+            "recall": 0.9524,
+            "f1": 0.9756
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9989,
+              1.0
+            ],
+            "pr_auc": 0.9978,
+            "ece": 0.015,
+            "threshold": 0.4441,
+            "precision": 0.9545,
+            "recall": 1.0,
+            "f1": 0.9767
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9877,
+            "auroc_ci": [
+              0.9636,
+              1.0
+            ],
+            "pr_auc": 0.9704,
+            "ece": 0.0142,
+            "threshold": 0.3404,
+            "precision": 0.8696,
+            "recall": 0.9524,
+            "f1": 0.9091
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9902,
+            "auroc_ci": [
+              0.9818,
+              0.9963
+            ],
+            "pr_auc": 0.9328,
+            "ece": 0.0185,
+            "threshold": 0.4534,
+            "precision": 0.8333,
+            "recall": 0.8333,
+            "f1": 0.8333
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9903,
+            "auroc_ci": [
+              0.981,
+              0.9967
+            ],
+            "pr_auc": 0.938,
+            "ece": 0.0091,
+            "threshold": 0.4044,
+            "precision": 0.8,
+            "recall": 0.8571,
+            "f1": 0.8276
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9984,
+            "auroc_ci": [
+              0.9951,
+              1.0
+            ],
+            "pr_auc": 0.9892,
+            "ece": 0.0135,
+            "threshold": 0.3805,
+            "precision": 0.9744,
+            "recall": 0.9048,
+            "f1": 0.9383
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9976,
+            "auroc_ci": [
+              0.9943,
+              0.9998
+            ],
+            "pr_auc": 0.9819,
+            "ece": 0.0071,
+            "threshold": 0.3826,
+            "precision": 0.9737,
+            "recall": 0.881,
+            "f1": 0.925
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9997,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0149,
+            "threshold": 0.5173,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9974,
+            "auroc_ci": [
+              0.9944,
+              0.9998
+            ],
+            "pr_auc": 0.9758,
+            "ece": 0.0147,
+            "threshold": 0.5985,
+            "precision": 0.925,
+            "recall": 0.881,
+            "f1": 0.9024
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9988,
+              1.0
+            ],
+            "pr_auc": 0.9974,
+            "ece": 0.0072,
+            "threshold": 0.4853,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "auroc": 0.9992,
+            "auroc_ci": [
+              0.9979,
+              0.9999
+            ],
+            "pr_auc": 0.9995,
+            "ece": 0.0065,
+            "threshold": 0.5718,
+            "precision": 0.9881,
+            "recall": 0.9881,
+            "f1": 0.9881
+          }
+        }
+      },
+      "choices": {
+        "is_airplane": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_automobile": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "is_bird": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "is_cat": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9991
+        },
+        "is_deer": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "is_dog": {
+          "pooling": "last",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_frog": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_horse": {
+          "pooling": "last",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_ship": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_truck": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "animal": {
+          "pooling": "last",
+          "layer": 14,
+          "val_auroc": 1.0
+        }
+      },
+      "seconds": 307.6
+    },
+    "4": {
+      "splits": {
+        "train": 1800,
+        "val": 390,
+        "calib": 390,
+        "test": 420
+      },
+      "summary": {
+        "probehead_auto": {
+          "auroc": 0.9993,
+          "f1": 0.9613,
+          "ece": 0.0125,
+          "top1": 0.9714285714285714
+        },
+        "full_last+mean": {
+          "auroc": 0.9992,
+          "f1": 0.9672,
+          "ece": 0.0115,
+          "top1": 0.9642857142857143
+        },
+        "clip_l14_probe": {
+          "auroc": 0.9992,
+          "f1": 0.9671,
+          "ece": 0.0133,
+          "top1": 0.9761904761904762
+        },
+        "zero_shot": {
+          "auroc": 0.998,
+          "f1": 0.9526,
+          "ece": 0.0128,
+          "top1": 0.969047619047619
+        }
+      },
+      "heads": {
+        "probehead_auto": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9992,
+            "auroc_ci": [
+              0.997,
+              1.0
+            ],
+            "pr_auc": 0.9918,
+            "ece": 0.0082,
+            "threshold": 0.2182,
+            "precision": 0.9545,
+            "recall": 1.0,
+            "f1": 0.9767,
+            "borderline_share": 0.0048
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0093,
+            "threshold": 0.34,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9998,
+            "auroc_ci": [
+              0.9991,
+              1.0
+            ],
+            "pr_auc": 0.9984,
+            "ece": 0.0135,
+            "threshold": 0.0886,
+            "precision": 0.8936,
+            "recall": 1.0,
+            "f1": 0.9438,
+            "borderline_share": 0.0071
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last+mean",
+            "auroc": 0.9962,
+            "auroc_ci": [
+              0.992,
+              0.9992
+            ],
+            "pr_auc": 0.9672,
+            "ece": 0.0203,
+            "threshold": 0.4941,
+            "precision": 0.9211,
+            "recall": 0.8333,
+            "f1": 0.875,
+            "borderline_share": 0.0
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9994,
+            "auroc_ci": [
+              0.9979,
+              1.0
+            ],
+            "pr_auc": 0.9952,
+            "ece": 0.0126,
+            "threshold": 0.28,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647,
+            "borderline_share": 0.0
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9987,
+            "auroc_ci": [
+              0.9966,
+              0.9999
+            ],
+            "pr_auc": 0.9885,
+            "ece": 0.0123,
+            "threshold": 0.4442,
+            "precision": 0.9512,
+            "recall": 0.9286,
+            "f1": 0.9398,
+            "borderline_share": 0.0024
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9997,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0141,
+            "threshold": 0.4378,
+            "precision": 1.0,
+            "recall": 0.9286,
+            "f1": 0.963,
+            "borderline_share": 0.0024
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0103,
+            "threshold": 0.256,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882,
+            "borderline_share": 0.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last",
+            "auroc": 0.9992,
+            "auroc_ci": [
+              0.9977,
+              1.0
+            ],
+            "pr_auc": 0.9941,
+            "ece": 0.0109,
+            "threshold": 0.6212,
+            "precision": 1.0,
+            "recall": 0.881,
+            "f1": 0.9367,
+            "borderline_share": 0.0
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 14,
+            "pooling": "last+mean",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9997,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0164,
+            "threshold": 0.3345,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882,
+            "borderline_share": 0.0024
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 14,
+            "pooling": "mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0099,
+            "threshold": 0.4013,
+            "precision": 0.996,
+            "recall": 1.0,
+            "f1": 0.998,
+            "borderline_share": 0.0
+          }
+        },
+        "full_last+mean": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9991,
+            "auroc_ci": [
+              0.997,
+              1.0
+            ],
+            "pr_auc": 0.9924,
+            "ece": 0.0058,
+            "threshold": 0.2049,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647,
+            "borderline_share": 0.0024
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0143,
+            "threshold": 0.6301,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0024
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9989,
+              1.0
+            ],
+            "pr_auc": 0.9978,
+            "ece": 0.0155,
+            "threshold": 0.1324,
+            "precision": 0.875,
+            "recall": 1.0,
+            "f1": 0.9333,
+            "borderline_share": 0.0024
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9938,
+            "auroc_ci": [
+              0.9877,
+              0.9984
+            ],
+            "pr_auc": 0.9548,
+            "ece": 0.0159,
+            "threshold": 0.4063,
+            "precision": 0.8974,
+            "recall": 0.8333,
+            "f1": 0.8642,
+            "borderline_share": 0.0071
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0088,
+            "threshold": 0.3481,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882,
+            "borderline_share": 0.0
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9992,
+            "auroc_ci": [
+              0.9976,
+              1.0
+            ],
+            "pr_auc": 0.9925,
+            "ece": 0.0167,
+            "threshold": 0.3334,
+            "precision": 0.9545,
+            "recall": 1.0,
+            "f1": 0.9767,
+            "borderline_share": 0.0024
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9996,
+            "auroc_ci": [
+              0.9985,
+              1.0
+            ],
+            "pr_auc": 0.9962,
+            "ece": 0.0131,
+            "threshold": 0.4417,
+            "precision": 1.0,
+            "recall": 0.9048,
+            "f1": 0.95,
+            "borderline_share": 0.0
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0068,
+            "threshold": 0.2992,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9997,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0092,
+            "threshold": 0.3194,
+            "precision": 1.0,
+            "recall": 0.9524,
+            "f1": 0.9756,
+            "borderline_share": 0.0024
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0107,
+            "threshold": 0.3565,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "borderline_share": 0.0
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 28,
+            "pooling": "last+mean",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0096,
+            "threshold": 0.324,
+            "precision": 0.996,
+            "recall": 1.0,
+            "f1": 0.998,
+            "borderline_share": 0.0
+          }
+        },
+        "clip_l14_probe": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9986,
+            "auroc_ci": [
+              0.9953,
+              1.0
+            ],
+            "pr_auc": 0.9899,
+            "ece": 0.0082,
+            "threshold": 0.197,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0024
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0161,
+            "threshold": 0.6241,
+            "precision": 1.0,
+            "recall": 0.9524,
+            "f1": 0.9756,
+            "borderline_share": 0.0024
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9995,
+            "auroc_ci": [
+              0.9982,
+              1.0
+            ],
+            "pr_auc": 0.9958,
+            "ece": 0.0152,
+            "threshold": 0.4123,
+            "precision": 0.9756,
+            "recall": 0.9524,
+            "f1": 0.9639,
+            "borderline_share": 0.0
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9972,
+            "auroc_ci": [
+              0.9943,
+              0.9995
+            ],
+            "pr_auc": 0.9769,
+            "ece": 0.0164,
+            "threshold": 0.4313,
+            "precision": 0.9048,
+            "recall": 0.9048,
+            "f1": 0.9048,
+            "borderline_share": 0.0
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9993,
+              1.0
+            ],
+            "pr_auc": 0.9989,
+            "ece": 0.0147,
+            "threshold": 0.3173,
+            "precision": 0.9333,
+            "recall": 1.0,
+            "f1": 0.9655,
+            "borderline_share": 0.0
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9986,
+            "auroc_ci": [
+              0.9955,
+              1.0
+            ],
+            "pr_auc": 0.9821,
+            "ece": 0.016,
+            "threshold": 0.3733,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9987,
+              1.0
+            ],
+            "pr_auc": 0.9971,
+            "ece": 0.0174,
+            "threshold": 0.4268,
+            "precision": 0.9744,
+            "recall": 0.9048,
+            "f1": 0.9383,
+            "borderline_share": 0.0024
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0117,
+            "threshold": 0.5614,
+            "precision": 1.0,
+            "recall": 0.9762,
+            "f1": 0.988,
+            "borderline_share": 0.0024
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9984,
+            "auroc_ci": [
+              0.9952,
+              1.0
+            ],
+            "pr_auc": 0.9905,
+            "ece": 0.0055,
+            "threshold": 0.3351,
+            "precision": 1.0,
+            "recall": 0.9524,
+            "f1": 0.9756,
+            "borderline_share": 0.0
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 0.9997,
+            "auroc_ci": [
+              0.9988,
+              1.0
+            ],
+            "pr_auc": 0.9974,
+            "ece": 0.012,
+            "threshold": 0.1518,
+            "precision": 0.9762,
+            "recall": 0.9762,
+            "f1": 0.9762,
+            "borderline_share": 0.0
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "layer": 0,
+            "pooling": "last",
+            "auroc": 1.0,
+            "auroc_ci": [
+              0.9998,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0134,
+            "threshold": 0.5026,
+            "precision": 0.996,
+            "recall": 1.0,
+            "f1": 0.998,
+            "borderline_share": 0.0
+          }
+        },
+        "zero_shot": {
+          "is_airplane": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.999,
+            "auroc_ci": [
+              0.9965,
+              1.0
+            ],
+            "pr_auc": 0.9934,
+            "ece": 0.0062,
+            "threshold": 0.3704,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647
+          },
+          "is_automobile": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0144,
+            "threshold": 0.4165,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "is_bird": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9996,
+            "auroc_ci": [
+              0.9984,
+              1.0
+            ],
+            "pr_auc": 0.9962,
+            "ece": 0.0206,
+            "threshold": 0.5691,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647
+          },
+          "is_cat": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9909,
+            "auroc_ci": [
+              0.9821,
+              0.9975
+            ],
+            "pr_auc": 0.9462,
+            "ece": 0.0139,
+            "threshold": 0.4,
+            "precision": 0.8372,
+            "recall": 0.8571,
+            "f1": 0.8471
+          },
+          "is_deer": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.996,
+            "auroc_ci": [
+              0.9907,
+              0.9994
+            ],
+            "pr_auc": 0.9731,
+            "ece": 0.012,
+            "threshold": 0.4121,
+            "precision": 0.8864,
+            "recall": 0.9286,
+            "f1": 0.907
+          },
+          "is_dog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9962,
+            "auroc_ci": [
+              0.9896,
+              0.9996
+            ],
+            "pr_auc": 0.9395,
+            "ece": 0.016,
+            "threshold": 0.2914,
+            "precision": 0.8511,
+            "recall": 0.9524,
+            "f1": 0.8989
+          },
+          "is_frog": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9986,
+            "auroc_ci": [
+              0.9964,
+              1.0
+            ],
+            "pr_auc": 0.9892,
+            "ece": 0.0069,
+            "threshold": 0.5509,
+            "precision": 0.975,
+            "recall": 0.9286,
+            "f1": 0.9512
+          },
+          "is_horse": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 1.0,
+            "auroc_ci": [
+              1.0,
+              1.0
+            ],
+            "pr_auc": 1.0,
+            "ece": 0.0109,
+            "threshold": 0.3517,
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0
+          },
+          "is_ship": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9984,
+            "auroc_ci": [
+              0.9937,
+              1.0
+            ],
+            "pr_auc": 0.9909,
+            "ece": 0.0125,
+            "threshold": 0.3157,
+            "precision": 0.9535,
+            "recall": 0.9762,
+            "f1": 0.9647
+          },
+          "is_truck": {
+            "n": 420,
+            "base_rate": 0.1,
+            "auroc": 0.9999,
+            "auroc_ci": [
+              0.9996,
+              1.0
+            ],
+            "pr_auc": 0.9994,
+            "ece": 0.0138,
+            "threshold": 0.5026,
+            "precision": 0.9767,
+            "recall": 1.0,
+            "f1": 0.9882
+          },
+          "animal": {
+            "n": 420,
+            "base_rate": 0.6,
+            "auroc": 0.9998,
+            "auroc_ci": [
+              0.9992,
+              1.0
+            ],
+            "pr_auc": 0.9998,
+            "ece": 0.0132,
+            "threshold": 0.5807,
+            "precision": 0.9882,
+            "recall": 0.996,
+            "f1": 0.9921
+          }
+        }
+      },
+      "choices": {
+        "is_airplane": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "is_automobile": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_bird": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "is_cat": {
+          "pooling": "last+mean",
+          "layer": 14,
+          "val_auroc": 0.9993
+        },
+        "is_deer": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_dog": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "is_frog": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 0.9999
+        },
+        "is_horse": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_ship": {
+          "pooling": "last",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "is_truck": {
+          "pooling": "last+mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        },
+        "animal": {
+          "pooling": "mean",
+          "layer": 14,
+          "val_auroc": 1.0
+        }
+      },
+      "seconds": 305.0
+    }
+  },
+  "across_splits": {
+    "probehead_auto": {
+      "auroc": {
+        "mean": 0.999,
+        "sd": 0.0009,
+        "min": 0.9974,
+        "max": 0.9997
+      },
+      "f1": {
+        "mean": 0.9698,
+        "sd": 0.0084,
+        "min": 0.9612,
+        "max": 0.9794
+      },
+      "ece": {
+        "mean": 0.0127,
+        "sd": 0.0009,
+        "min": 0.0115,
+        "max": 0.0139
+      },
+      "top1": {
+        "mean": 0.9744,
+        "sd": 0.0105,
+        "min": 0.9595238095238096,
+        "max": 0.9880952380952381
+      }
+    },
+    "full_last+mean": {
+      "auroc": {
+        "mean": 0.9993,
+        "sd": 0.0006,
+        "min": 0.9982,
+        "max": 0.9997
+      },
+      "f1": {
+        "mean": 0.9747,
+        "sd": 0.0092,
+        "min": 0.963,
+        "max": 0.9838
+      },
+      "ece": {
+        "mean": 0.0114,
+        "sd": 0.0007,
+        "min": 0.0103,
+        "max": 0.0122
+      },
+      "top1": {
+        "mean": 0.9762,
+        "sd": 0.0103,
+        "min": 0.9642857142857143,
+        "max": 0.9883449883449883
+      }
+    },
+    "clip_l14_probe": {
+      "auroc": {
+        "mean": 0.9985,
+        "sd": 0.001,
+        "min": 0.9972,
+        "max": 0.9995
+      },
+      "f1": {
+        "mean": 0.9647,
+        "sd": 0.0076,
+        "min": 0.9523,
+        "max": 0.9732
+      },
+      "ece": {
+        "mean": 0.0121,
+        "sd": 0.0013,
+        "min": 0.0107,
+        "max": 0.0136
+      },
+      "top1": {
+        "mean": 0.9687,
+        "sd": 0.0081,
+        "min": 0.9619047619047619,
+        "max": 0.9785714285714285
+      }
+    },
+    "zero_shot": {
+      "auroc": {
+        "mean": 0.997,
+        "sd": 0.001,
+        "min": 0.9962,
+        "max": 0.9982
+      },
+      "f1": {
+        "mean": 0.947,
+        "sd": 0.0101,
+        "min": 0.931,
+        "max": 0.9551
+      },
+      "ece": {
+        "mean": 0.0132,
+        "sd": 0.0015,
+        "min": 0.0115,
+        "max": 0.015
+      },
+      "top1": {
+        "mean": 0.9691,
+        "sd": 0.011,
+        "min": 0.9571428571428572,
+        "max": 0.986013986013986
+      }
     }
   }
 }
