@@ -190,9 +190,8 @@ def e2(path, tasks=None):
                 cell = res["curve"].setdefault(t, {}).setdefault(str(n), {})
                 cell[str(seed)] = {"probehead": {k: row_p[k] for k in ("auroc", "f1", "ece")},
                                    "tfidf_lr": {k: row_t[k] for k in ("auroc", "f1", "ece")}}
-            m = lambda k: np.mean([v[k]["auroc"] for v in cell.values()])  # noqa: E731
-            print(f"E2 {tag} {t:16s} n={n!s:>4}: probehead {m('probehead'):.3f}  tfidf {m('tfidf_lr'):.3f}",
-                  flush=True)
+            mp, mt = (np.mean([v[k]["auroc"] for v in cell.values()]) for k in ("probehead", "tfidf_lr"))
+            print(f"E2 {tag} {t:16s} n={n!s:>4}: probehead {mp:.3f}  tfidf {mt:.3f}", flush=True)
         save_json(res, out_path)
     # averages over heads per size
     res["mean_auroc"] = {str(n): {m: round(float(np.mean([np.mean([v[m]["auroc"] for v in

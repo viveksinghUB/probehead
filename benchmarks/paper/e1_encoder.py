@@ -45,7 +45,11 @@ def scores(model, tok, texts, device, bs=32, max_len=256):
 def finetune(name, tr, va, device, *, epochs=4, lr=5e-5, bs=16, max_len=256, seed=0):
     """Fine-tune on ``tr`` = (texts, y); return the model at the epoch with the best val AUROC."""
     import torch
-    from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
+    from transformers import (
+        AutoModelForSequenceClassification,
+        AutoTokenizer,
+        get_linear_schedule_with_warmup,
+    )
     torch.manual_seed(seed)
     tok = AutoTokenizer.from_pretrained(name)
     model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=2).to(device)
