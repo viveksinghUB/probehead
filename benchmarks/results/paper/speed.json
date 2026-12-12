@@ -1,0 +1,312 @@
+{
+ "image_qwen3-vl-2b-instruct": {
+  "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "num_layers": 28,
+  "speed": {
+   "14": {
+    "layer": 14,
+    "items": 256,
+    "seconds": 6.92,
+    "items_per_s": 37.0,
+    "ms_per_item": 27.03,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 2.63
+   },
+   "17": {
+    "layer": 17,
+    "items": 256,
+    "seconds": 7.42,
+    "items_per_s": 34.48,
+    "ms_per_item": 29.0,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 2.82
+   },
+   "20": {
+    "layer": 20,
+    "items": 256,
+    "seconds": 8.04,
+    "items_per_s": 31.86,
+    "ms_per_item": 31.39,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 3.05
+   },
+   "22": {
+    "layer": 22,
+    "items": 256,
+    "seconds": 8.42,
+    "items_per_s": 30.41,
+    "ms_per_item": 32.88,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 3.2
+   },
+   "25": {
+    "layer": 25,
+    "items": 256,
+    "seconds": 9.01,
+    "items_per_s": 28.41,
+    "ms_per_item": 35.19,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 3.42
+   },
+   "28": {
+    "layer": 28,
+    "items": 256,
+    "seconds": 9.62,
+    "items_per_s": 26.62,
+    "ms_per_item": 37.57,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 3.65
+   }
+  },
+  "extract_seconds": 118.0,
+  "note": "timed in the Kaggle paper run; the 8B ran alone on 2 GPUs, the others while the second GPU ran another job"
+ },
+ "text_granite-3.3-2b-instruct": {
+  "model": "ibm-granite/granite-3.3-2b-instruct",
+  "num_layers": 40,
+  "speed": {
+   "20": {
+    "layer": 20,
+    "items": 512,
+    "seconds": 22.28,
+    "items_per_s": 22.98,
+    "ms_per_item": 43.52,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 4.23
+   },
+   "24": {
+    "layer": 24,
+    "items": 512,
+    "seconds": 26.69,
+    "items_per_s": 19.18,
+    "ms_per_item": 52.13,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 5.07
+   },
+   "28": {
+    "layer": 28,
+    "items": 512,
+    "seconds": 31.2,
+    "items_per_s": 16.41,
+    "ms_per_item": 60.95,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 5.93
+   },
+   "32": {
+    "layer": 32,
+    "items": 512,
+    "seconds": 35.75,
+    "items_per_s": 14.32,
+    "ms_per_item": 69.83,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 6.79
+   },
+   "36": {
+    "layer": 36,
+    "items": 512,
+    "seconds": 40.16,
+    "items_per_s": 12.75,
+    "ms_per_item": 78.43,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 7.63
+   },
+   "40": {
+    "layer": 40,
+    "items": 512,
+    "seconds": 44.63,
+    "items_per_s": 11.47,
+    "ms_per_item": 87.18,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 8.48
+   }
+  },
+  "extract_seconds": 669.2,
+  "note": "timed in the Kaggle paper run; the 8B ran alone on 2 GPUs, the others while the second GPU ran another job"
+ },
+ "text_granite-3.3-8b-instruct": {
+  "model": "ibm-granite/granite-3.3-8b-instruct",
+  "num_layers": 40,
+  "speed": {
+   "20": {
+    "layer": 20,
+    "items": 512,
+    "seconds": 64.31,
+    "items_per_s": 7.96,
+    "ms_per_item": 125.61,
+    "gpus": 2,
+    "usd_per_1M_items_T4": 24.42
+   },
+   "24": {
+    "layer": 24,
+    "items": 512,
+    "seconds": 73.1,
+    "items_per_s": 7.0,
+    "ms_per_item": 142.78,
+    "gpus": 2,
+    "usd_per_1M_items_T4": 27.76
+   },
+   "28": {
+    "layer": 28,
+    "items": 512,
+    "seconds": 83.97,
+    "items_per_s": 6.1,
+    "ms_per_item": 164.0,
+    "gpus": 2,
+    "usd_per_1M_items_T4": 31.89
+   },
+   "32": {
+    "layer": 32,
+    "items": 512,
+    "seconds": 95.97,
+    "items_per_s": 5.33,
+    "ms_per_item": 187.45,
+    "gpus": 2,
+    "usd_per_1M_items_T4": 36.45
+   },
+   "36": {
+    "layer": 36,
+    "items": 512,
+    "seconds": 108.49,
+    "items_per_s": 4.72,
+    "ms_per_item": 211.89,
+    "gpus": 2,
+    "usd_per_1M_items_T4": 41.2
+   },
+   "40": {
+    "layer": 40,
+    "items": 512,
+    "seconds": 121.34,
+    "items_per_s": 4.22,
+    "ms_per_item": 237.0,
+    "gpus": 2,
+    "usd_per_1M_items_T4": 46.08
+   }
+  },
+  "extract_seconds": 1784.7,
+  "note": "timed in the Kaggle paper run; the 8B ran alone on 2 GPUs, the others while the second GPU ran another job"
+ },
+ "text_qwen3-4b-instruct-2507": {
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "num_layers": 36,
+  "speed": {
+   "18": {
+    "layer": 18,
+    "items": 512,
+    "seconds": 24.89,
+    "items_per_s": 20.57,
+    "ms_per_item": 48.62,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 4.73
+   },
+   "22": {
+    "layer": 22,
+    "items": 512,
+    "seconds": 30.41,
+    "items_per_s": 16.83,
+    "ms_per_item": 59.4,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 5.78
+   },
+   "25": {
+    "layer": 25,
+    "items": 512,
+    "seconds": 34.48,
+    "items_per_s": 14.85,
+    "ms_per_item": 67.35,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 6.55
+   },
+   "29": {
+    "layer": 29,
+    "items": 512,
+    "seconds": 40.01,
+    "items_per_s": 12.8,
+    "ms_per_item": 78.14,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 7.6
+   },
+   "32": {
+    "layer": 32,
+    "items": 512,
+    "seconds": 44.12,
+    "items_per_s": 11.61,
+    "ms_per_item": 86.17,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 8.38
+   },
+   "36": {
+    "layer": 36,
+    "items": 512,
+    "seconds": 49.56,
+    "items_per_s": 10.33,
+    "ms_per_item": 96.79,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 9.41
+   }
+  },
+  "extract_seconds": 707.2,
+  "note": "timed in the Kaggle paper run; the 8B ran alone on 2 GPUs, the others while the second GPU ran another job"
+ },
+ "video_qwen3-vl-2b-instruct": {
+  "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "num_layers": 28,
+  "speed": {
+   "14": {
+    "layer": 14,
+    "items": 75,
+    "seconds": 6.33,
+    "items_per_s": 11.85,
+    "ms_per_item": 84.35,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 8.2
+   },
+   "17": {
+    "layer": 17,
+    "items": 75,
+    "seconds": 6.83,
+    "items_per_s": 10.98,
+    "ms_per_item": 91.08,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 8.85
+   },
+   "20": {
+    "layer": 20,
+    "items": 75,
+    "seconds": 7.35,
+    "items_per_s": 10.21,
+    "ms_per_item": 97.99,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 9.53
+   },
+   "22": {
+    "layer": 22,
+    "items": 75,
+    "seconds": 7.69,
+    "items_per_s": 9.75,
+    "ms_per_item": 102.56,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 9.97
+   },
+   "25": {
+    "layer": 25,
+    "items": 75,
+    "seconds": 8.08,
+    "items_per_s": 9.29,
+    "ms_per_item": 107.7,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 10.47
+   },
+   "28": {
+    "layer": 28,
+    "items": 75,
+    "seconds": 8.52,
+    "items_per_s": 8.8,
+    "ms_per_item": 113.66,
+    "gpus": 1,
+    "usd_per_1M_items_T4": 11.05
+   }
+  },
+  "extract_seconds": 49.1,
+  "note": "timed in the Kaggle paper run; the 8B ran alone on 2 GPUs, the others while the second GPU ran another job"
+ }
+}

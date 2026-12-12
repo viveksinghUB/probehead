@@ -19,11 +19,12 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 ## Why probehead
 
 <!-- HIGHLIGHTS -->
-- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.957, vs 0.896 for TF-IDF + logistic regression and 0.888 for asking the same model zero-shot.
-- **Largest gains over TF-IDF:** `positive` 0.975 vs 0.700, `toxic` 0.905 vs 0.783, `news_scitech` 0.976 vs 0.897 (test AUROC, probehead vs TF-IDF).
-- **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.034 on average (mean ECE).
+- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.948 ± 0.006 over 5 random splits, vs 0.891 for TF-IDF + logistic regression and 0.886 for asking the same model zero-shot.
+- **Few labels needed:** with 64 labelled examples per head, mean AUROC 0.908, already above TF-IDF trained on all labels (0.896; one split, 5 random draws).
+- **Largest gains over TF-IDF:** `positive` 0.975 vs 0.700, `toxic` 0.905 vs 0.783, `news_scitech` 0.976 vs 0.897 (test AUROC, probehead vs TF-IDF, one split).
+- **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.037 on average (mean ECE).
 - **Faster when every head can read an earlier layer:** the model's forward pass is the slow part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer 18 of 36 takes 40 ms per text instead of 80 ms on a T4 ($3.89 vs $7.77 per 1M). In the text benchmark, `sms_spam`, `email_spam`, `news_sports` chose layer 18; a bank serving all 11 heads still runs to layer 36.
-- **Images and video too:** CIFAR-10 98.1% top-1 with `Qwen3-VL-2B-Instruct`; UCF101 subset (10 actions) 100.0% top-1 with `Qwen3-VL-2B-Instruct`.
+- **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 random splits): CIFAR-10 97.4% ± 1.1 top-1; UCF101 subset (10 actions) 98.9% ± 0.6 with a fixed full-depth head (93.6% ± 3.6 when the layer is chosen on its 45-clip validation split).
 <!-- /HIGHLIGHTS -->
 
 Numbers are from the benchmarks below: public datasets, one NVIDIA T4, each test split used once.
@@ -193,7 +194,7 @@ random model; the released checkpoint is not benchmarked. Qwen4 image and video 
 <!-- GLANCE -->
 ## Benchmarks
 
-One NVIDIA T4 GPU (16 GB), public datasets, each test split used once. Cost = measured throughput × $0.35/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately).
+One split per benchmark (repeated splits below), one NVIDIA T4 GPU (16 GB), public datasets, each test split used once. Cost = measured throughput × $0.35/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately).
 
 | task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |
 |---|---|---|---|---|
@@ -221,6 +222,28 @@ Same data, splits and protocol; only the model changes. Models that don't fit on
 | Video | `Qwen3-VL-8B-Instruct` | 2 | 0.998 · 0.915 · 0.071 | 94.7% | 0.993 · 0.933 · 0.068 | layer 18/36: $35.50 per 1M |
 
 - `Qwen3-8B`: a hybrid reasoning model, run with reasoning off (`enable_thinking=False`, probehead's default). The 4B text model is the non-reasoning `Instruct-2507` release; Qwen has no 8B release of that kind.
+
+### Over five random splits
+
+The table above is one split. Re-running the whole protocol on 5 random splits with the same proportions (the first is the split above) gives these means ± standard deviations ([benchmarks/paper](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/paper)).
+
+| text, 11 heads, `Qwen3-4B-Instruct-2507` | AUROC | F1 | ECE↓ |
+|---|---|---|---|
+| probehead (layer and pooling chosen on val) | 0.948 ± 0.006 | 0.800 ± 0.020 | 0.037 ± 0.003 |
+| probehead, fixed full depth (token + mean-pool) | 0.949 ± 0.005 | 0.794 ± 0.014 | 0.037 ± 0.002 |
+| ModernBERT-base, fine-tuned per label | 0.951 ± 0.008 | 0.810 ± 0.008 | 0.040 ± 0.003 |
+| TF-IDF + LR | 0.891 ± 0.008 | 0.719 ± 0.008 | 0.041 ± 0.004 |
+| zero-shot, same model (calibrated) | 0.886 ± 0.005 | 0.692 ± 0.019 | 0.049 ± 0.004 |
+
+| top-1 accuracy | probehead (chosen on val) | probehead, fixed full depth | CLIP ViT-L/14 probe | zero-shot (calibrated) |
+|---|---|---|---|---|
+| CIFAR-10, `Qwen3-VL-2B-Instruct` | 97.4% ± 1.1 | 97.6% ± 1.0 | 96.9% ± 0.8 | 96.9% ± 1.1 |
+| UCF101 subset, `Qwen3-VL-2B-Instruct` | 93.6% ± 3.6 | 98.9% ± 0.6 | 97.4% ± 2.1 | 88.1% ± 2.7 |
+
+- **Few labels:** with 64 training labels per head, probehead reaches a mean AUROC of 0.908, above TF-IDF trained on all labels (0.896) and zero-shot (0.888); with 16 labels, 0.867 (split above, 5 random draws per size).
+- **Against fine-tuning:** a ModernBERT-base fine-tuned per label ties with probehead when all labels are used (table above), but needs more of them: on `positive`, `toxic`, `news_scitech`, `sms_spam` it reaches 0.769 AUROC with 32 labels and 0.930 with 512, against 0.911 and 0.950 for probehead. It also means one fine-tuned model per label.
+- **Small validation splits:** on video (about 45 validation clips), every head ties at a perfect validation score and the cheapest option wins the tie; a fixed full-depth head is more accurate there (table above). See Limitations.
+- **Another model family, two sizes:** on IBM Granite 3.3, probehead reaches 0.943 ± 0.009 AUROC at 2B and 0.948 ± 0.006 at 8B. Paired over the 5 splits, 8B adds +0.005 AUROC and +0.015 F1, at 5.4× the serving cost ($8.48 vs $46.08 per 1M texts; 8B on 2 × T4).
 <!-- /GLANCE -->
 
 ## How it works, in detail
@@ -255,25 +278,32 @@ No. It needs hidden states, so it runs open-weight models on your own hardware.
 
 **Which models are supported?**
 Hugging Face chat models through `HFTextAdapter` and Qwen-style VLMs through `HFVisionAdapter`. CI runs tiny random
-Qwen3, Qwen4 (text) and Qwen2.5-VL models; the benchmarks use Qwen3-4B-Instruct-2507, Qwen3-8B, Qwen3-VL-2B-Instruct
-and Qwen3-VL-8B-Instruct. Other model families are not tested. Please report results with the "Model support" issue
+Qwen3, Qwen4 (text) and Qwen2.5-VL models; the benchmarks use Qwen3-4B-Instruct-2507, Qwen3-8B, Qwen3-VL-2B-Instruct,
+Qwen3-VL-8B-Instruct and IBM Granite 3.3 (2B and 8B Instruct). Other model families are not tested. Please report results with the "Model support" issue
 template.
 
 **Does a bigger model help?**
-Not on these benchmarks: the 8B models matched or trailed the 4B/2B models and cost 3.5–5.4× more to serve (see
-"Model size" above). Test on your own data before paying for a larger model.
+A little, at a high price. Within one release (IBM Granite 3.3), going from 2B to 8B added 0.005 AUROC and 0.015 F1
+on the text benchmark, on every one of 5 splits, at 5.4× the serving cost. Across Qwen releases, the 8B models
+matched or trailed the 4B/2B models at 3.5–5.4× the cost (see "Model size" above). Test on your own data before
+paying for a larger model.
 
 **How much labelled data do I need?**
-There is no learning-curve study. In the benchmarks, each text head trained on roughly 900–1,800 examples, each
-CIFAR-10 head on 1,782 images and each UCF101 head on 255 clips. Run `select_layer` and `evaluate` on your data; the
-confidence intervals show how precise the estimates are.
+On the text benchmark, few: heads trained on 64 examples each reached a mean AUROC of 0.908,
+above TF-IDF trained on all 855–1,815 examples per head (0.896); with 16 examples, 0.867. Those budgets count training
+examples only: validation and calibration still need labelled data (181–416 records per head in the
+benchmarks), and small validation splits cause the problem described under Limitations.
 
 **Multi-class or multi-label?**
 Heads are binary. Multi-label: one head per label. Multi-class: one head per class, then take the argmax of the
 calibrated probabilities (this is how the CIFAR-10 and UCF101 top-1 numbers are computed).
 
 **How does it compare with fine-tuning?**
-Not benchmarked. LoRA training (`ph.adapt`) is planned for 0.2; in 0.1.0 it raises `NotImplementedError`.
+A ModernBERT-base fine-tuned separately for each text label reached 0.951 ± 0.008 mean AUROC over 5 splits,
+against 0.948 ± 0.006 for probehead: a tie, with large differences on single labels (the encoder led on `obscene`,
+probehead on `identity_attack`). The encoder needed one fine-tuned model per label and more labels: on four labels it
+reached 0.769 AUROC with 32 examples each, against 0.911 for probehead. Fine-tuning the backbone itself (LoRA, `ph.adapt`) is planned for
+0.2; in 0.1.0 it raises `NotImplementedError`.
 
 **What hardware do I need?**
 Enough to run the model's forward pass. The benchmarks ran on one NVIDIA T4 (16 GB) in fp16 for the 4B and 2B models,
@@ -293,14 +323,17 @@ No. You bring the model and the labels.
 ## Limitations
 
 - In the benchmarks, TF-IDF + logistic regression matched or beat probehead on some text heads (see "Where probehead
-  loses" above). On the UCF101 subset, a CLIP ViT-L/14 probe also reached 100% top-1 with higher mean F1 and lower ECE.
+  loses" above). On CIFAR-10, a CLIP ViT-L/14 probe was within the split-to-split spread of probehead (96.9% vs 97.4%
+  top-1 over 5 splits).
 - `select_layer` breaks ties toward the cheaper layer, so on saturated tasks it can trade a few tenths of a point for
   speed. A bank runs at the depth of its deepest head: on CIFAR-10, 10 of 11 heads chose layer 14 but the bird head
   chose 28/28, so the 11-head bank runs at full depth.
 - With a small validation split, many choices can tie at a perfect validation score, and ties go to the cheapest
-  layer. On the UCF101 subset (45 validation clips) with `Qwen3-VL-8B-Instruct`, all 10 heads tied at validation
-  AUROC 1.000 and took layer 18 with the answer token: 94.7% top-1 on test, where full-depth mean pooling reached
-  100%. Use a larger validation split, or fix `layer=`/`pooling=` yourself, when validation saturates.
+  layer. On the UCF101 subset (43–47 validation clips), every head tied at validation AUROC 1.000 on every split;
+  over 5 splits the chosen heads reached 93.6% ± 3.6 top-1 on test, against 98.9% ± 0.6 for a fixed full-depth head
+  (`layer=feats.num_layers, pooling="last+mean"`). In text, images and video alike, the chosen heads fell 0.02–0.03 AUROC
+  behind the fixed head at the smallest validation sizes tested (16 texts, 24 images or 3 clips per head). When several heads tie at validation
+  AUROC 1.000, use a larger validation split or fix `layer=`/`pooling=` yourself.
 - The text benchmark removes exact duplicate texts only. Civil Comments contains near-duplicates, which may inflate
   every method's text scores. Use `group_col` on your own data where possible.
 - The video benchmark calibrates on 30 clips, so its calibration error is noisier than the others.
