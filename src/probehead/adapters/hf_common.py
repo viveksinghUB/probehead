@@ -154,6 +154,9 @@ def answer_scores_from(out_logits, last_hidden, model, yes_id, no_id):
     logits = out_logits[:, -1, :].float()
     w = model.get_output_embeddings().weight
     d = (w[yes_id] - w[no_id]).float()
+    scale = getattr(text_config(model), "logits_scaling", None)   # Granite divides logits by this
+    if scale:
+        d = d / float(scale)
     norm = final_norm(decoder_of(model))
     with torch.inference_mode():
         h = last_hidden.to(d.device)            # layers may sit on another GPU (device_map="auto")

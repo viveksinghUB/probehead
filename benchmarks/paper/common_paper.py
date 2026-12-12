@@ -1,0 +1,134 @@
+"""Helpers for the paper experiments: self-contained feature bundles and re-splits.
+
+A *bundle* is one ``.npz`` per benchmark run holding everything the CPU experiments need:
+record ids, splits, groups, labels, the pooled hidden states at every candidate layer
+(``last+mean``, float16), zero-shot logits for every labelled record, and optional extra
+embeddings (CLIP). Text records also keep their text (for TF-IDF). With a bundle, every
+head can be refit on any split without a GPU.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sys
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import probehead as ph  # noqa: E402
+
+SPLITS = (("train", 0.60), ("val", 0.13), ("calib", 0.13), ("test", 0.14))
+
+
+def hashed_split(key: str, seed: str) -> str:
+    u = int(hashlib.sha256(f"{seed}:{key}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+    acc = 0.0
+    for name, frac in SPLITS:
+        acc += frac
+        if u < acc:
+            return name
+    return "test"
+
+
+def export_bundle(path: str, feats: ph.Features, data: ph.Dataset, tasks: list[str], *, model: str,
+                  zero_shot: dict[str, np.ndarray] | None = None, extra: dict[str, np.ndarray] | None = None,
+                  meta: dict | None = None) -> None:
+    """Write a bundle. ``zero_shot[task]`` and ``extra[name]`` are arrays aligned with ``feats.ids``."""
+    ids = list(feats.ids)
+    recs = [data.record(i) for i in ids]
+    arrays = {"ids": np.array(ids, dtype=str),
+              "split": np.array([str(r.get("split") or "") for r in recs], dtype=str),
+              "group": np.array([str(r.get("group") or r["id"]) for r in recs], dtype=str),
+              "source": np.array([str(r.get("source") or "") for r in recs], dtype=str)}
+    for t in tasks:
+        arrays[f"y/{t}"] = data.labels(t, ids).astype(np.int8)
+    if "label" in recs[0]:
+        arrays["label"] = np.array([int(r["label"]) for r in recs])
+    if isinstance(recs[0].get("input"), str):
+        arrays["text_utf8"] = np.frombuffer(json.dumps([r["input"] for r in recs]).encode(), np.uint8)
+    for k, X in feats.layers.items():
+        arrays[f"X/{k}"] = np.asarray(X, np.float16)
+    for t, z in (zero_shot or {}).items():
+        arrays[f"zs/{t}"] = np.asarray(z, np.float32)
+    for name, X in (extra or {}).items():
+        arrays[f"extra/{name}"] = np.asarray(X, np.float16)
+    info = {"model": model, "num_layers": feats.num_layers, "pooling": feats.pooling,
+            "backbone_key": feats.backbone_key, "tasks": tasks, **(meta or {})}
+    arrays["meta"] = np.array(json.dumps(info))
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    np.savez(path, **arrays)
+    print("bundle", path, f"{os.path.getsize(path) / 1e6:.0f} MB")
+
+
+class Bundle:
+    """A loaded bundle: ``features()``, ``dataset(resplit=r)``, labels, zero-shot logits."""
+
+    def __init__(self, path: str):
+        z = np.load(path, allow_pickle=False)
+        self.meta = json.loads(str(z["meta"]))
+        self.tasks: list[str] = self.meta["tasks"]
+        self.ids = [str(i) for i in z["ids"]]
+        self.split = [str(s) for s in z["split"]]
+        self.group = [str(g) for g in z["group"]]
+        self.source = [str(s) for s in z["source"]]
+        self.y = {t: z[f"y/{t}"].astype(int) for t in self.tasks}
+        self.label = z["label"] if "label" in z.files else None
+        self.text = json.loads(z["text_utf8"].tobytes().decode()) if "text_utf8" in z.files else None
+        self.layers = {int(k[2:]): z[k] for k in z.files if k.startswith("X/")}
+        self.zs = {k[3:]: z[k].astype(np.float64) for k in z.files if k.startswith("zs/")}
+        self.extra = {k[6:]: z[k] for k in z.files if k.startswith("extra/")}
+        self.num_layers = int(self.meta["num_layers"])
+
+    def features(self, layers=None) -> ph.Features:
+        ks = sorted(layers or self.layers)
+        return ph.Features(self.ids, {k: self.layers[k].astype(np.float32) for k in ks},
+                           self.meta["backbone_key"], self.num_layers, self.meta["pooling"])
+
+    def splits(self, resplit: int = 0) -> list[str]:
+        """Split per record. 0 = the original split; r > 0 = a fresh split with the same
+        proportions, assigned by hashing the record's group (so groups never straddle)."""
+        if resplit == 0:
+            return list(self.split)
+        return [hashed_split(g, f"resplit{resplit}") for g in self.group]
+
+    def dataset(self, resplit: int = 0, splits: list[str] | None = None) -> ph.Dataset:
+        sp = splits or self.splits(resplit)
+        recs = []
+        for n, i in enumerate(self.ids):
+            r = {"id": i, "split": sp[n], "group": self.group[n], "source": self.source[n]}
+            if self.text is not None:
+                r["input"] = self.text[n]
+            for t in self.tasks:
+                v = int(self.y[t][n])
+                r[t] = v if v >= 0 else None
+            if self.label is not None:
+                r["label"] = int(self.label[n])
+            recs.append(r)
+        return ph.Dataset.from_records(recs, text_col=None)
+
+
+def save_json(obj, path: str) -> None:
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "w") as f:
+        json.dump(obj, f, indent=2, default=lambda o: o.tolist() if hasattr(o, "tolist") else float(o))
+    print("saved", path)
+
+
+def subsample(ids: list[str], y: np.ndarray, n: int, seed: int) -> list[str]:
+    """``n`` training ids drawn at random (seeded), keeping at least one of each class."""
+    if n >= len(ids):
+        return list(ids)
+    rng = np.random.default_rng(seed)
+    order = rng.permutation(len(ids))
+    pick = list(order[:n])
+    for cls in (0, 1):
+        if not any(y[i] == cls for i in pick):
+            j = next(i for i in order[n:] if y[i] == cls)
+            k = next(p for p in range(len(pick)) if sum(y[q] == y[pick[p]] for q in pick) > 1)
+            pick[k] = j
+    return [ids[i] for i in pick]
+
+
+LC_SIZES = (16, 32, 64, 128, 256, 512)
+LC_SEEDS = (0, 1, 2, 3, 4)
