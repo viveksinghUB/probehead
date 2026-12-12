@@ -1,0 +1,3381 @@
+{
+  "bundles": [
+    "text_qwen3-4b-instruct-2507",
+    "text_granite-3.3-2b-instruct",
+    "text_granite-3.3-8b-instruct",
+    "image_qwen3-vl-2b-instruct",
+    "video_qwen3-vl-2b-instruct"
+  ],
+  "calib_size": {
+    "text_qwen3-4b-instruct-2507/probe/sms_spam": {
+      "25": {
+        "0": {
+          "platt": 0.0703,
+          "temperature": 0.0151,
+          "isotonic": 0.0224
+        },
+        "1": {
+          "platt": 0.0705,
+          "temperature": 0.0122,
+          "isotonic": 0.0107
+        },
+        "2": {
+          "platt": 0.0436,
+          "temperature": 0.0127,
+          "isotonic": 0.0107
+        },
+        "3": {
+          "platt": 0.041,
+          "temperature": 0.0151,
+          "isotonic": 0.0128
+        },
+        "4": {
+          "platt": 0.0586,
+          "temperature": 0.0151,
+          "isotonic": 0.0232
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0442,
+          "temperature": 0.0151,
+          "isotonic": 0.022
+        },
+        "1": {
+          "platt": 0.041,
+          "temperature": 0.0134,
+          "isotonic": 0.0107
+        },
+        "2": {
+          "platt": 0.0336,
+          "temperature": 0.0133,
+          "isotonic": 0.0099
+        },
+        "3": {
+          "platt": 0.0441,
+          "temperature": 0.0151,
+          "isotonic": 0.0128
+        },
+        "4": {
+          "platt": 0.0444,
+          "temperature": 0.0151,
+          "isotonic": 0.0213
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0223,
+          "temperature": 0.015,
+          "isotonic": 0.0134
+        },
+        "1": {
+          "platt": 0.0236,
+          "temperature": 0.0116,
+          "isotonic": 0.0049
+        },
+        "2": {
+          "platt": 0.0263,
+          "temperature": 0.0106,
+          "isotonic": 0.0089
+        },
+        "3": {
+          "platt": 0.0242,
+          "temperature": 0.0151,
+          "isotonic": 0.0144
+        },
+        "4": {
+          "platt": 0.0224,
+          "temperature": 0.0121,
+          "isotonic": 0.0104
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0149,
+          "temperature": 0.0128,
+          "isotonic": 0.0089
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/sms_spam": {
+      "25": {
+        "0": {
+          "platt": 0.0646,
+          "temperature": 0.2463,
+          "isotonic": 0.0593
+        },
+        "1": {
+          "platt": 0.1135,
+          "temperature": 0.2051,
+          "isotonic": 0.0762
+        },
+        "2": {
+          "platt": 0.058,
+          "temperature": 0.2173,
+          "isotonic": 0.0398
+        },
+        "3": {
+          "platt": 0.0642,
+          "temperature": 0.2052,
+          "isotonic": 0.0434
+        },
+        "4": {
+          "platt": 0.0466,
+          "temperature": 0.2021,
+          "isotonic": 0.0397
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0529,
+          "temperature": 0.2119,
+          "isotonic": 0.0593
+        },
+        "1": {
+          "platt": 0.0564,
+          "temperature": 0.2013,
+          "isotonic": 0.0285
+        },
+        "2": {
+          "platt": 0.0337,
+          "temperature": 0.2014,
+          "isotonic": 0.0408
+        },
+        "3": {
+          "platt": 0.0532,
+          "temperature": 0.2113,
+          "isotonic": 0.0497
+        },
+        "4": {
+          "platt": 0.0384,
+          "temperature": 0.2228,
+          "isotonic": 0.0629
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0394,
+          "temperature": 0.2001,
+          "isotonic": 0.0339
+        },
+        "1": {
+          "platt": 0.0426,
+          "temperature": 0.2029,
+          "isotonic": 0.0297
+        },
+        "2": {
+          "platt": 0.0249,
+          "temperature": 0.2057,
+          "isotonic": 0.0427
+        },
+        "3": {
+          "platt": 0.0284,
+          "temperature": 0.2222,
+          "isotonic": 0.0396
+        },
+        "4": {
+          "platt": 0.0328,
+          "temperature": 0.2074,
+          "isotonic": 0.0293
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0298,
+          "temperature": 0.2146,
+          "isotonic": 0.0225
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/email_spam": {
+      "25": {
+        "0": {
+          "platt": 0.107,
+          "temperature": 0.0293,
+          "isotonic": 0.0111
+        },
+        "1": {
+          "platt": 0.1195,
+          "temperature": 0.0172,
+          "isotonic": 0.0079
+        },
+        "2": {
+          "platt": 0.0966,
+          "temperature": 0.0172,
+          "isotonic": 0.0072
+        },
+        "3": {
+          "platt": 0.1041,
+          "temperature": 0.0204,
+          "isotonic": 0.0186
+        },
+        "4": {
+          "platt": 0.1037,
+          "temperature": 0.017,
+          "isotonic": 0.0135
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0807,
+          "temperature": 0.0331,
+          "isotonic": 0.0349
+        },
+        "1": {
+          "platt": 0.0683,
+          "temperature": 0.0204,
+          "isotonic": 0.0213
+        },
+        "2": {
+          "platt": 0.0559,
+          "temperature": 0.0123,
+          "isotonic": 0.0135
+        },
+        "3": {
+          "platt": 0.0689,
+          "temperature": 0.0147,
+          "isotonic": 0.017
+        },
+        "4": {
+          "platt": 0.0682,
+          "temperature": 0.0172,
+          "isotonic": 0.0135
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0526,
+          "temperature": 0.0222,
+          "isotonic": 0.0137
+        },
+        "1": {
+          "platt": 0.0459,
+          "temperature": 0.0187,
+          "isotonic": 0.0156
+        },
+        "2": {
+          "platt": 0.0392,
+          "temperature": 0.0144,
+          "isotonic": 0.0069
+        },
+        "3": {
+          "platt": 0.0386,
+          "temperature": 0.0154,
+          "isotonic": 0.0069
+        },
+        "4": {
+          "platt": 0.0421,
+          "temperature": 0.0146,
+          "isotonic": 0.019
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0285,
+          "temperature": 0.0168,
+          "isotonic": 0.0102
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/email_spam": {
+      "25": {
+        "0": {
+          "platt": 0.0703,
+          "temperature": 0.0395,
+          "isotonic": 0.05
+        },
+        "1": {
+          "platt": 0.1606,
+          "temperature": 0.106,
+          "isotonic": 0.085
+        },
+        "2": {
+          "platt": 0.1343,
+          "temperature": 0.1023,
+          "isotonic": 0.0121
+        },
+        "3": {
+          "platt": 0.0765,
+          "temperature": 0.0426,
+          "isotonic": 0.013
+        },
+        "4": {
+          "platt": 0.09,
+          "temperature": 0.0491,
+          "isotonic": 0.0343
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.072,
+          "temperature": 0.0491,
+          "isotonic": 0.0136
+        },
+        "1": {
+          "platt": 0.0959,
+          "temperature": 0.0988,
+          "isotonic": 0.0581
+        },
+        "2": {
+          "platt": 0.1054,
+          "temperature": 0.0987,
+          "isotonic": 0.0293
+        },
+        "3": {
+          "platt": 0.0447,
+          "temperature": 0.0416,
+          "isotonic": 0.0376
+        },
+        "4": {
+          "platt": 0.06,
+          "temperature": 0.0392,
+          "isotonic": 0.0197
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0492,
+          "temperature": 0.0424,
+          "isotonic": 0.0273
+        },
+        "1": {
+          "platt": 0.0578,
+          "temperature": 0.0545,
+          "isotonic": 0.0486
+        },
+        "2": {
+          "platt": 0.0778,
+          "temperature": 0.072,
+          "isotonic": 0.0401
+        },
+        "3": {
+          "platt": 0.0789,
+          "temperature": 0.0713,
+          "isotonic": 0.0481
+        },
+        "4": {
+          "platt": 0.0506,
+          "temperature": 0.0423,
+          "isotonic": 0.0131
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0451,
+          "temperature": 0.0505,
+          "isotonic": 0.0442
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/toxic": {
+      "25": {
+        "0": {
+          "platt": 0.0573,
+          "temperature": 0.0814,
+          "isotonic": 0.0844
+        },
+        "1": {
+          "platt": 0.1513,
+          "temperature": 0.0704,
+          "isotonic": 0.2103
+        },
+        "2": {
+          "platt": 0.1114,
+          "temperature": 0.062,
+          "isotonic": 0.0777
+        },
+        "3": {
+          "platt": 0.1122,
+          "temperature": 0.0526,
+          "isotonic": 0.1019
+        },
+        "4": {
+          "platt": 0.049,
+          "temperature": 0.0512,
+          "isotonic": 0.056
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0649,
+          "temperature": 0.0835,
+          "isotonic": 0.078
+        },
+        "1": {
+          "platt": 0.0985,
+          "temperature": 0.0714,
+          "isotonic": 0.1194
+        },
+        "2": {
+          "platt": 0.0432,
+          "temperature": 0.063,
+          "isotonic": 0.0641
+        },
+        "3": {
+          "platt": 0.0783,
+          "temperature": 0.0696,
+          "isotonic": 0.0806
+        },
+        "4": {
+          "platt": 0.0635,
+          "temperature": 0.0871,
+          "isotonic": 0.0869
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0553,
+          "temperature": 0.0845,
+          "isotonic": 0.088
+        },
+        "1": {
+          "platt": 0.0666,
+          "temperature": 0.0713,
+          "isotonic": 0.0673
+        },
+        "2": {
+          "platt": 0.0482,
+          "temperature": 0.0718,
+          "isotonic": 0.0598
+        },
+        "3": {
+          "platt": 0.0651,
+          "temperature": 0.0613,
+          "isotonic": 0.0767
+        },
+        "4": {
+          "platt": 0.06,
+          "temperature": 0.0842,
+          "isotonic": 0.0915
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0444,
+          "temperature": 0.0505,
+          "isotonic": 0.0647
+        },
+        "1": {
+          "platt": 0.0696,
+          "temperature": 0.0703,
+          "isotonic": 0.036
+        },
+        "2": {
+          "platt": 0.0531,
+          "temperature": 0.0489,
+          "isotonic": 0.0699
+        },
+        "3": {
+          "platt": 0.0415,
+          "temperature": 0.06,
+          "isotonic": 0.0499
+        },
+        "4": {
+          "platt": 0.0379,
+          "temperature": 0.0553,
+          "isotonic": 0.0459
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0391,
+          "temperature": 0.0639,
+          "isotonic": 0.028
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/toxic": {
+      "25": {
+        "0": {
+          "platt": 0.0839,
+          "temperature": 0.1063,
+          "isotonic": 0.1747
+        },
+        "1": {
+          "platt": 0.1244,
+          "temperature": 0.1487,
+          "isotonic": 0.1995
+        },
+        "2": {
+          "platt": 0.1555,
+          "temperature": 0.1245,
+          "isotonic": 0.1653
+        },
+        "3": {
+          "platt": 0.1604,
+          "temperature": 0.1647,
+          "isotonic": 0.2231
+        },
+        "4": {
+          "platt": 0.0793,
+          "temperature": 0.0864,
+          "isotonic": 0.0746
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.1018,
+          "temperature": 0.1301,
+          "isotonic": 0.1242
+        },
+        "1": {
+          "platt": 0.0903,
+          "temperature": 0.1102,
+          "isotonic": 0.1163
+        },
+        "2": {
+          "platt": 0.0916,
+          "temperature": 0.1089,
+          "isotonic": 0.1194
+        },
+        "3": {
+          "platt": 0.0893,
+          "temperature": 0.1038,
+          "isotonic": 0.122
+        },
+        "4": {
+          "platt": 0.0784,
+          "temperature": 0.1128,
+          "isotonic": 0.0817
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.1147,
+          "temperature": 0.1395,
+          "isotonic": 0.1036
+        },
+        "1": {
+          "platt": 0.0747,
+          "temperature": 0.1037,
+          "isotonic": 0.0676
+        },
+        "2": {
+          "platt": 0.0931,
+          "temperature": 0.1116,
+          "isotonic": 0.1052
+        },
+        "3": {
+          "platt": 0.0851,
+          "temperature": 0.1002,
+          "isotonic": 0.0904
+        },
+        "4": {
+          "platt": 0.0662,
+          "temperature": 0.1089,
+          "isotonic": 0.0659
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0944,
+          "temperature": 0.1094,
+          "isotonic": 0.0977
+        },
+        "1": {
+          "platt": 0.0878,
+          "temperature": 0.1026,
+          "isotonic": 0.0772
+        },
+        "2": {
+          "platt": 0.1045,
+          "temperature": 0.1066,
+          "isotonic": 0.0953
+        },
+        "3": {
+          "platt": 0.082,
+          "temperature": 0.1046,
+          "isotonic": 0.078
+        },
+        "4": {
+          "platt": 0.065,
+          "temperature": 0.1151,
+          "isotonic": 0.0759
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0853,
+          "temperature": 0.1046,
+          "isotonic": 0.0767
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/insult": {
+      "25": {
+        "0": {
+          "platt": 0.0593,
+          "temperature": 0.1388,
+          "isotonic": 0.1652
+        },
+        "1": {
+          "platt": 0.1358,
+          "temperature": 0.0389,
+          "isotonic": 0.1604
+        },
+        "2": {
+          "platt": 0.0969,
+          "temperature": 0.0509,
+          "isotonic": 0.1148
+        },
+        "3": {
+          "platt": 0.1182,
+          "temperature": 0.0401,
+          "isotonic": 0.129
+        },
+        "4": {
+          "platt": 0.0715,
+          "temperature": 0.0389,
+          "isotonic": 0.0768
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.085,
+          "temperature": 0.088,
+          "isotonic": 0.1235
+        },
+        "1": {
+          "platt": 0.1057,
+          "temperature": 0.0377,
+          "isotonic": 0.1116
+        },
+        "2": {
+          "platt": 0.0552,
+          "temperature": 0.0537,
+          "isotonic": 0.0951
+        },
+        "3": {
+          "platt": 0.0721,
+          "temperature": 0.0488,
+          "isotonic": 0.077
+        },
+        "4": {
+          "platt": 0.059,
+          "temperature": 0.0487,
+          "isotonic": 0.0751
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0672,
+          "temperature": 0.0815,
+          "isotonic": 0.1002
+        },
+        "1": {
+          "platt": 0.0817,
+          "temperature": 0.0492,
+          "isotonic": 0.0968
+        },
+        "2": {
+          "platt": 0.0563,
+          "temperature": 0.0675,
+          "isotonic": 0.0813
+        },
+        "3": {
+          "platt": 0.0683,
+          "temperature": 0.0456,
+          "isotonic": 0.0911
+        },
+        "4": {
+          "platt": 0.0457,
+          "temperature": 0.051,
+          "isotonic": 0.0929
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0541,
+          "temperature": 0.0524,
+          "isotonic": 0.0691
+        },
+        "1": {
+          "platt": 0.074,
+          "temperature": 0.04,
+          "isotonic": 0.0742
+        },
+        "2": {
+          "platt": 0.0505,
+          "temperature": 0.0538,
+          "isotonic": 0.0676
+        },
+        "3": {
+          "platt": 0.0529,
+          "temperature": 0.04,
+          "isotonic": 0.0756
+        },
+        "4": {
+          "platt": 0.042,
+          "temperature": 0.0503,
+          "isotonic": 0.0785
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0514,
+          "temperature": 0.0498,
+          "isotonic": 0.0629
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/insult": {
+      "25": {
+        "0": {
+          "platt": 0.1307,
+          "temperature": 0.2101,
+          "isotonic": 0.1938
+        },
+        "1": {
+          "platt": 0.182,
+          "temperature": 0.2412,
+          "isotonic": 0.24
+        },
+        "2": {
+          "platt": 0.1665,
+          "temperature": 0.1877,
+          "isotonic": 0.1874
+        },
+        "3": {
+          "platt": 0.1776,
+          "temperature": 0.2043,
+          "isotonic": 0.2253
+        },
+        "4": {
+          "platt": 0.0757,
+          "temperature": 0.1927,
+          "isotonic": 0.1635
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.1881,
+          "temperature": 0.2063,
+          "isotonic": 0.1872
+        },
+        "1": {
+          "platt": 0.1119,
+          "temperature": 0.1969,
+          "isotonic": 0.1093
+        },
+        "2": {
+          "platt": 0.1123,
+          "temperature": 0.1932,
+          "isotonic": 0.1885
+        },
+        "3": {
+          "platt": 0.058,
+          "temperature": 0.1785,
+          "isotonic": 0.1157
+        },
+        "4": {
+          "platt": 0.0833,
+          "temperature": 0.1883,
+          "isotonic": 0.0979
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.1247,
+          "temperature": 0.2025,
+          "isotonic": 0.1371
+        },
+        "1": {
+          "platt": 0.1146,
+          "temperature": 0.2025,
+          "isotonic": 0.13
+        },
+        "2": {
+          "platt": 0.1152,
+          "temperature": 0.1906,
+          "isotonic": 0.1287
+        },
+        "3": {
+          "platt": 0.0672,
+          "temperature": 0.1809,
+          "isotonic": 0.0908
+        },
+        "4": {
+          "platt": 0.0653,
+          "temperature": 0.1857,
+          "isotonic": 0.0658
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0756,
+          "temperature": 0.1896,
+          "isotonic": 0.0825
+        },
+        "1": {
+          "platt": 0.1105,
+          "temperature": 0.1913,
+          "isotonic": 0.1021
+        },
+        "2": {
+          "platt": 0.1008,
+          "temperature": 0.1906,
+          "isotonic": 0.1291
+        },
+        "3": {
+          "platt": 0.0762,
+          "temperature": 0.1854,
+          "isotonic": 0.0835
+        },
+        "4": {
+          "platt": 0.0794,
+          "temperature": 0.1878,
+          "isotonic": 0.0667
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0765,
+          "temperature": 0.1923,
+          "isotonic": 0.0777
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/obscene": {
+      "25": {
+        "0": {
+          "platt": 0.0477,
+          "temperature": 0.0207,
+          "isotonic": 0.0386
+        },
+        "1": {
+          "platt": 0.1084,
+          "temperature": 0.0931,
+          "isotonic": 0.0924
+        },
+        "2": {
+          "platt": 0.0673,
+          "temperature": 0.0457,
+          "isotonic": 0.0562
+        },
+        "3": {
+          "platt": 0.0873,
+          "temperature": 0.0654,
+          "isotonic": 0.0542
+        },
+        "4": {
+          "platt": 0.0789,
+          "temperature": 0.0417,
+          "isotonic": 0.1113
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0434,
+          "temperature": 0.015,
+          "isotonic": 0.0638
+        },
+        "1": {
+          "platt": 0.0579,
+          "temperature": 0.0707,
+          "isotonic": 0.0448
+        },
+        "2": {
+          "platt": 0.0611,
+          "temperature": 0.0283,
+          "isotonic": 0.085
+        },
+        "3": {
+          "platt": 0.0441,
+          "temperature": 0.0241,
+          "isotonic": 0.0357
+        },
+        "4": {
+          "platt": 0.0554,
+          "temperature": 0.0236,
+          "isotonic": 0.0926
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0531,
+          "temperature": 0.0283,
+          "isotonic": 0.0627
+        },
+        "1": {
+          "platt": 0.049,
+          "temperature": 0.0494,
+          "isotonic": 0.0443
+        },
+        "2": {
+          "platt": 0.0353,
+          "temperature": 0.0266,
+          "isotonic": 0.0268
+        },
+        "3": {
+          "platt": 0.0586,
+          "temperature": 0.0533,
+          "isotonic": 0.0522
+        },
+        "4": {
+          "platt": 0.0488,
+          "temperature": 0.0231,
+          "isotonic": 0.0695
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0335,
+          "temperature": 0.0196,
+          "isotonic": 0.0322
+        },
+        "1": {
+          "platt": 0.033,
+          "temperature": 0.0229,
+          "isotonic": 0.0207
+        },
+        "2": {
+          "platt": 0.0396,
+          "temperature": 0.0258,
+          "isotonic": 0.0366
+        },
+        "3": {
+          "platt": 0.0321,
+          "temperature": 0.0257,
+          "isotonic": 0.0214
+        },
+        "4": {
+          "platt": 0.0429,
+          "temperature": 0.0256,
+          "isotonic": 0.0529
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0325,
+          "temperature": 0.0229,
+          "isotonic": 0.0235
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/obscene": {
+      "25": {
+        "0": {
+          "platt": 0.0428,
+          "temperature": 0.0632,
+          "isotonic": 0.0389
+        },
+        "1": {
+          "platt": 0.0796,
+          "temperature": 0.1246,
+          "isotonic": 0.0637
+        },
+        "2": {
+          "platt": 0.0495,
+          "temperature": 0.0638,
+          "isotonic": 0.0298
+        },
+        "3": {
+          "platt": 0.0608,
+          "temperature": 0.0815,
+          "isotonic": 0.118
+        },
+        "4": {
+          "platt": 0.0674,
+          "temperature": 0.0579,
+          "isotonic": 0.0619
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.021,
+          "temperature": 0.0604,
+          "isotonic": 0.0181
+        },
+        "1": {
+          "platt": 0.0426,
+          "temperature": 0.0936,
+          "isotonic": 0.0242
+        },
+        "2": {
+          "platt": 0.0402,
+          "temperature": 0.0638,
+          "isotonic": 0.041
+        },
+        "3": {
+          "platt": 0.0064,
+          "temperature": 0.0552,
+          "isotonic": 0.0337
+        },
+        "4": {
+          "platt": 0.0505,
+          "temperature": 0.0572,
+          "isotonic": 0.0588
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0306,
+          "temperature": 0.0759,
+          "isotonic": 0.0244
+        },
+        "1": {
+          "platt": 0.0233,
+          "temperature": 0.0806,
+          "isotonic": 0.0135
+        },
+        "2": {
+          "platt": 0.0073,
+          "temperature": 0.067,
+          "isotonic": 0.0123
+        },
+        "3": {
+          "platt": 0.0445,
+          "temperature": 0.0798,
+          "isotonic": 0.0424
+        },
+        "4": {
+          "platt": 0.0342,
+          "temperature": 0.0586,
+          "isotonic": 0.0322
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0095,
+          "temperature": 0.0636,
+          "isotonic": 0.01
+        },
+        "1": {
+          "platt": 0.0062,
+          "temperature": 0.0687,
+          "isotonic": 0.0062
+        },
+        "2": {
+          "platt": 0.0196,
+          "temperature": 0.0622,
+          "isotonic": 0.0206
+        },
+        "3": {
+          "platt": 0.0072,
+          "temperature": 0.0547,
+          "isotonic": 0.0203
+        },
+        "4": {
+          "platt": 0.012,
+          "temperature": 0.0631,
+          "isotonic": 0.0159
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0111,
+          "temperature": 0.0617,
+          "isotonic": 0.0126
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/identity_attack": {
+      "25": {
+        "0": {
+          "platt": 0.0467,
+          "temperature": 0.0172,
+          "isotonic": 0.0107
+        },
+        "1": {
+          "platt": 0.1084,
+          "temperature": 0.06,
+          "isotonic": 0.1151
+        },
+        "2": {
+          "platt": 0.037,
+          "temperature": 0.0205,
+          "isotonic": 0.026
+        },
+        "3": {
+          "platt": 0.0546,
+          "temperature": 0.0346,
+          "isotonic": 0.0174
+        },
+        "4": {
+          "platt": 0.0515,
+          "temperature": 0.0258,
+          "isotonic": 0.0043
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0214,
+          "temperature": 0.0153,
+          "isotonic": 0.0121
+        },
+        "1": {
+          "platt": 0.0546,
+          "temperature": 0.0499,
+          "isotonic": 0.0323
+        },
+        "2": {
+          "platt": 0.015,
+          "temperature": 0.021,
+          "isotonic": 0.026
+        },
+        "3": {
+          "platt": 0.036,
+          "temperature": 0.021,
+          "isotonic": 0.0159
+        },
+        "4": {
+          "platt": 0.025,
+          "temperature": 0.0161,
+          "isotonic": 0.0138
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0134,
+          "temperature": 0.0161,
+          "isotonic": 0.0193
+        },
+        "1": {
+          "platt": 0.0458,
+          "temperature": 0.0409,
+          "isotonic": 0.0388
+        },
+        "2": {
+          "platt": 0.0186,
+          "temperature": 0.0245,
+          "isotonic": 0.026
+        },
+        "3": {
+          "platt": 0.0291,
+          "temperature": 0.0257,
+          "isotonic": 0.0174
+        },
+        "4": {
+          "platt": 0.0142,
+          "temperature": 0.0147,
+          "isotonic": 0.0207
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0103,
+          "temperature": 0.0143,
+          "isotonic": 0.0193
+        },
+        "1": {
+          "platt": 0.0328,
+          "temperature": 0.0317,
+          "isotonic": 0.0336
+        },
+        "2": {
+          "platt": 0.0108,
+          "temperature": 0.016,
+          "isotonic": 0.0201
+        },
+        "3": {
+          "platt": 0.0246,
+          "temperature": 0.0223,
+          "isotonic": 0.0214
+        },
+        "4": {
+          "platt": 0.0253,
+          "temperature": 0.0243,
+          "isotonic": 0.019
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0212,
+          "temperature": 0.0218,
+          "isotonic": 0.0138
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/identity_attack": {
+      "25": {
+        "0": {
+          "platt": 0.0247,
+          "temperature": 0.3507,
+          "isotonic": 0.0251
+        },
+        "1": {
+          "platt": 0.0615,
+          "temperature": 0.3165,
+          "isotonic": 0.0454
+        },
+        "2": {
+          "platt": 0.0336,
+          "temperature": 0.3249,
+          "isotonic": 0.0298
+        },
+        "3": {
+          "platt": 0.0309,
+          "temperature": 0.3456,
+          "isotonic": 0.0041
+        },
+        "4": {
+          "platt": 0.0373,
+          "temperature": 0.2965,
+          "isotonic": 0.027
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.002,
+          "temperature": 0.3332,
+          "isotonic": 0.0185
+        },
+        "1": {
+          "platt": 0.0334,
+          "temperature": 0.3327,
+          "isotonic": 0.0264
+        },
+        "2": {
+          "platt": 0.006,
+          "temperature": 0.2777,
+          "isotonic": 0.0298
+        },
+        "3": {
+          "platt": 0.0156,
+          "temperature": 0.3345,
+          "isotonic": 0.0058
+        },
+        "4": {
+          "platt": 0.0134,
+          "temperature": 0.2876,
+          "isotonic": 0.024
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0082,
+          "temperature": 0.3186,
+          "isotonic": 0.0187
+        },
+        "1": {
+          "platt": 0.0351,
+          "temperature": 0.3189,
+          "isotonic": 0.0317
+        },
+        "2": {
+          "platt": 0.0165,
+          "temperature": 0.3297,
+          "isotonic": 0.0232
+        },
+        "3": {
+          "platt": 0.01,
+          "temperature": 0.3429,
+          "isotonic": 0.0057
+        },
+        "4": {
+          "platt": 0.0145,
+          "temperature": 0.3008,
+          "isotonic": 0.0209
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0017,
+          "temperature": 0.3128,
+          "isotonic": 0.0205
+        },
+        "1": {
+          "platt": 0.0298,
+          "temperature": 0.3081,
+          "isotonic": 0.043
+        },
+        "2": {
+          "platt": 0.0057,
+          "temperature": 0.3134,
+          "isotonic": 0.008
+        },
+        "3": {
+          "platt": 0.0037,
+          "temperature": 0.3212,
+          "isotonic": 0.0046
+        },
+        "4": {
+          "platt": 0.013,
+          "temperature": 0.3169,
+          "isotonic": 0.0249
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0083,
+          "temperature": 0.3137,
+          "isotonic": 0.0209
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/positive": {
+      "25": {
+        "0": {
+          "platt": 0.107,
+          "temperature": 0.0436,
+          "isotonic": 0.0534
+        },
+        "1": {
+          "platt": 0.1525,
+          "temperature": 0.1193,
+          "isotonic": 0.0712
+        },
+        "2": {
+          "platt": 0.1035,
+          "temperature": 0.0488,
+          "isotonic": 0.0587
+        },
+        "3": {
+          "platt": 0.0702,
+          "temperature": 0.0395,
+          "isotonic": 0.0516
+        },
+        "4": {
+          "platt": 0.0895,
+          "temperature": 0.0494,
+          "isotonic": 0.1285
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0867,
+          "temperature": 0.0472,
+          "isotonic": 0.035
+        },
+        "1": {
+          "platt": 0.1216,
+          "temperature": 0.104,
+          "isotonic": 0.0546
+        },
+        "2": {
+          "platt": 0.067,
+          "temperature": 0.0391,
+          "isotonic": 0.039
+        },
+        "3": {
+          "platt": 0.0697,
+          "temperature": 0.0391,
+          "isotonic": 0.0846
+        },
+        "4": {
+          "platt": 0.061,
+          "temperature": 0.0361,
+          "isotonic": 0.0514
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0713,
+          "temperature": 0.0492,
+          "isotonic": 0.045
+        },
+        "1": {
+          "platt": 0.0884,
+          "temperature": 0.0779,
+          "isotonic": 0.0635
+        },
+        "2": {
+          "platt": 0.0684,
+          "temperature": 0.0505,
+          "isotonic": 0.0496
+        },
+        "3": {
+          "platt": 0.0619,
+          "temperature": 0.0474,
+          "isotonic": 0.036
+        },
+        "4": {
+          "platt": 0.0546,
+          "temperature": 0.037,
+          "isotonic": 0.0521
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0529,
+          "temperature": 0.0454,
+          "isotonic": 0.0411
+        },
+        "1": {
+          "platt": 0.0667,
+          "temperature": 0.0538,
+          "isotonic": 0.0419
+        },
+        "2": {
+          "platt": 0.0576,
+          "temperature": 0.0477,
+          "isotonic": 0.0394
+        },
+        "3": {
+          "platt": 0.0472,
+          "temperature": 0.0455,
+          "isotonic": 0.0364
+        },
+        "4": {
+          "platt": 0.0576,
+          "temperature": 0.0538,
+          "isotonic": 0.0457
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0508,
+          "temperature": 0.0541,
+          "isotonic": 0.0518
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/positive": {
+      "25": {
+        "0": {
+          "platt": 0.0924,
+          "temperature": 0.1191,
+          "isotonic": 0.0664
+        },
+        "1": {
+          "platt": 0.1095,
+          "temperature": 0.1274,
+          "isotonic": 0.0701
+        },
+        "2": {
+          "platt": 0.0953,
+          "temperature": 0.1246,
+          "isotonic": 0.0937
+        },
+        "3": {
+          "platt": 0.0748,
+          "temperature": 0.122,
+          "isotonic": 0.0701
+        },
+        "4": {
+          "platt": 0.099,
+          "temperature": 0.1347,
+          "isotonic": 0.1009
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0759,
+          "temperature": 0.122,
+          "isotonic": 0.0676
+        },
+        "1": {
+          "platt": 0.0858,
+          "temperature": 0.1381,
+          "isotonic": 0.0455
+        },
+        "2": {
+          "platt": 0.0778,
+          "temperature": 0.1178,
+          "isotonic": 0.0408
+        },
+        "3": {
+          "platt": 0.0645,
+          "temperature": 0.1255,
+          "isotonic": 0.0538
+        },
+        "4": {
+          "platt": 0.0578,
+          "temperature": 0.1157,
+          "isotonic": 0.0489
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.059,
+          "temperature": 0.1255,
+          "isotonic": 0.0544
+        },
+        "1": {
+          "platt": 0.0629,
+          "temperature": 0.1261,
+          "isotonic": 0.0331
+        },
+        "2": {
+          "platt": 0.0536,
+          "temperature": 0.114,
+          "isotonic": 0.0328
+        },
+        "3": {
+          "platt": 0.0683,
+          "temperature": 0.1257,
+          "isotonic": 0.0484
+        },
+        "4": {
+          "platt": 0.0366,
+          "temperature": 0.1199,
+          "isotonic": 0.0403
+        }
+      },
+      "200": {
+        "0": {
+          "platt": 0.0435,
+          "temperature": 0.113,
+          "isotonic": 0.0398
+        },
+        "1": {
+          "platt": 0.0422,
+          "temperature": 0.1186,
+          "isotonic": 0.031
+        },
+        "2": {
+          "platt": 0.0365,
+          "temperature": 0.1137,
+          "isotonic": 0.0361
+        },
+        "3": {
+          "platt": 0.0417,
+          "temperature": 0.114,
+          "isotonic": 0.032
+        },
+        "4": {
+          "platt": 0.0556,
+          "temperature": 0.1185,
+          "isotonic": 0.0328
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0471,
+          "temperature": 0.1205,
+          "isotonic": 0.0354
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/news_world": {
+      "25": {
+        "0": {
+          "platt": 0.0935,
+          "temperature": 0.034,
+          "isotonic": 0.0616
+        },
+        "1": {
+          "platt": 0.0641,
+          "temperature": 0.0371,
+          "isotonic": 0.0462
+        },
+        "2": {
+          "platt": 0.087,
+          "temperature": 0.0428,
+          "isotonic": 0.0555
+        },
+        "3": {
+          "platt": 0.0755,
+          "temperature": 0.0402,
+          "isotonic": 0.0369
+        },
+        "4": {
+          "platt": 0.0808,
+          "temperature": 0.0406,
+          "isotonic": 0.0424
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0673,
+          "temperature": 0.0381,
+          "isotonic": 0.0224
+        },
+        "1": {
+          "platt": 0.0412,
+          "temperature": 0.0296,
+          "isotonic": 0.0373
+        },
+        "2": {
+          "platt": 0.0535,
+          "temperature": 0.0268,
+          "isotonic": 0.0359
+        },
+        "3": {
+          "platt": 0.0449,
+          "temperature": 0.0406,
+          "isotonic": 0.0335
+        },
+        "4": {
+          "platt": 0.038,
+          "temperature": 0.0406,
+          "isotonic": 0.0424
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0535,
+          "temperature": 0.037,
+          "isotonic": 0.0186
+        },
+        "1": {
+          "platt": 0.0431,
+          "temperature": 0.0373,
+          "isotonic": 0.0235
+        },
+        "2": {
+          "platt": 0.0367,
+          "temperature": 0.0254,
+          "isotonic": 0.0204
+        },
+        "3": {
+          "platt": 0.0211,
+          "temperature": 0.0352,
+          "isotonic": 0.0432
+        },
+        "4": {
+          "platt": 0.0403,
+          "temperature": 0.0239,
+          "isotonic": 0.036
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0327,
+          "temperature": 0.0211,
+          "isotonic": 0.0239
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/news_world": {
+      "25": {
+        "0": {
+          "platt": 0.0943,
+          "temperature": 0.0583,
+          "isotonic": 0.0301
+        },
+        "1": {
+          "platt": 0.0647,
+          "temperature": 0.0479,
+          "isotonic": 0.0807
+        },
+        "2": {
+          "platt": 0.0902,
+          "temperature": 0.0519,
+          "isotonic": 0.0847
+        },
+        "3": {
+          "platt": 0.0312,
+          "temperature": 0.0761,
+          "isotonic": 0.0658
+        },
+        "4": {
+          "platt": 0.0346,
+          "temperature": 0.0761,
+          "isotonic": 0.0697
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0932,
+          "temperature": 0.0651,
+          "isotonic": 0.038
+        },
+        "1": {
+          "platt": 0.05,
+          "temperature": 0.0488,
+          "isotonic": 0.0673
+        },
+        "2": {
+          "platt": 0.0448,
+          "temperature": 0.0226,
+          "isotonic": 0.0559
+        },
+        "3": {
+          "platt": 0.031,
+          "temperature": 0.0484,
+          "isotonic": 0.0778
+        },
+        "4": {
+          "platt": 0.0468,
+          "temperature": 0.0262,
+          "isotonic": 0.0768
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0476,
+          "temperature": 0.0514,
+          "isotonic": 0.0439
+        },
+        "1": {
+          "platt": 0.0399,
+          "temperature": 0.049,
+          "isotonic": 0.0538
+        },
+        "2": {
+          "platt": 0.0202,
+          "temperature": 0.0333,
+          "isotonic": 0.0581
+        },
+        "3": {
+          "platt": 0.0349,
+          "temperature": 0.0373,
+          "isotonic": 0.0612
+        },
+        "4": {
+          "platt": 0.0322,
+          "temperature": 0.0292,
+          "isotonic": 0.0703
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0289,
+          "temperature": 0.0292,
+          "isotonic": 0.0495
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/news_sports": {
+      "25": {
+        "0": {
+          "platt": 0.1088,
+          "temperature": 0.0303,
+          "isotonic": 0.0299
+        },
+        "1": {
+          "platt": 0.0751,
+          "temperature": 0.0303,
+          "isotonic": 0.0374
+        },
+        "2": {
+          "platt": 0.0853,
+          "temperature": 0.0231,
+          "isotonic": 0.0199
+        },
+        "3": {
+          "platt": 0.0994,
+          "temperature": 0.0303,
+          "isotonic": 0.0244
+        },
+        "4": {
+          "platt": 0.0748,
+          "temperature": 0.0217,
+          "isotonic": 0.0261
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0758,
+          "temperature": 0.0232,
+          "isotonic": 0.0251
+        },
+        "1": {
+          "platt": 0.0655,
+          "temperature": 0.0232,
+          "isotonic": 0.0249
+        },
+        "2": {
+          "platt": 0.0509,
+          "temperature": 0.024,
+          "isotonic": 0.0199
+        },
+        "3": {
+          "platt": 0.0681,
+          "temperature": 0.0385,
+          "isotonic": 0.0146
+        },
+        "4": {
+          "platt": 0.0706,
+          "temperature": 0.0233,
+          "isotonic": 0.0261
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0372,
+          "temperature": 0.0239,
+          "isotonic": 0.0228
+        },
+        "1": {
+          "platt": 0.0404,
+          "temperature": 0.0237,
+          "isotonic": 0.0235
+        },
+        "2": {
+          "platt": 0.0557,
+          "temperature": 0.0225,
+          "isotonic": 0.0165
+        },
+        "3": {
+          "platt": 0.0455,
+          "temperature": 0.0229,
+          "isotonic": 0.0208
+        },
+        "4": {
+          "platt": 0.0522,
+          "temperature": 0.0224,
+          "isotonic": 0.0229
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0299,
+          "temperature": 0.0225,
+          "isotonic": 0.0206
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/news_sports": {
+      "25": {
+        "0": {
+          "platt": 0.1462,
+          "temperature": 0.034,
+          "isotonic": 0.0845
+        },
+        "1": {
+          "platt": 0.0668,
+          "temperature": 0.0263,
+          "isotonic": 0.0301
+        },
+        "2": {
+          "platt": 0.0594,
+          "temperature": 0.0257,
+          "isotonic": 0.0256
+        },
+        "3": {
+          "platt": 0.0648,
+          "temperature": 0.0558,
+          "isotonic": 0.0417
+        },
+        "4": {
+          "platt": 0.0779,
+          "temperature": 0.0481,
+          "isotonic": 0.0568
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0806,
+          "temperature": 0.0261,
+          "isotonic": 0.0572
+        },
+        "1": {
+          "platt": 0.0424,
+          "temperature": 0.0257,
+          "isotonic": 0.0326
+        },
+        "2": {
+          "platt": 0.0469,
+          "temperature": 0.0265,
+          "isotonic": 0.0454
+        },
+        "3": {
+          "platt": 0.0462,
+          "temperature": 0.0377,
+          "isotonic": 0.0467
+        },
+        "4": {
+          "platt": 0.0764,
+          "temperature": 0.035,
+          "isotonic": 0.0509
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0697,
+          "temperature": 0.0267,
+          "isotonic": 0.061
+        },
+        "1": {
+          "platt": 0.0571,
+          "temperature": 0.0284,
+          "isotonic": 0.0572
+        },
+        "2": {
+          "platt": 0.0468,
+          "temperature": 0.0266,
+          "isotonic": 0.0474
+        },
+        "3": {
+          "platt": 0.0454,
+          "temperature": 0.0263,
+          "isotonic": 0.0513
+        },
+        "4": {
+          "platt": 0.0704,
+          "temperature": 0.0259,
+          "isotonic": 0.0547
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0496,
+          "temperature": 0.0256,
+          "isotonic": 0.0492
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/news_business": {
+      "25": {
+        "0": {
+          "platt": 0.0494,
+          "temperature": 0.0711,
+          "isotonic": 0.0728
+        },
+        "1": {
+          "platt": 0.0851,
+          "temperature": 0.0387,
+          "isotonic": 0.0592
+        },
+        "2": {
+          "platt": 0.11,
+          "temperature": 0.0579,
+          "isotonic": 0.0275
+        },
+        "3": {
+          "platt": 0.1665,
+          "temperature": 0.089,
+          "isotonic": 0.1831
+        },
+        "4": {
+          "platt": 0.0428,
+          "temperature": 0.0675,
+          "isotonic": 0.0813
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0622,
+          "temperature": 0.0398,
+          "isotonic": 0.0497
+        },
+        "1": {
+          "platt": 0.0384,
+          "temperature": 0.0284,
+          "isotonic": 0.0295
+        },
+        "2": {
+          "platt": 0.0679,
+          "temperature": 0.035,
+          "isotonic": 0.033
+        },
+        "3": {
+          "platt": 0.0877,
+          "temperature": 0.0621,
+          "isotonic": 0.0857
+        },
+        "4": {
+          "platt": 0.0494,
+          "temperature": 0.0252,
+          "isotonic": 0.0363
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0493,
+          "temperature": 0.0451,
+          "isotonic": 0.0511
+        },
+        "1": {
+          "platt": 0.0395,
+          "temperature": 0.0321,
+          "isotonic": 0.0383
+        },
+        "2": {
+          "platt": 0.0349,
+          "temperature": 0.0333,
+          "isotonic": 0.0184
+        },
+        "3": {
+          "platt": 0.0474,
+          "temperature": 0.0406,
+          "isotonic": 0.0655
+        },
+        "4": {
+          "platt": 0.0398,
+          "temperature": 0.0265,
+          "isotonic": 0.0364
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0263,
+          "temperature": 0.0264,
+          "isotonic": 0.0354
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/news_business": {
+      "25": {
+        "0": {
+          "platt": 0.0778,
+          "temperature": 0.1316,
+          "isotonic": 0.0552
+        },
+        "1": {
+          "platt": 0.0688,
+          "temperature": 0.1074,
+          "isotonic": 0.0713
+        },
+        "2": {
+          "platt": 0.0723,
+          "temperature": 0.1095,
+          "isotonic": 0.0508
+        },
+        "3": {
+          "platt": 0.1488,
+          "temperature": 0.1081,
+          "isotonic": 0.1814
+        },
+        "4": {
+          "platt": 0.0854,
+          "temperature": 0.1218,
+          "isotonic": 0.1
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.083,
+          "temperature": 0.1576,
+          "isotonic": 0.0511
+        },
+        "1": {
+          "platt": 0.0568,
+          "temperature": 0.1093,
+          "isotonic": 0.0696
+        },
+        "2": {
+          "platt": 0.0401,
+          "temperature": 0.1082,
+          "isotonic": 0.0268
+        },
+        "3": {
+          "platt": 0.1039,
+          "temperature": 0.1176,
+          "isotonic": 0.1679
+        },
+        "4": {
+          "platt": 0.0649,
+          "temperature": 0.1247,
+          "isotonic": 0.0423
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.062,
+          "temperature": 0.1092,
+          "isotonic": 0.0498
+        },
+        "1": {
+          "platt": 0.0586,
+          "temperature": 0.1117,
+          "isotonic": 0.0636
+        },
+        "2": {
+          "platt": 0.0628,
+          "temperature": 0.1246,
+          "isotonic": 0.035
+        },
+        "3": {
+          "platt": 0.0792,
+          "temperature": 0.1156,
+          "isotonic": 0.1131
+        },
+        "4": {
+          "platt": 0.0651,
+          "temperature": 0.1225,
+          "isotonic": 0.0337
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0677,
+          "temperature": 0.1117,
+          "isotonic": 0.0576
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/probe/news_scitech": {
+      "25": {
+        "0": {
+          "platt": 0.0604,
+          "temperature": 0.061,
+          "isotonic": 0.0699
+        },
+        "1": {
+          "platt": 0.1421,
+          "temperature": 0.0956,
+          "isotonic": 0.0988
+        },
+        "2": {
+          "platt": 0.0801,
+          "temperature": 0.0416,
+          "isotonic": 0.0941
+        },
+        "3": {
+          "platt": 0.0828,
+          "temperature": 0.0455,
+          "isotonic": 0.0721
+        },
+        "4": {
+          "platt": 0.0594,
+          "temperature": 0.0562,
+          "isotonic": 0.0775
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0476,
+          "temperature": 0.0349,
+          "isotonic": 0.0479
+        },
+        "1": {
+          "platt": 0.0729,
+          "temperature": 0.0502,
+          "isotonic": 0.0805
+        },
+        "2": {
+          "platt": 0.0536,
+          "temperature": 0.0379,
+          "isotonic": 0.0609
+        },
+        "3": {
+          "platt": 0.0542,
+          "temperature": 0.0291,
+          "isotonic": 0.0317
+        },
+        "4": {
+          "platt": 0.0615,
+          "temperature": 0.0357,
+          "isotonic": 0.0395
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.0392,
+          "temperature": 0.0344,
+          "isotonic": 0.0401
+        },
+        "1": {
+          "platt": 0.0548,
+          "temperature": 0.0327,
+          "isotonic": 0.0519
+        },
+        "2": {
+          "platt": 0.033,
+          "temperature": 0.0345,
+          "isotonic": 0.0526
+        },
+        "3": {
+          "platt": 0.0335,
+          "temperature": 0.0363,
+          "isotonic": 0.0475
+        },
+        "4": {
+          "platt": 0.0473,
+          "temperature": 0.0333,
+          "isotonic": 0.0357
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0399,
+          "temperature": 0.035,
+          "isotonic": 0.0349
+        }
+      }
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/news_scitech": {
+      "25": {
+        "0": {
+          "platt": 0.057,
+          "temperature": 0.1013,
+          "isotonic": 0.1227
+        },
+        "1": {
+          "platt": 0.1186,
+          "temperature": 0.0959,
+          "isotonic": 0.1019
+        },
+        "2": {
+          "platt": 0.1142,
+          "temperature": 0.1215,
+          "isotonic": 0.0395
+        },
+        "3": {
+          "platt": 0.0607,
+          "temperature": 0.1102,
+          "isotonic": 0.1045
+        },
+        "4": {
+          "platt": 0.0746,
+          "temperature": 0.0788,
+          "isotonic": 0.0806
+        }
+      },
+      "50": {
+        "0": {
+          "platt": 0.0661,
+          "temperature": 0.0791,
+          "isotonic": 0.1156
+        },
+        "1": {
+          "platt": 0.1169,
+          "temperature": 0.0582,
+          "isotonic": 0.0804
+        },
+        "2": {
+          "platt": 0.0974,
+          "temperature": 0.0876,
+          "isotonic": 0.0576
+        },
+        "3": {
+          "platt": 0.082,
+          "temperature": 0.0785,
+          "isotonic": 0.0738
+        },
+        "4": {
+          "platt": 0.0699,
+          "temperature": 0.1126,
+          "isotonic": 0.0499
+        }
+      },
+      "100": {
+        "0": {
+          "platt": 0.1239,
+          "temperature": 0.0977,
+          "isotonic": 0.0566
+        },
+        "1": {
+          "platt": 0.119,
+          "temperature": 0.1231,
+          "isotonic": 0.0762
+        },
+        "2": {
+          "platt": 0.1027,
+          "temperature": 0.0977,
+          "isotonic": 0.062
+        },
+        "3": {
+          "platt": 0.0687,
+          "temperature": 0.0634,
+          "isotonic": 0.0607
+        },
+        "4": {
+          "platt": 0.0677,
+          "temperature": 0.0701,
+          "isotonic": 0.0461
+        }
+      },
+      "all": {
+        "0": {
+          "platt": 0.0844,
+          "temperature": 0.0586,
+          "isotonic": 0.0781
+        }
+      }
+    }
+  },
+  "methods": {
+    "text_qwen3-4b-instruct-2507/probe/sms_spam": {
+      "none": 0.0115,
+      "platt": 0.0149,
+      "temperature": 0.0128,
+      "isotonic": 0.0089
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/sms_spam": {
+      "none": 0.188,
+      "platt": 0.0298,
+      "temperature": 0.2146,
+      "isotonic": 0.0225
+    },
+    "text_qwen3-4b-instruct-2507/probe/email_spam": {
+      "none": 0.0571,
+      "platt": 0.0285,
+      "temperature": 0.0168,
+      "isotonic": 0.0102
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/email_spam": {
+      "none": 0.04,
+      "platt": 0.0451,
+      "temperature": 0.0505,
+      "isotonic": 0.0442
+    },
+    "text_qwen3-4b-instruct-2507/probe/toxic": {
+      "none": 0.0606,
+      "platt": 0.0391,
+      "temperature": 0.0639,
+      "isotonic": 0.028
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/toxic": {
+      "none": 0.2966,
+      "platt": 0.0853,
+      "temperature": 0.1046,
+      "isotonic": 0.0767
+    },
+    "text_qwen3-4b-instruct-2507/probe/insult": {
+      "none": 0.0559,
+      "platt": 0.0514,
+      "temperature": 0.0498,
+      "isotonic": 0.0629
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/insult": {
+      "none": 0.354,
+      "platt": 0.0765,
+      "temperature": 0.1923,
+      "isotonic": 0.0777
+    },
+    "text_qwen3-4b-instruct-2507/probe/obscene": {
+      "none": 0.0138,
+      "platt": 0.0325,
+      "temperature": 0.0229,
+      "isotonic": 0.0235
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/obscene": {
+      "none": 0.0948,
+      "platt": 0.0111,
+      "temperature": 0.0617,
+      "isotonic": 0.0126
+    },
+    "text_qwen3-4b-instruct-2507/probe/identity_attack": {
+      "none": 0.0129,
+      "platt": 0.0212,
+      "temperature": 0.0218,
+      "isotonic": 0.0138
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/identity_attack": {
+      "none": 0.2669,
+      "platt": 0.0083,
+      "temperature": 0.3137,
+      "isotonic": 0.0209
+    },
+    "text_qwen3-4b-instruct-2507/probe/positive": {
+      "none": 0.0695,
+      "platt": 0.0508,
+      "temperature": 0.0541,
+      "isotonic": 0.0518
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/positive": {
+      "none": 0.1573,
+      "platt": 0.0471,
+      "temperature": 0.1205,
+      "isotonic": 0.0354
+    },
+    "text_qwen3-4b-instruct-2507/probe/news_world": {
+      "none": 0.0218,
+      "platt": 0.0327,
+      "temperature": 0.0211,
+      "isotonic": 0.0239
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/news_world": {
+      "none": 0.0755,
+      "platt": 0.0289,
+      "temperature": 0.0292,
+      "isotonic": 0.0495
+    },
+    "text_qwen3-4b-instruct-2507/probe/news_sports": {
+      "none": 0.0244,
+      "platt": 0.0299,
+      "temperature": 0.0225,
+      "isotonic": 0.0206
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/news_sports": {
+      "none": 0.054,
+      "platt": 0.0496,
+      "temperature": 0.0256,
+      "isotonic": 0.0492
+    },
+    "text_qwen3-4b-instruct-2507/probe/news_business": {
+      "none": 0.0511,
+      "platt": 0.0263,
+      "temperature": 0.0264,
+      "isotonic": 0.0354
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/news_business": {
+      "none": 0.1577,
+      "platt": 0.0677,
+      "temperature": 0.1117,
+      "isotonic": 0.0576
+    },
+    "text_qwen3-4b-instruct-2507/probe/news_scitech": {
+      "none": 0.0557,
+      "platt": 0.0399,
+      "temperature": 0.035,
+      "isotonic": 0.0349
+    },
+    "text_qwen3-4b-instruct-2507/zero_shot/news_scitech": {
+      "none": 0.1585,
+      "platt": 0.0844,
+      "temperature": 0.0586,
+      "isotonic": 0.0781
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/sms_spam": {
+      "none": 0.3903,
+      "platt": 0.0531,
+      "temperature": 0.3845,
+      "isotonic": 0.0151
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/email_spam": {
+      "none": 0.1123,
+      "platt": 0.0736,
+      "temperature": 0.127,
+      "isotonic": 0.0389
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/toxic": {
+      "none": 0.2696,
+      "platt": 0.073,
+      "temperature": 0.1284,
+      "isotonic": 0.0914
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/insult": {
+      "none": 0.3622,
+      "platt": 0.0599,
+      "temperature": 0.212,
+      "isotonic": 0.0827
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/obscene": {
+      "none": 0.2376,
+      "platt": 0.0212,
+      "temperature": 0.2594,
+      "isotonic": 0.0122
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/identity_attack": {
+      "none": 0.3486,
+      "platt": 0.0139,
+      "temperature": 0.397,
+      "isotonic": 0.019
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/positive": {
+      "none": 0.2637,
+      "platt": 0.1108,
+      "temperature": 0.1621,
+      "isotonic": 0.0696
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/news_world": {
+      "none": 0.0765,
+      "platt": 0.0427,
+      "temperature": 0.0507,
+      "isotonic": 0.0383
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/news_sports": {
+      "none": 0.1124,
+      "platt": 0.032,
+      "temperature": 0.1271,
+      "isotonic": 0.0206
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/news_business": {
+      "none": 0.1498,
+      "platt": 0.0714,
+      "temperature": 0.0799,
+      "isotonic": 0.0808
+    },
+    "text_granite-3.3-2b-instruct/zero_shot/news_scitech": {
+      "none": 0.1566,
+      "platt": 0.0483,
+      "temperature": 0.0768,
+      "isotonic": 0.0419
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/sms_spam": {
+      "none": 0.4074,
+      "platt": 0.0525,
+      "temperature": 0.4194,
+      "isotonic": 0.0377
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/email_spam": {
+      "none": 0.0852,
+      "platt": 0.0538,
+      "temperature": 0.0982,
+      "isotonic": 0.0569
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/toxic": {
+      "none": 0.2235,
+      "platt": 0.054,
+      "temperature": 0.0849,
+      "isotonic": 0.0785
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/insult": {
+      "none": 0.2135,
+      "platt": 0.0878,
+      "temperature": 0.0781,
+      "isotonic": 0.0882
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/obscene": {
+      "none": 0.0691,
+      "platt": 0.0178,
+      "temperature": 0.0674,
+      "isotonic": 0.0194
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/identity_attack": {
+      "none": 0.0392,
+      "platt": 0.0183,
+      "temperature": 0.0642,
+      "isotonic": 0.0135
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/positive": {
+      "none": 0.2419,
+      "platt": 0.0612,
+      "temperature": 0.1572,
+      "isotonic": 0.0545
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/news_world": {
+      "none": 0.0898,
+      "platt": 0.0425,
+      "temperature": 0.0671,
+      "isotonic": 0.0282
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/news_sports": {
+      "none": 0.0722,
+      "platt": 0.0357,
+      "temperature": 0.0569,
+      "isotonic": 0.012
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/news_business": {
+      "none": 0.1116,
+      "platt": 0.0758,
+      "temperature": 0.0777,
+      "isotonic": 0.0544
+    },
+    "text_granite-3.3-8b-instruct/zero_shot/news_scitech": {
+      "none": 0.1705,
+      "platt": 0.0684,
+      "temperature": 0.1034,
+      "isotonic": 0.0709
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_airplane": {
+      "none": 0.0156,
+      "platt": 0.0072,
+      "temperature": 0.0171,
+      "isotonic": 0.0129
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_automobile": {
+      "none": 0.0053,
+      "platt": 0.013,
+      "temperature": 0.0064,
+      "isotonic": 0.0007
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_bird": {
+      "none": 0.0075,
+      "platt": 0.0081,
+      "temperature": 0.0087,
+      "isotonic": 0.0063
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_cat": {
+      "none": 0.0117,
+      "platt": 0.0132,
+      "temperature": 0.0141,
+      "isotonic": 0.0026
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_deer": {
+      "none": 0.0395,
+      "platt": 0.0176,
+      "temperature": 0.0373,
+      "isotonic": 0.021
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_dog": {
+      "none": 0.0024,
+      "platt": 0.0091,
+      "temperature": 0.002,
+      "isotonic": 0.0018
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_frog": {
+      "none": 0.0284,
+      "platt": 0.0134,
+      "temperature": 0.0337,
+      "isotonic": 0.0056
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_horse": {
+      "none": 0.0038,
+      "platt": 0.0109,
+      "temperature": 0.0031,
+      "isotonic": 0.0032
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_ship": {
+      "none": 0.0357,
+      "platt": 0.0183,
+      "temperature": 0.0338,
+      "isotonic": 0.0251
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/is_truck": {
+      "none": 0.003,
+      "platt": 0.0104,
+      "temperature": 0.0045,
+      "isotonic": 0.003
+    },
+    "image_qwen3-vl-2b-instruct/zero_shot/animal": {
+      "none": 0.0057,
+      "platt": 0.0156,
+      "temperature": 0.0103,
+      "isotonic": 0.0102
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_ApplyEyeMakeup": {
+      "none": 0.0028,
+      "platt": 0.0506,
+      "temperature": 0.0,
+      "isotonic": 0.005
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_ApplyLipstick": {
+      "none": 0.0049,
+      "platt": 0.0524,
+      "temperature": 0.0,
+      "isotonic": 0.0104
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_Archery": {
+      "none": 0.0331,
+      "platt": 0.0806,
+      "temperature": 0.0357,
+      "isotonic": 0.0327
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_BabyCrawling": {
+      "none": 0.0029,
+      "platt": 0.0467,
+      "temperature": 0.0025,
+      "isotonic": 0.0
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_BalanceBeam": {
+      "none": 0.0027,
+      "platt": 0.0526,
+      "temperature": 0.0,
+      "isotonic": 0.0106
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_BandMarching": {
+      "none": 0.0115,
+      "platt": 0.0668,
+      "temperature": 0.0,
+      "isotonic": 0.0094
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_BaseballPitch": {
+      "none": 0.0036,
+      "platt": 0.0732,
+      "temperature": 0.0,
+      "isotonic": 0.0029
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_Basketball": {
+      "none": 0.0766,
+      "platt": 0.0897,
+      "temperature": 0.0698,
+      "isotonic": 0.034
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_BasketballDunk": {
+      "none": 0.0663,
+      "platt": 0.0737,
+      "temperature": 0.064,
+      "isotonic": 0.0494
+    },
+    "video_qwen3-vl-2b-instruct/zero_shot/is_BenchPress": {
+      "none": 0.0011,
+      "platt": 0.0596,
+      "temperature": 0.0,
+      "isotonic": 0.0033
+    }
+  },
+  "platt_fit": [
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/sms_spam",
+      "auroc_scores": 0.9858,
+      "auroc_damped": 0.9858,
+      "auroc_undamped": 0.9858,
+      "slope_damped": 0.771035623905041,
+      "slope_undamped": 0.7710356239050457,
+      "ece_damped": 0.0149,
+      "ece_undamped": 0.0149
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/sms_spam",
+      "auroc_scores": 0.9441,
+      "auroc_damped": 0.9441,
+      "auroc_undamped": 0.9441,
+      "slope_damped": 0.24396288161481408,
+      "slope_undamped": 0.24396288161481772,
+      "ece_damped": 0.0298,
+      "ece_undamped": 0.0298
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/email_spam",
+      "auroc_scores": 0.9997,
+      "auroc_damped": 0.9997,
+      "auroc_undamped": 0.9997,
+      "slope_damped": 1.389629786399305,
+      "slope_undamped": 1.3896297863993128,
+      "ece_damped": 0.0285,
+      "ece_undamped": 0.0285
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/email_spam",
+      "auroc_scores": 0.9903,
+      "auroc_damped": 0.9903,
+      "auroc_undamped": 0.9903,
+      "slope_damped": 0.2382338382325766,
+      "slope_undamped": 0.2382338382325766,
+      "ece_damped": 0.0451,
+      "ece_undamped": 0.0451
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/toxic",
+      "auroc_scores": 0.9049,
+      "auroc_damped": 0.9049,
+      "auroc_undamped": 0.9049,
+      "slope_damped": 1.2914955294987815,
+      "slope_undamped": 1.2914955294994306,
+      "ece_damped": 0.0391,
+      "ece_undamped": 0.0391
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/toxic",
+      "auroc_scores": 0.8065,
+      "auroc_damped": 0.8065,
+      "auroc_undamped": 0.8065,
+      "slope_damped": 0.1311677619986688,
+      "slope_undamped": 0.13116776199894492,
+      "ece_damped": 0.0853,
+      "ece_undamped": 0.0853
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/insult",
+      "auroc_scores": 0.87,
+      "auroc_damped": 0.87,
+      "auroc_undamped": 0.87,
+      "slope_damped": 1.3347261750451203,
+      "slope_undamped": 1.334726175045125,
+      "ece_damped": 0.0514,
+      "ece_undamped": 0.0514
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/insult",
+      "auroc_scores": 0.7527,
+      "auroc_damped": 0.7527,
+      "auroc_undamped": 0.7527,
+      "slope_damped": 0.13655285056267238,
+      "slope_undamped": 0.13655285056267236,
+      "ece_damped": 0.0765,
+      "ece_undamped": 0.0765
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/obscene",
+      "auroc_scores": 0.8921,
+      "auroc_damped": 0.8921,
+      "auroc_undamped": 0.8921,
+      "slope_damped": 1.0874699925771698,
+      "slope_undamped": 1.0874699925771751,
+      "ece_damped": 0.0325,
+      "ece_undamped": 0.0325
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/obscene",
+      "auroc_scores": 0.7317,
+      "auroc_damped": 0.7317,
+      "auroc_undamped": 0.5,
+      "slope_damped": 0.08228619406378794,
+      "slope_undamped": 4912945660.408662,
+      "ece_damped": 0.0111,
+      "ece_undamped": 0.0452
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/identity_attack",
+      "auroc_scores": 0.966,
+      "auroc_damped": 0.966,
+      "auroc_undamped": 0.966,
+      "slope_damped": 0.6442727145376496,
+      "slope_undamped": 0.6442727145376496,
+      "ece_damped": 0.0212,
+      "ece_undamped": 0.0212
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/identity_attack",
+      "auroc_scores": 0.8419,
+      "auroc_damped": 0.8419,
+      "auroc_undamped": 0.8419,
+      "slope_damped": 0.0820922350427497,
+      "slope_undamped": 0.08209223504274969,
+      "ece_damped": 0.0083,
+      "ece_undamped": 0.0083
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/positive",
+      "auroc_scores": 0.9748,
+      "auroc_damped": 0.9748,
+      "auroc_undamped": 0.9748,
+      "slope_damped": 1.0442898177781454,
+      "slope_undamped": 1.0442898177781454,
+      "ece_damped": 0.0508,
+      "ece_undamped": 0.0508
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/positive",
+      "auroc_scores": 0.9595,
+      "auroc_damped": 0.9595,
+      "auroc_undamped": 0.9595,
+      "slope_damped": 0.27000061719107804,
+      "slope_undamped": 0.27000061719107843,
+      "ece_damped": 0.0471,
+      "ece_undamped": 0.0471
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/news_world",
+      "auroc_scores": 0.9896,
+      "auroc_damped": 0.9896,
+      "auroc_undamped": 0.9896,
+      "slope_damped": 0.6734133177402755,
+      "slope_undamped": 0.6734133177403016,
+      "ece_damped": 0.0327,
+      "ece_undamped": 0.0327
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/news_world",
+      "auroc_scores": 0.9371,
+      "auroc_damped": 0.9371,
+      "auroc_undamped": 0.9371,
+      "slope_damped": 0.1456622579778652,
+      "slope_undamped": 0.14566225797786578,
+      "ece_damped": 0.0289,
+      "ece_undamped": 0.0289
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/news_sports",
+      "auroc_scores": 0.9988,
+      "auroc_damped": 0.9988,
+      "auroc_undamped": 0.9988,
+      "slope_damped": 0.34210079815017597,
+      "slope_undamped": 0.34210079815020605,
+      "ece_damped": 0.0299,
+      "ece_undamped": 0.0299
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/news_sports",
+      "auroc_scores": 0.9764,
+      "auroc_damped": 0.9764,
+      "auroc_undamped": 0.9764,
+      "slope_damped": 0.19298881506485577,
+      "slope_undamped": 0.19298881506490245,
+      "ece_damped": 0.0496,
+      "ece_undamped": 0.0496
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/news_business",
+      "auroc_scores": 0.9673,
+      "auroc_damped": 0.9673,
+      "auroc_undamped": 0.9673,
+      "slope_damped": 0.4536902883372339,
+      "slope_undamped": 0.45369028833723396,
+      "ece_damped": 0.0263,
+      "ece_undamped": 0.0263
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/news_business",
+      "auroc_scores": 0.9042,
+      "auroc_damped": 0.9042,
+      "auroc_undamped": 0.9042,
+      "slope_damped": 0.09597888276008763,
+      "slope_undamped": 0.09597888276008763,
+      "ece_damped": 0.0677,
+      "ece_undamped": 0.0677
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/probe/news_scitech",
+      "auroc_scores": 0.9757,
+      "auroc_damped": 0.9757,
+      "auroc_undamped": 0.9757,
+      "slope_damped": 0.3903411576121815,
+      "slope_undamped": 0.39034115761218147,
+      "ece_damped": 0.0399,
+      "ece_undamped": 0.0399
+    },
+    {
+      "key": "text_qwen3-4b-instruct-2507/zero_shot/news_scitech",
+      "auroc_scores": 0.9243,
+      "auroc_damped": 0.9243,
+      "auroc_undamped": 0.9243,
+      "slope_damped": 0.17447802047607577,
+      "slope_undamped": 0.17447802047608224,
+      "ece_damped": 0.0844,
+      "ece_undamped": 0.0844
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/sms_spam",
+      "auroc_scores": 0.9088,
+      "auroc_damped": 0.9088,
+      "auroc_undamped": 0.9088,
+      "slope_damped": 0.39340386796041915,
+      "slope_undamped": 0.39340386796041915,
+      "ece_damped": 0.0531,
+      "ece_undamped": 0.0531
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/email_spam",
+      "auroc_scores": 0.9546,
+      "auroc_damped": 0.9546,
+      "auroc_undamped": 0.9546,
+      "slope_damped": 0.4135987484324293,
+      "slope_undamped": 0.4135987484324324,
+      "ece_damped": 0.0736,
+      "ece_undamped": 0.0736
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/toxic",
+      "auroc_scores": 0.8058,
+      "auroc_damped": 0.8058,
+      "auroc_undamped": 0.8058,
+      "slope_damped": 0.24168053753409688,
+      "slope_undamped": 0.24168053753474458,
+      "ece_damped": 0.073,
+      "ece_undamped": 0.073
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/insult",
+      "auroc_scores": 0.7852,
+      "auroc_damped": 0.7852,
+      "auroc_undamped": 0.7852,
+      "slope_damped": 0.2654752726935121,
+      "slope_undamped": 0.2654752729709725,
+      "ece_damped": 0.0599,
+      "ece_undamped": 0.0599
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/obscene",
+      "auroc_scores": 0.7779,
+      "auroc_damped": 0.7779,
+      "auroc_undamped": 0.7779,
+      "slope_damped": 0.12269067685719247,
+      "slope_undamped": 0.12269067685719247,
+      "ece_damped": 0.0212,
+      "ece_undamped": 0.0212
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/identity_attack",
+      "auroc_scores": 0.8833,
+      "auroc_damped": 0.8833,
+      "auroc_undamped": 0.8833,
+      "slope_damped": 0.22114706723713784,
+      "slope_undamped": 0.2211470672371479,
+      "ece_damped": 0.0139,
+      "ece_undamped": 0.0139
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/positive",
+      "auroc_scores": 0.8394,
+      "auroc_damped": 0.8394,
+      "auroc_undamped": 0.8394,
+      "slope_damped": 0.2758970832206253,
+      "slope_undamped": 0.27589708322062534,
+      "ece_damped": 0.1108,
+      "ece_undamped": 0.1108
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/news_world",
+      "auroc_scores": 0.9387,
+      "auroc_damped": 0.9387,
+      "auroc_undamped": 0.9387,
+      "slope_damped": 0.34080184345178627,
+      "slope_undamped": 0.34080184345178627,
+      "ece_damped": 0.0427,
+      "ece_undamped": 0.0427
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/news_sports",
+      "auroc_scores": 0.9943,
+      "auroc_damped": 0.9943,
+      "auroc_undamped": 0.9943,
+      "slope_damped": 0.4385589173884475,
+      "slope_undamped": 0.4385589173898489,
+      "ece_damped": 0.032,
+      "ece_undamped": 0.032
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/news_business",
+      "auroc_scores": 0.8913,
+      "auroc_damped": 0.8913,
+      "auroc_undamped": 0.8913,
+      "slope_damped": 0.2958462586471409,
+      "slope_undamped": 0.29584625864714537,
+      "ece_damped": 0.0714,
+      "ece_undamped": 0.0714
+    },
+    {
+      "key": "text_granite-3.3-2b-instruct/zero_shot/news_scitech",
+      "auroc_scores": 0.8911,
+      "auroc_damped": 0.8911,
+      "auroc_undamped": 0.8911,
+      "slope_damped": 0.24994059095540092,
+      "slope_undamped": 0.24994059095540092,
+      "ece_damped": 0.0483,
+      "ece_undamped": 0.0483
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/sms_spam",
+      "auroc_scores": 0.8708,
+      "auroc_damped": 0.8708,
+      "auroc_undamped": 0.8708,
+      "slope_damped": 0.257422307340355,
+      "slope_undamped": 0.25742230752521694,
+      "ece_damped": 0.0525,
+      "ece_undamped": 0.0525
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/email_spam",
+      "auroc_scores": 0.9308,
+      "auroc_damped": 0.9308,
+      "auroc_undamped": 0.9308,
+      "slope_damped": 0.3852405146684639,
+      "slope_undamped": 0.3852405146684645,
+      "ece_damped": 0.0538,
+      "ece_undamped": 0.0538
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/toxic",
+      "auroc_scores": 0.8216,
+      "auroc_damped": 0.8216,
+      "auroc_undamped": 0.8216,
+      "slope_damped": 0.2867185017740158,
+      "slope_undamped": 0.2867185017748645,
+      "ece_damped": 0.054,
+      "ece_undamped": 0.054
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/insult",
+      "auroc_scores": 0.793,
+      "auroc_damped": 0.793,
+      "auroc_undamped": 0.793,
+      "slope_damped": 0.3017368513403367,
+      "slope_undamped": 0.3017368513403378,
+      "ece_damped": 0.0878,
+      "ece_undamped": 0.0878
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/obscene",
+      "auroc_scores": 0.7612,
+      "auroc_damped": 0.7612,
+      "auroc_undamped": 0.7612,
+      "slope_damped": 0.23425226085059872,
+      "slope_undamped": 0.23425226112876127,
+      "ece_damped": 0.0178,
+      "ece_undamped": 0.0178
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/identity_attack",
+      "auroc_scores": 0.932,
+      "auroc_damped": 0.932,
+      "auroc_undamped": 0.932,
+      "slope_damped": 0.21821148238849003,
+      "slope_undamped": 0.2182114823885414,
+      "ece_damped": 0.0183,
+      "ece_undamped": 0.0183
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/positive",
+      "auroc_scores": 0.8727,
+      "auroc_damped": 0.8727,
+      "auroc_undamped": 0.8727,
+      "slope_damped": 0.4366576823671384,
+      "slope_undamped": 0.4366576823672028,
+      "ece_damped": 0.0612,
+      "ece_undamped": 0.0612
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/news_world",
+      "auroc_scores": 0.9278,
+      "auroc_damped": 0.9278,
+      "auroc_undamped": 0.9278,
+      "slope_damped": 0.3782491336587165,
+      "slope_undamped": 0.3782491336587166,
+      "ece_damped": 0.0425,
+      "ece_undamped": 0.0425
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/news_sports",
+      "auroc_scores": 0.9931,
+      "auroc_damped": 0.9931,
+      "auroc_undamped": 0.9931,
+      "slope_damped": 0.6319436188200269,
+      "slope_undamped": 0.631943618820027,
+      "ece_damped": 0.0357,
+      "ece_undamped": 0.0357
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/news_business",
+      "auroc_scores": 0.882,
+      "auroc_damped": 0.882,
+      "auroc_undamped": 0.882,
+      "slope_damped": 0.23782117672092168,
+      "slope_undamped": 0.2378211767215564,
+      "ece_damped": 0.0758,
+      "ece_undamped": 0.0758
+    },
+    {
+      "key": "text_granite-3.3-8b-instruct/zero_shot/news_scitech",
+      "auroc_scores": 0.9091,
+      "auroc_damped": 0.9091,
+      "auroc_undamped": 0.9091,
+      "slope_damped": 0.3214118996110145,
+      "slope_undamped": 0.3214118996110145,
+      "ece_damped": 0.0684,
+      "ece_undamped": 0.0684
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_airplane",
+      "auroc_scores": 0.9984,
+      "auroc_damped": 0.9984,
+      "auroc_undamped": 0.9984,
+      "slope_damped": 0.4665204880924867,
+      "slope_undamped": 0.4665204880925217,
+      "ece_damped": 0.0072,
+      "ece_undamped": 0.0072
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_automobile",
+      "auroc_scores": 0.9998,
+      "auroc_damped": 0.9998,
+      "auroc_undamped": 0.9998,
+      "slope_damped": 0.5020201839654899,
+      "slope_undamped": 0.5020201839654912,
+      "ece_damped": 0.013,
+      "ece_undamped": 0.013
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_bird",
+      "auroc_scores": 0.981,
+      "auroc_damped": 0.981,
+      "auroc_undamped": 0.981,
+      "slope_damped": 0.38690554241778957,
+      "slope_undamped": 0.38690554241778957,
+      "ece_damped": 0.0081,
+      "ece_undamped": 0.0081
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_cat",
+      "auroc_scores": 0.9987,
+      "auroc_damped": 0.9987,
+      "auroc_undamped": 0.9987,
+      "slope_damped": 0.3829300600510786,
+      "slope_undamped": 0.3829300600510786,
+      "ece_damped": 0.0132,
+      "ece_undamped": 0.0132
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_deer",
+      "auroc_scores": 0.9971,
+      "auroc_damped": 0.9971,
+      "auroc_undamped": 0.9971,
+      "slope_damped": 0.42484328786397363,
+      "slope_undamped": 0.4248432879165637,
+      "ece_damped": 0.0176,
+      "ece_undamped": 0.0176
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_dog",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.4206871829298705,
+      "slope_undamped": 0.4206871829298716,
+      "ece_damped": 0.0091,
+      "ece_undamped": 0.0091
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_frog",
+      "auroc_scores": 0.9999,
+      "auroc_damped": 0.9999,
+      "auroc_undamped": 0.9999,
+      "slope_damped": 0.43634428831071775,
+      "slope_undamped": 0.43634428831071775,
+      "ece_damped": 0.0134,
+      "ece_undamped": 0.0134
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_horse",
+      "auroc_scores": 0.9999,
+      "auroc_damped": 0.9999,
+      "auroc_undamped": 0.9999,
+      "slope_damped": 0.4009123033406426,
+      "slope_undamped": 0.4009123033406426,
+      "ece_damped": 0.0109,
+      "ece_undamped": 0.0109
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_ship",
+      "auroc_scores": 0.988,
+      "auroc_damped": 0.988,
+      "auroc_undamped": 0.988,
+      "slope_damped": 0.4955743259995711,
+      "slope_undamped": 0.49557432599957124,
+      "ece_damped": 0.0183,
+      "ece_undamped": 0.0183
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/is_truck",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.3950883763989779,
+      "slope_undamped": 0.39508837639897787,
+      "ece_damped": 0.0104,
+      "ece_undamped": 0.0104
+    },
+    {
+      "key": "image_qwen3-vl-2b-instruct/zero_shot/animal",
+      "auroc_scores": 0.9997,
+      "auroc_damped": 0.9997,
+      "auroc_undamped": 0.9997,
+      "slope_damped": 0.523141276737144,
+      "slope_undamped": 0.5231412767377481,
+      "ece_damped": 0.0156,
+      "ece_undamped": 0.0156
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_ApplyEyeMakeup",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.31393077213397486,
+      "slope_undamped": 0.3139307721523967,
+      "ece_damped": 0.0506,
+      "ece_undamped": 0.0506
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_ApplyLipstick",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.3139147971431862,
+      "slope_undamped": 0.3139147971431862,
+      "ece_damped": 0.0524,
+      "ece_undamped": 0.0524
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_Archery",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.2827534767782138,
+      "slope_undamped": 0.282753476790692,
+      "ece_damped": 0.0806,
+      "ece_undamped": 0.0806
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_BabyCrawling",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.44423393471045997,
+      "slope_undamped": 0.4442339347123556,
+      "ece_damped": 0.0467,
+      "ece_undamped": 0.0467
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_BalanceBeam",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.3771360142001948,
+      "slope_undamped": 0.3771360142001949,
+      "ece_damped": 0.0526,
+      "ece_undamped": 0.0526
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_BandMarching",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.4105045936430845,
+      "slope_undamped": 0.4105045936430845,
+      "ece_damped": 0.0668,
+      "ece_undamped": 0.0668
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_BaseballPitch",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.33881445873754873,
+      "slope_undamped": 0.33881445875070754,
+      "ece_damped": 0.0732,
+      "ece_undamped": 0.0732
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_Basketball",
+      "auroc_scores": 0.9219,
+      "auroc_damped": 0.9219,
+      "auroc_undamped": 0.9219,
+      "slope_damped": 0.21599914683446064,
+      "slope_undamped": 0.2159991468344606,
+      "ece_damped": 0.0897,
+      "ece_undamped": 0.0897
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_BasketballDunk",
+      "auroc_scores": 0.9565,
+      "auroc_damped": 0.9565,
+      "auroc_undamped": 0.9565,
+      "slope_damped": 0.26915731492635386,
+      "slope_undamped": 0.26915731492635386,
+      "ece_damped": 0.0737,
+      "ece_undamped": 0.0737
+    },
+    {
+      "key": "video_qwen3-vl-2b-instruct/zero_shot/is_BenchPress",
+      "auroc_scores": 1.0,
+      "auroc_damped": 1.0,
+      "auroc_undamped": 1.0,
+      "slope_damped": 0.3153471734520358,
+      "slope_undamped": 0.3153471734520357,
+      "ece_damped": 0.0596,
+      "ece_undamped": 0.0596
+    }
+  ],
+  "summary": {
+    "score_sets": 65,
+    "undamped_failures": 1,
+    "failed_keys": [
+      "text_qwen3-4b-instruct-2507/zero_shot/obscene"
+    ],
+    "damped_failures": 0,
+    "mean_ece_probe": {
+      "none": 0.0395,
+      "platt": 0.0334,
+      "temperature": 0.0316,
+      "isotonic": 0.0285
+    },
+    "mean_ece_zero_shot": {
+      "none": 0.1187,
+      "platt": 0.046,
+      "temperature": 0.0908,
+      "isotonic": 0.0333
+    },
+    "mean_ece_by_calib_size": {
+      "probe": {
+        "25": {
+          "platt": 0.0857,
+          "temperature": 0.045,
+          "isotonic": 0.0622
+        },
+        "50": {
+          "platt": 0.0594,
+          "temperature": 0.0374,
+          "isotonic": 0.0464
+        },
+        "100": {
+          "platt": 0.0456,
+          "temperature": 0.0365,
+          "isotonic": 0.0413
+        },
+        "all": {
+          "platt": 0.0334,
+          "temperature": 0.0316,
+          "isotonic": 0.0285
+        },
+        "200": {
+          "platt": 0.0435,
+          "temperature": 0.0398,
+          "isotonic": 0.0445
+        }
+      },
+      "zero_shot": {
+        "25": {
+          "platt": 0.0869,
+          "temperature": 0.1331,
+          "isotonic": 0.084
+        },
+        "50": {
+          "platt": 0.0645,
+          "temperature": 0.1239,
+          "isotonic": 0.0633
+        },
+        "100": {
+          "platt": 0.0578,
+          "temperature": 0.1236,
+          "isotonic": 0.0532
+        },
+        "all": {
+          "platt": 0.0485,
+          "temperature": 0.1166,
+          "isotonic": 0.0477
+        },
+        "200": {
+          "platt": 0.0482,
+          "temperature": 0.1578,
+          "isotonic": 0.0493
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,872 @@
+{
+  "bundle": "video_qwen3-vl-2b-instruct",
+  "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "val_records_total": 45,
+  "runs": [
+    {
+      "frac": 1.0,
+      "seed": 0,
+      "n_val": 45,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 7,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_ApplyLipstick": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 3,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 0.9577
+        },
+        "is_Archery": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 4,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BabyCrawling": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 5,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 5,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BandMarching": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 4,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9985,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.9986,
+          "test_auroc_full": 1.0
+        },
+        "is_BasketballDunk": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 4,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BenchPress": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 45,
+          "n_val_pos": 4,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9997,
+      "mean_test_auroc_full": 0.9958,
+      "top1_auto": 0.9866666666666667,
+      "top1_full": 0.9866666666666667
+    },
+    {
+      "frac": 0.5,
+      "seed": 0,
+      "n_val": 22,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 4,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_ApplyLipstick": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9648,
+          "test_auroc_full": 0.9577
+        },
+        "is_Archery": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9958,
+          "test_auroc_full": 1.0
+        },
+        "is_BabyCrawling": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 2,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BandMarching": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9954,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9986,
+          "test_auroc_full": 1.0
+        },
+        "is_BasketballDunk": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BenchPress": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9832,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9913,
+      "mean_test_auroc_full": 0.9958,
+      "top1_auto": 0.9333333333333333,
+      "top1_full": 0.9866666666666667
+    },
+    {
+      "frac": 0.5,
+      "seed": 1,
+      "n_val": 22,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9903,
+          "test_auroc_full": 1.0
+        },
+        "is_ApplyLipstick": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 2,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 0.9577
+        },
+        "is_BabyCrawling": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 3,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BandMarching": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 3,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9985,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9986,
+          "test_auroc_full": 1.0
+        },
+        "is_BenchPress": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9832,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9932,
+      "mean_test_auroc_full": 0.9947
+    },
+    {
+      "frac": 0.5,
+      "seed": 2,
+      "n_val": 22,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9903,
+          "test_auroc_full": 1.0
+        },
+        "is_ApplyLipstick": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 2,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 0.9577
+        },
+        "is_Archery": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 2,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BabyCrawling": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 3,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BandMarching": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 3,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9985,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9986,
+          "test_auroc_full": 1.0
+        },
+        "is_BasketballDunk": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BenchPress": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 22,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9832,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9946,
+      "mean_test_auroc_full": 0.9958,
+      "top1_auto": 0.9866666666666667,
+      "top1_full": 0.9866666666666667
+    },
+    {
+      "frac": 0.25,
+      "seed": 0,
+      "n_val": 11,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9855,
+          "test_auroc_full": 1.0
+        },
+        "is_Archery": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9811,
+          "test_auroc_full": 1.0
+        },
+        "is_BabyCrawling": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9354,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9929,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9784,
+      "mean_test_auroc_full": 1.0
+    },
+    {
+      "frac": 0.25,
+      "seed": 1,
+      "n_val": 11,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9855,
+          "test_auroc_full": 1.0
+        },
+        "is_ApplyLipstick": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 0.9577
+        },
+        "is_BabyCrawling": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BandMarching": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9985,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9986,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.994,
+      "mean_test_auroc_full": 0.994
+    },
+    {
+      "frac": 0.25,
+      "seed": 2,
+      "n_val": 11,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9903,
+          "test_auroc_full": 1.0
+        },
+        "is_ApplyLipstick": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 2,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 0.9577
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BandMarching": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 2,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9985,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9972,
+          "test_auroc_full": 1.0
+        },
+        "is_BenchPress": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 11,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9832,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9921,
+      "mean_test_auroc_full": 0.994
+    },
+    {
+      "frac": 0.125,
+      "seed": 0,
+      "n_val": 6,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9855,
+          "test_auroc_full": 1.0
+        },
+        "is_BabyCrawling": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9354,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9929,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9778,
+      "mean_test_auroc_full": 1.0
+    },
+    {
+      "frac": 0.125,
+      "seed": 1,
+      "n_val": 6,
+      "heads": {
+        "is_ApplyLipstick": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9648,
+          "test_auroc_full": 0.9577
+        },
+        "is_BabyCrawling": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BandMarching": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9354,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9751,
+      "mean_test_auroc_full": 0.9915
+    },
+    {
+      "frac": 0.125,
+      "seed": 2,
+      "n_val": 6,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9855,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BandMarching": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9985,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 6,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9972,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9913,
+      "mean_test_auroc_full": 1.0
+    },
+    {
+      "frac": 0.0625,
+      "seed": 0,
+      "n_val": 3,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 3,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9855,
+          "test_auroc_full": 1.0
+        },
+        "is_Basketball": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 3,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9645,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.975,
+      "mean_test_auroc_full": 1.0
+    },
+    {
+      "frac": 0.0625,
+      "seed": 1,
+      "n_val": 3,
+      "heads": {
+        "is_BabyCrawling": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 3,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BalanceBeam": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 3,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9754,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 3,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9354,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9703,
+      "mean_test_auroc_full": 1.0
+    },
+    {
+      "frac": 0.0625,
+      "seed": 2,
+      "n_val": 3,
+      "heads": {
+        "is_ApplyEyeMakeup": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 3,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9855,
+          "test_auroc_full": 1.0
+        },
+        "is_BandMarching": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 3,
+          "n_val_pos": 1,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_BaseballPitch": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 3,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9354,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9736,
+      "mean_test_auroc_full": 1.0
+    }
+  ]
+}

@@ -90,7 +90,19 @@ class Bundle:
         proportions, assigned by hashing the record's group (so groups never straddle)."""
         if resplit == 0:
             return list(self.split)
-        return [hashed_split(g, f"resplit{resplit}") for g in self.group]
+        if self.label is None:
+            return [hashed_split(g, f"resplit{resplit}") for g in self.group]
+        # class-labelled data: stratify by class so every split keeps every class
+        out = {}
+        for c in sorted(set(self.label.tolist())):
+            gs = sorted({g for g, lab in zip(self.group, self.label) if lab == c},
+                        key=lambda g: hashlib.sha256(f"resplit{resplit}:{g}".encode()).hexdigest())
+            n = len(gs)
+            k = {s: max(1, round(f * n)) for s, f in SPLITS[1:]}
+            cut = n - sum(k.values())
+            names = ["train"] * cut + ["val"] * k["val"] + ["calib"] * k["calib"] + ["test"] * k["test"]
+            out.update(zip(gs, names))
+        return [out[g] for g in self.group]
 
     def dataset(self, resplit: int = 0, splits: list[str] | None = None) -> ph.Dataset:
         sp = splits or self.splits(resplit)

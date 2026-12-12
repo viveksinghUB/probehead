@@ -98,6 +98,9 @@ def e8(path, resplits):
     feats = b.features()
     out_path = os.path.join(OUT, f"e8_{tag}.json")
     res = {"bundle": tag, "model": b.meta["model"], "resplits": {}}
+    if os.path.exists(out_path):        # add splits to an earlier run instead of overwriting it
+        import json
+        res["resplits"] = json.load(open(out_path))["resplits"]
     for r in resplits:
         t0 = time.time()
         data = b.dataset(r)
@@ -144,7 +147,7 @@ def e8(path, resplits):
                                    "seconds": round(time.time() - t0, 1)}
         print(f"E8 {tag} r{r}: " + "  ".join(f"{m} {s}" for m, s in summary.items()), flush=True)
         save_json(res, out_path)
-    rs = list(res["resplits"].values())
+    rs = [res["resplits"][k] for k in sorted(res["resplits"], key=int)]
     res["across_splits"] = {m: {k: {"mean": round(float(np.mean([x["summary"][m][k] for x in rs])), 4),
                                     "sd": round(float(np.std([x["summary"][m][k] for x in rs], ddof=1)), 4)
                                     if len(rs) > 1 else 0.0,
@@ -206,6 +209,8 @@ def e2(path, tasks=None):
 # ---------------------------------------------------------------- E6
 def e6(path, fracs=(1.0, 0.5, 0.25, 0.125, 0.0625), seeds=(0, 1, 2)):
     b, tag = Bundle(path), tag_of(path)
+    if b.text is not None:              # text val is large (1,197); 3 sizes x 2 seeds keep it to ~1 h on 2 CPUs
+        fracs, seeds = (1.0, 0.25, 0.0625), (0, 1)
     feats = b.features()
     L = max(feats.available_layers)
     base = b.splits(0)

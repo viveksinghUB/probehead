@@ -1,0 +1,1439 @@
+{
+  "bundle": "image_qwen3-vl-2b-instruct",
+  "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "val_records_total": 388,
+  "runs": [
+    {
+      "frac": 1.0,
+      "seed": 0,
+      "n_val": 388,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 47,
+          "test_auroc_auto": 0.9974,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 34,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 28,
+          "pooling": "last",
+          "val_auroc": 0.9985,
+          "n_val": 388,
+          "n_val_pos": 39,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9998
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 42,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9999
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 45,
+          "test_auroc_auto": 0.9999,
+          "test_auroc_full": 1.0
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 35,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9999
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 39,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 33,
+          "test_auroc_auto": 0.9996,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 41,
+          "test_auroc_auto": 0.9999,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 33,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 388,
+          "n_val_pos": 233,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 0.909,
+      "mean_test_auroc_auto": 0.9996,
+      "mean_test_auroc_full": 0.9997,
+      "top1_auto": 0.9790209790209791,
+      "top1_full": 0.9883449883449883
+    },
+    {
+      "frac": 0.5,
+      "seed": 0,
+      "n_val": 194,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 26,
+          "test_auroc_auto": 0.9974,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 13,
+          "test_auroc_auto": 0.9998,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 28,
+          "pooling": "last+mean",
+          "val_auroc": 0.9986,
+          "n_val": 194,
+          "n_val_pos": 20,
+          "test_auroc_auto": 0.9998,
+          "test_auroc_full": 0.9998
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 24,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9999
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 20,
+          "test_auroc_auto": 0.9987,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 16,
+          "test_auroc_auto": 0.996,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 22,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 19,
+          "test_auroc_auto": 0.9976,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 16,
+          "test_auroc_auto": 0.9991,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 18,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 121,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 0.909,
+      "mean_test_auroc_auto": 0.9989,
+      "mean_test_auroc_full": 0.9995,
+      "top1_auto": 0.965034965034965,
+      "top1_full": 0.9883449883449883
+    },
+    {
+      "frac": 0.5,
+      "seed": 1,
+      "n_val": 194,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 27,
+          "test_auroc_auto": 0.9974,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 11,
+          "test_auroc_auto": 0.9998,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 20,
+          "pooling": "mean",
+          "val_auroc": 0.9982,
+          "n_val": 194,
+          "n_val_pos": 22,
+          "test_auroc_auto": 0.9998,
+          "test_auroc_full": 0.9998
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 25,
+          "test_auroc_auto": 0.9973,
+          "test_auroc_full": 0.9996
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 20,
+          "test_auroc_auto": 0.9987,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 20,
+          "test_auroc_auto": 0.996,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 22,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 17,
+          "test_auroc_auto": 0.9976,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 15,
+          "test_auroc_auto": 0.9991,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 15,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 126,
+          "test_auroc_auto": 0.9996,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 0.909,
+      "mean_test_auroc_auto": 0.9987,
+      "mean_test_auroc_full": 0.9994,
+      "top1_auto": 0.9627039627039627,
+      "top1_full": 0.9883449883449883
+    },
+    {
+      "frac": 0.5,
+      "seed": 2,
+      "n_val": 194,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 24,
+          "test_auroc_auto": 0.9974,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 19,
+          "test_auroc_auto": 0.9998,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 28,
+          "pooling": "last+mean",
+          "val_auroc": 0.9961,
+          "n_val": 194,
+          "n_val_pos": 16,
+          "test_auroc_auto": 0.9998,
+          "test_auroc_full": 0.9998
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 18,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9999
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 25,
+          "test_auroc_auto": 0.9999,
+          "test_auroc_full": 1.0
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 14,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9999
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 22,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 16,
+          "test_auroc_auto": 0.9976,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 23,
+          "test_auroc_auto": 0.9999,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 17,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 194,
+          "n_val_pos": 111,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 0.909,
+      "mean_test_auroc_auto": 0.9994,
+      "mean_test_auroc_full": 0.9997,
+      "top1_auto": 0.9766899766899767,
+      "top1_full": 0.9883449883449883
+    },
+    {
+      "frac": 0.25,
+      "seed": 0,
+      "n_val": 97,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 9,
+          "test_auroc_auto": 0.9947,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 6,
+          "test_auroc_auto": 0.9993,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 28,
+          "pooling": "mean",
+          "val_auroc": 0.9961,
+          "n_val": 97,
+          "n_val_pos": 12,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9998
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 9,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9996
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 9,
+          "test_auroc_auto": 0.9987,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 12,
+          "test_auroc_auto": 0.996,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 13,
+          "test_auroc_auto": 0.9996,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 10,
+          "test_auroc_auto": 0.9976,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 7,
+          "test_auroc_auto": 0.9989,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 10,
+          "test_auroc_auto": 0.9863,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 65,
+          "test_auroc_auto": 0.9996,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 0.909,
+      "mean_test_auroc_auto": 0.9973,
+      "mean_test_auroc_full": 0.9994,
+      "top1_auto": 0.9533799533799534,
+      "top1_full": 0.9883449883449883
+    },
+    {
+      "frac": 0.25,
+      "seed": 1,
+      "n_val": 97,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 17,
+          "test_auroc_auto": 0.9947,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.9993,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 0.999,
+          "n_val": 97,
+          "n_val_pos": 12,
+          "test_auroc_auto": 0.9989,
+          "test_auroc_full": 0.9998
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 13,
+          "test_auroc_auto": 0.9957,
+          "test_auroc_full": 0.9996
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 12,
+          "test_auroc_auto": 0.9899,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 10,
+          "test_auroc_auto": 0.9861,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 11,
+          "test_auroc_auto": 0.9994,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 7,
+          "test_auroc_auto": 0.9976,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 6,
+          "test_auroc_auto": 0.9991,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9863,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 65,
+          "test_auroc_auto": 0.9996,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 0.909,
+      "mean_test_auroc_auto": 0.9951,
+      "mean_test_auroc_full": 0.9994,
+      "top1_auto": 0.9300699300699301,
+      "top1_full": 0.9883449883449883
+    },
+    {
+      "frac": 0.25,
+      "seed": 2,
+      "n_val": 97,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 11,
+          "test_auroc_auto": 0.9974,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9998,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 25,
+          "pooling": "mean",
+          "val_auroc": 0.9971,
+          "n_val": 97,
+          "n_val_pos": 12,
+          "test_auroc_auto": 0.9995,
+          "test_auroc_full": 0.9998
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 11,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9996
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 11,
+          "test_auroc_auto": 0.9899,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 6,
+          "test_auroc_auto": 0.9835,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 11,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 10,
+          "test_auroc_auto": 0.9839,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 13,
+          "test_auroc_auto": 0.9989,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 7,
+          "test_auroc_auto": 0.9981,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 97,
+          "n_val_pos": 61,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 0.909,
+      "mean_test_auroc_auto": 0.9955,
+      "mean_test_auroc_full": 0.9994,
+      "top1_auto": 0.9393939393939394,
+      "top1_full": 0.986013986013986
+    },
+    {
+      "frac": 0.125,
+      "seed": 0,
+      "n_val": 48,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9947,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9993,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 25,
+          "pooling": "mean",
+          "val_auroc": 0.9965,
+          "n_val": 48,
+          "n_val_pos": 7,
+          "test_auroc_auto": 0.9995,
+          "test_auroc_full": 0.9997
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.9957,
+          "test_auroc_full": 0.9981
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 7,
+          "test_auroc_auto": 0.9987,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9861,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9942,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.9839,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.9927,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9719,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 32,
+          "test_auroc_auto": 0.9996,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 0.909,
+      "mean_test_auroc_auto": 0.9924,
+      "mean_test_auroc_full": 0.9993,
+      "top1_auto": 0.9114219114219114,
+      "top1_full": 0.986013986013986
+    },
+    {
+      "frac": 0.125,
+      "seed": 1,
+      "n_val": 48,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 10,
+          "test_auroc_auto": 0.9784,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9811,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 7,
+          "test_auroc_auto": 0.9937,
+          "test_auroc_full": 0.9955
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 7,
+          "test_auroc_auto": 0.9945,
+          "test_auroc_full": 0.9996
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9899,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9861,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 6,
+          "test_auroc_auto": 0.9942,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9839,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9927,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9863,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 33,
+          "test_auroc_auto": 0.9956,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9888,
+      "mean_test_auroc_full": 0.999,
+      "top1_auto": 0.8741258741258742,
+      "top1_full": 0.986013986013986
+    },
+    {
+      "frac": 0.125,
+      "seed": 2,
+      "n_val": 48,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9974,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9948,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.994,
+          "test_auroc_full": 0.9955
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 8,
+          "test_auroc_auto": 0.9841,
+          "test_auroc_full": 0.9981
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.9899,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9861,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 6,
+          "test_auroc_auto": 0.9942,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9839,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 7,
+          "test_auroc_auto": 0.9927,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.994,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 48,
+          "n_val_pos": 31,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9919,
+      "mean_test_auroc_full": 0.9989,
+      "top1_auto": 0.9020979020979021,
+      "top1_full": 0.986013986013986
+    },
+    {
+      "frac": 0.0625,
+      "seed": 0,
+      "n_val": 24,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9409,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9993,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 14,
+          "pooling": "mean",
+          "val_auroc": 0.9895,
+          "n_val": 24,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9997,
+          "test_auroc_full": 0.9998
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9532,
+          "test_auroc_full": 0.9981
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9705,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9861,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9942,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9839,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9662,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9719,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 18,
+          "test_auroc_auto": 0.9996,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 0.909,
+      "mean_test_auroc_auto": 0.9787,
+      "mean_test_auroc_full": 0.9993,
+      "top1_auto": 0.8717948717948718,
+      "top1_full": 0.9883449883449883
+    },
+    {
+      "frac": 0.0625,
+      "seed": 1,
+      "n_val": 24,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.9784,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9811,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9233,
+          "test_auroc_full": 0.9955
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9945,
+          "test_auroc_full": 0.9981
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9899,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 4,
+          "test_auroc_auto": 0.9582,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 5,
+          "test_auroc_auto": 0.9942,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9839,
+          "test_auroc_full": 0.9999
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 1,
+          "test_auroc_auto": 0.9719,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 18,
+          "test_auroc_auto": 0.9956,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9771,
+      "mean_test_auroc_full": 0.9988
+    },
+    {
+      "frac": 0.0625,
+      "seed": 2,
+      "n_val": 24,
+      "heads": {
+        "is_airplane": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9784,
+          "test_auroc_full": 0.9973
+        },
+        "is_automobile": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9948,
+          "test_auroc_full": 1.0
+        },
+        "is_bird": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.994,
+          "test_auroc_full": 0.9955
+        },
+        "is_cat": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9532,
+          "test_auroc_full": 0.9981
+        },
+        "is_deer": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9899,
+          "test_auroc_full": 0.9998
+        },
+        "is_dog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9582,
+          "test_auroc_full": 0.9975
+        },
+        "is_frog": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9762,
+          "test_auroc_full": 0.9999
+        },
+        "is_horse": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9839,
+          "test_auroc_full": 0.9999
+        },
+        "is_ship": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 2,
+          "test_auroc_auto": 0.9927,
+          "test_auroc_full": 1.0
+        },
+        "is_truck": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 3,
+          "test_auroc_auto": 0.9719,
+          "test_auroc_full": 1.0
+        },
+        "animal": {
+          "layer": 14,
+          "pooling": "last",
+          "val_auroc": 1.0,
+          "n_val": 24,
+          "n_val_pos": 15,
+          "test_auroc_auto": 1.0,
+          "test_auroc_full": 1.0
+        }
+      },
+      "saturated_share": 1.0,
+      "mean_test_auroc_auto": 0.9812,
+      "mean_test_auroc_full": 0.9989,
+      "top1_auto": 0.8368298368298368,
+      "top1_full": 0.986013986013986
+    }
+  ]
+}
