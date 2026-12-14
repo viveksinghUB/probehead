@@ -468,7 +468,8 @@ def test_bundle_written_by_release_0_2_1_still_loads_and_predicts(tmp_path):
         ph.Bundle.load(p, key="wrong")
     bundle = ph.Bundle.load(p, key="k")
     out = bundle.predict(feats)
-    np.testing.assert_allclose(np.stack([out["eligible"]["p"], out["promo"]["p"]]), want, atol=1e-9)
+    np.testing.assert_allclose(np.stack([out["eligible"]["p"], out["promo"]["p"]]), want,  # float32 features
+                               atol=1e-4)                       # differ slightly across CPUs
     assert bundle.manifest["format"] == "probehead-bundle/2"
     assert "modality" not in bundle.manifest["backbone"]
     try:                                                  # defaults reproduce the key, or a clear error
