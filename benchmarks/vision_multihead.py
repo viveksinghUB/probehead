@@ -175,13 +175,13 @@ def run(kind="image", model="Qwen/Qwen3-VL-2B-Instruct", dtype="fp16", batch_siz
     heads["clip_l14_probe"] = {}
     clip_probs = {}
     for task in tasks:
-        view = ph.FeatureView(np.stack([clip[i] for i in data.ids]), data.ids, 0, "clip")
+        view = ph.FeatureView(np.stack([clip[i] for i in data.ids]), data.ids, 1, "clip")
         bank = ph.HeadBank(view, data).add(task)
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
             bank.fit()
         heads["clip_l14_probe"][task] = bank.evaluate("test", n_boot=500).rows[task]
-        test_view = ph.FeatureView(np.stack([clip[i] for i in test_ids]), test_ids, 0, "clip")
+        test_view = ph.FeatureView(np.stack([clip[i] for i in test_ids]), test_ids, 1, "clip")
         clip_probs[task] = bank.predict(test_view)[task]["p"]
     acc["clip_l14_probe"] = top1(data, clip_probs, names)
     print("clip top-1", acc["clip_l14_probe"])

@@ -117,13 +117,13 @@ def e8(path, resplits):
                 zca, zte = tfidf_scores(txt, tr, ytr, va, yva, [ca, te])
                 heads["tfidf_lr"][t] = calibrated(zca, yca, zte, yte)
         if "clip_l14" in b.extra:
-            view = ph.FeatureView(b.extra["clip_l14"].astype(np.float32), b.ids, 0, "clip")
+            view = ph.FeatureView(b.extra["clip_l14"].astype(np.float32), b.ids, 1, "clip")
             bank = ph.HeadBank(view, data)
             for t in b.tasks:
                 bank.add(t)
             bank.fit()
             heads["clip_l14_probe"] = bank.evaluate("test", n_boot=200).rows
-            clip_p = bank.predict(ph.FeatureView(view.rows(test_ids), test_ids, 0, "clip"))
+            clip_p = bank.predict(ph.FeatureView(view.rows(test_ids), test_ids, 1, "clip"))
         if b.zs:
             heads["zero_shot"] = {t: zero_shot_row(b, data, t) for t in b.tasks}
         summary = {m: {"auroc": mean_of(h, "auroc"), "f1": mean_of(h, "f1"), "ece": mean_of(h, "ece")}

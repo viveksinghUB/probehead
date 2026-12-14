@@ -4,7 +4,7 @@ title: "probehead: fast, calibrated multi-head classifiers on any LLM or VLM"
 authors:
   - family-names: Singh
     given-names: Vivek
-version: 0.3.0
+version: 0.3.1
 date-released: 2026-12-14
 license: Apache-2.0
 repository-code: "https://github.com/viveksinghUB/probehead"

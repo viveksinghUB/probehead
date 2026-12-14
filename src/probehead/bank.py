@@ -87,8 +87,9 @@ def _as_features(features) -> Features:
                         features.source_pooling)
     if isinstance(features, FeatureView):
         layer = int(features.layer)
+        nl = getattr(features, "num_layers", None)
         return Features(features.ids, {layer: features.X}, features.backbone_key,
-                        int(getattr(features, "num_layers", layer)), features.pooling,
+                        int(nl if nl is not None else layer), features.pooling,
                         getattr(features, "source_pooling", None))
     raise TypeError("features must be a Features or FeatureView")
 

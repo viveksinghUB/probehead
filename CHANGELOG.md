@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-14
+
+- Fixed: `HeadBank` raised `TypeError` for a `FeatureView` built without `num_layers` (the default), so heads on
+  your own features, such as embeddings from another model, could not be fitted in 0.3.0.
+- Benchmarks: external feature views (CLIP, sentence embeddings) use layer 1 as their label, since 0.3.0 rejects
+  layer 0.
+
 ## 0.3.0 — 2026-12-14
 
 Behaviour changes and fixes since 0.2.1. Several calls that 0.2.x accepted now raise an error; see "Upgrading from

@@ -130,12 +130,12 @@ def evaluate_split(b, sp, tasks, feats, *, embed=None, clip=None, other_fpr=True
     for name, X in (("embed", embed), ("clip", clip)):
         if X is None:
             continue
-        view = ph.FeatureView(np.asarray(X, np.float32), b.ids, 0, name)
+        view = ph.FeatureView(np.asarray(X, np.float32), b.ids, 1, name)
         eb = ph.HeadBank(view, data)
         for t in tasks:
             eb.add(t)
         eb.fit()
-        Pe = eb.predict(ph.FeatureView(view.rows(test_all), test_all, 0, name))
+        Pe = eb.predict(ph.FeatureView(view.rows(test_all), test_all, 1, name))
         out[name], fpr[name] = {}, {}
         for t in tasks:
             te = ids_of(sp, b.ids, b.y[t], "test")

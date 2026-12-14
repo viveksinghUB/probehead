@@ -401,3 +401,23 @@ def test_platt_matches_undamped_newton_where_that_converged():
     t = np.where(y == 1, (n_pos + 1) / (n_pos + 2), 1 / (n_neg + 2))
     p = pl(z)
     assert abs(np.sum(p - t)) < 1e-6 and abs(np.sum((p - t) * z)) < 1e-5
+
+
+def test_headbank_accepts_featureview_without_num_layers():
+    """0.3.0 regression: a FeatureView with num_layers=None (the default) crashed HeadBank."""
+    import numpy as np
+
+    import probehead as ph
+    rng = np.random.default_rng(0)
+    n = 200
+    ids = [f"r{i}" for i in range(n)]
+    y = rng.integers(0, 2, n)
+    X = rng.normal(size=(n, 8)).astype(np.float32) + y[:, None]
+    split = ["train", "val", "calib", "test"]
+    recs = [{"id": i, "split": split[k % 4], "y": int(v)} for k, (i, v) in enumerate(zip(ids, y))]
+    data = ph.Dataset.from_records(recs, text_col=None)
+    view = ph.FeatureView(X, ids, 1, "external")
+    bank = ph.HeadBank(view, data).add("y")
+    bank.fit()
+    p = bank.predict(view)["y"]["p"]
+    assert p.shape == (n,) and np.all((p > 0) & (p < 1))

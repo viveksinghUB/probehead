@@ -75,7 +75,7 @@ def feature_baseline(X_by_id: dict, data: ph.Dataset, task: str) -> dict:
     """Any fixed embedding (mean-pool probe, CLIP, ...) through probehead's own head recipe."""
     ids = list(X_by_id)
     X = np.stack([X_by_id[i] for i in ids]).astype(np.float32)
-    view = ph.FeatureView(X, ids, layer=0, backbone_key="baseline")
+    view = ph.FeatureView(X, ids, layer=1, backbone_key="baseline")  # external features: the layer is only a label
     bank = ph.HeadBank(view, data).add(task)
     import warnings
     with warnings.catch_warnings():
