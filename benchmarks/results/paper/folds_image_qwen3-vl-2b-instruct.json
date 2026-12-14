@@ -1,6 +1,10 @@
 {
   "bundle": "image_qwen3-vl-2b-instruct",
   "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "library": {
+    "probehead": "0.3.2",
+    "commit": "89a7b7d"
+  },
   "folds": {
     "0": {
       "heads": {
@@ -61,17 +65,17 @@
             "base_rate": 0.1,
             "auroc": 0.9983,
             "auroc_ci": [
-              0.9955,
+              0.9953,
               0.9998
             ],
-            "pr_auc": 0.9876,
-            "ece": 0.0178,
-            "brier": 0.0104,
-            "log_loss": 0.0419,
-            "threshold": 0.6129,
+            "pr_auc": 0.9877,
+            "ece": 0.0197,
+            "brier": 0.0103,
+            "log_loss": 0.0417,
+            "threshold": 0.6004,
             "precision": 1.0,
-            "recall": 0.8667,
-            "f1": 0.9286
+            "recall": 0.9,
+            "f1": 0.9474
           },
           "is_deer": {
             "n": 600,
@@ -127,16 +131,16 @@
           "is_horse": {
             "n": 600,
             "base_rate": 0.1,
-            "auroc": 0.9992,
+            "auroc": 0.999,
             "auroc_ci": [
-              0.9972,
+              0.9964,
               1.0
             ],
-            "pr_auc": 0.9948,
+            "pr_auc": 0.9938,
             "ece": 0.0138,
             "brier": 0.0047,
-            "log_loss": 0.0244,
-            "threshold": 0.519,
+            "log_loss": 0.0247,
+            "threshold": 0.5244,
             "precision": 0.9831,
             "recall": 0.9667,
             "f1": 0.9748
@@ -764,9 +768,9 @@
       "summary": {
         "probe_auto": {
           "auroc": 0.9989,
-          "pr_auc": 0.9951,
-          "f1": 0.9722,
-          "ece": 0.014,
+          "pr_auc": 0.995,
+          "f1": 0.9739,
+          "ece": 0.0141,
           "brier": 0.0056,
           "log_loss": 0.0261
         },
@@ -861,7 +865,7 @@
         "probe_auto": 0.98,
         "probe_full": 0.9816666666666667
       },
-      "seconds": 277.6,
+      "seconds": 250.5,
       "split_counts": {
         "train": 1670,
         "val": 360,
@@ -875,16 +879,16 @@
           "is_airplane": {
             "n": 600,
             "base_rate": 0.1,
-            "auroc": 0.9991,
+            "auroc": 0.999,
             "auroc_ci": [
-              0.997,
+              0.9968,
               1.0
             ],
-            "pr_auc": 0.9894,
-            "ece": 0.0098,
+            "pr_auc": 0.9883,
+            "ece": 0.0097,
             "brier": 0.003,
-            "log_loss": 0.0198,
-            "threshold": 0.3119,
+            "log_loss": 0.0197,
+            "threshold": 0.3264,
             "precision": 0.9836,
             "recall": 1.0,
             "f1": 0.9917
@@ -1630,8 +1634,8 @@
       },
       "summary": {
         "probe_auto": {
-          "auroc": 0.9991,
-          "pr_auc": 0.9929,
+          "auroc": 0.999,
+          "pr_auc": 0.9928,
           "f1": 0.9605,
           "ece": 0.0124,
           "brier": 0.0062,
@@ -1728,7 +1732,7 @@
         "probe_auto": 0.9683333333333334,
         "probe_full": 0.9733333333333334
       },
-      "seconds": 267.6,
+      "seconds": 253.0,
       "split_counts": {
         "train": 1670,
         "val": 360,
@@ -1878,16 +1882,16 @@
           "is_ship": {
             "n": 600,
             "base_rate": 0.1,
-            "auroc": 1.0,
+            "auroc": 0.9999,
             "auroc_ci": [
-              0.9998,
+              0.9997,
               1.0
             ],
-            "pr_auc": 0.9997,
-            "ece": 0.0122,
+            "pr_auc": 0.9994,
+            "ece": 0.0121,
             "brier": 0.0035,
-            "log_loss": 0.0169,
-            "threshold": 0.3401,
+            "log_loss": 0.0168,
+            "threshold": 0.3314,
             "precision": 0.9833,
             "recall": 0.9833,
             "f1": 0.9833
@@ -2500,7 +2504,7 @@
           "auroc": 0.999,
           "pr_auc": 0.9936,
           "f1": 0.9565,
-          "ece": 0.0132,
+          "ece": 0.0131,
           "brier": 0.0056,
           "log_loss": 0.0251
         },
@@ -2595,7 +2599,7 @@
         "probe_auto": 0.9733333333333334,
         "probe_full": 0.98
       },
-      "seconds": 262.3,
+      "seconds": 250.5,
       "split_counts": {
         "train": 1670,
         "val": 360,
@@ -3462,7 +3466,7 @@
         "probe_auto": 0.9733333333333334,
         "probe_full": 0.98
       },
-      "seconds": 271.0,
+      "seconds": 251.3,
       "split_counts": {
         "train": 1670,
         "val": 360,
@@ -4329,7 +4333,7 @@
         "probe_auto": 0.9766666666666667,
         "probe_full": 0.9816666666666667
       },
-      "seconds": 257.4,
+      "seconds": 263.1,
       "split_counts": {
         "train": 1670,
         "val": 360,

@@ -1,0 +1,1785 @@
+{
+  "model": "answerdotai/ModernBERT-base",
+  "data": "goemotions",
+  "mode": "multitask",
+  "max_len": 256,
+  "min_steps": 200,
+  "device": "Tesla T4",
+  "folds": {
+    "0": {
+      "heads": {
+        "admiration": {
+          "n": 1200,
+          "base_rate": 0.09,
+          "auroc": 0.931,
+          "auroc_ci": [
+            0.903,
+            0.9534
+          ],
+          "pr_auc": 0.718,
+          "ece": 0.0193,
+          "brier": 0.0432,
+          "log_loss": 0.1578,
+          "threshold": 0.2703,
+          "precision": 0.6063,
+          "recall": 0.713,
+          "f1": 0.6553,
+          "test_items_per_s": 756.7
+        },
+        "amusement": {
+          "n": 1200,
+          "base_rate": 0.0567,
+          "auroc": 0.9703,
+          "auroc_ci": [
+            0.9481,
+            0.9891
+          ],
+          "pr_auc": 0.7607,
+          "ece": 0.0121,
+          "brier": 0.024,
+          "log_loss": 0.0868,
+          "threshold": 0.1763,
+          "precision": 0.68,
+          "recall": 0.75,
+          "f1": 0.7133,
+          "test_items_per_s": 756.7
+        },
+        "anger": {
+          "n": 1200,
+          "base_rate": 0.0342,
+          "auroc": 0.9153,
+          "auroc_ci": [
+            0.8796,
+            0.9451
+          ],
+          "pr_auc": 0.4209,
+          "ece": 0.007,
+          "brier": 0.0255,
+          "log_loss": 0.0983,
+          "threshold": 0.2367,
+          "precision": 0.4444,
+          "recall": 0.3902,
+          "f1": 0.4156,
+          "test_items_per_s": 756.7
+        },
+        "annoyance": {
+          "n": 1200,
+          "base_rate": 0.0625,
+          "auroc": 0.8301,
+          "auroc_ci": [
+            0.7914,
+            0.865
+          ],
+          "pr_auc": 0.27,
+          "ece": 0.0167,
+          "brier": 0.0523,
+          "log_loss": 0.1929,
+          "threshold": 0.1355,
+          "precision": 0.2147,
+          "recall": 0.5467,
+          "f1": 0.3083,
+          "test_items_per_s": 756.7
+        },
+        "approval": {
+          "n": 1200,
+          "base_rate": 0.0658,
+          "auroc": 0.7903,
+          "auroc_ci": [
+            0.7266,
+            0.846
+          ],
+          "pr_auc": 0.3674,
+          "ece": 0.0234,
+          "brier": 0.0519,
+          "log_loss": 0.2009,
+          "threshold": 0.1878,
+          "precision": 0.2803,
+          "recall": 0.4684,
+          "f1": 0.3507,
+          "test_items_per_s": 756.7
+        },
+        "caring": {
+          "n": 1200,
+          "base_rate": 0.0208,
+          "auroc": 0.7978,
+          "auroc_ci": [
+            0.6764,
+            0.9067
+          ],
+          "pr_auc": 0.1742,
+          "ece": 0.005,
+          "brier": 0.0194,
+          "log_loss": 0.0866,
+          "threshold": 0.0597,
+          "precision": 0.25,
+          "recall": 0.36,
+          "f1": 0.2951,
+          "test_items_per_s": 756.7
+        },
+        "confusion": {
+          "n": 1200,
+          "base_rate": 0.0275,
+          "auroc": 0.9034,
+          "auroc_ci": [
+            0.8719,
+            0.9391
+          ],
+          "pr_auc": 0.1865,
+          "ece": 0.0093,
+          "brier": 0.0246,
+          "log_loss": 0.0961,
+          "threshold": 0.1075,
+          "precision": 0.1857,
+          "recall": 0.3939,
+          "f1": 0.2524,
+          "test_items_per_s": 756.7
+        },
+        "curiosity": {
+          "n": 1200,
+          "base_rate": 0.0425,
+          "auroc": 0.9186,
+          "auroc_ci": [
+            0.8871,
+            0.9505
+          ],
+          "pr_auc": 0.3381,
+          "ece": 0.0192,
+          "brier": 0.0347,
+          "log_loss": 0.1198,
+          "threshold": 0.1852,
+          "precision": 0.4085,
+          "recall": 0.5686,
+          "f1": 0.4754,
+          "test_items_per_s": 756.7
+        },
+        "disappointment": {
+          "n": 1200,
+          "base_rate": 0.0383,
+          "auroc": 0.8445,
+          "auroc_ci": [
+            0.7881,
+            0.8898
+          ],
+          "pr_auc": 0.2614,
+          "ece": 0.0085,
+          "brier": 0.0331,
+          "log_loss": 0.1308,
+          "threshold": 0.1022,
+          "precision": 0.3091,
+          "recall": 0.3696,
+          "f1": 0.3366,
+          "test_items_per_s": 756.7
+        },
+        "disapproval": {
+          "n": 1200,
+          "base_rate": 0.0508,
+          "auroc": 0.8796,
+          "auroc_ci": [
+            0.8399,
+            0.9168
+          ],
+          "pr_auc": 0.3156,
+          "ece": 0.018,
+          "brier": 0.0407,
+          "log_loss": 0.1495,
+          "threshold": 0.1454,
+          "precision": 0.2613,
+          "recall": 0.4754,
+          "f1": 0.3372,
+          "test_items_per_s": 756.7
+        },
+        "gratitude": {
+          "n": 1200,
+          "base_rate": 0.0692,
+          "auroc": 0.9876,
+          "auroc_ci": [
+            0.9758,
+            0.9969
+          ],
+          "pr_auc": 0.9355,
+          "ece": 0.0074,
+          "brier": 0.0134,
+          "log_loss": 0.0561,
+          "threshold": 0.1085,
+          "precision": 0.869,
+          "recall": 0.8795,
+          "f1": 0.8743,
+          "test_items_per_s": 756.7
+        },
+        "joy": {
+          "n": 1200,
+          "base_rate": 0.0292,
+          "auroc": 0.9191,
+          "auroc_ci": [
+            0.8844,
+            0.9514
+          ],
+          "pr_auc": 0.3254,
+          "ece": 0.0069,
+          "brier": 0.0241,
+          "log_loss": 0.0909,
+          "threshold": 0.3379,
+          "precision": 0.4545,
+          "recall": 0.2857,
+          "f1": 0.3509,
+          "test_items_per_s": 756.7
+        },
+        "love": {
+          "n": 1200,
+          "base_rate": 0.0525,
+          "auroc": 0.9853,
+          "auroc_ci": [
+            0.9751,
+            0.9943
+          ],
+          "pr_auc": 0.8618,
+          "ece": 0.0114,
+          "brier": 0.0166,
+          "log_loss": 0.0627,
+          "threshold": 0.4618,
+          "precision": 0.8654,
+          "recall": 0.7143,
+          "f1": 0.7826,
+          "test_items_per_s": 756.7
+        },
+        "optimism": {
+          "n": 1200,
+          "base_rate": 0.0333,
+          "auroc": 0.8589,
+          "auroc_ci": [
+            0.7934,
+            0.9239
+          ],
+          "pr_auc": 0.414,
+          "ece": 0.0036,
+          "brier": 0.025,
+          "log_loss": 0.1043,
+          "threshold": 0.148,
+          "precision": 0.3462,
+          "recall": 0.45,
+          "f1": 0.3913,
+          "test_items_per_s": 756.7
+        },
+        "realization": {
+          "n": 1200,
+          "base_rate": 0.0275,
+          "auroc": 0.721,
+          "auroc_ci": [
+            0.6405,
+            0.7871
+          ],
+          "pr_auc": 0.1179,
+          "ece": 0.0131,
+          "brier": 0.0262,
+          "log_loss": 0.118,
+          "threshold": 0.1086,
+          "precision": 0.1,
+          "recall": 0.1212,
+          "f1": 0.1096,
+          "test_items_per_s": 756.7
+        },
+        "sadness": {
+          "n": 1200,
+          "base_rate": 0.0342,
+          "auroc": 0.9006,
+          "auroc_ci": [
+            0.8293,
+            0.952
+          ],
+          "pr_auc": 0.4114,
+          "ece": 0.006,
+          "brier": 0.026,
+          "log_loss": 0.1007,
+          "threshold": 0.1052,
+          "precision": 0.375,
+          "recall": 0.5122,
+          "f1": 0.433,
+          "test_items_per_s": 756.7
+        },
+        "surprise": {
+          "n": 1200,
+          "base_rate": 0.0225,
+          "auroc": 0.9311,
+          "auroc_ci": [
+            0.8874,
+            0.971
+          ],
+          "pr_auc": 0.4596,
+          "ece": 0.0101,
+          "brier": 0.0182,
+          "log_loss": 0.074,
+          "threshold": 0.1947,
+          "precision": 0.6667,
+          "recall": 0.1481,
+          "f1": 0.2424,
+          "test_items_per_s": 756.7
+        },
+        "neutral": {
+          "n": 1200,
+          "base_rate": 0.3192,
+          "auroc": 0.7953,
+          "auroc_ci": [
+            0.7701,
+            0.8187
+          ],
+          "pr_auc": 0.622,
+          "ece": 0.0356,
+          "brier": 0.1681,
+          "log_loss": 0.4969,
+          "threshold": 0.2986,
+          "precision": 0.5297,
+          "recall": 0.7441,
+          "f1": 0.6189,
+          "test_items_per_s": 756.7
+        }
+      },
+      "training": {
+        "admiration+amusement+anger+annoyance+approval+caring+confusion+curiosity+disappointment+disapproval+gratitude+joy+love+optimism+realization+sadness+surprise+neutral": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 836,
+          "val_auroc_log": [
+            [
+              1,
+              0.8372
+            ],
+            [
+              2,
+              0.8765
+            ],
+            [
+              3,
+              0.8655
+            ],
+            [
+              4,
+              0.8643
+            ]
+          ],
+          "train_n": 3341,
+          "seconds": 136.5
+        }
+      }
+    },
+    "1": {
+      "heads": {
+        "admiration": {
+          "n": 1201,
+          "base_rate": 0.0966,
+          "auroc": 0.9415,
+          "auroc_ci": [
+            0.9159,
+            0.9622
+          ],
+          "pr_auc": 0.7491,
+          "ece": 0.0165,
+          "brier": 0.0431,
+          "log_loss": 0.1542,
+          "threshold": 0.2633,
+          "precision": 0.6357,
+          "recall": 0.7069,
+          "f1": 0.6694,
+          "test_items_per_s": 847.1
+        },
+        "amusement": {
+          "n": 1201,
+          "base_rate": 0.0458,
+          "auroc": 0.9651,
+          "auroc_ci": [
+            0.9344,
+            0.9861
+          ],
+          "pr_auc": 0.7181,
+          "ece": 0.0167,
+          "brier": 0.0226,
+          "log_loss": 0.0853,
+          "threshold": 0.2662,
+          "precision": 0.6667,
+          "recall": 0.6909,
+          "f1": 0.6786,
+          "test_items_per_s": 847.1
+        },
+        "anger": {
+          "n": 1201,
+          "base_rate": 0.0433,
+          "auroc": 0.9127,
+          "auroc_ci": [
+            0.8639,
+            0.9507
+          ],
+          "pr_auc": 0.4861,
+          "ece": 0.0082,
+          "brier": 0.0297,
+          "log_loss": 0.1111,
+          "threshold": 0.1892,
+          "precision": 0.45,
+          "recall": 0.5192,
+          "f1": 0.4821,
+          "test_items_per_s": 847.1
+        },
+        "annoyance": {
+          "n": 1201,
+          "base_rate": 0.0708,
+          "auroc": 0.8231,
+          "auroc_ci": [
+            0.7883,
+            0.8549
+          ],
+          "pr_auc": 0.2083,
+          "ece": 0.0222,
+          "brier": 0.061,
+          "log_loss": 0.2141,
+          "threshold": 0.2291,
+          "precision": 0.2464,
+          "recall": 0.2,
+          "f1": 0.2208,
+          "test_items_per_s": 847.1
+        },
+        "approval": {
+          "n": 1201,
+          "base_rate": 0.0724,
+          "auroc": 0.8232,
+          "auroc_ci": [
+            0.772,
+            0.8679
+          ],
+          "pr_auc": 0.3976,
+          "ece": 0.0165,
+          "brier": 0.0574,
+          "log_loss": 0.2094,
+          "threshold": 0.2908,
+          "precision": 0.7059,
+          "recall": 0.1379,
+          "f1": 0.2308,
+          "test_items_per_s": 847.1
+        },
+        "caring": {
+          "n": 1201,
+          "base_rate": 0.0208,
+          "auroc": 0.8655,
+          "auroc_ci": [
+            0.7725,
+            0.9381
+          ],
+          "pr_auc": 0.3401,
+          "ece": 0.0048,
+          "brier": 0.0168,
+          "log_loss": 0.0727,
+          "threshold": 0.1959,
+          "precision": 0.3684,
+          "recall": 0.28,
+          "f1": 0.3182,
+          "test_items_per_s": 847.1
+        },
+        "confusion": {
+          "n": 1201,
+          "base_rate": 0.0283,
+          "auroc": 0.9226,
+          "auroc_ci": [
+            0.8859,
+            0.9538
+          ],
+          "pr_auc": 0.3141,
+          "ece": 0.0161,
+          "brier": 0.0233,
+          "log_loss": 0.0885,
+          "threshold": 0.0924,
+          "precision": 0.2212,
+          "recall": 0.6765,
+          "f1": 0.3333,
+          "test_items_per_s": 847.1
+        },
+        "curiosity": {
+          "n": 1201,
+          "base_rate": 0.0583,
+          "auroc": 0.9565,
+          "auroc_ci": [
+            0.9413,
+            0.9696
+          ],
+          "pr_auc": 0.5006,
+          "ece": 0.0195,
+          "brier": 0.0373,
+          "log_loss": 0.123,
+          "threshold": 0.1215,
+          "precision": 0.4453,
+          "recall": 0.8143,
+          "f1": 0.5758,
+          "test_items_per_s": 847.1
+        },
+        "disappointment": {
+          "n": 1201,
+          "base_rate": 0.0266,
+          "auroc": 0.84,
+          "auroc_ci": [
+            0.7728,
+            0.8951
+          ],
+          "pr_auc": 0.1245,
+          "ece": 0.0074,
+          "brier": 0.0246,
+          "log_loss": 0.1037,
+          "threshold": 0.111,
+          "precision": 0.1613,
+          "recall": 0.3125,
+          "f1": 0.2128,
+          "test_items_per_s": 847.1
+        },
+        "disapproval": {
+          "n": 1201,
+          "base_rate": 0.0525,
+          "auroc": 0.8864,
+          "auroc_ci": [
+            0.8519,
+            0.9195
+          ],
+          "pr_auc": 0.3122,
+          "ece": 0.0157,
+          "brier": 0.0419,
+          "log_loss": 0.1508,
+          "threshold": 0.1882,
+          "precision": 0.36,
+          "recall": 0.4286,
+          "f1": 0.3913,
+          "test_items_per_s": 847.1
+        },
+        "gratitude": {
+          "n": 1201,
+          "base_rate": 0.0724,
+          "auroc": 0.9843,
+          "auroc_ci": [
+            0.9685,
+            0.9958
+          ],
+          "pr_auc": 0.946,
+          "ece": 0.0113,
+          "brier": 0.011,
+          "log_loss": 0.0495,
+          "threshold": 0.5822,
+          "precision": 0.9605,
+          "recall": 0.8391,
+          "f1": 0.8957,
+          "test_items_per_s": 847.1
+        },
+        "joy": {
+          "n": 1201,
+          "base_rate": 0.0366,
+          "auroc": 0.9341,
+          "auroc_ci": [
+            0.9007,
+            0.9611
+          ],
+          "pr_auc": 0.5988,
+          "ece": 0.0136,
+          "brier": 0.0243,
+          "log_loss": 0.0939,
+          "threshold": 0.1104,
+          "precision": 0.4821,
+          "recall": 0.6136,
+          "f1": 0.54,
+          "test_items_per_s": 847.1
+        },
+        "love": {
+          "n": 1201,
+          "base_rate": 0.0525,
+          "auroc": 0.966,
+          "auroc_ci": [
+            0.9394,
+            0.9873
+          ],
+          "pr_auc": 0.7972,
+          "ece": 0.0083,
+          "brier": 0.0191,
+          "log_loss": 0.0753,
+          "threshold": 0.141,
+          "precision": 0.6842,
+          "recall": 0.8254,
+          "f1": 0.7482,
+          "test_items_per_s": 847.1
+        },
+        "optimism": {
+          "n": 1201,
+          "base_rate": 0.0291,
+          "auroc": 0.9184,
+          "auroc_ci": [
+            0.8673,
+            0.9582
+          ],
+          "pr_auc": 0.4866,
+          "ece": 0.0116,
+          "brier": 0.0209,
+          "log_loss": 0.086,
+          "threshold": 0.1078,
+          "precision": 0.5312,
+          "recall": 0.4857,
+          "f1": 0.5075,
+          "test_items_per_s": 847.1
+        },
+        "realization": {
+          "n": 1201,
+          "base_rate": 0.0241,
+          "auroc": 0.7165,
+          "auroc_ci": [
+            0.6152,
+            0.8161
+          ],
+          "pr_auc": 0.1423,
+          "ece": 0.0043,
+          "brier": 0.0225,
+          "log_loss": 0.1054,
+          "threshold": 0.1655,
+          "precision": 0.2143,
+          "recall": 0.1034,
+          "f1": 0.1395,
+          "test_items_per_s": 847.1
+        },
+        "sadness": {
+          "n": 1201,
+          "base_rate": 0.0283,
+          "auroc": 0.888,
+          "auroc_ci": [
+            0.8284,
+            0.9399
+          ],
+          "pr_auc": 0.3267,
+          "ece": 0.0075,
+          "brier": 0.0236,
+          "log_loss": 0.096,
+          "threshold": 0.0871,
+          "precision": 0.3036,
+          "recall": 0.5,
+          "f1": 0.3778,
+          "test_items_per_s": 847.1
+        },
+        "surprise": {
+          "n": 1201,
+          "base_rate": 0.0167,
+          "auroc": 0.9653,
+          "auroc_ci": [
+            0.9337,
+            0.9903
+          ],
+          "pr_auc": 0.4593,
+          "ece": 0.0134,
+          "brier": 0.0113,
+          "log_loss": 0.0455,
+          "threshold": 0.1611,
+          "precision": 0.56,
+          "recall": 0.7,
+          "f1": 0.6222,
+          "test_items_per_s": 847.1
+        },
+        "neutral": {
+          "n": 1201,
+          "base_rate": 0.3156,
+          "auroc": 0.8359,
+          "auroc_ci": [
+            0.8121,
+            0.8589
+          ],
+          "pr_auc": 0.6862,
+          "ece": 0.0304,
+          "brier": 0.1511,
+          "log_loss": 0.458,
+          "threshold": 0.2066,
+          "precision": 0.4728,
+          "recall": 0.942,
+          "f1": 0.6296,
+          "test_items_per_s": 847.1
+        }
+      },
+      "training": {
+        "admiration+amusement+anger+annoyance+approval+caring+confusion+curiosity+disappointment+disapproval+gratitude+joy+love+optimism+realization+sadness+surprise+neutral": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 840,
+          "val_auroc_log": [
+            [
+              1,
+              0.853
+            ],
+            [
+              2,
+              0.8939
+            ],
+            [
+              3,
+              0.8888
+            ],
+            [
+              4,
+              0.8831
+            ]
+          ],
+          "train_n": 3357,
+          "seconds": 131.4
+        }
+      }
+    },
+    "2": {
+      "heads": {
+        "admiration": {
+          "n": 1199,
+          "base_rate": 0.1084,
+          "auroc": 0.9147,
+          "auroc_ci": [
+            0.8893,
+            0.9403
+          ],
+          "pr_auc": 0.6759,
+          "ece": 0.029,
+          "brier": 0.0581,
+          "log_loss": 0.2025,
+          "threshold": 0.2987,
+          "precision": 0.592,
+          "recall": 0.5692,
+          "f1": 0.5804,
+          "test_items_per_s": 813.6
+        },
+        "amusement": {
+          "n": 1199,
+          "base_rate": 0.055,
+          "auroc": 0.9746,
+          "auroc_ci": [
+            0.9616,
+            0.9862
+          ],
+          "pr_auc": 0.7166,
+          "ece": 0.0175,
+          "brier": 0.0258,
+          "log_loss": 0.0962,
+          "threshold": 0.3556,
+          "precision": 0.6892,
+          "recall": 0.7727,
+          "f1": 0.7286,
+          "test_items_per_s": 813.6
+        },
+        "anger": {
+          "n": 1199,
+          "base_rate": 0.0334,
+          "auroc": 0.8633,
+          "auroc_ci": [
+            0.7994,
+            0.9164
+          ],
+          "pr_auc": 0.2663,
+          "ece": 0.0212,
+          "brier": 0.0316,
+          "log_loss": 0.1214,
+          "threshold": 0.2594,
+          "precision": 0.25,
+          "recall": 0.475,
+          "f1": 0.3276,
+          "test_items_per_s": 813.6
+        },
+        "annoyance": {
+          "n": 1199,
+          "base_rate": 0.0667,
+          "auroc": 0.8461,
+          "auroc_ci": [
+            0.8075,
+            0.8803
+          ],
+          "pr_auc": 0.3139,
+          "ece": 0.0084,
+          "brier": 0.0537,
+          "log_loss": 0.1912,
+          "threshold": 0.1775,
+          "precision": 0.2891,
+          "recall": 0.4625,
+          "f1": 0.3558,
+          "test_items_per_s": 813.6
+        },
+        "approval": {
+          "n": 1199,
+          "base_rate": 0.0601,
+          "auroc": 0.8122,
+          "auroc_ci": [
+            0.7587,
+            0.869
+          ],
+          "pr_auc": 0.391,
+          "ece": 0.0114,
+          "brier": 0.0459,
+          "log_loss": 0.1782,
+          "threshold": 0.1319,
+          "precision": 0.2636,
+          "recall": 0.4722,
+          "f1": 0.3383,
+          "test_items_per_s": 813.6
+        },
+        "caring": {
+          "n": 1199,
+          "base_rate": 0.0292,
+          "auroc": 0.8792,
+          "auroc_ci": [
+            0.8126,
+            0.9344
+          ],
+          "pr_auc": 0.2873,
+          "ece": 0.0107,
+          "brier": 0.0247,
+          "log_loss": 0.0982,
+          "threshold": 0.0819,
+          "precision": 0.3333,
+          "recall": 0.5714,
+          "f1": 0.4211,
+          "test_items_per_s": 813.6
+        },
+        "confusion": {
+          "n": 1199,
+          "base_rate": 0.0334,
+          "auroc": 0.8978,
+          "auroc_ci": [
+            0.842,
+            0.94
+          ],
+          "pr_auc": 0.3787,
+          "ece": 0.0089,
+          "brier": 0.026,
+          "log_loss": 0.1008,
+          "threshold": 0.1787,
+          "precision": 0.3409,
+          "recall": 0.375,
+          "f1": 0.3571,
+          "test_items_per_s": 813.6
+        },
+        "curiosity": {
+          "n": 1199,
+          "base_rate": 0.0659,
+          "auroc": 0.9404,
+          "auroc_ci": [
+            0.9155,
+            0.9623
+          ],
+          "pr_auc": 0.481,
+          "ece": 0.0289,
+          "brier": 0.0448,
+          "log_loss": 0.1466,
+          "threshold": 0.2314,
+          "precision": 0.5059,
+          "recall": 0.5443,
+          "f1": 0.5244,
+          "test_items_per_s": 813.6
+        },
+        "disappointment": {
+          "n": 1199,
+          "base_rate": 0.03,
+          "auroc": 0.7803,
+          "auroc_ci": [
+            0.7012,
+            0.8522
+          ],
+          "pr_auc": 0.1424,
+          "ece": 0.0126,
+          "brier": 0.0279,
+          "log_loss": 0.1217,
+          "threshold": 0.1635,
+          "precision": 0.2143,
+          "recall": 0.0833,
+          "f1": 0.12,
+          "test_items_per_s": 813.6
+        },
+        "disapproval": {
+          "n": 1199,
+          "base_rate": 0.0425,
+          "auroc": 0.8669,
+          "auroc_ci": [
+            0.8265,
+            0.9097
+          ],
+          "pr_auc": 0.3169,
+          "ece": 0.0063,
+          "brier": 0.0349,
+          "log_loss": 0.1356,
+          "threshold": 0.1402,
+          "precision": 0.274,
+          "recall": 0.3922,
+          "f1": 0.3226,
+          "test_items_per_s": 813.6
+        },
+        "gratitude": {
+          "n": 1199,
+          "base_rate": 0.055,
+          "auroc": 0.9932,
+          "auroc_ci": [
+            0.9843,
+            0.9984
+          ],
+          "pr_auc": 0.9399,
+          "ece": 0.0088,
+          "brier": 0.0095,
+          "log_loss": 0.0393,
+          "threshold": 0.3033,
+          "precision": 0.8824,
+          "recall": 0.9091,
+          "f1": 0.8955,
+          "test_items_per_s": 813.6
+        },
+        "joy": {
+          "n": 1199,
+          "base_rate": 0.025,
+          "auroc": 0.8743,
+          "auroc_ci": [
+            0.8188,
+            0.924
+          ],
+          "pr_auc": 0.2501,
+          "ece": 0.0103,
+          "brier": 0.0227,
+          "log_loss": 0.0933,
+          "threshold": 0.1631,
+          "precision": 0.2368,
+          "recall": 0.3,
+          "f1": 0.2647,
+          "test_items_per_s": 813.6
+        },
+        "love": {
+          "n": 1199,
+          "base_rate": 0.0434,
+          "auroc": 0.9799,
+          "auroc_ci": [
+            0.9521,
+            0.9962
+          ],
+          "pr_auc": 0.882,
+          "ece": 0.0147,
+          "brier": 0.0144,
+          "log_loss": 0.0553,
+          "threshold": 0.1898,
+          "precision": 0.7368,
+          "recall": 0.8077,
+          "f1": 0.7706,
+          "test_items_per_s": 813.6
+        },
+        "optimism": {
+          "n": 1199,
+          "base_rate": 0.0384,
+          "auroc": 0.8836,
+          "auroc_ci": [
+            0.8269,
+            0.9312
+          ],
+          "pr_auc": 0.4106,
+          "ece": 0.0092,
+          "brier": 0.0291,
+          "log_loss": 0.114,
+          "threshold": 0.1885,
+          "precision": 0.4571,
+          "recall": 0.3478,
+          "f1": 0.3951,
+          "test_items_per_s": 813.6
+        },
+        "realization": {
+          "n": 1199,
+          "base_rate": 0.0284,
+          "auroc": 0.7515,
+          "auroc_ci": [
+            0.6522,
+            0.8426
+          ],
+          "pr_auc": 0.1531,
+          "ece": 0.0033,
+          "brier": 0.0264,
+          "log_loss": 0.1152,
+          "threshold": 0.0948,
+          "precision": 0.3,
+          "recall": 0.1765,
+          "f1": 0.2222,
+          "test_items_per_s": 813.6
+        },
+        "sadness": {
+          "n": 1199,
+          "base_rate": 0.025,
+          "auroc": 0.8996,
+          "auroc_ci": [
+            0.8479,
+            0.952
+          ],
+          "pr_auc": 0.381,
+          "ece": 0.0116,
+          "brier": 0.0192,
+          "log_loss": 0.0794,
+          "threshold": 0.0682,
+          "precision": 0.2128,
+          "recall": 0.6667,
+          "f1": 0.3226,
+          "test_items_per_s": 813.6
+        },
+        "surprise": {
+          "n": 1199,
+          "base_rate": 0.025,
+          "auroc": 0.9244,
+          "auroc_ci": [
+            0.8813,
+            0.9599
+          ],
+          "pr_auc": 0.3359,
+          "ece": 0.0081,
+          "brier": 0.0202,
+          "log_loss": 0.0789,
+          "threshold": 0.1465,
+          "precision": 0.4583,
+          "recall": 0.3667,
+          "f1": 0.4074,
+          "test_items_per_s": 813.6
+        },
+        "neutral": {
+          "n": 1199,
+          "base_rate": 0.3303,
+          "auroc": 0.813,
+          "auroc_ci": [
+            0.7876,
+            0.8365
+          ],
+          "pr_auc": 0.6763,
+          "ece": 0.0163,
+          "brier": 0.1617,
+          "log_loss": 0.4858,
+          "threshold": 0.2979,
+          "precision": 0.5442,
+          "recall": 0.8081,
+          "f1": 0.6504,
+          "test_items_per_s": 813.6
+        }
+      },
+      "training": {
+        "admiration+amusement+anger+annoyance+approval+caring+confusion+curiosity+disappointment+disapproval+gratitude+joy+love+optimism+realization+sadness+surprise+neutral": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 840,
+          "val_auroc_log": [
+            [
+              1,
+              0.8781
+            ],
+            [
+              2,
+              0.889
+            ],
+            [
+              3,
+              0.8848
+            ],
+            [
+              4,
+              0.8778
+            ]
+          ],
+          "train_n": 3353,
+          "seconds": 131.5
+        }
+      }
+    },
+    "3": {
+      "heads": {
+        "admiration": {
+          "n": 1192,
+          "base_rate": 0.0814,
+          "auroc": 0.9603,
+          "auroc_ci": [
+            0.9401,
+            0.9772
+          ],
+          "pr_auc": 0.7931,
+          "ece": 0.0191,
+          "brier": 0.0331,
+          "log_loss": 0.1204,
+          "threshold": 0.3073,
+          "precision": 0.7667,
+          "recall": 0.7113,
+          "f1": 0.738,
+          "test_items_per_s": 822.8
+        },
+        "amusement": {
+          "n": 1192,
+          "base_rate": 0.0604,
+          "auroc": 0.9769,
+          "auroc_ci": [
+            0.9627,
+            0.99
+          ],
+          "pr_auc": 0.8319,
+          "ece": 0.0091,
+          "brier": 0.021,
+          "log_loss": 0.0789,
+          "threshold": 0.191,
+          "precision": 0.76,
+          "recall": 0.7917,
+          "f1": 0.7755,
+          "test_items_per_s": 822.8
+        },
+        "anger": {
+          "n": 1192,
+          "base_rate": 0.0369,
+          "auroc": 0.9312,
+          "auroc_ci": [
+            0.8974,
+            0.9597
+          ],
+          "pr_auc": 0.4258,
+          "ece": 0.0188,
+          "brier": 0.0275,
+          "log_loss": 0.1029,
+          "threshold": 0.2383,
+          "precision": 0.4894,
+          "recall": 0.5227,
+          "f1": 0.5055,
+          "test_items_per_s": 822.8
+        },
+        "annoyance": {
+          "n": 1192,
+          "base_rate": 0.0638,
+          "auroc": 0.7988,
+          "auroc_ci": [
+            0.7518,
+            0.8513
+          ],
+          "pr_auc": 0.2192,
+          "ece": 0.0197,
+          "brier": 0.0576,
+          "log_loss": 0.209,
+          "threshold": 0.1122,
+          "precision": 0.1983,
+          "recall": 0.6053,
+          "f1": 0.2987,
+          "test_items_per_s": 822.8
+        },
+        "approval": {
+          "n": 1192,
+          "base_rate": 0.0688,
+          "auroc": 0.8055,
+          "auroc_ci": [
+            0.7478,
+            0.8602
+          ],
+          "pr_auc": 0.4097,
+          "ece": 0.0072,
+          "brier": 0.0511,
+          "log_loss": 0.195,
+          "threshold": 0.2842,
+          "precision": 0.6053,
+          "recall": 0.2805,
+          "f1": 0.3833,
+          "test_items_per_s": 822.8
+        },
+        "caring": {
+          "n": 1192,
+          "base_rate": 0.0235,
+          "auroc": 0.8778,
+          "auroc_ci": [
+            0.8048,
+            0.9328
+          ],
+          "pr_auc": 0.1781,
+          "ece": 0.0042,
+          "brier": 0.0217,
+          "log_loss": 0.0873,
+          "threshold": 0.1196,
+          "precision": 0.2368,
+          "recall": 0.3214,
+          "f1": 0.2727,
+          "test_items_per_s": 822.8
+        },
+        "confusion": {
+          "n": 1192,
+          "base_rate": 0.0344,
+          "auroc": 0.8438,
+          "auroc_ci": [
+            0.7655,
+            0.9132
+          ],
+          "pr_auc": 0.316,
+          "ece": 0.0135,
+          "brier": 0.0285,
+          "log_loss": 0.1176,
+          "threshold": 0.1727,
+          "precision": 0.3846,
+          "recall": 0.2439,
+          "f1": 0.2985,
+          "test_items_per_s": 822.8
+        },
+        "curiosity": {
+          "n": 1192,
+          "base_rate": 0.0361,
+          "auroc": 0.9482,
+          "auroc_ci": [
+            0.9275,
+            0.9662
+          ],
+          "pr_auc": 0.378,
+          "ece": 0.0244,
+          "brier": 0.0287,
+          "log_loss": 0.1003,
+          "threshold": 0.1829,
+          "precision": 0.3506,
+          "recall": 0.6279,
+          "f1": 0.45,
+          "test_items_per_s": 822.8
+        },
+        "disappointment": {
+          "n": 1192,
+          "base_rate": 0.0369,
+          "auroc": 0.8247,
+          "auroc_ci": [
+            0.7542,
+            0.8868
+          ],
+          "pr_auc": 0.2161,
+          "ece": 0.0136,
+          "brier": 0.033,
+          "log_loss": 0.1337,
+          "threshold": 0.0664,
+          "precision": 0.1951,
+          "recall": 0.3636,
+          "f1": 0.254,
+          "test_items_per_s": 822.8
+        },
+        "disapproval": {
+          "n": 1192,
+          "base_rate": 0.0419,
+          "auroc": 0.865,
+          "auroc_ci": [
+            0.8068,
+            0.9169
+          ],
+          "pr_auc": 0.3204,
+          "ece": 0.0073,
+          "brier": 0.0337,
+          "log_loss": 0.1291,
+          "threshold": 0.3232,
+          "precision": 0.48,
+          "recall": 0.24,
+          "f1": 0.32,
+          "test_items_per_s": 822.8
+        },
+        "gratitude": {
+          "n": 1192,
+          "base_rate": 0.0671,
+          "auroc": 0.9835,
+          "auroc_ci": [
+            0.9598,
+            0.9983
+          ],
+          "pr_auc": 0.9462,
+          "ece": 0.005,
+          "brier": 0.0103,
+          "log_loss": 0.0454,
+          "threshold": 0.2872,
+          "precision": 0.9324,
+          "recall": 0.8625,
+          "f1": 0.8961,
+          "test_items_per_s": 822.8
+        },
+        "joy": {
+          "n": 1192,
+          "base_rate": 0.026,
+          "auroc": 0.9182,
+          "auroc_ci": [
+            0.8699,
+            0.9576
+          ],
+          "pr_auc": 0.338,
+          "ece": 0.0131,
+          "brier": 0.0208,
+          "log_loss": 0.0815,
+          "threshold": 0.223,
+          "precision": 0.3846,
+          "recall": 0.4839,
+          "f1": 0.4286,
+          "test_items_per_s": 822.8
+        },
+        "love": {
+          "n": 1192,
+          "base_rate": 0.0453,
+          "auroc": 0.9887,
+          "auroc_ci": [
+            0.9783,
+            0.9956
+          ],
+          "pr_auc": 0.8402,
+          "ece": 0.0072,
+          "brier": 0.0141,
+          "log_loss": 0.0524,
+          "threshold": 0.3028,
+          "precision": 0.7627,
+          "recall": 0.8333,
+          "f1": 0.7965,
+          "test_items_per_s": 822.8
+        },
+        "optimism": {
+          "n": 1192,
+          "base_rate": 0.0319,
+          "auroc": 0.8967,
+          "auroc_ci": [
+            0.8511,
+            0.9319
+          ],
+          "pr_auc": 0.3179,
+          "ece": 0.0046,
+          "brier": 0.0265,
+          "log_loss": 0.1051,
+          "threshold": 0.2065,
+          "precision": 0.4167,
+          "recall": 0.2632,
+          "f1": 0.3226,
+          "test_items_per_s": 822.8
+        },
+        "realization": {
+          "n": 1192,
+          "base_rate": 0.0344,
+          "auroc": 0.7178,
+          "auroc_ci": [
+            0.6413,
+            0.8066
+          ],
+          "pr_auc": 0.1139,
+          "ece": 0.0061,
+          "brier": 0.0322,
+          "log_loss": 0.1384,
+          "threshold": 0.1383,
+          "precision": 0.4,
+          "recall": 0.0488,
+          "f1": 0.087,
+          "test_items_per_s": 822.8
+        },
+        "sadness": {
+          "n": 1192,
+          "base_rate": 0.0268,
+          "auroc": 0.9082,
+          "auroc_ci": [
+            0.8599,
+            0.957
+          ],
+          "pr_auc": 0.418,
+          "ece": 0.0075,
+          "brier": 0.0199,
+          "log_loss": 0.0817,
+          "threshold": 0.1508,
+          "precision": 0.4,
+          "recall": 0.4375,
+          "f1": 0.4179,
+          "test_items_per_s": 822.8
+        },
+        "surprise": {
+          "n": 1192,
+          "base_rate": 0.0268,
+          "auroc": 0.8537,
+          "auroc_ci": [
+            0.7672,
+            0.9258
+          ],
+          "pr_auc": 0.4186,
+          "ece": 0.0078,
+          "brier": 0.0195,
+          "log_loss": 0.0873,
+          "threshold": 0.1058,
+          "precision": 0.4054,
+          "recall": 0.4688,
+          "f1": 0.4348,
+          "test_items_per_s": 822.8
+        },
+        "neutral": {
+          "n": 1192,
+          "base_rate": 0.3146,
+          "auroc": 0.8263,
+          "auroc_ci": [
+            0.8007,
+            0.8509
+          ],
+          "pr_auc": 0.6431,
+          "ece": 0.0393,
+          "brier": 0.1555,
+          "log_loss": 0.4724,
+          "threshold": 0.2741,
+          "precision": 0.516,
+          "recall": 0.8587,
+          "f1": 0.6446,
+          "test_items_per_s": 822.8
+        }
+      },
+      "training": {
+        "admiration+amusement+anger+annoyance+approval+caring+confusion+curiosity+disappointment+disapproval+gratitude+joy+love+optimism+realization+sadness+surprise+neutral": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 844,
+          "val_auroc_log": [
+            [
+              1,
+              0.8679
+            ],
+            [
+              2,
+              0.8934
+            ],
+            [
+              3,
+              0.8903
+            ],
+            [
+              4,
+              0.8847
+            ]
+          ],
+          "train_n": 3362,
+          "seconds": 133.3
+        }
+      }
+    },
+    "4": {
+      "heads": {
+        "admiration": {
+          "n": 1208,
+          "base_rate": 0.0919,
+          "auroc": 0.9337,
+          "auroc_ci": [
+            0.9126,
+            0.9515
+          ],
+          "pr_auc": 0.6585,
+          "ece": 0.0177,
+          "brier": 0.0487,
+          "log_loss": 0.1697,
+          "threshold": 0.1741,
+          "precision": 0.5548,
+          "recall": 0.7297,
+          "f1": 0.6304,
+          "test_items_per_s": 826.0
+        },
+        "amusement": {
+          "n": 1208,
+          "base_rate": 0.0629,
+          "auroc": 0.9715,
+          "auroc_ci": [
+            0.9525,
+            0.9871
+          ],
+          "pr_auc": 0.7673,
+          "ece": 0.0125,
+          "brier": 0.0252,
+          "log_loss": 0.088,
+          "threshold": 0.3582,
+          "precision": 0.7273,
+          "recall": 0.7368,
+          "f1": 0.732,
+          "test_items_per_s": 826.0
+        },
+        "anger": {
+          "n": 1208,
+          "base_rate": 0.0381,
+          "auroc": 0.9174,
+          "auroc_ci": [
+            0.8726,
+            0.9492
+          ],
+          "pr_auc": 0.3899,
+          "ece": 0.0074,
+          "brier": 0.029,
+          "log_loss": 0.107,
+          "threshold": 0.1907,
+          "precision": 0.3654,
+          "recall": 0.413,
+          "f1": 0.3878,
+          "test_items_per_s": 826.0
+        },
+        "annoyance": {
+          "n": 1208,
+          "base_rate": 0.0571,
+          "auroc": 0.798,
+          "auroc_ci": [
+            0.7478,
+            0.8414
+          ],
+          "pr_auc": 0.2404,
+          "ece": 0.0182,
+          "brier": 0.0493,
+          "log_loss": 0.1883,
+          "threshold": 0.1116,
+          "precision": 0.1694,
+          "recall": 0.5942,
+          "f1": 0.2637,
+          "test_items_per_s": 826.0
+        },
+        "approval": {
+          "n": 1208,
+          "base_rate": 0.0654,
+          "auroc": 0.7778,
+          "auroc_ci": [
+            0.716,
+            0.8307
+          ],
+          "pr_auc": 0.2972,
+          "ece": 0.0099,
+          "brier": 0.0536,
+          "log_loss": 0.2031,
+          "threshold": 0.1187,
+          "precision": 0.2346,
+          "recall": 0.481,
+          "f1": 0.3154,
+          "test_items_per_s": 826.0
+        },
+        "caring": {
+          "n": 1208,
+          "base_rate": 0.0207,
+          "auroc": 0.8974,
+          "auroc_ci": [
+            0.8348,
+            0.9489
+          ],
+          "pr_auc": 0.1828,
+          "ece": 0.0065,
+          "brier": 0.019,
+          "log_loss": 0.0756,
+          "threshold": 0.1889,
+          "precision": 0.2308,
+          "recall": 0.24,
+          "f1": 0.2353,
+          "test_items_per_s": 826.0
+        },
+        "confusion": {
+          "n": 1208,
+          "base_rate": 0.0323,
+          "auroc": 0.838,
+          "auroc_ci": [
+            0.7624,
+            0.9033
+          ],
+          "pr_auc": 0.3161,
+          "ece": 0.0056,
+          "brier": 0.0271,
+          "log_loss": 0.1116,
+          "threshold": 0.1192,
+          "precision": 0.2113,
+          "recall": 0.3846,
+          "f1": 0.2727,
+          "test_items_per_s": 826.0
+        },
+        "curiosity": {
+          "n": 1208,
+          "base_rate": 0.0522,
+          "auroc": 0.9633,
+          "auroc_ci": [
+            0.948,
+            0.9753
+          ],
+          "pr_auc": 0.59,
+          "ece": 0.0107,
+          "brier": 0.0318,
+          "log_loss": 0.107,
+          "threshold": 0.1911,
+          "precision": 0.4639,
+          "recall": 0.7143,
+          "f1": 0.5625,
+          "test_items_per_s": 826.0
+        },
+        "disappointment": {
+          "n": 1208,
+          "base_rate": 0.0281,
+          "auroc": 0.7881,
+          "auroc_ci": [
+            0.6929,
+            0.8718
+          ],
+          "pr_auc": 0.1686,
+          "ece": 0.0154,
+          "brier": 0.0258,
+          "log_loss": 0.1127,
+          "threshold": 0.1217,
+          "precision": 0.1616,
+          "recall": 0.4706,
+          "f1": 0.2406,
+          "test_items_per_s": 826.0
+        },
+        "disapproval": {
+          "n": 1208,
+          "base_rate": 0.043,
+          "auroc": 0.8432,
+          "auroc_ci": [
+            0.7859,
+            0.8999
+          ],
+          "pr_auc": 0.2439,
+          "ece": 0.0098,
+          "brier": 0.0365,
+          "log_loss": 0.1405,
+          "threshold": 0.1003,
+          "precision": 0.2377,
+          "recall": 0.5577,
+          "f1": 0.3333,
+          "test_items_per_s": 826.0
+        },
+        "gratitude": {
+          "n": 1208,
+          "base_rate": 0.0596,
+          "auroc": 0.9896,
+          "auroc_ci": [
+            0.9782,
+            0.9975
+          ],
+          "pr_auc": 0.9517,
+          "ece": 0.0104,
+          "brier": 0.007,
+          "log_loss": 0.0359,
+          "threshold": 0.3723,
+          "precision": 0.9701,
+          "recall": 0.9028,
+          "f1": 0.9353,
+          "test_items_per_s": 826.0
+        },
+        "joy": {
+          "n": 1208,
+          "base_rate": 0.0389,
+          "auroc": 0.9005,
+          "auroc_ci": [
+            0.8507,
+            0.9424
+          ],
+          "pr_auc": 0.4453,
+          "ece": 0.014,
+          "brier": 0.029,
+          "log_loss": 0.111,
+          "threshold": 0.1079,
+          "precision": 0.4068,
+          "recall": 0.5106,
+          "f1": 0.4528,
+          "test_items_per_s": 826.0
+        },
+        "love": {
+          "n": 1208,
+          "base_rate": 0.0414,
+          "auroc": 0.9553,
+          "auroc_ci": [
+            0.9064,
+            0.9925
+          ],
+          "pr_auc": 0.822,
+          "ece": 0.0129,
+          "brier": 0.015,
+          "log_loss": 0.0616,
+          "threshold": 0.2668,
+          "precision": 0.7222,
+          "recall": 0.78,
+          "f1": 0.75,
+          "test_items_per_s": 826.0
+        },
+        "optimism": {
+          "n": 1208,
+          "base_rate": 0.0348,
+          "auroc": 0.8404,
+          "auroc_ci": [
+            0.7741,
+            0.9039
+          ],
+          "pr_auc": 0.3217,
+          "ece": 0.0108,
+          "brier": 0.0278,
+          "log_loss": 0.1143,
+          "threshold": 0.2036,
+          "precision": 0.5556,
+          "recall": 0.3571,
+          "f1": 0.4348,
+          "test_items_per_s": 826.0
+        },
+        "realization": {
+          "n": 1208,
+          "base_rate": 0.029,
+          "auroc": 0.73,
+          "auroc_ci": [
+            0.6376,
+            0.8145
+          ],
+          "pr_auc": 0.1442,
+          "ece": 0.0067,
+          "brier": 0.027,
+          "log_loss": 0.1191,
+          "threshold": 0.0807,
+          "precision": 0.1739,
+          "recall": 0.2286,
+          "f1": 0.1975,
+          "test_items_per_s": 826.0
+        },
+        "sadness": {
+          "n": 1208,
+          "base_rate": 0.0273,
+          "auroc": 0.9482,
+          "auroc_ci": [
+            0.9146,
+            0.9742
+          ],
+          "pr_auc": 0.5056,
+          "ece": 0.0054,
+          "brier": 0.0188,
+          "log_loss": 0.072,
+          "threshold": 0.0967,
+          "precision": 0.3175,
+          "recall": 0.6061,
+          "f1": 0.4167,
+          "test_items_per_s": 826.0
+        },
+        "surprise": {
+          "n": 1208,
+          "base_rate": 0.0166,
+          "auroc": 0.8702,
+          "auroc_ci": [
+            0.7864,
+            0.9423
+          ],
+          "pr_auc": 0.3896,
+          "ece": 0.0175,
+          "brier": 0.0128,
+          "log_loss": 0.0628,
+          "threshold": 0.0961,
+          "precision": 0.1519,
+          "recall": 0.6,
+          "f1": 0.2424,
+          "test_items_per_s": 826.0
+        },
+        "neutral": {
+          "n": 1208,
+          "base_rate": 0.3311,
+          "auroc": 0.8166,
+          "auroc_ci": [
+            0.7923,
+            0.8414
+          ],
+          "pr_auc": 0.6787,
+          "ece": 0.0231,
+          "brier": 0.1615,
+          "log_loss": 0.4828,
+          "threshold": 0.2279,
+          "precision": 0.511,
+          "recall": 0.8675,
+          "f1": 0.6432,
+          "test_items_per_s": 826.0
+        }
+      },
+      "training": {
+        "admiration+amusement+anger+annoyance+approval+caring+confusion+curiosity+disappointment+disapproval+gratitude+joy+love+optimism+realization+sadness+surprise+neutral": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 836,
+          "val_auroc_log": [
+            [
+              1,
+              0.8583
+            ],
+            [
+              2,
+              0.8879
+            ],
+            [
+              3,
+              0.8808
+            ],
+            [
+              4,
+              0.8681
+            ]
+          ],
+          "train_n": 3339,
+          "seconds": 130.4
+        }
+      }
+    }
+  }
+}

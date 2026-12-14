@@ -1,0 +1,76 @@
+{
+  "texts": 512,
+  "probe": {
+    "18": {
+      "layer": 18,
+      "items": 512,
+      "seconds": 22.33,
+      "items_per_s": 22.93,
+      "ms_per_item": 43.61,
+      "gpus": 1,
+      "usd_per_1M_items_T4": 4.24
+    },
+    "22": {
+      "layer": 22,
+      "items": 512,
+      "seconds": 30.13,
+      "items_per_s": 16.99,
+      "ms_per_item": 58.85,
+      "gpus": 1,
+      "usd_per_1M_items_T4": 5.72
+    },
+    "25": {
+      "layer": 25,
+      "items": 512,
+      "seconds": 36.56,
+      "items_per_s": 14.0,
+      "ms_per_item": 71.41,
+      "gpus": 1,
+      "usd_per_1M_items_T4": 6.94
+    },
+    "29": {
+      "layer": 29,
+      "items": 512,
+      "seconds": 39.75,
+      "items_per_s": 12.88,
+      "ms_per_item": 77.64,
+      "gpus": 1,
+      "usd_per_1M_items_T4": 7.55
+    },
+    "32": {
+      "layer": 32,
+      "items": 512,
+      "seconds": 45.74,
+      "items_per_s": 11.19,
+      "ms_per_item": 89.33,
+      "gpus": 1,
+      "usd_per_1M_items_T4": 8.69
+    },
+    "36": {
+      "layer": 36,
+      "items": 512,
+      "seconds": 50.35,
+      "items_per_s": 10.17,
+      "ms_per_item": 98.35,
+      "gpus": 1,
+      "usd_per_1M_items_T4": 9.56
+    }
+  },
+  "modernbert_base": {
+    "model": "answerdotai/ModernBERT-base",
+    "max_len": 256,
+    "batch_size": 32,
+    "items_per_s": 185.56,
+    "ms_per_item": 5.39,
+    "usd_per_1M_items_T4": 0.52
+  },
+  "bge_large": {
+    "model": "BAAI/bge-large-en-v1.5",
+    "max_len": 512,
+    "batch_size": 32,
+    "items_per_s": 71.16,
+    "ms_per_item": 14.05,
+    "usd_per_1M_items_T4": 1.37
+  },
+  "gpu": "Tesla T4"
+}

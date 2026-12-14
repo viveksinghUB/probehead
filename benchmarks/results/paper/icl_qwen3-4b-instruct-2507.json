@@ -1,0 +1,154 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "fold": 0,
+  "k": [
+    8,
+    32
+  ],
+  "results": {
+    "positive": {
+      "8": {
+        "0": {
+          "auroc": 0.973,
+          "n_test": 277,
+          "seconds": 30.6
+        },
+        "1": {
+          "auroc": 0.9625,
+          "n_test": 277,
+          "seconds": 33.0
+        },
+        "2": {
+          "auroc": 0.973,
+          "n_test": 277,
+          "seconds": 36.9
+        }
+      },
+      "32": {
+        "0": {
+          "auroc": 0.9694,
+          "n_test": 277,
+          "seconds": 110.3
+        },
+        "1": {
+          "auroc": 0.971,
+          "n_test": 277,
+          "seconds": 97.5
+        },
+        "2": {
+          "auroc": 0.9734,
+          "n_test": 277,
+          "seconds": 123.0
+        }
+      }
+    },
+    "toxic": {
+      "8": {
+        "0": {
+          "auroc": 0.8184,
+          "n_test": 595,
+          "seconds": 183.5
+        },
+        "1": {
+          "auroc": 0.8149,
+          "n_test": 595,
+          "seconds": 248.5
+        },
+        "2": {
+          "auroc": 0.7964,
+          "n_test": 595,
+          "seconds": 252.9
+        }
+      },
+      "32": {
+        "0": {
+          "auroc": 0.8118,
+          "n_test": 595,
+          "seconds": 679.7
+        },
+        "1": {
+          "auroc": 0.8075,
+          "n_test": 595,
+          "seconds": 692.9
+        },
+        "2": {
+          "auroc": 0.8032,
+          "n_test": 595,
+          "seconds": 740.6
+        }
+      }
+    },
+    "news_scitech": {
+      "8": {
+        "0": {
+          "auroc": 0.946,
+          "n_test": 296,
+          "seconds": 101.4
+        },
+        "1": {
+          "auroc": 0.9282,
+          "n_test": 296,
+          "seconds": 98.5
+        },
+        "2": {
+          "auroc": 0.9359,
+          "n_test": 296,
+          "seconds": 85.6
+        }
+      },
+      "32": {
+        "0": {
+          "auroc": 0.952,
+          "n_test": 296,
+          "seconds": 400.0
+        },
+        "1": {
+          "auroc": 0.9442,
+          "n_test": 296,
+          "seconds": 371.3
+        },
+        "2": {
+          "auroc": 0.9497,
+          "n_test": 296,
+          "seconds": 367.5
+        }
+      }
+    },
+    "sms_spam": {
+      "8": {
+        "0": {
+          "auroc": 0.9801,
+          "n_test": 322,
+          "seconds": 79.3
+        },
+        "1": {
+          "auroc": 0.9791,
+          "n_test": 322,
+          "seconds": 83.2
+        },
+        "2": {
+          "auroc": 0.9814,
+          "n_test": 322,
+          "seconds": 76.5
+        }
+      },
+      "32": {
+        "0": {
+          "auroc": 0.983,
+          "n_test": 322,
+          "seconds": 277.3
+        },
+        "1": {
+          "auroc": 0.9651,
+          "n_test": 322,
+          "seconds": 300.0
+        },
+        "2": {
+          "auroc": 0.9779,
+          "n_test": 322,
+          "seconds": 284.4
+        }
+      }
+    }
+  }
+}

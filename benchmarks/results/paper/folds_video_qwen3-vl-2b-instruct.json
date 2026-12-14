@@ -1,6 +1,10 @@
 {
   "bundle": "video_qwen3-vl-2b-instruct",
   "model": "Qwen/Qwen3-VL-2B-Instruct",
+  "library": {
+    "probehead": "0.3.2",
+    "commit": "89a7b7d"
+  },
   "folds": {
     "0": {
       "heads": {
@@ -788,7 +792,7 @@
         "probe_auto": 0.9770114942528736,
         "probe_full": 0.9770114942528736
       },
-      "seconds": 128.2,
+      "seconds": 126.7,
       "split_counts": {
         "train": 216,
         "val": 55,
@@ -1582,7 +1586,7 @@
         "probe_auto": 0.9367088607594937,
         "probe_full": 0.9746835443037974
       },
-      "seconds": 132.6,
+      "seconds": 127.8,
       "split_counts": {
         "train": 232,
         "val": 42,
@@ -3170,7 +3174,7 @@
         "probe_auto": 0.9240506329113924,
         "probe_full": 0.9873417721518988
       },
-      "seconds": 129.5,
+      "seconds": 127.1,
       "split_counts": {
         "train": 221,
         "val": 52,
@@ -3964,7 +3968,7 @@
         "probe_auto": 0.9135802469135802,
         "probe_full": 1.0
       },
-      "seconds": 129.5,
+      "seconds": 126.9,
       "split_counts": {
         "train": 230,
         "val": 47,

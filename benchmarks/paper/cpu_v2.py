@@ -162,6 +162,12 @@ def evaluate_split(b, sp, tasks, feats, *, embed=None, clip=None, other_fpr=True
     return out, fpr, choices, top1
 
 
+def library_info():
+    import subprocess
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE).stdout.strip()
+    return {"probehead": ph.__version__, "commit": commit}
+
+
 def summarize(rows):
     return {m: {k: round(float(np.mean([r[k] for r in h.values() if r.get(k) is not None])), 4) for k in METRICS}
             for m, h in rows.items() if h}
@@ -179,7 +185,7 @@ def cmd_folds(path, embed_path=None, folds=(0, 1, 2, 3, 4)):
     if "clip_l14" in b.extra:
         clip = b.extra["clip_l14"]
     out_path = os.path.join(OUT, f"folds_{tag}.json")
-    res = {"bundle": tag, "model": b.meta["model"], "folds": {}}
+    res = {"bundle": tag, "model": b.meta["model"], "library": library_info(), "folds": {}}
     if os.path.exists(out_path):                      # resume: keep folds already computed
         import json
         res["folds"] = json.load(open(out_path))["folds"]
@@ -209,7 +215,7 @@ def cmd_budget(path, embed_path=None, budgets=BUDGETS, seeds=LC_SEEDS, tasks=Non
         embed = z["X"][[pos[i] for i in b.ids]]
     base = b.fold(0)
     out_path = os.path.join(OUT, f"budget_{tag}.json")
-    res = {"bundle": tag, "model": b.meta["model"], "budgets": list(budgets), "split": "60/20/20 train/val/calib",
+    res = {"bundle": tag, "model": b.meta["model"], "library": library_info(), "budgets": list(budgets), "split": "60/20/20 train/val/calib",
            "curve": {}}
     rng_all = {}
     for t in b.tasks:
