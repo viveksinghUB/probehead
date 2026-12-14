@@ -454,8 +454,9 @@ def splits_block() -> str:
                    f"It needs one fine-tuned model per label.")
     if vis:
         out.append("- **Small validation splits:** on video (about 45 validation clips), every selected head reached "
-                   "validation AUROC 1.000 on every split, so validation could not rank the options; the cheaper-layer "
-                   "preference is a plausible explanation for the early-layer choices, not a demonstrated cause. A fixed "
+                   "validation AUROC 1.000 on every split (50 of 50 heads). The cheaper-layer tie-break is a possible "
+                   "mechanism for the early-layer choices, not a demonstrated cause; the candidates' validation scores "
+                   "were not recorded in the results. A fixed "
                    "full-depth head is more accurate there (table above), a comparison chosen after seeing test "
                    "results. See Limitations.")
     g2, g8 = _paper("e8_text_granite-3.3-2b-instruct.json"), _paper("e8_text_granite-3.3-8b-instruct.json")
@@ -465,8 +466,9 @@ def splits_block() -> str:
                  for r in sorted(g2["resplits"]) if r in g8["resplits"]] for k in ("auroc", "f1")}
         line = (f"- **Another model family, two sizes:** on IBM Granite 3.3, probehead reaches "
                 f"{_ms(g2['across_splits']['probehead_auto']['auroc'])} AUROC at 2B and "
-                f"{_ms(g8['across_splits']['probehead_auto']['auroc'])} at 8B. Paired over the {len(d['auroc'])} "
-                f"splits, 8B adds {np.mean(d['auroc']):+.3f} AUROC and {np.mean(d['f1']):+.3f} F1")
+                f"{_ms(g8['across_splits']['probehead_auto']['auroc'])} at 8B. Over the {len(d['auroc'])} "
+                f"splits the mean paired gain from 2B to 8B is {np.mean(d['auroc']):+.3f} AUROC and {np.mean(d['f1']):+.3f} F1"
+                f"{' (positive on every split)' if min(d['auroc']) > 0 and min(d['f1']) > 0 else ''}")
         if sp:
             c2 = sp["text_granite-3.3-2b-instruct"]["speed"]
             c8 = sp["text_granite-3.3-8b-instruct"]["speed"]

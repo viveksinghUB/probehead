@@ -69,6 +69,9 @@ class Features:
         if len(normal) != len(self.layers):
             raise ValueError("Layer keys collide after conversion to int.")
         self.layers = normal
+        self.num_layers = check_layer(self.num_layers)
+        if normal and max(normal) > self.num_layers:
+            raise ValueError(f"Features hold layer {max(normal)} but num_layers={self.num_layers}.")
         if self.source_pooling is None:
             self.source_pooling = self.pooling
         if self.source_pooling not in POOLINGS:
@@ -316,6 +319,10 @@ class FeatureCache:
             raise ValueError(f"write() needs X of shape (len(ids), d); got {X.shape} for {len(ids)} ids.")
         if self._pooling is not None and self._pooling not in POOLINGS:
             raise ValueError(f"pooling must be one of {POOLINGS}")
+        if X.dtype.kind not in "fiu" or not np.isfinite(X).all():
+            bad = np.where(~np.isfinite(X).all(1))[0] if X.dtype.kind in "fiu" else list(range(len(X)))
+            raise FloatingPointError(f"Layer {k}: refusing to write non-finite features (rows "
+                                     f"{[ids[j] for j in bad[:5]]}); nothing was written.")
         if self.exists():
             self._meta()                     # validates key, pooling and num_layers before any write
         if self.pooling == "last+mean" and X.shape[1] % 2:

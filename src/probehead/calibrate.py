@@ -39,18 +39,30 @@ class Platt:
         n_pos, n_neg = int((y == 1).sum()), int((y == 0).sum())
         t = np.where(y == 1, (n_pos + 1) / (n_pos + 2), 1 / (n_neg + 2))
         z_in = z
-        shift = float(z.mean())
-        z = z - shift                           # centred first: a large common offset must not cost precision
-        scale = float(np.max(np.abs(z)))
-        if scale > 0:
-            z = z / scale                       # keeps mean/std finite for huge scores; folded back below
-        s = z.std()
-        if not s > 0:                          # constant scores carry no ranking information
+        lo_, hi_ = float(z.min()), float(z.max())
+        if hi_ == lo_:                             # constant scores carry no ranking information
             import warnings
             warnings.warn("All calib scores are identical; probabilities fall back to the base rate.",
                           stacklevel=2)
             return cls(0.0, float(np.log(t.mean() / (1 - t.mean()))))
-        x = (z - z.mean()) / s                      # fit on a well-scaled input
+        with np.errstate(all="ignore"):
+            shift = 0.5 * lo_ + 0.5 * hi_          # midrange: cannot overflow, unlike a sum
+            z = z - shift
+            scale = float(np.max(np.abs(z)))
+            if not (np.isfinite(shift) and np.isfinite(scale) and scale > 0):
+                raise ValueError("Platt.fit: the scores are too large to centre and scale in float64; "
+                                 "check the head and features.")
+            z = z / scale                          # |z| <= 1: mean/std stay finite; folded back below
+            zm, s = float(z.mean()), float(z.std())
+        if not (np.isfinite(zm) and np.isfinite(s)):
+            raise ValueError("Platt.fit: could not normalise the scores (non-finite statistics); "
+                             "check the head and features.")
+        if not s > 0:                              # distinct scores that collapse after scaling
+            import warnings
+            warnings.warn("Calib scores are too tightly clustered to calibrate; probabilities fall back "
+                          "to the base rate.", stacklevel=2)
+            return cls(0.0, float(np.log(t.mean() / (1 - t.mean()))))
+        x = (z - zm) / s                      # fit on a well-scaled input
         # Damped Newton from the base-rate model (a=0): every accepted step lowers the
         # (convex) loss, so the fit can never overshoot into saturated, useless values.
         a, c = 0.0, float(np.log(t.mean() / (1 - t.mean())))
@@ -84,7 +96,7 @@ class Platt:
                           "use a larger calib split.", stacklevel=2)
             a, c = 1e-6, float(np.log(t.mean() / (1 - t.mean())))
         out_a = float(a / s / (scale or 1.0))
-        out_c = float(c - a * z.mean() / s) - out_a * shift
+        out_c = float(c - a * zm / s) - out_a * shift
         if not (np.isfinite(out_a) and np.isfinite(out_c)):
             raise ValueError("Platt.fit produced non-finite parameters; the scores are too large or too "
                              "tightly clustered to calibrate. Check the head and features.")

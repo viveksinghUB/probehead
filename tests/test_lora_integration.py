@@ -1,4 +1,6 @@
 """End-to-end LoRA adaptation on a tiny causal LM built from a config (no network)."""
+import json
+
 import numpy as np
 import pytest
 
@@ -229,6 +231,7 @@ def test_caller_rng_state_is_unchanged_and_seed_controls_weights(tmp_path):
 
     def run(name, seed, perturb):
         b, d = make()
+        b._ensure_loaded()                         # load first: model init reseeds
         torch.manual_seed(perturb)                 # global RNG differs between runs
         return weights(ph.adapt(b, d, lora=lora(), train=tcfg(tmp_path, name, extra={**TEXTS, "seed": seed})))
     a, b_, c = run("s1", 7, 1), run("s2", 7, 99), run("s3", 8, 1)
@@ -256,25 +259,64 @@ def test_non_finite_loss_raises_without_saving_and_restores(tmp_path):
     _assert_same(before, _state(model))
 
 
-def test_warm_start_continues_and_conflicting_rank_raises(tmp_path):
+def test_warm_start_uses_saved_config_and_rejects_differing_lora(tmp_path):
+    from safetensors.torch import load_file
     bb, data = make()
     first = ph.adapt(bb, data, lora=lora(), train=tcfg(tmp_path, "one"))
-    cfg = __import__("json").loads((tmp_path / "one" / "probehead_adapt.json").read_text())
+    cfg = json.loads((tmp_path / "one" / "probehead_adapt.json").read_text())
     assert cfg["r"] == 2 and cfg["target_modules"]
     before = _state(bb._ensure_loaded().model)
-    with pytest.raises(ValueError, match="conflicts"):
-        ph.adapt(bb, data, lora=ph.LoRA(r=4, alpha=4, dropout=0.0, targets=("attn",)),
-                 train=tcfg(tmp_path, "bad", warm_start=first.path))
-    with pytest.raises(ValueError, match="conflicts"):
-        ph.adapt(bb, data, lora=ph.LoRA(r=2, alpha=4, dropout=0.0, targets=("mlp",)),
-                 train=tcfg(tmp_path, "bad2", warm_start=first.path))
-    assert not (tmp_path / "bad").exists()
-    second = ph.adapt(bb, data, train=tcfg(tmp_path, "two", warm_start=first.path, lr=1e-2))
+    for name, bad in [("r", ph.LoRA(r=4)), ("alpha", ph.LoRA(alpha=33)), ("dropout", ph.LoRA(dropout=0.2)),
+                      ("targets", ph.LoRA(targets=("mlp",))), ("layers", ph.LoRA(layers=(1,)))]:
+        with pytest.raises(ValueError, match="saved configuration"):
+            ph.adapt(bb, data, lora=bad, train=tcfg(tmp_path, f"bad_{name}", warm_start=first.path))
+        assert not (tmp_path / f"bad_{name}").exists()
+    # continuation starts from the saved weights: with lr ~ 0 nothing moves
+    second = ph.adapt(bb, data, train=tcfg(tmp_path, "same", warm_start=first.path, lr=1e-12))
     w1, w2 = weights(first), weights(second)
-    assert w1.keys() == w2.keys() and any(not torch.equal(w1[k], w2[k]) for k in w1)
+    assert w1.keys() == w2.keys()
+    assert all(torch.allclose(w1[k], w2[k], atol=1e-6) for k in w1)
+    third = ph.adapt(bb, data, train=tcfg(tmp_path, "two", warm_start=first.path, lr=1e-2))
+    w3 = weights(third)
+    assert any(not torch.equal(w1[k], w3[k]) for k in w1)
+    cfg2 = json.loads((tmp_path / "two" / "probehead_adapt.json").read_text())
+    assert cfg2["alpha"] == 4 and cfg2["dropout"] == 0.0 and cfg2["warm_start"] == first.path
+    assert load_file(str(tmp_path / "one" / "adapter_model.safetensors")).keys() == w1.keys()
     _assert_same(before, _state(bb._ensure_loaded().model))
-    # explicit but matching settings are accepted
-    ph.adapt(bb, data, lora=lora(), train=tcfg(tmp_path, "three", warm_start=first.path))
+    ph.adapt(bb, data, lora=ph.LoRA(), train=tcfg(tmp_path, "default", warm_start=first.path))
+
+
+def test_warm_start_with_string_target_modules(tmp_path):
+    import peft
+    bb, data = make()
+    first = ph.adapt(bb, data, lora=lora(), train=tcfg(tmp_path, "one"))
+    cfgp = peft.PeftConfig.from_pretrained(first.path)
+    cfgp.target_modules = r".*\.self_attn\.(q_proj|k_proj|v_proj|o_proj)"
+    cfgp.save_pretrained(first.path)
+    second = ph.adapt(bb, data, train=tcfg(tmp_path, "two", warm_start=first.path))
+    cfg = json.loads((tmp_path / "two" / "probehead_adapt.json").read_text())
+    assert isinstance(cfg["target_modules"], str) and second.path
+    with pytest.raises(ValueError, match="saved configuration"):
+        ph.adapt(bb, data, lora=ph.LoRA(alpha=1), train=tcfg(tmp_path, "bad", warm_start=first.path))
+
+
+def test_non_finite_weights_after_step_raise_without_saving(tmp_path, monkeypatch):
+    bb, data = make()
+    model = bb._ensure_loaded().model
+    before = _state(model)
+    orig = torch.optim.AdamW.step
+
+    def bad_step(self, *a, **k):
+        out = orig(self, *a, **k)
+        with torch.no_grad():
+            self.param_groups[0]["params"][0].fill_(float("nan"))
+        return out
+    monkeypatch.setattr(torch.optim.AdamW, "step", bad_step)
+    with pytest.raises(FloatingPointError, match="not finite"):
+        ph.adapt(bb, data, lora=lora(), train=tcfg(tmp_path, "nanw"))
+    assert not (tmp_path / "nanw").exists()
+    assert bb._invalid is None
+    _assert_same(before, _state(model))
 
 
 def test_adapt_reads_only_train_and_val_labels(tmp_path):

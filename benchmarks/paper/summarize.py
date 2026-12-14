@@ -86,5 +86,5 @@ for p in sorted(glob.glob(os.path.join(R, "e6_*.json"))):
 
 for p in sorted(glob.glob(os.path.join(R, "e7_*.json"))):
     d = json.load(open(p))
-    print(f"\nE7 {d['bundles']}")
+    print(f"\nE7 {d['bundles']}  (pooled aggregate over all bundles: {d['summary']['score_sets']} score sets)")
     print(json.dumps(d["summary"], indent=1))

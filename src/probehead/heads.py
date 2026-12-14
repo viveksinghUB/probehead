@@ -70,12 +70,19 @@ class LogisticHead(Head):
                                  f"(same layer and pooling).")
             if y_val.ndim != 1 or len(y_val) != len(X_val) or not np.isin(y_val, (0, 1)).all():
                 raise ValueError("y_val must be 1-D binary labels in {0, 1}, one per row of X_val.")
-        mu, sd = X.mean(0), X.std(0)
+        if not np.isfinite(X).all():
+            raise ValueError("LogisticHead.fit: X contains NaN or infinite values.")
+        # Scale each column by its largest magnitude first, so mean and std cannot overflow for huge
+        # (finite) features; the scale is folded back into the weights below.
+        mag = np.abs(X).max(0) if len(X) else np.ones(X.shape[1])
+        mag[~(mag > 0)] = 1.0
+        Xn = X / mag
+        mu, sd = Xn.mean(0), Xn.std(0)
         sd[sd < 1e-8] = 1.0
-        Xs = (X - mu) / sd
+        Xs = (Xn - mu) / sd
         val_auroc = {}                                   # local: nothing from an earlier fit leaks in
         if X_val is not None and len(self.Cs) > 1:
-            Xv = (np.asarray(X_val, np.float64) - mu) / sd
+            Xv = (np.asarray(X_val, np.float64) / mag - mu) / sd
             m, coefs = None, {}
             for C in sorted(self.Cs):  # warm-start along the path: small C converges fast
                 m = self._fit_one(Xs, y, C, m)
@@ -87,7 +94,10 @@ class LogisticHead(Head):
             C = self.Cs[len(self.Cs) // 2] if len(self.Cs) > 1 else self.Cs[0]
             m = self._fit_one(Xs, y, C)
             w, b0 = m.coef_[0], float(m.intercept_[0])
-        w_out, b_out = (w / sd).astype(np.float64), float(b0 - np.sum(w * mu / sd))
+        w_out, b_out = (w / sd / mag).astype(np.float64), float(b0 - np.sum(w * mu / sd))
+        if not (np.isfinite(w_out).all() and np.isfinite(b_out)):
+            raise ValueError("LogisticHead.fit produced non-finite weights: the features span too wide a "
+                             "range of magnitudes. Rescale the features.")
         self.C, self.val_auroc, self.w, self.b = C, val_auroc, w_out, b_out  # commit together
         return self
 

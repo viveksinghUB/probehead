@@ -405,7 +405,9 @@ def test_cached_reads_reject_non_finite_rows(tmp_path):
     c = FeatureCache(str(tmp_path), "bk", 4, "last")
     X = np.ones((2, 3), np.float32)
     X[1, 0] = np.nan
-    c.write(2, ["a", "b"], X)
+    c.write(2, ["a", "b"], np.ones((2, 3), np.float32))
+    shard = next(tmp_path.rglob("L2.*.npz"))
+    np.savez(shard, ids=np.array(["a", "b"]), X=X)       # a poisoned shard from outside
     with pytest.raises(ValueError, match=r"bk.*layer 2|layer 2"):
         FeatureCache(str(tmp_path), "bk", 4, "last").get(["a"], [2])
 
@@ -425,3 +427,62 @@ def test_pooling_mismatch_message_points_at_valid_remedies(tmp_path):
     FeatureCache(str(tmp_path), "bk", 4, "last+mean").write(1, ["a"], np.zeros((1, 4), np.float32))
     with pytest.raises(ValueError, match="fresh cache_dir.*in memory"):
         FeatureCache(str(tmp_path), "bk", 4, "last").write(1, ["b"], np.zeros((1, 2), np.float32))
+
+
+def test_cold_start_loads_once_across_threads():
+    import threading
+    import time
+
+    from probehead.adapters.toy import ToyAdapter
+    calls = []
+
+    class Slow(ToyAdapter):
+        def load(self, *a, **k):
+            calls.append(1)
+            time.sleep(0.2)
+            super().load(*a, **k)
+    b = ph.Backbone("toy", ph.Prompt("q"), model_adapter=Slow())
+    out = []
+    ts = [threading.Thread(target=lambda: out.append(b.num_layers)) for _ in range(4)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert len(calls) == 1 and len(set(out)) == 1
+
+
+def test_backbone_and_model_survive_deepcopy_and_pickle_after_extraction(bb, data):
+    import copy
+    import pickle
+    bb.extract(data, layers=[1], progress=False)
+    copy.deepcopy(bb)
+    pickle.dumps(bb)
+
+
+def test_hooked_readout_lock_is_not_stored_on_the_model_and_deepcopy_works():
+    import copy
+
+    from probehead.adapters.hf_common import _model_lock
+    m = nn.Linear(2, 2)
+    assert _model_lock(m) is _model_lock(m)
+    assert "_probehead_lock" not in m.__dict__
+    copy.deepcopy(m)
+
+
+@pytest.mark.parametrize("bs", [0, -1, True, 1.5, "2"])
+def test_batch_size_is_validated(bb, data, bs):
+    with pytest.raises(ValueError, match="batch_size"):
+        bb.extract(data, layers=[1], batch_size=bs, progress=False)
+
+
+def test_features_reject_num_layers_below_largest_layer():
+    with pytest.raises(ValueError, match="num_layers"):
+        ph.Features(["a"], {3: np.zeros((1, 2), np.float32)}, "k", 2)
+
+
+def test_cache_write_rejects_non_finite_rows_before_publishing(tmp_path):
+    from probehead.features import FeatureCache
+    c = FeatureCache(str(tmp_path / "c"), "k", 2, "last")
+    X = np.ones((2, 4), np.float32)
+    X[1, 0] = np.nan
+    with pytest.raises(FloatingPointError, match="non-finite"):
+        c.write(1, ["a", "b"], X)
+    assert not (tmp_path / "c").exists() or not list((tmp_path / "c").glob("L*.npz"))

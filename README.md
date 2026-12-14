@@ -62,14 +62,17 @@ from probehead.adapters.toy import make_toy_dataset
 data = make_toy_dataset(600)                                   # synthetic inputs, labels "eligible" and "promo"
 bb = ph.Backbone("toy/causal-tiny", ph.Prompt("Classify this."), dtype="fp32")
 feats = bb.extract(data, layers="auto", progress=False)        # one pass, hidden states at several layers
-bank = ph.HeadBank(feats, data, layer=8).add("eligible").add("promo").fit()
+bank = ph.HeadBank(feats, data, layer=feats.num_layers).add("eligible").add("promo").fit()
 print(bank.evaluate("test"))                                   # AUROC with CI, ECE, precision/recall/F1 per head
 
 out = bank.predict(feats)                                      # every record; or extract new data and pass that
 print(out["eligible"]["p"][:3], out["eligible"]["decision"][:3])   # calibrated probability, thresholded decision
 ```
 
-This runs in about 8 seconds on a 2-core CPU. With a real model the code is the same: only the model name and the data change.
+This runs in about 8 seconds on a 2-core CPU. `layer=feats.num_layers` reads the deepest layer, which every model has; the
+toy model has 8 layers. With a real model, change the model name, the prompt and the data, and choose layers as in the
+next sections (`layers="auto"` extracts several, and `layer="auto"` picks one per head on the validation split). Real
+models need the `hf` extra and a GPU with enough memory for the weights (see "What hardware do I need?").
 
 ## Install
 
@@ -89,13 +92,16 @@ cell empty where the label is unknown):
 
 ```python
 import probehead as ph
+from huggingface_hub import model_info                # a dependency of transformers (hf extra)
 
 data = ph.Dataset.from_csv("messages.csv")           # columns: id, input, split, spam, toxic, positive
+
+rev = model_info("Qwen/Qwen3-4B-Instruct-2507").sha     # the current Hub commit; store it to pin the model
 
 bb = ph.Backbone("Qwen/Qwen3-4B-Instruct-2507",
                  ph.Prompt("Read the following text and classify it.", answer_opener='{"label": "'),
                  pooling="last+mean",                 # keep token and mean-pool so each head can choose
-                 revision="<commit>",                 # pin the Hub commit (model and chat template)
+                 revision=rev,                        # pin the Hub commit (model and chat template)
                  dtype="bf16")                        # use "fp16" on GPUs without bf16 (e.g. T4)
 
 print(bb.verify_readout(data, "YES", "NO"))           # checks the read-out against the model's own P(YES)
@@ -215,7 +221,7 @@ random model; the released checkpoint is not benchmarked. Qwen4 image and video 
 - Several labels on the same inputs: one forward pass serves all of them, and you can add a head later from cached
   features without re-running the model.
 - You need probabilities you can act on: heads are calibrated, and thresholds can target a precision or recall, both measured on your calib split, so it should have deployment-like prevalence.
-- You can run an open-weight model and have labelled examples. Benchmark heads trained on 255 to about 1,800 each.
+- You can run an open-weight model and have labelled examples. In the benchmarks each head trained on 255 labelled examples (video) to about 1,800 (text); that range describes the benchmarks, not a minimum.
 
 **Consider something else**
 - Keyword-like tasks: TF-IDF + logistic regression scored higher AUROC on SMS spam in the single-split run (0.994 vs 0.986), but not over five splits (0.989 vs 0.996). It led on `obscene` in both (five-split AUROC 0.863 vs 0.829, ahead on all 5 splits).
@@ -275,8 +281,8 @@ The table above is one split. Re-running the whole protocol on 5 random splits w
 
 - **A stronger TF-IDF:** adding character n-grams and choosing class weights on val lifts TF-IDF to 0.912 ± 0.007 AUROC over the same splits; probehead stays ahead.
 - **Against fine-tuning:** a ModernBERT-base fine-tuned per label scores +0.003 AUROC against probehead (mean paired difference over the 5 splits; SD 0.006, range -0.004 to +0.010). By label, the encoder's mean AUROC is higher on 6 of 11 labels and probehead's on 5. There is no inferential test: the splits share records. It needs one fine-tuned model per label.
-- **Small validation splits:** on video (about 45 validation clips), every selected head reached validation AUROC 1.000 on every split, so validation could not rank the options; the cheaper-layer preference is a plausible explanation for the early-layer choices, not a demonstrated cause. A fixed full-depth head is more accurate there (table above), a comparison chosen after seeing test results. See Limitations.
-- **Another model family, two sizes:** on IBM Granite 3.3, probehead reaches 0.943 ± 0.009 AUROC at 2B and 0.948 ± 0.007 at 8B. Paired over the 5 splits, 8B adds +0.005 AUROC and +0.015 F1, at 5.4× the measured full-depth GPU cost under the reported timing conditions ($8.48 vs $46.08 per 1M texts; 2B on one T4, 8B on 2 × T4).
+- **Small validation splits:** on video (about 45 validation clips), every selected head reached validation AUROC 1.000 on every split (50 of 50 heads). The cheaper-layer tie-break is a possible mechanism for the early-layer choices, not a demonstrated cause; the candidates' validation scores were not recorded in the results. A fixed full-depth head is more accurate there (table above), a comparison chosen after seeing test results. See Limitations.
+- **Another model family, two sizes:** on IBM Granite 3.3, probehead reaches 0.943 ± 0.009 AUROC at 2B and 0.948 ± 0.007 at 8B. Over the 5 splits the mean paired gain from 2B to 8B is +0.005 AUROC and +0.015 F1 (positive on every split), at 5.4× the measured full-depth GPU cost under the reported timing conditions ($8.48 vs $46.08 per 1M texts; 2B on one T4, 8B on 2 × T4).
 <!-- /GLANCE -->
 
 ## How it works, in detail
@@ -321,7 +327,7 @@ template.
 
 **Does a bigger model help?**
 A little, at a high price. Within one release (IBM Granite 3.3), going from 2B to 8B added 0.005 AUROC and 0.015 F1
-on the text benchmark, on every one of 5 splits, at 5.4× the measured full-depth GPU cost under the reported timing conditions. Across Qwen releases, the 8B models
+on the text benchmark (the mean paired gain over 5 splits; both were positive on every split, from +0.0004 to +0.013 AUROC and +0.002 to +0.025 F1), at 5.4× the measured full-depth GPU cost ($8.48 vs $46.08 per 1M texts, GPU only, with 2B on one T4 and 8B on two T4s). Across Qwen releases, the 8B models
 matched or trailed the 4B/2B models on AUROC, F1 and top-1 accuracy (the 8B vision models had slightly lower ECE:
 0.011 vs 0.013 on images, 0.071 vs 0.078 on video) at 3.5–5.4× the cost (see "Model size" above). Test on your own data before
 paying for a larger model.
@@ -334,7 +340,8 @@ own data; the confidence intervals show how precise the estimates are.
 
 **Multi-class or multi-label?**
 Heads are binary. Multi-label: one head per label. Multi-class: one head per class, then take the argmax of the
-calibrated probabilities (this is how the CIFAR-10 and UCF101 top-1 numbers are computed).
+calibrated probabilities (this is how the CIFAR-10 and UCF101 top-1 numbers are computed from the 10 class heads; the
+CIFAR-10 `animal` head is an extra binary head, not one of the classes, and is not part of the argmax).
 
 **How does it compare with fine-tuning?**
 A ModernBERT-base fine-tuned separately for each text label reached 0.951 ± 0.008 mean AUROC over 5 splits,

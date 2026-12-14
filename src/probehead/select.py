@@ -6,6 +6,7 @@ cheapest passing layer wins.
 """
 from __future__ import annotations
 
+import numbers
 import warnings
 from dataclasses import dataclass
 
@@ -79,6 +80,14 @@ def select_layer(features: Features, data: Dataset, task: str, *, margin: float 
         raise ValueError(f"select_layer(split='{split}') chooses a layer on held-out labels, which makes "
                          f"'{split}' numbers optimistic. Use split='val', or pass allow_held_out=True.")
     layers = [int(k) for k in features.available_layers]
+    if isinstance(margin, (bool, np.bool_)) or not isinstance(margin, numbers.Real) \
+            or not np.isfinite(margin) or margin < 0:
+        raise ValueError(f"margin must be a finite number >= 0; got {margin!r}.")
+    if isinstance(n_boot, (bool, np.bool_)) or not isinstance(n_boot, numbers.Integral) or n_boot < 1:
+        raise ValueError(f"n_boot must be a positive integer; got {n_boot!r}.")
+    if reference is not None and (isinstance(reference, (bool, np.bool_))
+                                  or not isinstance(reference, numbers.Integral)):
+        raise ValueError(f"reference must be an integer layer or None; got {reference!r}.")
     ref = max(layers) if reference is None else int(reference)
     if ref not in layers:
         raise ValueError(f"reference layer {ref} was not extracted; have {layers}")

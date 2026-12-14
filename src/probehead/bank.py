@@ -87,9 +87,9 @@ def _as_features(features) -> Features:
                         features.source_pooling)
     if isinstance(features, FeatureView):
         layer = int(features.layer)
-        nl = getattr(features, "num_layers", None)
-        return Features(features.ids, {layer: features.X}, features.backbone_key,
-                        int(nl if nl is not None else layer), features.pooling,
+        depth = getattr(features, "num_layers", None)
+        depth = layer if depth is None else int(depth)       # a directly built view may not know its depth
+        return Features(features.ids, {layer: features.X}, features.backbone_key, depth, features.pooling,
                         getattr(features, "source_pooling", None))
     raise TypeError("features must be a Features or FeatureView")
 
@@ -135,12 +135,31 @@ def _finite_scores(name: str, z, p, ids) -> None:
                          f"{rows}). Check the features for NaN/inf, or the head for overflow.")
 
 
+def _finite_inputs(name: str, X, ids) -> None:
+    """Raise, naming the head and the first offending rows, if an input feature is NaN or infinite."""
+    try:
+        A = np.asarray(X)
+        if A.dtype.kind not in "fc" or np.isfinite(A).all():
+            return
+    except TypeError:
+        return
+    bad = np.flatnonzero(~np.isfinite(A).reshape(len(A), -1).all(1)) if A.ndim else []
+    rows = [ids[i] if ids is not None else int(i) for i in bad[:5]]
+    raise ValueError(f"Head '{name}': {len(bad)} of {len(A)} input rows contain NaN or infinite features "
+                     f"(first rows: {rows}). Fix or drop them before predicting.")
+
+
 def _predict(heads: dict[str, FittedHead], get_X, band: float) -> dict:
     band = _check_band(band)
     ids = getattr(get_X, "ids", None)
     out = {}
+    checked: dict[int, object] = {}                     # matrices already verified finite in this call
     for n, fh in heads.items():
-        z = np.asarray(fh.head.logit(get_X(fh)), float)
+        X = get_X(fh)
+        if id(X) not in checked:
+            _finite_inputs(n, X, ids)
+            checked[id(X)] = X          # keeps X alive so its id is not reused
+        z = np.asarray(fh.head.logit(X), float)
         p = fh.platt(z)
         _finite_scores(n, z, p, ids)
         out[n] = {"p": p, "decision": p >= fh.threshold, "margin": p - fh.threshold,
@@ -211,7 +230,7 @@ class HeadBank:
 
     @property
     def source_pooling(self) -> str:
-        return self.features.pooling
+        return self.features.source_pooling
 
     @property
     def view(self) -> FeatureView:          # backwards compatible: the default layer's view
@@ -349,7 +368,15 @@ class HeadBank:
         return sorted({fh.layer for fh in self.heads.values()})
 
     # ------------------------------------------------------------ use
+    def _require_fitted(self, what: str) -> None:
+        """Raise if a spec has no fitted head (added or replaced after the last fit)."""
+        missing = [n for n in self.specs if n not in self.heads]
+        if self.heads and missing:
+            raise ValueError(f"Cannot {what}: heads {missing} have no fitted head (added or replaced since "
+                             f"the last fit). Call fit() first.")
+
     def predict(self, features, band: float = BORDERLINE, *, unsafe: bool = False) -> dict:
+        self._require_fitted("predict")
         get_X = _resolve_input(features, self.heads, self.backbone_key, self.source_pooling, unsafe,
                                "This head bank", "HeadBank")
         return _predict(self.heads, get_X, band)
@@ -361,6 +388,7 @@ class HeadBank:
         new instance, or another process, starts counting again: keep your own discipline)."""
         if not self.heads:
             raise RuntimeError("This HeadBank has no fitted heads; add heads and call fit() first.")
+        self._require_fitted("evaluate")
         band = _check_band(band)
         rows = {}
         for n, fh in self.heads.items():
@@ -422,15 +450,18 @@ class HeadBank:
           (or fails, as on some network file systems) no cleanup runs, so unreferenced files may
           accumulate; remove them by hand. Cleanup errors never fail the export.
 
-        Guarantee: with one writer at a time, or where ``flock`` works, readers always see one
-        complete generation and concurrent writers never delete each other's files. Without
-        ``flock`` and with several concurrent writers, each commit is still atomic (last wins),
-        but a writer's head file can be missing at commit time; it is rewritten under no lock,
-        so keep to one writer per directory there.
+        Guarantee (conditional): with one writer at a time, or where ``flock`` works, a reader
+        gets either the complete previous bundle or the complete new one, or, if the bundle keeps
+        changing while it reads, a clear "retry" error from ``Bundle.load``. Unreferenced files
+        are only ever removed while the lock is held, so concurrent writers do not delete each
+        other's files. Without ``flock`` and with several concurrent writers, each commit is still
+        atomic (last wins), but a writer's head file can be missing at commit time and is
+        rewritten without a lock, so keep to one writer per directory there.
         """
         start = time.time()
         if not self.heads:
             raise RuntimeError("Nothing to export: this HeadBank has no fitted heads. Call fit() first.")
+        self._require_fitted("export")
         if key is not None:
             _sign(key, "")                         # reject an empty key before writing anything
         manifest = {"format": _FORMAT, "backbone_key": self.backbone_key,
@@ -889,7 +920,8 @@ class Bundle:
 
         The manifest is read once and every head file once; hashes are checked on those bytes and
         the weights are parsed from the same bytes. If an export replaces the bundle while it is
-        being read, loading restarts from the new manifest, so the result is one complete bundle.
+        being read, loading restarts from the new manifest. The result is one complete bundle; if the
+        bundle changes repeatedly during the read, loading raises an error asking you to retry.
         Format 3 requires the full digest; formats 1 and 2 are still accepted.
         """
         m, blobs, full = _read_generation(path)

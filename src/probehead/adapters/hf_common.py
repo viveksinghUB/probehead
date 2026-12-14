@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import threading
+import weakref
 
 import numpy as np
 
@@ -83,17 +84,18 @@ def pool(t, mask, pooling: str):
 
 
 _LOCK_GUARD = threading.Lock()
+_MODEL_LOCKS: weakref.WeakKeyDictionary = weakref.WeakKeyDictionary()
 
 
 def _model_lock(model) -> threading.Lock:
-    """The lock that serialises hook registration and forward passes on ``model``."""
-    lock = model.__dict__.get("_probehead_lock")
-    if lock is None:
-        with _LOCK_GUARD:
-            lock = model.__dict__.get("_probehead_lock")
-            if lock is None:
-                lock = threading.Lock()
-                object.__setattr__(model, "_probehead_lock", lock)
+    """The lock that serialises hook registration and forward passes on ``model``.
+
+    Kept in a module-level registry (not on the model), so the model stays picklable and
+    deep-copyable."""
+    with _LOCK_GUARD:
+        lock = _MODEL_LOCKS.get(model)
+        if lock is None:
+            lock = _MODEL_LOCKS[model] = threading.Lock()
     return lock
 
 

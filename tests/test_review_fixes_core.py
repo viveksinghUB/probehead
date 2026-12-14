@@ -140,9 +140,21 @@ def test_failed_export_leaves_existing_bundle_intact(feats, data, tmp_path):
     assert not [d for d in os.listdir(tmp_path) if ".tmp-" in d]
 
 
-def test_reexport_replaces_bundle_and_removes_stale_heads(feats, data, tmp_path):
+def test_reexport_replaces_bundle_and_removes_stale_heads(feats, data, tmp_path, monkeypatch):
+    import contextlib
+    import time
+
+    from probehead import bank as bank_mod
+
+    @contextlib.contextmanager
+    def held(directory):                                  # cleanup is lock-only work: pretend it is held
+        yield True
+    monkeypatch.setattr(bank_mod, "_dir_lock", held)
     p = str(tmp_path / "b")
     _fit(ph.HeadBank(feats, data, layer=8).add("eligible").add("promo")).export(p)
+    old = time.time() - 3600                              # clearly older than the next export
+    for f in os.listdir(p):
+        os.utime(os.path.join(p, f), (old, old))
     v = _fit(ph.HeadBank(feats, data, layer=8).add("promo")).export(p)
     b = ph.Bundle.load(p)
     assert b.version == v and list(b.heads) == ["promo"]
@@ -664,6 +676,27 @@ def test_auto_selection_keeps_the_winning_candidate(feats, data):
     assert len(made) == len(feats.available_layers)      # one fit per candidate layer, no refit
 
 
+def test_auto_selection_returns_the_exact_winning_candidate(feats, data):
+    class Marked(ph.LogisticHead):
+        def fit(self, X, y, X_val=None, y_val=None):
+            self.marker = (X.shape[1], float(np.asarray(X).sum()))   # identifies the features it saw
+            made.append(self)
+            return super().fit(X, y, X_val, y_val)
+
+    made = []
+    bank = ph.HeadBank(feats, data).add("eligible", head=Marked(), layer="auto", pooling="auto")
+    n_before = len(made)
+    _fit(bank)
+    fh = bank.heads["eligible"]
+    cands = made[n_before:]
+    assert len(cands) == len(feats.available_layers) * 3           # one per (layer, pooling), no refit
+    assert sum(fh.head is m for m in cands) == 1
+    rows = bank.features.pooled(fh.pooling).at(fh.layer).rows(bank.data.split_ids("train"))
+    ytr = bank.data.labels("eligible", bank.data.split_ids("train"))
+    keep = ytr >= 0
+    assert fh.head.marker == (rows[keep].shape[1], float(rows[keep].sum()))
+
+
 def test_platt_is_translation_invariant():
     rng = np.random.default_rng(0)
     y = (rng.random(300) < 0.4).astype(int)
@@ -683,3 +716,112 @@ def test_platt_warns_when_folding_loses_precision():
     from probehead.calibrate import Platt
     with pytest.warns(RuntimeWarning, match="large offset"):
         Platt.fit(z, y)
+
+
+# ---------------------------------------------------------------- 0.3.1 fixes
+def test_directly_built_feature_view_works_in_a_bank(feats, data):
+    X = feats.at(8).X
+    v = ph.FeatureView(X, list(feats.ids), 8, feats.backbone_key)
+    assert getattr(v, "num_layers", None) is None
+    bank = _fit(ph.HeadBank(v, data).add("eligible"))
+    out = bank.predict(v)
+    assert out["eligible"]["p"].shape == (len(feats.ids),)
+    assert np.isfinite(out["eligible"]["p"]).all()
+    assert bank.evaluate("val", n_boot=10).rows["eligible"]["n"] > 0
+
+
+def test_bank_source_pooling_follows_a_derived_view(feats, data):
+    v = feats.pooled("mean").at(4)
+    bank = ph.HeadBank(v, data)
+    assert bank.source_pooling == "last+mean"
+    assert bank.features.pooling == "mean"
+
+
+def test_platt_large_same_sign_scores_keep_order_without_overflow():
+    z = np.array([1e308, 1.1e308])
+    with np.errstate(over="raise", invalid="raise"):
+        pl = ph.Platt.fit(z, np.array([0, 1]))
+        assert np.isfinite([pl.a, pl.c]).all() and pl.a > 0
+        p = pl(z)
+    assert p[0] < p[1]
+
+
+def test_platt_constant_scores_still_fall_back_to_base_rate():
+    with pytest.warns(UserWarning, match="identical"):
+        pl = ph.Platt.fit(np.full(4, 3.0), np.array([0, 1, 0, 1]))
+    assert pl.a == 0.0
+
+
+def test_replaced_head_must_be_refit_before_predict_evaluate_export(feats, data, tmp_path):
+    bank = _fit(ph.HeadBank(feats, data, layer=8).add("eligible").add("promo"))
+    with pytest.warns(UserWarning, match="replaces"):
+        bank.add("promo", threshold=0.4)
+    for call in (lambda: bank.predict(feats), lambda: bank.evaluate("val", n_boot=10),
+                 lambda: bank.export(str(tmp_path / "b"))):
+        with pytest.raises(ValueError, match=r"\['promo'\].*fit\(\)"):
+            call()
+    assert not os.path.exists(tmp_path / "b")
+    _fit(bank)
+    assert set(bank.predict(feats)) == {"eligible", "promo", "_policy"}
+
+
+class FirstColumn(ph.Head):
+    def fit(self, X, y, X_val=None, y_val=None):
+        return self
+
+    def logit(self, X):
+        return np.asarray(X)[:, 0]
+
+
+def test_non_finite_feature_with_finite_score_is_rejected(feats, data):
+    bank = _fit(ph.HeadBank(feats, data, layer=8).add("eligible", head=FirstColumn()))
+    X = feats.at(8).X.copy()
+    X[3, -1] = np.nan
+    bad = ph.Features(feats.ids, {8: X}, feats.backbone_key, feats.num_layers, feats.pooling,
+                      feats.source_pooling)
+    with pytest.raises(ValueError, match=r"Head 'eligible'.*NaN or infinite features.*" + feats.ids[3]):
+        bank.predict(bad)
+    path = str(__import__("tempfile").mkdtemp())
+    bank.export(path)
+    with pytest.raises(ValueError, match="Head 'eligible'.*NaN or infinite features"):
+        ph.Bundle.load(path, allow_pickle=True).predict(bad)
+
+
+@pytest.mark.parametrize("ref", [True, 4.9, "8", np.float64(8.0)])
+def test_select_layer_rejects_bad_reference(feats, data, ref):
+    with pytest.raises(ValueError, match="reference"):
+        ph.select_layer(feats, data, "eligible", reference=ref, n_boot=10)
+
+
+def test_select_layer_rejects_reference_not_extracted(feats, data):
+    with pytest.raises(ValueError, match="not extracted"):
+        ph.select_layer(feats, data, "eligible", reference=5, n_boot=10)
+
+
+@pytest.mark.parametrize("margin", [float("nan"), float("inf"), -0.1, True, "x", None])
+def test_select_layer_rejects_bad_margin(feats, data, margin):
+    with pytest.raises(ValueError, match="margin"):
+        ph.select_layer(feats, data, "eligible", margin=margin, n_boot=10)
+
+
+@pytest.mark.parametrize("n_boot", [0, -1, 2.5, True])
+def test_select_layer_rejects_bad_n_boot(feats, data, n_boot):
+    with pytest.raises(ValueError, match="n_boot"):
+        ph.select_layer(feats, data, "eligible", n_boot=n_boot)
+
+
+def test_logistic_head_survives_features_whose_std_overflows():
+    X = np.array([[-1e200], [-1e200], [1e200], [1e200]])
+    y = np.array([0, 0, 1, 1])
+    with np.errstate(over="raise", invalid="raise"):
+        big = ph.LogisticHead(Cs=(1.0,)).fit(X, y)
+    small = ph.LogisticHead(Cs=(1.0,)).fit(X / 1e200, y)
+    assert big.w[0] != 0 and np.isfinite(big.w).all()
+    assert (big.logit(X) > 0).tolist() == [False, False, True, True]
+    np.testing.assert_allclose(big.w * 1e200, small.w, rtol=1e-9)
+    np.testing.assert_allclose(big.b, small.b, rtol=1e-9, atol=1e-12)
+
+
+def test_logistic_head_rejects_non_finite_features():
+    with pytest.raises(ValueError, match="NaN or infinite"):
+        ph.LogisticHead().fit(np.array([[np.nan], [1.0]]), np.array([0, 1]))

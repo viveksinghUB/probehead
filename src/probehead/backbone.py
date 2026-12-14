@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import operator
+import threading
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -107,6 +108,18 @@ def _check_ids(ids) -> list:
     return ids
 
 
+def _check_batch_size(batch_size) -> int:
+    if isinstance(batch_size, (bool, np.bool_)):
+        raise ValueError(f"batch_size must be a positive integer, got {batch_size!r}.")
+    try:
+        n = operator.index(batch_size)
+    except TypeError:
+        raise ValueError(f"batch_size must be a positive integer, got {batch_size!r}.") from None
+    if n < 1:
+        raise ValueError(f"batch_size must be a positive integer, got {batch_size!r}.")
+    return n
+
+
 def _layer_list(layers) -> list[int]:
     """Requested layers as sorted unique positive ints (rejects bools, floats like 1.5 and an empty list)."""
     if isinstance(layers, (str, bytes)) or not hasattr(layers, "__iter__"):
@@ -152,6 +165,7 @@ class Backbone:
                              revision=revision, adapter_hash=adapter.hash if adapter else None,
                              modality=modality or "auto", pooling=pooling,
                              options_hash=_options_fingerprint(model_adapter, self.adapter_options))
+        self._lock_ = None            # lifecycle lock, created on first use (kept out of pickles)
         self._loaded = False
         self._invalid: str | None = None
         self.full_layers: int | None = None
@@ -180,11 +194,36 @@ class Backbone:
                                  f"construct a new Backbone(...) instead.")
         super().__setattr__(name, value)
 
+    _LOCK_GUARD = threading.Lock()
+
+    @property
+    def _lifecycle(self):
+        """Re-entrant lock serialising load and truncate; created lazily so copies and pickles skip it."""
+        lock = self.__dict__.get("_lock_")
+        if lock is None:
+            with Backbone._LOCK_GUARD:
+                lock = self.__dict__.get("_lock_")
+                if lock is None:
+                    lock = threading.RLock()
+                    self.__dict__["_lock_"] = lock
+        return lock
+
+    def __getstate__(self):
+        state = self.__dict__.copy()
+        state["_lock_"] = None
+        return state
+
     def __repr__(self) -> str:
         cut = f" · serving layers 1–{self.truncated_at}" if self.truncated_at else ""
         return f"Backbone({self.id.describe()}{cut})"
 
     def _ensure_loaded(self) -> ModelAdapter:
+        if self._loaded and not self._invalid and self._impl is not None:
+            return self._impl
+        with self._lifecycle:
+            return self._ensure_loaded_locked()
+
+    def _ensure_loaded_locked(self) -> ModelAdapter:
         if self._invalid:
             raise RuntimeError(self._invalid)
         if self._impl is None:
@@ -237,17 +276,19 @@ class Backbone:
         features as the full model, so heads fit on cached layer-k features apply.
         Generation-based checks are unavailable afterwards.
         """
-        impl = self._ensure_loaded()
-        if not hasattr(impl, "truncate"):
-            raise NotImplementedError(f"{type(impl).__name__} can't truncate.")
-        if self.truncated_at is not None and layer > self.truncated_at:
-            raise ValueError(f"Already truncated at {self.truncated_at}; reload to go deeper.")
-        impl.truncate(layer)
-        self.truncated_at = layer
-        return self
+        with self._lifecycle:
+            impl = self._ensure_loaded()
+            if not hasattr(impl, "truncate"):
+                raise NotImplementedError(f"{type(impl).__name__} can't truncate.")
+            if self.truncated_at is not None and layer > self.truncated_at:
+                raise ValueError(f"Already truncated at {self.truncated_at}; reload to go deeper.")
+            impl.truncate(layer)
+            self.truncated_at = layer
+            return self
 
     # ------------------------------------------------------------ checks
     def _answer_scores(self, data, ids, yes, no, batch_size):
+        batch_size = _check_batch_size(batch_size)
         impl = self._ensure_loaded()
         if not hasattr(impl, "answer_scores"):
             raise NotImplementedError(f"{type(impl).__name__} has no answer_scores().")
@@ -269,7 +310,8 @@ class Backbone:
         last prompt token: sigma((w_yes - w_no) . norm(h_L) / s), with h_L the last layer's raw
         residual, norm the final norm and s the model's logit scaling (1 for most models).
         This checks that the model's own generation scores match that identity on ``n`` records,
-        which shows the prompt ends where the answer is decided. It does not exercise
+        on the generation path, at the position where the answer opener ends. It does not establish
+        that this position is semantically the decision point, and it does not exercise
         ``extract`` or the layer hooks (probes read the raw residual after layer k, before the
         final norm, pooled as configured), so it says nothing about the features themselves.
         """
@@ -305,6 +347,7 @@ class Backbone:
         missing records are computed on the next call. The cache is also saved every
         ``checkpoint_every`` batches, so an interrupted run resumes where it stopped.
         """
+        batch_size = _check_batch_size(batch_size)
         impl = self._ensure_loaded()
         total = self.full_layers or impl.num_layers
         if layers == "auto" and self.truncated_at is not None:

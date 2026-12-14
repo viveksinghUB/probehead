@@ -55,6 +55,68 @@ def _same(x, y):
         np.testing.assert_array_equal(x[n], y[n])
 
 
+def _full(out):
+    """Everything a served prediction carries, in a comparable form."""
+    flat = {}
+    for n, v in out.items():
+        for k, x in v.items():
+            flat[f"{n}.{k}"] = np.asarray(x)
+    return flat
+
+
+def _same_full(x, y):
+    assert x.keys() == y.keys()
+    for k in x:
+        np.testing.assert_array_equal(x[k], y[k], err_msg=k)
+
+
+def _generation(bank, feats):
+    return bank.predict(feats)
+
+
+def _is_generation(loaded, feats, refs):
+    """``loaded`` serves exactly one reference generation (looked up by version), in full."""
+    assert loaded.version in refs, f"unknown generation {loaded.version}"
+    _same_full(_full(loaded.predict(feats)), _full(refs[loaded.version]))
+    ref = refs[loaded.version]
+    assert {n: (ref[n]["layer"], ref[n]["pooling"], ref[n]["threshold"]) for n in ref if n != "_policy"} == \
+           {n: (h.layer, h.pooling, h.threshold) for n, h in loaded.heads.items()}
+
+
+@pytest.fixture
+def held_lock(monkeypatch):
+    """A directory lock that always reports itself held, so cleanup runs on any platform."""
+    import contextlib
+
+    @contextlib.contextmanager
+    def lock(directory):
+        yield True
+    monkeypatch.setattr(bank_mod, "_dir_lock", lock)
+
+
+@pytest.fixture
+def no_lock(monkeypatch):
+    import contextlib
+
+    @contextlib.contextmanager
+    def lock(directory):
+        yield False
+    monkeypatch.setattr(bank_mod, "_dir_lock", lock)
+
+
+def _age(path, seconds=3600):
+    """Make every file in ``path`` clearly older than any later export, whatever the timestamp resolution."""
+    old = __import__("time").time() - seconds
+    for f in os.listdir(path):
+        os.utime(os.path.join(path, f), (old, old))
+
+
+@pytest.fixture(scope="module")
+def bank_c(feats, data):
+    """Same weights and calibration as bank_a; only a threshold differs."""
+    return _fit(ph.HeadBank(feats, data, layer=8).add("eligible").add("promo", threshold=0.9))
+
+
 def _restamp(path):
     """Recompute sizes, hashes and digest after editing a manifest or head file (a valid bundle)."""
     m = json.load(open(f"{path}/manifest.json"))
@@ -120,19 +182,40 @@ def test_a_failure_at_any_step_leaves_the_previous_bundle_loadable(bank_a, bank_
         assert not [f for f in os.listdir(p) if f.endswith(".tmp")]
 
 
-def test_a_successful_export_over_an_existing_bundle_replaces_it(bank_a, bank_b, feats, tmp_path):
+def test_a_successful_export_over_an_existing_bundle_replaces_it(bank_a, bank_b, feats, tmp_path,
+                                                                        held_lock):
     p = str(tmp_path / "b")
     bank_a.export(p)
+    _age(p)
     v = bank_b.export(p)
     loaded = ph.Bundle.load(p)
     assert loaded.version == v
     _same(_p(loaded, feats), _p(bank_b, feats))
     heads = {h["file"] for h in loaded.manifest["heads"].values()}
-    assert set(os.listdir(p)) == {"manifest.json", *heads}      # the previous generation was cleaned up
+    assert set(os.listdir(p)) == {"manifest.json", *heads}      # old generation removed
 
 
-def test_reader_interleaved_with_an_export_sees_one_complete_generation(bank_a, bank_b, feats, tmp_path,
-                                                                        monkeypatch):
+def test_without_a_lock_old_head_files_stay_and_the_new_bundle_loads(bank_a, bank_b, feats, tmp_path,
+                                                                    no_lock):
+    p = str(tmp_path / "b")
+    bank_a.export(p)
+    old = set(os.listdir(p))
+    _age(p)
+    v = bank_b.export(p)
+    loaded = ph.Bundle.load(p)
+    assert loaded.version == v
+    _same(_p(loaded, feats), _p(bank_b, feats))
+    assert old <= set(os.listdir(p))                            # no cleanup without the lock
+
+
+@pytest.mark.parametrize("second", ["bank_b", "bank_c"])
+def test_reader_interleaved_with_an_export_sees_one_generation(bank_a, bank_b, bank_c, feats, tmp_path,
+                                                                        monkeypatch, second):
+    other = {"bank_b": bank_b, "bank_c": bank_c}[second]      # bank_c differs from bank_a by a threshold only
+    ref_dir = str(tmp_path / "ref")
+    refs = {bank_a.export(ref_dir): _generation(bank_a, feats)}
+    refs[other.export(str(tmp_path / "ref2"))] = _generation(other, feats)
+    assert len(refs) == 2
     real = bank_mod._read_bytes
     for after_reads in (1, 2):                            # after the manifest / after the first head file
         p = str(tmp_path / f"b{after_reads}")
@@ -144,17 +227,13 @@ def test_reader_interleaved_with_an_export_sees_one_complete_generation(bank_a, 
             _s["n"] += 1
             if _s["n"] == _after:
                 monkeypatch.setattr(bank_mod, "_read_bytes", real)
-                bank_b.export(_p)                         # a whole export lands mid-read
+                other.export(_p)                          # a whole export lands mid-read
             return data
 
         monkeypatch.setattr(bank_mod, "_read_bytes", racing)
         loaded = ph.Bundle.load(p)
         monkeypatch.setattr(bank_mod, "_read_bytes", real)
-        got = _p(loaded, feats)
-        try:                                              # the old or the new generation, never a mixture
-            _same(got, _p(bank_a, feats))
-        except AssertionError:
-            _same(got, _p(bank_b, feats))
+        _is_generation(loaded, feats, refs)               # one whole generation
 
 
 def test_interleaved_exporters_leave_one_complete_bundle(bank_a, bank_b, feats, tmp_path, monkeypatch):
@@ -174,7 +253,7 @@ def test_interleaved_exporters_leave_one_complete_bundle(bank_a, bank_b, feats, 
     bank_a.export(p)
     monkeypatch.setattr(bank_mod.os, "replace", real)
     loaded = ph.Bundle.load(p)
-    _same(_p(loaded, feats), _p(bank_a, feats))           # A committed last, and A's bundle is whole
+    _same_full(_full(loaded.predict(feats)), _full(bank_a.predict(feats)))   # A committed last, whole
     assert {h["file"] for h in loaded.manifest["heads"].values()} <= set(os.listdir(p))
 
 
@@ -314,7 +393,7 @@ def test_a_modified_head_file_is_detected(bank_a, tmp_path):
         ph.Bundle.load(p)
 
 
-def test_hmac_still_verifies_on_the_bytes_read(bank_a, feats, tmp_path):
+def test_hmac_accepts_the_right_key_and_rejects_another(bank_a, feats, tmp_path):
     p = str(tmp_path / "b")
     bank_a.export(p, key="k")
     _same(_p(ph.Bundle.load(p, key="k"), feats), _p(bank_a, feats))

@@ -224,9 +224,9 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
     Only the ``train`` and ``val`` labels are read. Training is seeded from
     ``train.extra["seed"]`` (default 42) but runs on a private copy of the random state, so the
     caller's torch RNG is left exactly as it was. With ``train.warm_start`` the saved adapter's
-    own configuration is used (LoRA alpha and dropout included); a ``lora`` that explicitly
-    conflicts with it (rank, targets or layers) raises. The effective settings are written next
-    to the adapter as ``probehead_adapt.json``. A non-finite training loss raises and leaves no
+    own configuration is used (rank, alpha, dropout and target modules); passing a ``lora`` that
+    differs from ``LoRA()`` in any field raises, so omit it when warm-starting. The effective settings are
+    written next to the adapter as ``probehead_adapt.json``. A non-finite training loss raises and leaves no
     adapter behind; the backbone is restored either way.
     """
     try:
@@ -371,16 +371,12 @@ def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
         # Continue an existing adapter: its saved configuration decides what is trained.
         from peft import PeftConfig
         saved = PeftConfig.from_pretrained(train.warm_start)
-        if lora_explicit:
-            problems = []
-            if saved.r != lora.r:
-                problems.append(f"r={lora.r} (adapter has r={saved.r})")
-            saved_targets = saved.target_modules
-            if not isinstance(saved_targets, str) and set(discover()) != set(saved_targets or ()):
-                problems.append("targets/layers select different modules than the adapter was trained on")
-            if problems:
-                raise ValueError(f"lora= conflicts with the adapter at {train.warm_start!r}: "
-                                 + "; ".join(problems) + ". Omit lora= to continue the adapter as saved.")
+        if lora_explicit and lora != LoRA():
+            raise ValueError(
+                f"lora= differs from the defaults, but train.warm_start={train.warm_start!r} continues the "
+                f"adapter with its saved configuration (r={saved.r}, alpha={saved.lora_alpha}, "
+                f"dropout={saved.lora_dropout}, target_modules={saved.target_modules!r}). "
+                f"Omit lora= (or pass LoRA() unchanged) to continue the adapter as saved.")
         effective = {"r": saved.r, "alpha": saved.lora_alpha, "dropout": saved.lora_dropout,
                      "target_modules": (saved.target_modules if isinstance(saved.target_modules, str)
                                         else sorted(saved.target_modules or ()))}
@@ -493,6 +489,11 @@ def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
                 if step_in_group == train.grad_accum or batch_index == len(weights):
                     torch.nn.utils.clip_grad_norm_(trainable, 1.0, error_if_nonfinite=True)
                     optimizer.step()
+                    if not all(bool(torch.isfinite(p).all()) for p in trainable):
+                        raise FloatingPointError(
+                            f"LoRA weights are not finite after an optimizer step (epoch {_epoch + 1}, "
+                            f"batch {batch_index}); no adapter was saved. Lower the learning rate or "
+                            f"check the data and dtype.")
                     optimizer.zero_grad(set_to_none=True)
                     step_in_group = 0
             score = evaluate(val_ids) if val_ids else None

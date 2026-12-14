@@ -2,9 +2,51 @@
 
 ## 0.3.1 — 2026-12-14
 
-- Fixed: `HeadBank` raised `TypeError` for a `FeatureView` built without `num_layers` (the default), so heads on
-  your own features, such as embeddings from another model, could not be fitted in 0.3.0.
-- Benchmarks: external feature views (CLIP, sentence embeddings) use layer 1 as their label, since 0.3.0 rejects
+Patch release: a regression fix, further input and numerical checks, and corrections to the README.
+
+### Fixed
+
+- `HeadBank(view, data)` and prediction from a `FeatureView` built directly (without a known model depth) raised
+  `TypeError`; the view's layer is now used as the depth. `HeadBank.source_pooling` returns the features' source
+  pooling.
+- `Platt.fit` no longer overflows on scores near the float64 limit: it centres on the midrange, raises a clear
+  `ValueError` when scores cannot be normalised, and warns and falls back to the base rate when distinct scores
+  collapse to one value after scaling.
+- `LogisticHead.fit` rejects non-finite features, scales columns by their largest magnitude so that very large finite
+  features no longer overflow the standardisation, and raises if the fitted weights are not finite.
+- After `add()` replaces a head, `predict`, `evaluate` and `export` raise a `ValueError` listing the heads that have
+  no fitted head, instead of silently serving the rest. Call `fit()` again.
+- `predict` and `evaluate` raise a `ValueError` naming the head and the first rows when an input feature is NaN or
+  infinite, even if the head would still produce a finite score.
+- `Backbone` loading and truncation are guarded by a lifecycle lock, so two threads on a cold backbone do not load
+  the model twice. The per-model extraction lock is kept in a module-level registry, so a model can again be
+  `copy.deepcopy`-ed or pickled after extraction.
+- `adapt()`: with `train.warm_start`, passing a `lora=` that differs from `LoRA()` in any field raises (the saved
+  rank, alpha, dropout and targets are used, so omit `lora=`); training raises and saves nothing if the LoRA weights
+  are not finite after an optimizer step.
+- `select_layer` validates `margin`, `n_boot` and `reference` (bools, non-integers and negative or NaN margins are
+  rejected); `extract` validates `batch_size`; `Features` rejects a `num_layers` below its largest layer;
+  `FeatureCache.write` refuses non-finite features and writes nothing.
+
+### Documentation
+
+- The `export` and `Bundle.load` guarantee is now conditional: a reader gets the complete previous or complete new
+  bundle, or a "retry" error if the bundle keeps changing while it is read.
+- The `verify_readout` docstring no longer claims the answer position is semantically correct; it checks the
+  generation-logit calculation at the end of the prompt.
+- README: the toy quickstart uses `layer=feats.num_layers` and no longer says only the model name and data change;
+  the real-model quickstart gets a runnable pinned revision (`huggingface_hub.model_info(...).sha`) and notes the `hf`
+  extra and GPU memory; video validation is described as all 50 selected heads scoring 1.000, with the tie-break
+  as a possible mechanism and the candidates' scores not recorded; the Granite comparison reports the mean paired gain
+  and its per-split range; the multiclass FAQ separates the class heads from the CIFAR-10 `animal` head; benchmark
+  links for the paper numbers point to the `paper-run1` tag.
+- The 0.3.0 upgrade table now notes that 0.2.x saved every `LogisticHead` subclass as `.npz`, so an overridden
+  `logit()` was lost on load.
+- `benchmarks/paper/summarize.py` labels the pooled E7 aggregate.
+
+### Benchmarks
+
+- External feature views (CLIP, sentence embeddings) use layer 1 as their label, since 0.3.0 rejects
   layer 0.
 
 ## 0.3.0 — 2026-12-14
@@ -20,7 +62,7 @@ Behaviour changes and fixes since 0.2.1. Several calls that 0.2.x accepted now r
 | `ids=[]` in `Backbone.zero_shot` and `verify_readout` meant all records | `ValueError` | Pass `ids=None` for all records |
 | Backbone identity attributes (model, prompt, pooling, frames, dtype, revision, adapter, adapter options) could be assigned | read-only (`AttributeError`; `adapter_options` returns a copy) | Construct a new `Backbone` with the new setting |
 | `add(name)` on an existing name replaced the spec silently | warns and drops the fitted head | Call `fit()` again before `predict` or `export` |
-| Every head was saved as `.npz`, or pickled if custom | only an exact `LogisticHead` is saved as `.npz`; its subclasses are pickled | Load such bundles with `Bundle.load(path, allow_pickle=True)` (trusted bundles only), or use `LogisticHead` itself |
+| Every `LogisticHead`, including subclasses, was saved as `.npz`, so a subclass that overrode `logit()` loaded back as a plain `LogisticHead` without its override; other custom heads were pickled | only an exact `LogisticHead` is saved as `.npz`; its subclasses are pickled | Load such bundles with `Bundle.load(path, allow_pickle=True)` (trusted bundles only), or use `LogisticHead` itself |
 | `select_layer(split="test"\|"calib")` was allowed | `ValueError` unless `allow_held_out=True` | Select on `val`; opt in only if you accept that the chosen layer sees those labels |
 | Bundle format `probehead-bundle/2` | writes `/3`: head files named by content hash, full SHA-256 `digest` | Bundles from 0.2.x still load in 0.3.0; 0.2.x cannot read `/3` bundles, so upgrade serving hosts first |
 | Malformed inputs were often accepted | new validation errors (non-finite or non-binary labels, empty calib split, bad threshold rules, odd `last+mean` widths, duplicate ids, malformed manifests, cache width or pooling mismatches) | Fix the input; the messages name the head or file |
