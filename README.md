@@ -3,7 +3,7 @@
 # probehead
 
 **Turn an open-weight LLM or VLM into many calibrated classifiers, from one forward pass.**<br>
-Text · images · video · ships no weights · Apache-2.0
+Text · images · video · Apache-2.0
 
 [![CI](https://github.com/viveksinghUB/probehead/actions/workflows/ci.yml/badge.svg)](https://github.com/viveksinghUB/probehead/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/viveksinghUB/probehead/blob/main/LICENSE)
@@ -26,6 +26,10 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 - **Faster when every head can read an earlier layer:** the model's forward pass is the slow part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer 18 of 36 takes 40 ms per text instead of 80 ms on a T4 ($3.89 vs $7.77 per 1M). In the text benchmark, `sms_spam`, `email_spam`, `news_sports` chose layer 18; a bank serving all 11 heads still runs to layer 36.
 - **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 random splits): CIFAR-10 97.4% ± 1.1 top-1; UCF101 subset (10 actions) 98.9% ± 0.6 with a fixed full-depth head (93.6% ± 3.6 when the layer is chosen on its 45-clip validation split).
 <!-- /HIGHLIGHTS -->
+
+![Text results: probehead 0.948, fine-tuned ModernBERT 0.951, TF-IDF 0.891, zero-shot 0.886 mean AUROC over 5 splits](https://raw.githubusercontent.com/viveksinghUB/probehead/v0.2.0/docs/figures/text_results.png)
+
+![Learning curve: with 64 labels per head probehead reaches 0.908 AUROC, above TF-IDF trained on all labels](https://raw.githubusercontent.com/viveksinghUB/probehead/v0.2.0/docs/figures/learning_curve.png)
 
 Numbers are from the benchmarks below: public datasets, one NVIDIA T4, each test split used once.
 
