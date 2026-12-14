@@ -217,16 +217,35 @@ random model; the released checkpoint is not benchmarked. Qwen4 image and video 
 
 ## Is probehead a good fit?
 
+Numbers below are mean test AUROC over five folds with disjoint test sets, from
+[`benchmarks/results/paper/paper_v2_numbers.json`](https://github.com/viveksinghUB/probehead/blob/paper-run2/benchmarks/results/paper/paper_v2_numbers.json).
+
 **Good fit**
-- Several labels on the same inputs: one forward pass serves all of them, and you can add a head later from cached
-  features without re-running the model.
-- You need probabilities you can act on: heads are calibrated, and thresholds can target a precision or recall, both measured on your calib split, so it should have deployment-like prevalence.
-- You can run an open-weight model and have labelled examples. In the benchmarks each head trained on 255 labelled examples (video) to about 1,800 (text); that range describes the benchmarks, not a minimum.
+- Many labels on the same inputs, and labels that change: one forward pass serves every head, and a new head is a
+  logistic regression fitted on a CPU from cached features, with no GPU training.
+- Labels that depend on meaning rather than keywords. Irony: 0.853, against 0.731 for tuned TF-IDF and 0.763 for
+  `bge-large` embeddings with the same heads. GoEmotions (18 emotions): 0.888, against 0.827 and 0.867, and level
+  with a fine-tuned multi-task ModernBERT-base (0.885).
+- You need probabilities you can act on: heads are calibrated, and thresholds can target a precision or recall,
+  both measured on your calib split, so it should have deployment-like prevalence.
+- Text, image and video classifiers behind one API (text and vision use different open-weight models).
 
 **Consider something else**
-- Keyword-like tasks: TF-IDF + logistic regression scored higher AUROC on SMS spam in the single-split run (0.994 vs 0.986), but not over five splits (0.989 vs 0.996). It led on `obscene` in both (five-split AUROC 0.863 vs 0.829, ahead on all 5 splits).
-- You can only call models through an API: probehead needs hidden states.
-- You need to fine-tune the model on images or video: LoRA training (`ph.adapt`) supports Hugging Face text models only.
+- A stable label set with plenty of labelled data and high volume. On the 11-label text benchmark a fine-tuned
+  multi-task ModernBERT-base scored 0.950 against 0.945 (difference not significant) and costs $0.52 per million
+  texts on a T4, against $9.56 for the probe's full-depth forward pass.
+- The cheapest option that is nearly as good: `bge-large` embeddings with the same heads scored 0.936 on that
+  benchmark (difference not significant) at $1.37 per million texts.
+- Long, keyword-heavy documents: on ECtHR legal cases tuned TF-IDF scored 0.935, against 0.924 for the probe with
+  its layer chosen on val and 0.931 with it fixed at full depth.
+- You can only call models through an API: probehead needs hidden states. LoRA training (`ph.adapt`) supports
+  Hugging Face text models only.
+
+**Two tips**
+- With a small validation split, fix the layer (full depth) instead of choosing it: on video, where almost every
+  head scores perfectly on about 45 validation clips, the chosen layer gave mean F1 0.854 against 0.958.
+- Train with negatives from the traffic a head will see: heads trained on one dataset fired on 20–24% of texts
+  from the other datasets on average, for every method tested.
 
 <!-- GLANCE -->
 ## Benchmarks
