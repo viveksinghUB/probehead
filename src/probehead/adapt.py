@@ -233,11 +233,14 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
         import torch
     except ImportError:
         torch = None
-    if torch is None:
-        return _adapt(backbone, data, target, reason_col, task, lora, train)
-    devices = list(range(torch.cuda.device_count())) if torch.cuda.is_available() else []
-    with torch.random.fork_rng(devices=devices):
-        return _adapt(backbone, data, target, reason_col, task, lora, train)
+    # Hold the backbone's lifecycle lock from the first weight change to the restore, so extract()
+    # and truncate() on this backbone wait and never see (or cache) the half-adapted model.
+    with backbone._lifecycle:
+        if torch is None:
+            return _adapt(backbone, data, target, reason_col, task, lora, train)
+        devices = list(range(torch.cuda.device_count())) if torch.cuda.is_available() else []
+        with torch.random.fork_rng(devices=devices):
+            return _adapt(backbone, data, target, reason_col, task, lora, train)
 
 
 def _adapt(backbone, data, target, reason_col, task, lora_arg, train):

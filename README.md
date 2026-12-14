@@ -14,7 +14,7 @@ Text · images · video · Apache-2.0
 
 You pick a Hugging Face model and bring labelled examples. probehead reads the model's hidden state at the point
 where it would answer, and fits a small calibrated classifier ("head") per label on top. Spam, toxicity,
-sentiment, topic, object or action: every head reads the same forward pass, and each fits in under a second on a CPU.
+sentiment, topic, object or action: every head reads the same forward pass, and each head fits in under a second on a CPU in the text benchmark (measured on a 2-core CPU).
 
 ## Why probehead
 
@@ -176,8 +176,8 @@ bundle.check_backbone(bb)
 `soft_or` = 1 − Π(1 − pᵢ). `soft_or` assumes the heads are independent; it is a heuristic, not a calibrated
 probability.
 
-The model's forward pass is the slow step. Scoring 11 heads on its output took 0.05 ms per text on a 2-core CPU,
-against 40–80 ms per text for the Qwen3-4B forward pass on a T4.
+The model's forward pass is the slow step. In the text benchmark, scoring 11 heads on its output took 0.05 ms per text on a 2-core CPU,
+against 40–80 ms per text for the Qwen3-4B forward pass on one T4 (batched throughput). Your timings will vary with hardware and batch size.
 
 `predict` takes `Features` (or one layer's `FeatureView`), so it can check that the backbone, layer and pooling
 match what the heads were trained on. A plain array needs `unsafe=True`.
@@ -333,8 +333,8 @@ matched or trailed the 4B/2B models on AUROC, F1 and top-1 accuracy (the 8B visi
 paying for a larger model.
 
 **How much labelled data do I need?**
-In the text benchmark each head trained on 855–1,815 examples, and validation and calibration used another 181–416
-labelled records per head. With fewer training examples accuracy drops (0.908 mean AUROC with 64 per head, 0.867 with
+In the text benchmark each head trained on 855–1,815 examples, with separate validation and calibration splits
+of a few hundred labelled records per head (the counts differ by head and by split). With fewer training examples accuracy drops (0.908 mean AUROC with 64 per head, 0.867 with
 16, on one split), and small validation splits cause the problem described under Limitations. Run `evaluate` on your
 own data; the confidence intervals show how precise the estimates are.
 

@@ -6,12 +6,16 @@ head the same way, so built-in and custom heads are compared on equal terms.
 """
 from __future__ import annotations
 
+import inspect
 from abc import ABC, abstractmethod
 
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 
 from .metrics import auroc
+
+# scikit-learn >= 1.10 deprecates C in favour of alpha = 1 / C (same fit); use whichever is current.
+_HAS_ALPHA = "alpha" in inspect.signature(LogisticRegression).parameters
 
 DEFAULT_CS = (1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1.0, 10.0)
 
@@ -52,7 +56,7 @@ class LogisticHead(Head):
     def _fit_one(self, Xs, y, C, warm=None):
         m = warm if warm is not None else LogisticRegression(
             max_iter=self.max_iter, tol=1e-4, warm_start=True, class_weight=self.class_weight)
-        m.set_params(C=C)
+        m.set_params(**({"alpha": 1.0 / C} if _HAS_ALPHA else {"C": C}))
         return m.fit(Xs, y)
 
     def fit(self, X, y, X_val=None, y_val=None):
@@ -78,7 +82,10 @@ class LogisticHead(Head):
         mag[~(mag > 0)] = 1.0
         Xn = X / mag
         mu, sd = Xn.mean(0), Xn.std(0)
-        sd[sd < 1e-8] = 1.0
+        # Near-constant columns (absolute std below 1e-8, as before 0.3.1) are left unscaled in the
+        # original units: dividing by 1/mag undoes the magnitude scaling for them alone.
+        const = sd * mag < 1e-8
+        sd[const] = 1.0 / mag[const]
         Xs = (Xn - mu) / sd
         val_auroc = {}                                   # local: nothing from an earlier fit leaks in
         if X_val is not None and len(self.Cs) > 1:

@@ -253,7 +253,9 @@ def test_more_missing_label_forms():
 def test_platt_constant_scores_fall_back_to_base_rate():
     with pytest.warns(UserWarning, match="identical"):
         pl = ph.Platt.fit(np.zeros(20), np.array([0] * 15 + [1] * 5))
-    assert pl.a == 0 and abs(float(pl(np.array([3.0]))[0]) - 0.27) < 0.02
+    # the fallback is the calib split's prevalence (5 of 20), not the smoothed Platt target mean
+    assert pl.a == 0 and abs(float(pl(np.array([3.0]))[0]) - 0.25) < 1e-9
+    assert pl.status == "constant_scores"
 
 
 def test_group_missing_on_split_record_is_a_clear_error():

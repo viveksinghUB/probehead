@@ -1,5 +1,42 @@
 # Changelog
 
+## 0.3.2 — 2026-12-14
+
+### Fixed
+
+- Feature caches convert to float32 before checking for non-finite values, so finite values too large for float32
+  (such as 1e300) are rejected before anything is written instead of poisoning later reads. Non-numeric arrays
+  raise `TypeError`.
+- `HeadBank.evaluate` checks its input features for NaN or infinite values, like `predict`.
+- `Backbone.truncate` rejects non-integer layers (including `True`) and waits for running extractions;
+  extraction and `adapt()` on the same backbone no longer interleave. While `adapt()` runs, other calls on that
+  backbone wait, so adapted features can never be cached under the frozen backbone's key. Calls from several
+  threads on one backbone now run one at a time.
+- Platt calibration's fallback (constant calib scores, or no positive relation between scores and labels) now
+  returns the calib split's prevalence; it previously returned the smoothed Platt target mean. Calibration on
+  ordinary scores is unchanged.
+- `Bundle.load` retries a missing or mismatched head file even when the manifest did not change, then raises the
+  last error.
+- `LogisticHead`: the near-constant-column rule is the same as in 0.3.0 and earlier again (absolute standard
+  deviation below 1e-8); 0.3.1 had made it relative to each column's magnitude. Fits match 0.2.1 on ordinary
+  features (a regression test compares against stored 0.2.1 outputs).
+
+### Added
+
+- `Platt.status` (`ok`, `constant_scores`, `no_positive_relation` or `precision_loss`), reported as
+  `calibration_status` in a head's `info`, as `calibration` in `evaluate` rows and in bundle manifests (older
+  bundles without it still load).
+- `Bundle.check_backbone` compares the commit the backbone actually loaded with the one recorded at export: it
+  raises on a mismatch once the model is loaded and warns before that. This matters for bundles exported from a
+  backbone without a pinned `revision`.
+
+### Changed
+
+- `LogisticHead` passes `alpha=1/C` to scikit-learn when the installed version supports it (`C` is deprecated in
+  scikit-learn 1.10), and `C` otherwise. Results are identical.
+- README: validation and calibration splits are described separately; timing claims name their benchmark and
+  hardware.
+
 ## 0.3.1 — 2026-12-14
 
 Patch release: a regression fix, further input and numerical checks, and corrections to the README.

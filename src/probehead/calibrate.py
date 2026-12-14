@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import numbers
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 
@@ -29,6 +29,8 @@ class Platt:
     """p = sigmoid(a * z + c). ``a`` stretches confidence, ``c`` shifts it."""
     a: float = 1.0
     c: float = 0.0
+    # "ok", "constant_scores", "no_positive_relation" or "precision_loss"; not part of equality
+    status: str = field(default="ok", compare=False)
 
     @classmethod
     def fit(cls, z, y) -> Platt:
@@ -39,12 +41,14 @@ class Platt:
         n_pos, n_neg = int((y == 1).sum()), int((y == 0).sum())
         t = np.where(y == 1, (n_pos + 1) / (n_pos + 2), 1 / (n_neg + 2))
         z_in = z
+        prev = float(np.clip(y.mean(), 1e-6, 1 - 1e-6))
+        base_c = float(np.log(prev / (1 - prev)))      # intercept that reproduces the class prevalence
         lo_, hi_ = float(z.min()), float(z.max())
         if hi_ == lo_:                             # constant scores carry no ranking information
             import warnings
-            warnings.warn("All calib scores are identical; probabilities fall back to the base rate.",
+            warnings.warn("All calib scores are identical; probabilities fall back to the calib base rate.",
                           stacklevel=2)
-            return cls(0.0, float(np.log(t.mean() / (1 - t.mean()))))
+            return cls(0.0, base_c, "constant_scores")
         with np.errstate(all="ignore"):
             shift = 0.5 * lo_ + 0.5 * hi_          # midrange: cannot overflow, unlike a sum
             z = z - shift
@@ -60,8 +64,8 @@ class Platt:
         if not s > 0:                              # distinct scores that collapse after scaling
             import warnings
             warnings.warn("Calib scores are too tightly clustered to calibrate; probabilities fall back "
-                          "to the base rate.", stacklevel=2)
-            return cls(0.0, float(np.log(t.mean() / (1 - t.mean()))))
+                          "to the calib base rate (constant).", stacklevel=2)
+            return cls(0.0, base_c, "constant_scores")
         x = (z - zm) / s                      # fit on a well-scaled input
         # Damped Newton from the base-rate model (a=0): every accepted step lowers the
         # (convex) loss, so the fit can never overshoot into saturated, useless values.
@@ -86,15 +90,17 @@ class Platt:
             a, c, loss = na, nc, nl
             if converged or np.abs(lr * step).max() < 1e-10:
                 break
+        no_relation = False
         if not a > 0:
             # Calibration must never reverse a head's ranking. A non-positive slope means the
             # calib split shows no positive relation between score and label: fall back to the
-            # (smoothed) base rate while keeping the original order with a vanishing slope.
+            # calib base rate while keeping the original order with a vanishing slope.
             import warnings
             warnings.warn("Platt found no positive relation between scores and labels on the calib split; "
-                          "probabilities fall back to the base rate (ranking kept). Check the head or "
+                          "probabilities fall back to the calib base rate (ranking kept). Check the head or "
                           "use a larger calib split.", stacklevel=2)
-            a, c = 1e-6, float(np.log(t.mean() / (1 - t.mean())))
+            a, c = 1e-6, base_c
+            no_relation = True
         out_a = float(a / s / (scale or 1.0))
         out_c = float(c - a * zm / s) - out_a * shift
         if not (np.isfinite(out_a) and np.isfinite(out_c)):
@@ -109,7 +115,8 @@ class Platt:
                           f"offset relative to their spread. Subtract a constant from the head's "
                           f"scores, or standardise features.",
                           RuntimeWarning, stacklevel=2)
-        return cls(out_a, out_c)
+        return cls(out_a, out_c, "no_positive_relation" if no_relation
+                   else "precision_loss" if not drift <= 1e-6 else "ok")
 
     def __call__(self, z):
         return sigmoid(self.a * np.asarray(z, float) + self.c)

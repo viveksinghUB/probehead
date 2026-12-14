@@ -32,7 +32,7 @@ from .calibrate import Platt, choose_threshold
 from .data import Dataset
 from .features import POOLINGS, Features, FeatureView
 from .heads import Head, LogisticHead
-from .ids import check_same, short_hash
+from .ids import BackboneMismatch, check_same, short_hash
 from .metrics import auroc, bootstrap_ci, ece, pr_auc, precision_recall_f1
 from .prompt import Prompt
 
@@ -346,7 +346,8 @@ class HeadBank:
             platt = Platt.fit(head.logit(Xca), yca)
             tau = choose_threshold(platt(head.logit(Xca)), yca, s.threshold_rule)
             info = {**head.info(), **sel, "n_train": int(len(ytr)), "n_val": int(len(yva)),
-                    "n_calib": int(len(yca)), "train_base_rate": round(float(ytr.mean()), 4),
+                    "n_calib": int(len(yca)), "calibration_status": platt.status,
+                    "train_base_rate": round(float(ytr.mean()), 4),
                     "calib_base_rate": round(float(yca.mean()), 4)}
             rt, rc = float(ytr.mean()), float(yca.mean())
             if abs(rt - rc) > 0.1 or (max(rt, rc) < 0.2 and max(rt, rc) > 2 * min(rt, rc)):
@@ -397,6 +398,7 @@ class HeadBank:
             if len(y) == 0:
                 warnings.warn(f"Head '{n}': no labelled '{split}' rows; skipped.", stacklevel=2)
                 continue
+            _finite_inputs(n, X, ids)
             z = np.asarray(fh.head.logit(X), float)
             p = fh.platt(z)
             _finite_scores(n, z, p, ids)
@@ -410,6 +412,7 @@ class HeadBank:
             P, R, F = precision_recall_f1(y, p >= fh.threshold)
             rows[n] = {"n": int(len(y)), "base_rate": round(float(y.mean()), 4),
                        "layer": fh.layer, "pooling": fh.pooling,
+                       "calibration": fh.info.get("calibration_status", "ok"),
                        "auroc": a, "auroc_ci": (lo, hi),
                        "pr_auc": pr, "ece": round(ece(y, p), 4),
                        "threshold": float(fh.threshold), "precision": round(P, 4),
@@ -509,7 +512,7 @@ class HeadBank:
             blobs[f] = blob
             manifest["heads"][n] = {"task": fh.task, "file": f, "size": len(blob), "sha256": sha,
                                     "kind": kind, "layer": fh.layer, "pooling": fh.pooling,
-                                    "platt": {"a": fh.platt.a, "c": fh.platt.c},
+                                    "platt": {"a": fh.platt.a, "c": fh.platt.c, "status": fh.platt.status},
                                     "threshold": fh.threshold, "threshold_rule": fh.threshold_rule,
                                     "info": fh.info}
         full = _content_digest(manifest, [(h["file"], h["size"], h["sha256"])
@@ -726,6 +729,10 @@ def _check_manifest(m, where: str) -> None:
             raise ValueError(f"Head '{n}': format 3 needs 'size' and a 64-hex 'sha256'.")
 
 
+class _TornRead(ValueError):
+    """A read that may have straddled an export: a missing head file or a digest/size mismatch."""
+
+
 def _read_generation(path: str):
     """Read manifest + head files as one consistent generation. Returns (manifest, blobs, digest).
 
@@ -733,7 +740,10 @@ def _read_generation(path: str):
     manifest having changed (an export replaced the bundle mid-read) restarts from the new manifest.
     """
     mpath = os.path.join(path, _MANIFEST)
+    last: Exception | None = None
     for attempt in range(_LOAD_ATTEMPTS):
+        if attempt:
+            time.sleep(0.05 * attempt)                        # let a concurrent export finish
         raw = _read_bytes(mpath)
         try:
             try:
@@ -748,7 +758,7 @@ def _read_generation(path: str):
                     try:
                         blobs[f] = _read_bytes(os.path.join(path, f))
                     except FileNotFoundError:
-                        raise ValueError(f"Bundle at {path}: head file {f} is missing.") from None
+                        raise _TornRead(f"Bundle at {path}: head file {f} is missing.") from None
             bad = [h["file"] for h in m["heads"].values()
                    if ("size" in h and h["size"] != len(blobs[h["file"]]))
                    or ("sha256" in h and h["sha256"] != hashlib.sha256(blobs[h["file"]]).hexdigest())]
@@ -765,18 +775,23 @@ def _read_generation(path: str):
                 if "digest" in m:                             # format 3 requires it; 2 may have it
                     ok = ok and _hmac.compare_digest(str(m["digest"]), full)
             if bad or not ok:
-                raise ValueError(f"Bundle at {path} does not match its version hash {m['version']}: "
-                                 f"files were modified or are incomplete.")
+                raise _TornRead(f"Bundle at {path} does not match its version hash {m['version']}: "
+                                f"files were modified or are incomplete.")
             return m, blobs, full
-        except ValueError:
+        except ValueError as e:
+            last = e
             if _read_bytes(mpath) != raw:                     # replaced while reading
                 if attempt + 1 < _LOAD_ATTEMPTS:
                     continue                                  # start over from the new manifest
                 raise ValueError(f"Bundle at {path} kept changing while it was being loaded "
                                  f"({_LOAD_ATTEMPTS} attempts); an export is still updating it. "
                                  f"Retry in a moment.") from None
+            # Same manifest bytes: a missing file or a digest/size mismatch can still be a replace
+            # that went A -> B -> A during the read, so retry before giving up.
+            if isinstance(e, _TornRead) and attempt + 1 < _LOAD_ATTEMPTS:
+                continue
             raise
-    raise AssertionError("unreachable")                       # pragma: no cover
+    raise last or AssertionError("unreachable")               # pragma: no cover
 
 
 def _val_auroc(features: Features, data: Dataset, task: str, layer: int, head_cls, sink=None) -> float:
@@ -908,8 +923,32 @@ class Bundle:
         return kwargs
 
     def check_backbone(self, backbone) -> None:
-        """Raise ``BackboneMismatch`` unless ``backbone.key`` is the key the bundle was fit on."""
+        """Raise ``BackboneMismatch`` unless ``backbone.key`` is the key the bundle was fit on.
+
+        A bundle exported from an unpinned backbone (``revision=None``) records the commit it
+        resolved to. That commit is not part of the key, so it is checked here separately: once
+        ``backbone`` is loaded, a different resolved commit raises ``BackboneMismatch``; before it is
+        loaded the commit is unknown, so a ``UserWarning`` asks you to check again after loading.
+        """
         check_same(self.backbone_key, backbone.key, f"Bundle {self.version}")
+        b = self.manifest.get("backbone") or {}
+        recorded = b.get("resolved_revision")
+        if recorded and not b.get("revision"):
+            impl = getattr(backbone, "_impl", None)
+            if not getattr(backbone, "_loaded", False) or impl is None:
+                warnings.warn(f"Bundle {self.version} was fit on commit {recorded!r} of an unpinned model; "
+                              f"this backbone is not loaded yet, so its commit is unchecked. Call "
+                              f"check_backbone again after loading, or pin revision={recorded!r}.",
+                              stacklevel=2)
+                return
+            got = getattr(impl, "resolved_revision", None)
+            if got is None:
+                warnings.warn(f"Bundle {self.version} was fit on commit {recorded!r}, but this backbone "
+                              f"does not report which commit it loaded.", stacklevel=2)
+            elif got != recorded:
+                raise BackboneMismatch(f"Bundle {self.version} was fit on commit {recorded!r} of an "
+                                       f"unpinned model, but this backbone loaded commit {got!r}. Pin "
+                                       f"revision={recorded!r} to load the same weights.")
 
     @classmethod
     def load(cls, path: str, allow_pickle: bool = False, *, key: bytes | str | None = None) -> Bundle:
@@ -949,7 +988,8 @@ class Bundle:
                                      f"pass allow_pickle=True only for bundles you trust.")
                 head = pickle.loads(blob)
             layer = h.get("layer", m.get("layer"))
-            heads[n] = FittedHead(n, h["task"], head, Platt(float(h["platt"]["a"]), float(h["platt"]["c"])),
+            heads[n] = FittedHead(n, h["task"], head, Platt(float(h["platt"]["a"]), float(h["platt"]["c"]),
+                                        str(h["platt"].get("status", "ok"))),
                                   float(h["threshold"]), h.get("threshold_rule"), h.get("info") or {},
                                   int(layer),
                                   h.get("pooling") or m.get("source_pooling") or _legacy_pooling(m))

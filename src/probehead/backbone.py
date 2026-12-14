@@ -8,6 +8,7 @@ adapter; the rest of the library doesn't change.
 from __future__ import annotations
 
 import copy
+import functools
 import operator
 import threading
 from abc import ABC, abstractmethod
@@ -134,6 +135,21 @@ def auto_layers(num_layers: int) -> list[int]:
     """Candidate cut depths: from half depth to full depth."""
     fr = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
     return sorted({max(1, round(num_layers * f)) for f in fr})
+
+
+def _exclusive(fn):
+    """Run a method holding the backbone's lifecycle lock.
+
+    Extraction and generation checks read the model through hooks, so ``truncate`` (and ``adapt``,
+    which swaps weights) must wait until they finish. The lock is re-entrant. Consequence: calls on
+    one backbone from several threads run one at a time (they were already serialised per model by
+    the hook lock), so threads gain no throughput on a shared Backbone.
+    """
+    @functools.wraps(fn)
+    def wrapper(self, *args, **kwargs):
+        with self._lifecycle:
+            return fn(self, *args, **kwargs)
+    return wrapper
 
 
 class Backbone:
@@ -276,6 +292,7 @@ class Backbone:
         features as the full model, so heads fit on cached layer-k features apply.
         Generation-based checks are unavailable afterwards.
         """
+        layer = check_layer(layer)
         with self._lifecycle:
             impl = self._ensure_loaded()
             if not hasattr(impl, "truncate"):
@@ -287,6 +304,7 @@ class Backbone:
             return self
 
     # ------------------------------------------------------------ checks
+    @_exclusive
     def _answer_scores(self, data, ids, yes, no, batch_size):
         batch_size = _check_batch_size(batch_size)
         impl = self._ensure_loaded()
@@ -338,6 +356,7 @@ class Backbone:
         return s["z_gen"] if logit else s["p_gen"]
 
     # ------------------------------------------------------------ extraction
+    @_exclusive
     def extract(self, data: Dataset, layers: list[int] | str = "auto", *, cache: str | None = None,
                 batch_size: int = 4, ids: list[str] | None = None, progress: bool = True,
                 checkpoint_every: int = 200) -> Features:

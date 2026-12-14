@@ -319,10 +319,16 @@ class FeatureCache:
             raise ValueError(f"write() needs X of shape (len(ids), d); got {X.shape} for {len(ids)} ids.")
         if self._pooling is not None and self._pooling not in POOLINGS:
             raise ValueError(f"pooling must be one of {POOLINGS}")
-        if X.dtype.kind not in "fiu" or not np.isfinite(X).all():
-            bad = np.where(~np.isfinite(X).all(1))[0] if X.dtype.kind in "fiu" else list(range(len(X)))
-            raise FloatingPointError(f"Layer {k}: refusing to write non-finite features (rows "
-                                     f"{[ids[j] for j in bad[:5]]}); nothing was written.")
+        if X.dtype.kind not in "fiu":
+            raise TypeError(f"Layer {k}: features must be a real numeric array; got dtype {X.dtype}. "
+                            f"Nothing was written.")
+        with np.errstate(over="ignore", invalid="ignore"):
+            X = X.astype(np.float32)         # what is stored; finiteness is judged after this conversion
+        if not np.isfinite(X).all():
+            bad = np.where(~np.isfinite(X).all(1))[0]
+            raise FloatingPointError(f"Layer {k}: refusing to write non-finite features (NaN, inf, or "
+                                     f"values too large for float32) in rows {[ids[j] for j in bad[:5]]}; "
+                                     f"nothing was written.")
         if self.exists():
             self._meta()                     # validates key, pooling and num_layers before any write
         if self.pooling == "last+mean" and X.shape[1] % 2:
