@@ -25,7 +25,7 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 - **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 folds): CIFAR-10 97.4% ± 0.4 top-1; UCF101 subset (10 actions) 94.8% ± 3.3 with the layer chosen on 42 to 55 validation clips, 98.8% ± 1.2 with the layer fixed at full depth.
 <!-- /HIGHLIGHTS -->
 
-![Text results: probehead 0.948, fine-tuned ModernBERT 0.951, TF-IDF 0.891, zero-shot 0.886 mean AUROC over 5 splits](https://raw.githubusercontent.com/viveksinghUB/probehead/v0.3.0/docs/figures/text_results.png)
+![Text results, mean test AUROC over five folds: probehead 0.945, fine-tuned ModernBERT 0.950 (multi-task) and 0.948 (per label), bge-large embeddings 0.936, tuned TF-IDF 0.903, zero-shot 0.884](https://raw.githubusercontent.com/viveksinghUB/probehead/paper-run3/docs/figures/text_results.png)
 
 
 Numbers are from the benchmarks below: public datasets, one NVIDIA T4. The test split is scored once per prespecified arm; the fixed full-depth video comparison was chosen after seeing test results.
@@ -217,11 +217,14 @@ random model; the released checkpoint is not benchmarked. Qwen4 image and video 
 ## Is probehead a good fit?
 
 Numbers below are mean test AUROC over five folds with disjoint test sets, from
-[`benchmarks/results/paper/paper_v2_numbers.json`](https://github.com/viveksinghUB/probehead/blob/paper-run2/benchmarks/results/paper/paper_v2_numbers.json).
+[`benchmarks/results/paper/paper_v2_numbers.json`](https://github.com/viveksinghUB/probehead/blob/paper-run3/benchmarks/results/paper/paper_v2_numbers.json).
 
 **Good fit**
 - Many labels on the same inputs, and labels that change: one forward pass serves every head, and a new head is a
   logistic regression fitted on a CPU from cached features, with no GPU training.
+- Few labelled records. Counting every label a head uses (train, validation and calibration), a head fixed at full
+  depth scored 0.937 mean AUROC with 96 labels per head against 0.918 for calibrated zero-shot prompting, ahead on
+  8 of 9 labels (one test fold). Eight or 32 in-context examples in the prompt stayed close to zero-shot.
 - Labels that depend on meaning rather than keywords. Irony: 0.853, against 0.731 for tuned TF-IDF and 0.763 for
   `bge-large` embeddings with the same heads. GoEmotions (18 emotions): 0.888, against 0.827 and 0.867, and level
   with a fine-tuned multi-task ModernBERT-base (0.885).
@@ -365,16 +368,17 @@ Qwen3-VL-8B-Instruct and IBM Granite 3.3 (2B and 8B Instruct). Other model famil
 template.
 
 **Does a bigger model help?**
-A little, at a high price. Within one release (IBM Granite 3.3), going from 2B to 8B added 0.005 AUROC and 0.015 F1
-on the text benchmark (the mean paired gain over 5 splits; both were positive on every split, from +0.0004 to +0.013 AUROC and +0.002 to +0.025 F1), at 5.4× the measured full-depth GPU cost ($8.48 vs $46.08 per 1M texts, GPU only, with 2B on one T4 and 8B on two T4s). Across Qwen releases, the 8B models
-matched or trailed the 4B/2B models on AUROC, F1 and top-1 accuracy (the 8B vision models had slightly lower ECE:
-0.011 vs 0.013 on images, 0.071 vs 0.078 on video) at 3.5–5.4× the cost (see "Model size" above). Test on your own data before
-paying for a larger model.
+A little, at a high price. Within one release (IBM Granite 3.3), going from 2B to 8B added 0.008 AUROC over five folds
+(interval 0.002 to 0.014); about half of that comes from the rare `obscene` label, and without it the gain is 0.004
+(interval −0.004 to 0.012). The measured full-depth GPU cost is 5.4× higher ($8.48 vs $46.08 per 1M texts, with 2B on
+one T4 and 8B on two). Test on your own data before paying for a larger model.
 
 **How much labelled data do I need?**
-In the text benchmark each head trained on 855–1,815 examples, with separate validation and calibration splits
-of a few hundred labelled records per head (the counts differ by head and by split). With fewer training examples accuracy drops (0.908 mean AUROC with 64 per head, 0.867 with
-16, on one split), and small validation splits cause the problem described under Limitations. Run `evaluate` on your
+In the five-fold text benchmark each fold has about 5,000 training, 1,080 validation and 1,080 calibration records
+in total, and each head uses the records from its own source, so per-head counts are smaller. With fewer labels accuracy drops:
+counting train, validation and calibration together, a head fixed at full depth scored 0.922 mean AUROC with 48 labels
+per head and 0.937 with 96 (one test fold, nine labels), and small validation splits cause the problem described under
+Limitations. Run `evaluate` on your
 own data; the confidence intervals show how precise the estimates are.
 
 **Multi-class or multi-label?**
@@ -383,9 +387,10 @@ calibrated probabilities (this is how the CIFAR-10 and UCF101 top-1 numbers are 
 CIFAR-10 `animal` head is an extra binary head, not one of the classes, and is not part of the argmax).
 
 **How does it compare with fine-tuning?**
-A ModernBERT-base fine-tuned separately for each text label reached 0.951 ± 0.008 mean AUROC over 5 splits,
-against 0.948 ± 0.006 for probehead. The mean paired difference is +0.003 AUROC (SD 0.006, range −0.004 to +0.010
-across the 5 splits); the encoder is ahead on 6 of 11 labels. There is no inferential test: the splits share records. The encoder needs one fine-tuned model per label. To fine-tune the backbone itself, `ph.adapt` trains a LoRA adapter
+Over five folds, a ModernBERT-base fine-tuned per label reached 0.948 mean AUROC and a multi-task one 0.950, against
+0.945 for probehead; neither difference is significant (per label: +0.004, interval −0.012 to 0.019). The multi-task
+encoder is also much cheaper to serve ($0.52 vs $9.56 per 1M texts on a T4). To fine-tune the backbone itself,
+`ph.adapt` trains a LoRA adapter
 for binary text tasks (see "LoRA adaptation"); on the SST-2 pilot below, LoRA and probehead were within each other's
 paired bootstrap interval.
 
@@ -406,26 +411,21 @@ No. You bring the model and the labels.
 
 ## Limitations
 
-- In the benchmarks, TF-IDF + logistic regression led probehead on the `obscene` text head (five-split AUROC 0.863 vs
-  0.829, ahead on all 5 splits; F1 0.401 vs 0.337). In the single-split run it also led on `sms_spam` AUROC (see "Where
-  probehead loses" above); over five splits probehead led there. On CIFAR-10, a CLIP ViT-L/14 probe was within the split-to-split spread of probehead (96.9% vs 97.4%
-  top-1 over 5 splits).
+- On the rare `obscene` text label probehead (0.831 mean AUROC over five folds) trailed tuned TF-IDF (0.836) and a
+  per-label fine-tuned ModernBERT (0.872). On long legal documents (ECtHR) tuned TF-IDF scored 0.935 against 0.924.
 - `select_layer` breaks ties toward the cheaper layer, so on saturated tasks it can trade a few tenths of a point for
   speed. A bank runs at the depth of its deepest head: on CIFAR-10, 10 of 11 heads chose layer 14 but the bird head
   chose 28/28, so the 11-head bank runs at full depth.
 - With a small validation split, many choices can reach a perfect validation score, and equal scores go to the cheapest
-  layer. On the UCF101 subset (43–47 validation clips), every selected head reached validation AUROC 1.000 on every
-  split (50 of 50 heads; 48 chose `last` pooling at layer 14). The cheaper-layer, `last`-first tie-break is a plausible
-  explanation for those choices, not a demonstrated cause;
-  over 5 splits the chosen heads reached 93.6% ± 3.7 top-1 on test, against 98.9% ± 0.6 for a fixed full-depth head
-  (`layer=feats.num_layers, pooling="last+mean"`). In text, images and video alike, the chosen heads fell 0.02–0.03 AUROC
+  layer. On the UCF101 subset (42–55 validation clips per fold), 49 of the 50 selected heads reached validation AUROC 1.000
+  and chose layer 14. Over five folds the chosen heads reached 94.8% top-1 and mean F1 0.854 on test, against 98.8% and
+  0.958 for a fixed full-depth head (`layer=feats.num_layers, pooling="last+mean"`); the F1 gap is significant, the top-1
+  gap is not. In the earlier single-split run, in text, images and video alike, the chosen heads fell 0.02–0.03 AUROC
   behind the fixed head at the smallest validation sizes tested (about 16 texts or 24 images per head; for video, 3 clips in total, shared by all heads, with only 2–3 of the 10 heads having a positive among them). These are averages over the heads and runs that remained evaluable, not a working all-heads setup at that size. When several heads reach validation
   AUROC 1.000, use a larger validation split or fix `layer=`/`pooling=` yourself.
-- The text benchmark removes exact duplicate texts only; near-duplicates (MinHash Jaccard ≥ 0.8) were not grouped
-  across splits. They are mainly in SST-2 (66 surplus records), Enron (50) and SMS (23), with almost none in Civil
-  Comments and AG News, and may inflate every method's scores on those heads. Use `group_col` on your own data where
-  possible.
-- The video benchmark calibrates on 30 clips in the single split (30–55 across the five splits), so its calibration error is noisier than the others.
+- The earlier single-split run removed exact duplicate texts only; the five-fold results keep near-duplicate texts
+  (MinHash Jaccard ≥ 0.8) in one split. Use `group_col` on your own data where possible.
+- The video benchmark calibrates on 47–53 clips per fold, so its calibration error is noisier than the others.
 - Linear heads can only use what the backbone already represents.
 - The input is part of the prompt, so prompt injection can try to steer the decision (see SECURITY.md).
 - fp16 can overflow on some models; probehead raises an error on non-finite features. Use bf16 where the GPU
