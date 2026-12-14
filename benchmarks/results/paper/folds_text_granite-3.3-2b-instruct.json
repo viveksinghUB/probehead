@@ -1,6 +1,10 @@
 {
   "bundle": "text_granite-3.3-2b-instruct",
   "model": "ibm-granite/granite-3.3-2b-instruct",
+  "library": {
+    "probehead": "0.3.2",
+    "commit": "89a7b7d"
+  },
   "folds": {
     "0": {
       "heads": {
@@ -282,19 +286,19 @@
           "identity_attack": {
             "n": 595,
             "base_rate": 0.0353,
-            "auroc": 0.9082,
+            "auroc": 0.9063,
             "auroc_ci": [
-              0.8352,
-              0.9647
+              0.8341,
+              0.9627
             ],
-            "pr_auc": 0.5076,
-            "ece": 0.0098,
+            "pr_auc": 0.5036,
+            "ece": 0.0107,
             "brier": 0.0241,
-            "log_loss": 0.0973,
-            "threshold": 0.13,
-            "precision": 0.3333,
+            "log_loss": 0.0978,
+            "threshold": 0.1281,
+            "precision": 0.3125,
             "recall": 0.4762,
-            "f1": 0.3922
+            "f1": 0.3774
           },
           "positive": {
             "n": 277,
@@ -960,12 +964,12 @@
           "log_loss": 0.184
         },
         "probe_full": {
-          "auroc": 0.9398,
-          "pr_auc": 0.8394,
-          "f1": 0.7824,
-          "ece": 0.0333,
+          "auroc": 0.9396,
+          "pr_auc": 0.839,
+          "f1": 0.7811,
+          "ece": 0.0334,
           "brier": 0.054,
-          "log_loss": 0.1848
+          "log_loss": 0.1849
         },
         "tfidf": {
           "auroc": 0.8854,
@@ -1012,7 +1016,7 @@
           "toxic": 0.1115,
           "insult": 0.0453,
           "obscene": 0.021,
-          "identity_attack": 0.0101,
+          "identity_attack": 0.0109,
           "positive": 0.2786,
           "news_world": 0.0583,
           "news_sports": 0.008,
@@ -1104,7 +1108,7 @@
         }
       },
       "top1": {},
-      "seconds": 281.2,
+      "seconds": 280.1,
       "split_counts": {
         "train": 5002,
         "val": 1088,
@@ -2214,7 +2218,7 @@
         }
       },
       "top1": {},
-      "seconds": 281.1,
+      "seconds": 274.2,
       "split_counts": {
         "train": 5000,
         "val": 1084,
@@ -3324,7 +3328,7 @@
         }
       },
       "top1": {},
-      "seconds": 271.9,
+      "seconds": 272.8,
       "split_counts": {
         "train": 5002,
         "val": 1079,
@@ -3374,7 +3378,7 @@
             "base_rate": 0.4912,
             "auroc": 0.8751,
             "auroc_ci": [
-              0.847,
+              0.8471,
               0.8984
             ],
             "pr_auc": 0.8613,
@@ -3563,7 +3567,7 @@
             "base_rate": 0.4912,
             "auroc": 0.8751,
             "auroc_ci": [
-              0.847,
+              0.8471,
               0.8984
             ],
             "pr_auc": 0.8613,
@@ -3595,16 +3599,16 @@
           "obscene": {
             "n": 625,
             "base_rate": 0.0416,
-            "auroc": 0.7137,
+            "auroc": 0.7146,
             "auroc_ci": [
-              0.5892,
-              0.8271
+              0.588,
+              0.83
             ],
-            "pr_auc": 0.2775,
-            "ece": 0.0038,
-            "brier": 0.0356,
-            "log_loss": 0.1527,
-            "threshold": 0.1935,
+            "pr_auc": 0.2735,
+            "ece": 0.0034,
+            "brier": 0.0357,
+            "log_loss": 0.1529,
+            "threshold": 0.1923,
             "precision": 0.3529,
             "recall": 0.2308,
             "f1": 0.2791
@@ -4290,12 +4294,12 @@
           "log_loss": 0.1949
         },
         "probe_full": {
-          "auroc": 0.9335,
-          "pr_auc": 0.8328,
+          "auroc": 0.9336,
+          "pr_auc": 0.8324,
           "f1": 0.788,
           "ece": 0.0317,
           "brier": 0.055,
-          "log_loss": 0.1862
+          "log_loss": 0.1863
         },
         "tfidf": {
           "auroc": 0.8934,
@@ -4434,7 +4438,7 @@
         }
       },
       "top1": {},
-      "seconds": 263.1,
+      "seconds": 270.3,
       "split_counts": {
         "train": 5014,
         "val": 1078,
@@ -5544,7 +5548,7 @@
         }
       },
       "top1": {},
-      "seconds": 273.8,
+      "seconds": 271.2,
       "split_counts": {
         "train": 4990,
         "val": 1082,

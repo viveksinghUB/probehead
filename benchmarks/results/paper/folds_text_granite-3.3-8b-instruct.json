@@ -1,6 +1,10 @@
 {
   "bundle": "text_granite-3.3-8b-instruct",
   "model": "ibm-granite/granite-3.3-8b-instruct",
+  "library": {
+    "probehead": "0.3.2",
+    "commit": "de09a1a"
+  },
   "folds": {
     "0": {
       "heads": {
@@ -1104,7 +1108,7 @@
         }
       },
       "top1": {},
-      "seconds": 482.2,
+      "seconds": 422.1,
       "split_counts": {
         "train": 5002,
         "val": 1088,
@@ -1186,19 +1190,19 @@
           "obscene": {
             "n": 608,
             "base_rate": 0.023,
-            "auroc": 0.7846,
+            "auroc": 0.8285,
             "auroc_ci": [
-              0.6395,
-              0.8989
+              0.7171,
+              0.9213
             ],
-            "pr_auc": 0.1947,
-            "ece": 0.0118,
-            "brier": 0.0213,
-            "log_loss": 0.0973,
-            "threshold": 0.0825,
-            "precision": 0.1212,
-            "recall": 0.2857,
-            "f1": 0.1702
+            "pr_auc": 0.2416,
+            "ece": 0.0124,
+            "brier": 0.021,
+            "log_loss": 0.0943,
+            "threshold": 0.0885,
+            "precision": 0.1613,
+            "recall": 0.3571,
+            "f1": 0.2222
           },
           "identity_attack": {
             "n": 608,
@@ -1375,19 +1379,19 @@
           "obscene": {
             "n": 608,
             "base_rate": 0.023,
-            "auroc": 0.7846,
+            "auroc": 0.8285,
             "auroc_ci": [
-              0.6395,
-              0.8989
+              0.7171,
+              0.9213
             ],
-            "pr_auc": 0.1947,
-            "ece": 0.0118,
-            "brier": 0.0213,
-            "log_loss": 0.0973,
-            "threshold": 0.0825,
-            "precision": 0.1212,
-            "recall": 0.2857,
-            "f1": 0.1702
+            "pr_auc": 0.2416,
+            "ece": 0.0124,
+            "brier": 0.021,
+            "log_loss": 0.0943,
+            "threshold": 0.0885,
+            "precision": 0.1613,
+            "recall": 0.3571,
+            "f1": 0.2222
           },
           "identity_attack": {
             "n": 608,
@@ -2062,20 +2066,20 @@
       },
       "summary": {
         "probe_auto": {
-          "auroc": 0.9341,
-          "pr_auc": 0.8286,
-          "f1": 0.7843,
-          "ece": 0.0314,
-          "brier": 0.0589,
-          "log_loss": 0.2013
+          "auroc": 0.9381,
+          "pr_auc": 0.8328,
+          "f1": 0.7891,
+          "ece": 0.0315,
+          "brier": 0.0588,
+          "log_loss": 0.201
         },
         "probe_full": {
-          "auroc": 0.9371,
-          "pr_auc": 0.8245,
-          "f1": 0.7759,
-          "ece": 0.0283,
-          "brier": 0.0579,
-          "log_loss": 0.1977
+          "auroc": 0.9411,
+          "pr_auc": 0.8287,
+          "f1": 0.7806,
+          "ece": 0.0284,
+          "brier": 0.0578,
+          "log_loss": 0.1974
         },
         "tfidf": {
           "auroc": 0.8677,
@@ -2108,7 +2112,7 @@
           "email_spam": 0.6507,
           "toxic": 0.1021,
           "insult": 0.0464,
-          "obscene": 0.0371,
+          "obscene": 0.0363,
           "identity_attack": 0.0042,
           "positive": 0.2991,
           "news_world": 0.0956,
@@ -2121,7 +2125,7 @@
           "email_spam": 0.8784,
           "toxic": 0.108,
           "insult": 0.0464,
-          "obscene": 0.0371,
+          "obscene": 0.0363,
           "identity_attack": 0.0017,
           "positive": 0.2991,
           "news_world": 0.0584,
@@ -2214,7 +2218,7 @@
         }
       },
       "top1": {},
-      "seconds": 465.7,
+      "seconds": 406.0,
       "split_counts": {
         "train": 5000,
         "val": 1084,
@@ -2296,19 +2300,19 @@
           "obscene": {
             "n": 565,
             "base_rate": 0.0389,
-            "auroc": 0.7297,
+            "auroc": 0.799,
             "auroc_ci": [
-              0.5981,
-              0.8423
+              0.689,
+              0.8906
             ],
-            "pr_auc": 0.2865,
-            "ece": 0.0231,
-            "brier": 0.0336,
-            "log_loss": 0.1467,
-            "threshold": 0.1029,
-            "precision": 0.1299,
-            "recall": 0.4545,
-            "f1": 0.202
+            "pr_auc": 0.2221,
+            "ece": 0.0212,
+            "brier": 0.0337,
+            "log_loss": 0.1408,
+            "threshold": 0.1409,
+            "precision": 0.2174,
+            "recall": 0.2273,
+            "f1": 0.2222
           },
           "identity_attack": {
             "n": 565,
@@ -3172,12 +3176,12 @@
       },
       "summary": {
         "probe_auto": {
-          "auroc": 0.938,
-          "pr_auc": 0.8433,
-          "f1": 0.7936,
-          "ece": 0.0336,
+          "auroc": 0.9443,
+          "pr_auc": 0.8375,
+          "f1": 0.7954,
+          "ece": 0.0334,
           "brier": 0.0529,
-          "log_loss": 0.1851
+          "log_loss": 0.1845
         },
         "probe_full": {
           "auroc": 0.9365,
@@ -3218,7 +3222,7 @@
           "email_spam": 0.6491,
           "toxic": 0.143,
           "insult": 0.0496,
-          "obscene": 0.0764,
+          "obscene": 0.065,
           "identity_attack": 0.0,
           "positive": 0.33,
           "news_world": 0.1312,
@@ -3288,9 +3292,9 @@
           "val_auroc": 0.856
         },
         "obscene": {
-          "layer": 40,
-          "pooling": "last",
-          "val_auroc": 0.8569
+          "layer": 24,
+          "pooling": "mean",
+          "val_auroc": 0.8951
         },
         "identity_attack": {
           "layer": 24,
@@ -3324,7 +3328,7 @@
         }
       },
       "top1": {},
-      "seconds": 419.9,
+      "seconds": 427.8,
       "split_counts": {
         "train": 5002,
         "val": 1079,
@@ -4434,7 +4438,7 @@
         }
       },
       "top1": {},
-      "seconds": 442.5,
+      "seconds": 407.8,
       "split_counts": {
         "train": 5014,
         "val": 1078,
@@ -4553,16 +4557,16 @@
             "auroc": 0.9796,
             "auroc_ci": [
               0.9641,
-              0.9906
+              0.9905
             ],
             "pr_auc": 0.9861,
-            "ece": 0.0424,
-            "brier": 0.0599,
-            "log_loss": 0.1967,
-            "threshold": 0.5837,
-            "precision": 0.9198,
-            "recall": 0.9609,
-            "f1": 0.9399
+            "ece": 0.0456,
+            "brier": 0.06,
+            "log_loss": 0.1974,
+            "threshold": 0.5163,
+            "precision": 0.9016,
+            "recall": 0.9721,
+            "f1": 0.9355
           },
           "news_world": {
             "n": 303,
@@ -4742,16 +4746,16 @@
             "auroc": 0.9796,
             "auroc_ci": [
               0.9641,
-              0.9906
+              0.9905
             ],
             "pr_auc": 0.9861,
-            "ece": 0.0424,
-            "brier": 0.0599,
-            "log_loss": 0.1967,
-            "threshold": 0.5837,
-            "precision": 0.9198,
-            "recall": 0.9609,
-            "f1": 0.9399
+            "ece": 0.0456,
+            "brier": 0.06,
+            "log_loss": 0.1974,
+            "threshold": 0.5163,
+            "precision": 0.9016,
+            "recall": 0.9721,
+            "f1": 0.9355
           },
           "news_world": {
             "n": 303,
@@ -5394,16 +5398,16 @@
         "probe_auto": {
           "auroc": 0.9507,
           "pr_auc": 0.841,
-          "f1": 0.8006,
-          "ece": 0.0323,
+          "f1": 0.8002,
+          "ece": 0.0326,
           "brier": 0.0494,
-          "log_loss": 0.1698
+          "log_loss": 0.1699
         },
         "probe_full": {
           "auroc": 0.9482,
           "pr_auc": 0.8329,
-          "f1": 0.8153,
-          "ece": 0.0319,
+          "f1": 0.8149,
+          "ece": 0.0322,
           "brier": 0.0517,
           "log_loss": 0.1755
         },
@@ -5440,7 +5444,7 @@
           "insult": 0.031,
           "obscene": 0.0042,
           "identity_attack": 0.0008,
-          "positive": 0.4101,
+          "positive": 0.4389,
           "news_world": 0.1324,
           "news_sports": 0.016,
           "news_business": 0.3483,
@@ -5453,7 +5457,7 @@
           "insult": 0.0201,
           "obscene": 0.0075,
           "identity_attack": 0.0008,
-          "positive": 0.4101,
+          "positive": 0.4389,
           "news_world": 0.0575,
           "news_sports": 0.3576,
           "news_business": 0.115,
@@ -5520,7 +5524,7 @@
         "positive": {
           "layer": 40,
           "pooling": "last+mean",
-          "val_auroc": 0.9512
+          "val_auroc": 0.9511
         },
         "news_world": {
           "layer": 24,
@@ -5544,7 +5548,7 @@
         }
       },
       "top1": {},
-      "seconds": 439.2,
+      "seconds": 439.3,
       "split_counts": {
         "train": 4990,
         "val": 1082,
