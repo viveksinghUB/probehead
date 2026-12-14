@@ -20,16 +20,14 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 
 <!-- HIGHLIGHTS -->
 - **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.948 ± 0.006 over 5 random splits, vs 0.891 for TF-IDF + logistic regression and 0.886 for asking the same model zero-shot.
-- **Few labels needed:** with 64 labelled examples per head, mean AUROC 0.908, already above TF-IDF trained on all labels (0.896; one split, 5 random draws).
 - **Largest gains over TF-IDF:** `positive` 0.975 vs 0.700, `toxic` 0.905 vs 0.783, `news_scitech` 0.976 vs 0.897 (test AUROC, probehead vs TF-IDF, one split).
 - **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.037 on average (mean ECE).
-- **Faster when every head can read an earlier layer:** the model's forward pass is the slow part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer 18 of 36 takes 40 ms per text instead of 80 ms on a T4 ($3.89 vs $7.77 per 1M). In the text benchmark, `sms_spam`, `email_spam`, `news_sports` chose layer 18; a bank serving all 11 heads still runs to layer 36.
-- **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 random splits): CIFAR-10 97.4% ± 1.1 top-1; UCF101 subset (10 actions) 98.9% ± 0.6 with a fixed full-depth head (93.6% ± 3.6 when the layer is chosen on its 45-clip validation split).
+- **Faster when every head can read an earlier layer:** the model's forward pass is the slow part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer 18 of 36 takes 40 ms per text instead of 80 ms on a T4 ($3.89 vs $7.77 per 1M). On one split of the text benchmark, `sms_spam`, `email_spam`, `news_sports` chose layer 18; a bank serving all 11 heads still runs to layer 36.
+- **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 random splits): CIFAR-10 97.4% ± 1.1 top-1; UCF101 subset (10 actions) 93.6% ± 3.6. Its 45-clip validation split saturates (see Limitations); a fixed full-depth head, compared after the fact, reached 98.9% ± 0.6.
 <!-- /HIGHLIGHTS -->
 
-![Text results: probehead 0.948, fine-tuned ModernBERT 0.951, TF-IDF 0.891, zero-shot 0.886 mean AUROC over 5 splits](https://raw.githubusercontent.com/viveksinghUB/probehead/v0.2.0/docs/figures/text_results.png)
+![Text results: probehead 0.948, fine-tuned ModernBERT 0.951, TF-IDF 0.891, zero-shot 0.886 mean AUROC over 5 splits](https://raw.githubusercontent.com/viveksinghUB/probehead/v0.2.1/docs/figures/text_results.png)
 
-![Learning curve: with 64 labels per head probehead reaches 0.908 AUROC, above TF-IDF trained on all labels](https://raw.githubusercontent.com/viveksinghUB/probehead/v0.2.0/docs/figures/learning_curve.png)
 
 Numbers are from the benchmarks below: public datasets, one NVIDIA T4, each test split used once.
 
@@ -244,8 +242,8 @@ The table above is one split. Re-running the whole protocol on 5 random splits w
 | CIFAR-10, `Qwen3-VL-2B-Instruct` | 97.4% ± 1.1 | 97.6% ± 1.0 | 96.9% ± 0.8 | 96.9% ± 1.1 |
 | UCF101 subset, `Qwen3-VL-2B-Instruct` | 93.6% ± 3.6 | 98.9% ± 0.6 | 97.4% ± 2.1 | 88.1% ± 2.7 |
 
-- **Few labels:** with 64 training labels per head, probehead reaches a mean AUROC of 0.908, above TF-IDF trained on all labels (0.896) and zero-shot (0.888); with 16 labels, 0.867 (split above, 5 random draws per size).
-- **Against fine-tuning:** a ModernBERT-base fine-tuned per label ties with probehead when all labels are used (table above), but needs more of them: on `positive`, `toxic`, `news_scitech`, `sms_spam` it reaches 0.769 AUROC with 32 labels and 0.930 with 512, against 0.911 and 0.950 for probehead. It also means one fine-tuned model per label.
+- **A stronger TF-IDF:** adding character n-grams and choosing class weights on val lifts TF-IDF to 0.912 ± 0.007 AUROC over the same splits; probehead stays ahead.
+- **Against fine-tuning:** a ModernBERT-base fine-tuned per label scores +0.003 AUROC against probehead, paired over the splits (95% interval -0.004 to +0.011): no detectable difference, but an encoder lead of about 0.01 is not ruled out. It needs one fine-tuned model per label.
 - **Small validation splits:** on video (about 45 validation clips), every head ties at a perfect validation score and the cheapest option wins the tie; a fixed full-depth head is more accurate there (table above). See Limitations.
 - **Another model family, two sizes:** on IBM Granite 3.3, probehead reaches 0.943 ± 0.009 AUROC at 2B and 0.948 ± 0.006 at 8B. Paired over the 5 splits, 8B adds +0.005 AUROC and +0.015 F1, at 5.4× the serving cost ($8.48 vs $46.08 per 1M texts; 8B on 2 × T4).
 <!-- /GLANCE -->
@@ -293,10 +291,10 @@ matched or trailed the 4B/2B models at 3.5–5.4× the cost (see "Model size" ab
 paying for a larger model.
 
 **How much labelled data do I need?**
-On the text benchmark, few: heads trained on 64 examples each reached a mean AUROC of 0.908,
-above TF-IDF trained on all 855–1,815 examples per head (0.896); with 16 examples, 0.867. Those budgets count training
-examples only: validation and calibration still need labelled data (181–416 records per head in the
-benchmarks), and small validation splits cause the problem described under Limitations.
+In the text benchmark each head trained on 855–1,815 examples, and validation and calibration used another 181–416
+labelled records per head. With fewer training examples accuracy drops (0.908 mean AUROC with 64 per head, 0.867 with
+16, on one split), and small validation splits cause the problem described under Limitations. Run `evaluate` on your
+own data; the confidence intervals show how precise the estimates are.
 
 **Multi-class or multi-label?**
 Heads are binary. Multi-label: one head per label. Multi-class: one head per class, then take the argmax of the
@@ -304,9 +302,8 @@ calibrated probabilities (this is how the CIFAR-10 and UCF101 top-1 numbers are 
 
 **How does it compare with fine-tuning?**
 A ModernBERT-base fine-tuned separately for each text label reached 0.951 ± 0.008 mean AUROC over 5 splits,
-against 0.948 ± 0.006 for probehead: a tie, with large differences on single labels (the encoder led on `obscene`,
-probehead on `identity_attack`). The encoder needed one fine-tuned model per label and more labels: on four labels it
-reached 0.769 AUROC with 32 examples each, against 0.911 for probehead. To fine-tune the backbone itself, `ph.adapt` trains a LoRA adapter
+against 0.948 ± 0.006 for probehead: no detectable difference (paired 95% interval for the encoder's lead, −0.004
+to +0.011), with an encoder lead of about 0.01 not ruled out. The encoder needs one fine-tuned model per label. To fine-tune the backbone itself, `ph.adapt` trains a LoRA adapter
 for binary text tasks (see "LoRA adaptation"); on the SST-2 pilot below, LoRA and probehead were within each other's
 paired bootstrap interval.
 

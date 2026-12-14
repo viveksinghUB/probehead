@@ -42,10 +42,11 @@ def text_methods():
     sd = (sum((x - m) ** 2 for x in per) / (len(per) - 1)) ** 0.5
     rows = [("probehead (Qwen3-4B, frozen)", a["probehead_auto"]["auroc"]["mean"], a["probehead_auto"]["auroc"]["sd"], True),
             ("ModernBERT-base, fine-tuned per label", m, sd, False),
+            ("TF-IDF, word + char n-grams (tuned)", load("tfidf_strong.json")["mean"], load("tfidf_strong.json")["sd"], False),
             ("TF-IDF + logistic regression", a["tfidf_lr"]["auroc"]["mean"], a["tfidf_lr"]["auroc"]["sd"], False),
             ("zero-shot, same Qwen3-4B (calibrated)", a["zero_shot"]["auroc"]["mean"], a["zero_shot"]["auroc"]["sd"], False)]
-    fig, ax = plt.subplots(figsize=(9, 3.6), dpi=150)
-    fig.subplots_adjust(left=0.36, right=0.97, top=0.74, bottom=0.17)
+    fig, ax = plt.subplots(figsize=(9, 4.0), dpi=150)
+    fig.subplots_adjust(left=0.36, right=0.97, top=0.76, bottom=0.15)
     for i, (_name, mu, s, hi) in enumerate(rows):
         y = len(rows) - 1 - i
         c = ACCENT if hi else GREY
@@ -59,8 +60,8 @@ def text_methods():
     ax.grid(axis="x", color=LIGHT, lw=0.8)
     ax.tick_params(length=0)
     ax.spines["left"].set_visible(False)
-    title(fig, "Text: probehead ties a fine-tuned encoder, well ahead of TF-IDF and zero-shot",
-          f"Dot = mean, line = ± 1 sd over {len(e8['resplits'])} random splits; one frozen forward pass serves all 11 heads")
+    title(fig, "Text: probehead and a fine-tuned encoder are within noise of each other",
+          f"Mean test AUROC, 11 labels; dot = mean, line = ± 1 sd over {len(e8['resplits'])} random splits. probehead: one frozen pass for all heads")
     fig.savefig(os.path.join(OUT, "text_results.png"))
     plt.close(fig)
 
@@ -92,7 +93,7 @@ def learning_curve():
     ax.set_ylabel("mean test AUROC, 11 text labels")
     ax.grid(axis="y", color=LIGHT, lw=0.8)
     ax.tick_params(length=0)
-    title(fig, "64 labels per head beat TF-IDF trained on all labels",
+    title(fig, "Mean test AUROC by training labels per head (one split)",
           "Training labels subsampled, 5 random draws per size; validation and calibration splits kept in full")
     fig.savefig(os.path.join(OUT, "learning_curve.png"))
     plt.close(fig)

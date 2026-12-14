@@ -1,0 +1,13 @@
+{
+ "recipe": "word 1-2-gram + char_wb 2-5-gram TF-IDF (min_df 2, sublinear), logistic regression with C in {0.1,1,10,100,1000} and class_weight in {None, balanced} chosen on val AUROC",
+ "metric": "mean test AUROC over 11 text heads",
+ "resplits": {
+  "0": 0.9196,
+  "1": 0.9012,
+  "2": 0.9163,
+  "3": 0.9079,
+  "4": 0.9149
+ },
+ "mean": 0.912,
+ "sd": 0.0074
+}

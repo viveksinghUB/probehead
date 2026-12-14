@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1
+
+Documentation only.
+
+- README: removed the claim that 64 labels per head beat TF-IDF trained on all labels. A tuned TF-IDF (word and
+  character n-grams, class weights chosen on val) reaches 0.912 ± 0.007 AUROC over five splits, above that
+  64-label result; probehead (0.948 ± 0.006) stays ahead. Removed the learning-curve figure.
+- README: the comparison with a fine-tuned ModernBERT now reports the paired interval (no detectable difference;
+  an encoder lead of about 0.01 is not ruled out) instead of "a tie", and drops the encoder learning-curve points,
+  which were undertrained.
+- README: the UCF101 headline is the protocol's own result (93.6% ± 3.6); the fixed full-depth result is labelled
+  as a comparison made after the fact.
+
 ## 0.2.0
 
 - `adapt()`: PEFT LoRA fine-tuning for binary Hugging Face causal text models, with validation-selected

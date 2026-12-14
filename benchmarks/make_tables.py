@@ -282,11 +282,6 @@ def highlights_block() -> str:
                        f"test AUROC {_ms(a['probehead_auto']['auroc'])} over {len(e8['resplits'])} random splits, vs "
                        f"{a['tfidf_lr']['auroc']['mean']:.3f} for TF-IDF + logistic regression and "
                        f"{a['zero_shot']['auroc']['mean']:.3f} for asking the same model zero-shot.")
-            lc = _paper("e2_text_qwen3-4b-instruct-2507.json")
-            if lc:
-                out.append(f"- **Few labels needed:** with 64 labelled examples per head, mean AUROC "
-                           f"{lc['mean_auroc']['64']['probehead']:.3f}, already above TF-IDF trained on all labels "
-                           f"({lc['mean_auroc']['all']['tfidf_lr']:.3f}; one split, 5 random draws).")
         else:
             out.append(f"- **{len(ts)} classifiers from one forward pass.** On text (`{t['model'].split('/')[-1]}`), mean test "
                        f"AUROC {m['probehead_auto'][0]:.3f}, vs {m['tfidf_lr'][0]:.3f} for TF-IDF + logistic regression and "
@@ -306,8 +301,8 @@ def highlights_block() -> str:
             out.append(f"- **Faster when every head can read an earlier layer:** the model's forward pass is the slow "
                        f"part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer {early} of "
                        f"{t['layers_total']} takes {e['ms_per_item']:.0f} ms per text instead of {full['ms_per_item']:.0f} ms "
-                       f"on a T4 (${e['usd_per_1M_items_T4']:.2f} vs ${full['usd_per_1M_items_T4']:.2f} per 1M). In the text "
-                       f"benchmark, {', '.join(f'`{u}`' for u in users)} chose layer {early}; a bank serving all "
+                       f"on a T4 (${e['usd_per_1M_items_T4']:.2f} vs ${full['usd_per_1M_items_T4']:.2f} per 1M). On one split of the "
+                       f"text benchmark, {', '.join(f'`{u}`' for u in users)} chose layer {early}; a bank serving all "
                        f"{len(t['layer_choice'])} heads still runs to layer {t['shared_cut_layer']}.")
     vis = [r for b, r in by.items() if b != "text_multihead"]
     im, vd = _paper("e8_image_qwen3-vl-2b-instruct.json"), _paper("e8_video_qwen3-vl-2b-instruct.json")
@@ -315,8 +310,8 @@ def highlights_block() -> str:
         a, b = im["across_splits"], vd["across_splits"]
         out.append(f"- **Images and video too** (`{im['model'].split('/')[-1]}`, {len(im['resplits'])} random splits): "
                    f"CIFAR-10 {_pct(a['probehead_auto']['top1'])} top-1; UCF101 subset (10 actions) "
-                   f"{_pct(b['full_last+mean']['top1'])} with a fixed full-depth head "
-                   f"({_pct(b['probehead_auto']['top1'])} when the layer is chosen on its 45-clip validation split).")
+                   f"{_pct(b['probehead_auto']['top1'])}. Its 45-clip validation split saturates (see Limitations); "
+                   f"a fixed full-depth head, compared after the fact, reached {_pct(b['full_last+mean']['top1'])}.")
     elif vis:
         out.append("- **Images and video too:** " + "; ".join(
             f"{DATASET.get(r['benchmark'], r['benchmark'])} "
@@ -383,24 +378,20 @@ def splits_block() -> str:
         out += ["", "| top-1 accuracy | probehead (chosen on val) | probehead, fixed full depth | CLIP ViT-L/14 probe "
                 "| zero-shot (calibrated) |", "|---|---|---|---|---|"] + vis
     out.append("")
-    lc = _paper("e2_text_qwen3-4b-instruct-2507.json")
-    if lc:
-        m = lc["mean_auroc"]
-        out.append(f"- **Few labels:** with 64 training labels per head, probehead reaches a mean AUROC of "
-                   f"{m['64']['probehead']:.3f}, above TF-IDF trained on all labels ({m['all']['tfidf_lr']:.3f}) and "
-                   f"zero-shot ({lc['mean_auroc_zero_shot']:.3f}); with 16 labels, {m['16']['probehead']:.3f} "
-                   f"(split above, 5 random draws per size).")
-    cur = _paper("e1_curve_modernbert-base.json")
-    if cur and lc:
-        ts = list(cur["curve"])
-        enc = {k: float(np.mean([np.mean([r["auroc"] for r in cur["curve"][x][k].values()]) for x in ts]))
-               for k in ("32", "512")}
-        ph = {k: float(np.mean([np.mean([lc["curve"][x][k][sd]["probehead"]["auroc"] for sd in ("0", "1", "2")])
-                                for x in ts])) for k in ("32", "512")}
-        out.append(f"- **Against fine-tuning:** a ModernBERT-base fine-tuned per label ties with probehead when all "
-                   f"labels are used (table above), but needs more of them: on {', '.join(f'`{x}`' for x in ts)} it "
-                   f"reaches {enc['32']:.3f} AUROC with 32 labels and {enc['512']:.3f} with 512, against "
-                   f"{ph['32']:.3f} and {ph['512']:.3f} for probehead. It also means one fine-tuned model per label.")
+    ts_ = _paper("tfidf_strong.json")
+    if ts_:
+        out.append(f"- **A stronger TF-IDF:** adding character n-grams and choosing class weights on val lifts TF-IDF to "
+                   f"{ts_['mean']:.3f} ± {ts_['sd']:.3f} AUROC over the same splits; probehead stays ahead.")
+    enc = _enc_splits()
+    if enc:
+        e1 = _paper("e1_modernbert-base.json")
+        d = [float(np.mean([v["auroc"] for v in e1["resplits"][r].values()]))
+             - t["resplits"][r]["summary"]["probehead_auto"]["auroc"] for r in sorted(t["resplits"])]
+        mu, sd = float(np.mean(d)), float(np.std(d, ddof=1))
+        half = 2.776 * sd / len(d) ** 0.5            # t(0.975, df=4)
+        out.append(f"- **Against fine-tuning:** a ModernBERT-base fine-tuned per label scores {mu:+.3f} AUROC against "
+                   f"probehead, paired over the splits (95% interval {mu - half:+.3f} to {mu + half:+.3f}): no detectable "
+                   f"difference, but an encoder lead of about 0.01 is not ruled out. It needs one fine-tuned model per label.")
     if vis:
         out.append("- **Small validation splits:** on video (about 45 validation clips), every head ties at a perfect "
                    "validation score and the cheapest option wins the tie; a fixed full-depth head is more accurate "
