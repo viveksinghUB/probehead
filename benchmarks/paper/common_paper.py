@@ -31,6 +31,36 @@ def hashed_split(key: str, seed: str) -> str:
     return "test"
 
 
+def _h(key: str, seed: str) -> str:
+    return hashlib.sha256(f"{seed}:{key}".encode()).hexdigest()
+
+
+def fold_splits(ids, groups, f: int, k: int = 5, labels=None) -> list[str]:
+    """Split ``f`` of ``k`` with disjoint test folds.
+
+    Groups (near-duplicates, threads, video groups) never straddle splits. Group g's test
+    fold is fixed (so the ``k`` test sets partition the data); the other groups are divided
+    into train/val/calib in the proportions 60:13:13. With ``labels`` (class-labelled data)
+    both steps are stratified by class, so every split keeps every class.
+    """
+    rest = [(n, fr / 0.86) for n, fr in SPLITS[:3]]
+    gkey = {}
+    for g, lab in zip(groups, labels if labels is not None else [0] * len(groups)):
+        gkey.setdefault(lab, set()).add(g)
+    assign = {}
+    for _, gs in sorted(gkey.items(), key=lambda kv: str(kv[0])):
+        order = sorted(gs, key=lambda g: _h(g, "fold"))
+        test = {g for n, g in enumerate(order) if n % k == f}
+        others = sorted((g for g in order if g not in test), key=lambda g: _h(g, f"rest{f}"))
+        m = len(others)
+        cut1 = round(rest[0][1] * m)
+        cut2 = cut1 + round(rest[1][1] * m)
+        for n, g in enumerate(others):
+            assign[g] = "train" if n < cut1 else ("val" if n < cut2 else "calib")
+        assign.update({g: "test" for g in test})
+    return [assign[g] for g in groups]
+
+
 def export_bundle(path: str, feats: ph.Features, data: ph.Dataset, tasks: list[str], *, model: str,
                   zero_shot: dict[str, np.ndarray] | None = None, extra: dict[str, np.ndarray] | None = None,
                   meta: dict | None = None) -> None:
@@ -79,6 +109,17 @@ class Bundle:
         self.zs = {k[3:]: z[k].astype(np.float64) for k in z.files if k.startswith("zs/")}
         self.extra = {k[6:]: z[k] for k in z.files if k.startswith("extra/")}
         self.num_layers = int(self.meta["num_layers"])
+        gfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "paper",
+                             f"groups_{self.meta.get('kind', '')}.json")
+        if os.path.exists(gfile):              # near-duplicate groups computed after extraction
+            gmap = json.load(open(gfile))
+            if all(i in gmap for i in self.ids):
+                self.group = [gmap[i] for i in self.ids]
+
+    def fold(self, f: int, k: int = 5) -> list[str]:
+        """Disjoint test folds: see ``fold_splits``."""
+        return fold_splits(self.ids, self.group, f, k=k,
+                           labels=None if self.label is None else self.label.tolist())
 
     def features(self, layers=None) -> ph.Features:
         ks = sorted(layers or self.layers)

@@ -1,16 +1,24 @@
-"""E1 (GPU): fine-tuned encoder baseline on the text benchmark, same splits and recipe.
+"""E1 (GPU): fine-tuned encoder baselines on the same folds, calibration and thresholds.
 
-One ModernBERT-base classifier per label, fine-tuned on that label's train split; the
-epoch is chosen on val (AUROC), Platt calibration and the F1 threshold are fit on calib,
-and test is reported once, exactly as for probehead and the other baselines.
+    python benchmarks/paper/e1_encoder.py --data text --mode perlabel --folds 0 1 2 3 4
+    python benchmarks/paper/e1_encoder.py --data text --mode multitask --folds 0 1 2 3 4
+    python benchmarks/paper/e1_encoder.py --data text --mode curve
 
-    python benchmarks/paper/e1_encoder.py --resplits 0 1 2 3 4          # E1 + its E8 spread
-    python benchmarks/paper/e1_encoder.py --curve                        # E2 points for the encoder
+perlabel : one ModernBERT-base per label.
+multitask: one ModernBERT-base per source, one sigmoid output per label of that source
+           (cheaper to serve: one encoder pass per source instead of one per label).
+curve    : per-label fine-tunes with 32/128/512 training labels on fold 0, at least
+           ``MIN_STEPS`` optimizer steps however small the training set.
+
+Every model: epoch chosen on val (mean AUROC over its labels), Platt calibration and the
+F1 threshold on calib, test reported once; splits from ``common_paper.fold_splits``.
 """
 from __future__ import annotations
 
 import argparse
 import copy
+import json
+import math
 import os
 import sys
 import time
@@ -21,29 +29,47 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 from common import scores_report  # noqa: E402
-from common_paper import LC_SEEDS, hashed_split, save_json, subsample  # noqa: E402
+from common_paper import LC_SEEDS, fold_splits, save_json, subsample  # noqa: E402
 
 from probehead.calibrate import Platt, choose_threshold  # noqa: E402
 from probehead.metrics import auroc  # noqa: E402
 
 CURVE_TASKS = ("positive", "toxic", "news_scitech", "sms_spam")
 CURVE_SIZES = (32, 128, 512)
+MIN_STEPS = 200
+SOURCES = {"sms": ["sms_spam"], "enron": ["email_spam"], "civil": ["toxic", "insult", "obscene", "identity_attack"],
+           "sst2": ["positive"], "ag": ["news_world", "news_sports", "news_business", "news_scitech"]}
 
 
-def scores(model, tok, texts, device, bs=32, max_len=256):
+def load(kind):
+    """(data, tasks, groups by id, max_len, sources -> tasks)."""
+    if kind == "text":
+        import text_multihead as tm
+        data = tm.build_dataset(1500)
+        gfile = os.path.join(HERE, "..", "results", "paper", "groups_text.json")
+        groups = json.load(open(gfile))
+        return data, tm.TASKS, groups, 256, SOURCES
+    import e3_data
+    data, tasks, _, _, max_tok = e3_data.BUILDERS[kind]()
+    groups = {i: data.record(i)["group"] for i in data.ids}
+    return data, tasks, groups, min(max_tok, 2048), {kind: tasks}
+
+
+def predict(model, tok, texts, device, max_len, bs=32):
     import torch
     model.eval()
     out = []
     with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16, enabled=device == "cuda"):
         for i in range(0, len(texts), bs):
-            enc = tok(texts[i:i + bs], truncation=True, max_length=max_len, padding=True, return_tensors="pt").to(device)
-            lg = model(**enc).logits.float()
-            out.append((lg[:, 1] - lg[:, 0]).cpu().numpy())
-    return np.concatenate(out) if out else np.zeros(0)
+            enc = tok(texts[i:i + bs], truncation=True, max_length=max_len, padding=True,
+                      return_tensors="pt").to(device)
+            out.append(model(**enc).logits.float().cpu().numpy())
+    return np.concatenate(out) if out else np.zeros((0, model.config.num_labels))
 
 
-def finetune(name, tr, va, device, *, epochs=4, lr=5e-5, bs=16, max_len=256, seed=0):
-    """Fine-tune on ``tr`` = (texts, y); return the model at the epoch with the best val AUROC."""
+def train(name, texts, Y, val_texts, Yv, device, *, max_len, epochs=4, lr=5e-5, bs=16, seed=0,
+          min_steps=0, max_epochs=100):
+    """Multi-label BCE fine-tune (Y: n x L in {0,1,-1}; -1 = no label). Best epoch by mean val AUROC."""
     import torch
     from transformers import (
         AutoModelForSequenceClassification,
@@ -52,23 +78,29 @@ def finetune(name, tr, va, device, *, epochs=4, lr=5e-5, bs=16, max_len=256, see
     )
     torch.manual_seed(seed)
     tok = AutoTokenizer.from_pretrained(name)
-    model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=2).to(device)
+    L = Y.shape[1]
+    model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=L, ignore_mismatched_sizes=True).to(device)
+    per_epoch = math.ceil(len(texts) / bs)
+    epochs = min(max(epochs, math.ceil(min_steps / per_epoch)), max_epochs)
+    evals = sorted({max(1, round(epochs * k / 8)) for k in range(1, 9)})
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
-    steps = epochs * ((len(tr[0]) + bs - 1) // bs)
-    sch = get_linear_schedule_with_warmup(opt, int(0.1 * steps), steps)
+    sch = get_linear_schedule_with_warmup(opt, int(0.1 * epochs * per_epoch), epochs * per_epoch)
     scaler = torch.amp.GradScaler("cuda", enabled=device == "cuda")
     rng = np.random.default_rng(seed)
     best, log = (-1.0, None, 0), []
     for ep in range(1, epochs + 1):
         model.train()
-        order = rng.permutation(len(tr[0]))
+        order = rng.permutation(len(texts))
         for i in range(0, len(order), bs):
             b = order[i:i + bs]
-            enc = tok([tr[0][j] for j in b], truncation=True, max_length=max_len, padding=True,
+            enc = tok([texts[j] for j in b], truncation=True, max_length=max_len, padding=True,
                       return_tensors="pt").to(device)
-            yb = torch.tensor([int(tr[1][j]) for j in b], device=device)
+            y = torch.tensor(Y[b], device=device, dtype=torch.float32)
+            mask = (y >= 0).float()
             with torch.autocast("cuda", dtype=torch.float16, enabled=device == "cuda"):
-                loss = torch.nn.functional.cross_entropy(model(**enc).logits.float(), yb)
+                logits = model(**enc).logits.float()
+            loss = (torch.nn.functional.binary_cross_entropy_with_logits(logits, y.clamp(min=0), reduction="none")
+                    * mask).sum() / mask.sum().clamp(min=1)
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()
             scaler.unscale_(opt)
@@ -76,90 +108,110 @@ def finetune(name, tr, va, device, *, epochs=4, lr=5e-5, bs=16, max_len=256, see
             scaler.step(opt)
             scaler.update()
             sch.step()
-        a = auroc(va[1], scores(model, tok, va[0], device)) if len(set(va[1])) > 1 else 0.5
-        log.append(round(float(a), 4))
+        if ep not in evals:
+            continue
+        zv = predict(model, tok, val_texts, device, max_len)
+        aucs = [auroc(Yv[Yv[:, k] >= 0, k], zv[Yv[:, k] >= 0, k]) for k in range(L)
+                if len(set(Yv[Yv[:, k] >= 0, k].tolist())) > 1]
+        a = float(np.mean(aucs)) if aucs else 0.5
+        log.append([ep, round(a, 4)])
         if a > best[0]:
             best = (a, copy.deepcopy({k: v.detach().cpu() for k, v in model.state_dict().items()}), ep)
     model.load_state_dict(best[1])
-    return model, tok, {"best_epoch": best[2], "val_auroc_by_epoch": log}
+    return model, tok, {"best_epoch": best[2], "epochs": epochs, "steps": epochs * per_epoch, "val_auroc_log": log}
 
 
-def task_split(data, task, splits):
-    ids = [i for i in data.ids if data.labels(task, [i])[0] >= 0]
+def matrix(data, ids, tasks):
+    return np.stack([data.labels(t, ids) for t in tasks], 1)
+
+
+def evaluate(model, tok, data, tasks, sp_ids, device, max_len):
     out = {}
-    for s in ("train", "val", "calib", "test"):
-        sid = [i for i in ids if splits[i] == s]
-        out[s] = ([str(data.record(i)["input"]) for i in sid], data.labels(task, sid))
+    zc = predict(model, tok, [str(data.record(i)["input"]) for i in sp_ids["calib"]], device, max_len)
+    t0 = time.time()
+    zt = predict(model, tok, [str(data.record(i)["input"]) for i in sp_ids["test"]], device, max_len)
+    ips = len(sp_ids["test"]) / max(time.time() - t0, 1e-9)
+    Yc, Yt = matrix(data, sp_ids["calib"], tasks), matrix(data, sp_ids["test"], tasks)
+    for k, t in enumerate(tasks):
+        mc, mt = Yc[:, k] >= 0, Yt[:, k] >= 0
+        pl = Platt.fit(zc[mc, k], Yc[mc, k])
+        tau = choose_threshold(pl(zc[mc, k]), Yc[mc, k], "f1")
+        out[t] = {**scores_report(Yt[mt, k], pl(zt[mt, k]), tau), "test_items_per_s": round(ips, 1)}
     return out
 
 
-def evaluate(model, tok, sp, device):
-    zc, zt = scores(model, tok, sp["calib"][0], device), None
-    t = time.time()
-    zt = scores(model, tok, sp["test"][0], device)
-    dt = time.time() - t
-    pl = Platt.fit(zc, sp["calib"][1])
-    tau = choose_threshold(pl(zc), sp["calib"][1], "f1")
-    row = scores_report(sp["test"][1], pl(zt), tau)
-    row["test_items_per_s"] = round(len(zt) / dt, 1)
-    return row
+def split_ids(data, ids, groups, f):
+    sp = fold_splits(ids, [groups[i] for i in ids], f)
+    return {s: [i for i, x in zip(ids, sp) if x == s] for s in ("train", "val", "calib", "test")}
 
 
 def main():
-    import text_multihead as tm
     ap = argparse.ArgumentParser()
+    ap.add_argument("--data", default="text", choices=["text", "goemotions", "ecthr", "irony"])
+    ap.add_argument("--mode", default="perlabel", choices=["perlabel", "multitask", "curve"])
     ap.add_argument("--model", default="answerdotai/ModernBERT-base")
-    ap.add_argument("--resplits", type=int, nargs="*", default=[0])
-    ap.add_argument("--curve", action="store_true")
+    ap.add_argument("--folds", type=int, nargs="*", default=[0, 1, 2, 3, 4])
     ap.add_argument("--tasks", nargs="*", default=None)
+    ap.add_argument("--bs", type=int, default=16)
     ap.add_argument("--out", default="paper_out")
-    ap.add_argument("--limit", type=int, default=0, help="smoke test: cap records per split")
+    ap.add_argument("--limit", type=int, default=0, help="smoke test: cap records")
     a = ap.parse_args()
     import torch
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    data = tm.build_dataset(1500)
-    tasks = a.tasks or tm.TASKS
+    data, tasks, groups, max_len, sources = load(a.data)
+    tasks = a.tasks or tasks
+    ids = list(data.ids)[: a.limit or None]
     tag = a.model.split("/")[-1].lower()
-    res = {"model": a.model, "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
-           "recipe": {"epochs_max": 4, "lr": 5e-5, "batch_size": 16, "max_len": 256, "select": "val AUROC per epoch"}}
+    path = os.path.join(a.out, f"e1v2_{a.data}_{a.mode}_{tag}.json")
+    res = {"model": a.model, "data": a.data, "mode": a.mode, "max_len": max_len, "min_steps": MIN_STEPS,
+           "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu", "folds": {}}
 
-    def limit(sp):
-        return {k: (v[0][:a.limit], v[1][:a.limit]) for k, v in sp.items()} if a.limit else sp
+    def texts(xs):
+        return [str(data.record(i)["input"]) for i in xs]
 
-    if not a.curve:
-        res["resplits"] = {}
-        for r in a.resplits:
-            splits = {i: (data.record(i)["split"] if r == 0 else hashed_split(i, f"resplit{r}")) for i in data.ids}
-            rows = {}
-            for task in tasks:
-                t = time.time()
-                sp = limit(task_split(data, task, splits))
-                model, tok, info = finetune(a.model, sp["train"], sp["val"], device, seed=r)
-                rows[task] = {**evaluate(model, tok, sp, device), **info, "train_n": len(sp["train"][1]),
-                              "seconds": round(time.time() - t, 1)}
-                print(f"r{r} {task:16s} AUROC {rows[task]['auroc']:.3f} F1 {rows[task]['f1']:.3f} "
-                      f"ECE {rows[task]['ece']:.3f} ({rows[task]['seconds']}s)", flush=True)
+    if a.mode in ("perlabel", "multitask"):
+        for f in a.folds:
+            sp = split_ids(data, ids, groups, f)
+            rows, info = {}, {}
+            units = ([[t] for t in tasks] if a.mode == "perlabel"
+                     else [[t for t in ts if t in tasks] for ts in sources.values()])
+            for unit in [u for u in units if u]:
+                t0 = time.time()
+                tr = [i for i in sp["train"] if (matrix(data, [i], unit) >= 0).any()]
+                va = [i for i in sp["val"] if (matrix(data, [i], unit) >= 0).any()]
+                if not tr or not va:
+                    continue
+                model, tok, inf = train(a.model, texts(tr), matrix(data, tr, unit), texts(va), matrix(data, va, unit),
+                                        device, max_len=max_len, bs=a.bs, seed=f)
+                ev_ids = {s: [i for i in sp[s] if (matrix(data, [i], unit) >= 0).any()] for s in ("calib", "test")}
+                rows.update(evaluate(model, tok, data, unit, ev_ids, device, max_len))
+                info["+".join(unit)] = {**inf, "train_n": len(tr), "seconds": round(time.time() - t0, 1)}
+                print(f"fold {f} {'+'.join(unit)}: " + " ".join(f"{t} {rows[t]['auroc']:.3f}" for t in unit)
+                      + f" ({info['+'.join(unit)]['seconds']}s)", flush=True)
                 del model
                 torch.cuda.empty_cache()
-            res["resplits"][str(r)] = rows
-            save_json(res, os.path.join(a.out, f"e1_{tag}.json"))
+            res["folds"][str(f)] = {"heads": rows, "training": info}
+            save_json(res, path)
     else:
-        splits = {i: data.record(i)["split"] for i in data.ids}
+        sp = split_ids(data, ids, groups, 0)
         res["curve"] = {}
-        for task in (a.tasks or CURVE_TASKS):
-            sp = limit(task_split(data, task, splits))
-            ids = list(range(len(sp["train"][1])))
+        for t in (a.tasks or CURVE_TASKS):
+            tr = [i for i in sp["train"] if data.labels(t, [i])[0] >= 0]
+            va = [i for i in sp["val"] if data.labels(t, [i])[0] >= 0]
+            ytr = data.labels(t, tr)
             for n in CURVE_SIZES:
                 for seed in LC_SEEDS[:3]:
-                    pick = [int(i) for i in subsample([str(i) for i in ids], sp["train"][1], n, seed)]
-                    sub = dict(sp, train=([sp["train"][0][i] for i in pick], sp["train"][1][pick]))
-                    model, tok, info = finetune(a.model, sub["train"], sub["val"], device, seed=seed)
-                    row = {**evaluate(model, tok, sub, device), **info}
-                    res["curve"].setdefault(task, {}).setdefault(str(n), {})[str(seed)] = row
-                    print(f"curve {task} n={n} seed={seed} AUROC {row['auroc']:.3f}", flush=True)
+                    pick = subsample(tr, ytr, n, seed)
+                    model, tok, inf = train(a.model, texts(pick), matrix(data, pick, [t]), texts(va),
+                                            matrix(data, va, [t]), device, max_len=max_len, bs=a.bs, seed=seed,
+                                            min_steps=MIN_STEPS)
+                    ev_ids = {s: [i for i in sp[s] if data.labels(t, [i])[0] >= 0] for s in ("calib", "test")}
+                    row = {**evaluate(model, tok, data, [t], ev_ids, device, max_len)[t], **inf}
+                    res["curve"].setdefault(t, {}).setdefault(str(n), {})[str(seed)] = row
+                    print(f"curve {t} n={n} seed={seed}: AUROC {row['auroc']:.3f} ({inf['steps']} steps)", flush=True)
                     del model
                     torch.cuda.empty_cache()
-            save_json(res, os.path.join(a.out, f"e1_curve_{tag}.json"))
+            save_json(res, path)
 
 
 if __name__ == "__main__":

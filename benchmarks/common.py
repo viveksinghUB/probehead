@@ -35,7 +35,8 @@ def scores_report(y, p, tau=None) -> dict:
     a, lo, hi = bootstrap_ci(y, p, auroc, n=500)
     out = {"n": int(len(y)), "base_rate": round(float(y.mean()), 4), "auroc": round(a, 4),
            "auroc_ci": [round(lo, 4), round(hi, 4)], "pr_auc": round(pr_auc(y, p), 4),
-           "ece": round(ece(y, p), 4)}
+           "ece": round(ece(y, p), 4), "brier": round(float(np.mean((p - y) ** 2)), 4),
+           "log_loss": round(float(-np.mean(y * np.log(np.clip(p, 1e-12, 1)) + (1 - y) * np.log(np.clip(1 - p, 1e-12, 1)))), 4)}
     if tau is not None:
         P, R, F = precision_recall_f1(y, p >= tau)
         out.update(threshold=round(float(tau), 4), precision=round(P, 4), recall=round(R, 4), f1=round(F, 4))

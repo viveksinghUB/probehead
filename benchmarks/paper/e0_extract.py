@@ -47,7 +47,7 @@ def zero_shot_logits(model, impl, L, data, questions, ids, *, modality=None, dty
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["text", "image", "video"])
+    ap.add_argument("kind", choices=["text", "image", "video", "goemotions", "ecthr", "irony"])
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", default="paper_out")
     ap.add_argument("--device", default="cuda")
@@ -61,7 +61,12 @@ def main():
     t0 = time.time()
     frames, modality, extra = 8, None, {}
 
-    if a.kind == "text":
+    if a.kind in ("goemotions", "ecthr", "irony"):
+        import e3_data
+        data, tasks, questions, pq, max_tok = e3_data.BUILDERS[a.kind]()
+        bb = ph.Backbone(a.model, ph.Prompt(question=pq, answer_opener='{"label": "'), dtype=a.dtype,
+                         device=a.device, pooling="last+mean", adapter_options={"max_input_tokens": max_tok})
+    elif a.kind == "text":
         import text_multihead as tm
         data, tasks, questions = tm.build_dataset(1500), tm.TASKS, tm.ZS
         prompt = ph.Prompt(question="Read the following text and classify it.", answer_opener='{"label": "')
@@ -96,7 +101,7 @@ def main():
     if not a.no_zero_shot:
         zs = zero_shot_logits(a.model, bb._impl, L, data, questions, feats.ids, modality=modality,
                               dtype=a.dtype, device=a.device, frames=frames, batch_size=a.batch_size)
-    if a.kind != "text":
+    if a.kind in ("image", "video"):
         dev = "cuda" if a.device == "auto" else a.device
         clip = vm.clip_features(data, device=dev)
         extra["clip_l14"] = np.stack([clip[i] for i in feats.ids])
@@ -104,7 +109,7 @@ def main():
     speed = None
     if a.speed:
         from common import throughput
-        ids = data.split_ids("test")[:512 if a.kind == "text" else 256]
+        ids = data.ids[:512 if a.kind in ("text", "goemotions", "irony") else 128]
         speed = {str(k): throughput(bb, data, k, ids, a.batch_size) for k in feats.available_layers}
         print("speed", {k: v["ms_per_item"] for k, v in speed.items()}, flush=True)
 
