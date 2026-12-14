@@ -1,9 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
-- Implemented PEFT LoRA fine-tuning with `adapt()` for binary Hugging Face causal text models, including
-  validation-selected checkpoints, optional decision-plus-reason targets, warm starts, and saved adapter refs.
+- `adapt()`: PEFT LoRA fine-tuning for binary Hugging Face causal text models, with validation-selected
+  checkpoints, optional decision-plus-reason targets, warm starts and saved adapter refs
+  (`pip install "probehead[lora,hf]"`).
+- `verify_readout` divides by the model's `logits_scaling` when it has one (IBM Granite), so the read-out check
+  matches generation on those models.
+- Benchmarks: results over five random splits, a fine-tuned ModernBERT-base baseline, learning curves, IBM Granite
+  3.3 (2B and 8B), a validation-size study and an SST-2 pilot with LoRA and a hosted GPT baseline. The README
+  headline numbers are now five-split means.
+- README: advice to fix heads at full depth when a small validation split ties at a perfect score.
 
 ## 0.1.0
 

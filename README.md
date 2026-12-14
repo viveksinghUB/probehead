@@ -189,7 +189,7 @@ random model; the released checkpoint is not benchmarked. Qwen4 image and video 
 **Consider something else**
 - Keyword-like tasks: TF-IDF + logistic regression matched or beat probehead on SMS spam in the benchmarks.
 - You can only call models through an API: probehead needs hidden states.
-- You want to change the model itself: LoRA training (`ph.adapt`) is planned for 0.2.
+- You need to fine-tune the model on images or video: LoRA training (`ph.adapt`) supports Hugging Face text models only.
 
 <!-- GLANCE -->
 ## Benchmarks
@@ -302,8 +302,9 @@ calibrated probabilities (this is how the CIFAR-10 and UCF101 top-1 numbers are 
 A ModernBERT-base fine-tuned separately for each text label reached 0.951 ± 0.008 mean AUROC over 5 splits,
 against 0.948 ± 0.006 for probehead: a tie, with large differences on single labels (the encoder led on `obscene`,
 probehead on `identity_attack`). The encoder needed one fine-tuned model per label and more labels: on four labels it
-reached 0.769 AUROC with 32 examples each, against 0.911 for probehead. Fine-tuning the backbone itself (LoRA, `ph.adapt`) is planned for
-0.2; in 0.1.0 it raises `NotImplementedError`.
+reached 0.769 AUROC with 32 examples each, against 0.911 for probehead. To fine-tune the backbone itself, `ph.adapt` trains a LoRA adapter
+for binary text tasks (see "LoRA adaptation"); on the SST-2 pilot below, LoRA and probehead were within each other's
+paired bootstrap interval.
 
 **What hardware do I need?**
 Enough to run the model's forward pass. The benchmarks ran on one NVIDIA T4 (16 GB) in fp16 for the 4B and 2B models,
