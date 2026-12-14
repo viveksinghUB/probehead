@@ -115,6 +115,14 @@ def main():
                 if d:
                     fpr.setdefault(m, []).append(np.mean(list(d.values())))
         res["text"]["cross_source_fpr"] = {m: ms(v) for m, v in fpr.items()}
+        res["text"]["per_label_auroc"] = {m: {k: round(float(np.mean([per[m][f][k]["auroc"] for f in per[m]])), 4)
+                                              for k in per["probe_auto"]["0"]} for m in per}
+        res["text"]["cross_source_fpr_by_head"] = {
+            m: {k: round(float(np.mean([x["cross_source_fpr"][m][k] for x in t["folds"].values()])), 4)
+                for k in t["folds"]["0"]["cross_source_fpr"][m]}
+            for m in t["folds"]["0"]["cross_source_fpr"] if t["folds"]["0"]["cross_source_fpr"][m]}
+        res["text"]["mean_pooling_heads"] = sum(c["pooling"] == "mean" for x in t["folds"].values()
+                                                for c in x["choices"].values())
         res["text"]["early_layer_heads"] = {f: sum(c["layer"] < 36 for c in x["choices"].values())
                                             for f, x in t["folds"].items()}
     # ---- E3 datasets
@@ -125,6 +133,12 @@ def main():
             add_encoder(per, "e1v2_{data}_{mode}_modernbert-base.json", d)
             tab, diffs = method_table(per, ratio=ratio_of(x))
             res[d] = {"table": tab, "paired_vs_probe_auto": diffs, "heads": len(next(iter(x["folds"].values()))["choices"])}
+            zs = per.get("zero_shot")
+            if zs:
+                zt = sorted(next(iter(zs.values())))
+                if len(zt) < res[d]["heads"]:           # zero-shot covers a subset: compare on that subset
+                    st, sd = method_table(per, tasks=zt, ratio=ratio_of(x))
+                    res[d]["zero_shot_subset"] = {"tasks": zt, "table": st, "paired_vs_probe_auto": sd}
     # ---- vision
     for d in ("image_qwen3-vl-2b-instruct", "video_qwen3-vl-2b-instruct"):
         x = load(f"folds_{d}.json")
@@ -141,6 +155,12 @@ def main():
             a = [np.mean([h["auroc"] for h in g2["folds"][f]["heads"][m].values()]) for f in sorted(g2["folds"])]
             b = [np.mean([h["auroc"] for h in g8["folds"][f]["heads"][m].values()]) for f in sorted(g8["folds"])]
             out[m] = {"2b": ms(a), "8b": ms(b), "8b_minus_2b": nb_interval(np.array(b) - np.array(a), ratio_of(g2))}
+        for m in ("probe_auto", "probe_full"):          # the gap without the rarest label
+            a = [np.mean([h["auroc"] for t, h in g2["folds"][f]["heads"][m].items() if t != "obscene"])
+                 for f in sorted(g2["folds"])]
+            b = [np.mean([h["auroc"] for t, h in g8["folds"][f]["heads"][m].items() if t != "obscene"])
+                 for f in sorted(g8["folds"])]
+            out[m]["8b_minus_2b_without_obscene"] = nb_interval(np.array(b) - np.array(a), ratio_of(g2))
         res["granite"] = out
     # ---- label budgets (every label counted)
     bud = load("budget_text_qwen3-4b-instruct-2507.json")

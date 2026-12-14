@@ -126,10 +126,38 @@ def val_size(out):
     plt.close(fig)
 
 
+def budget_curve(out):
+    """Fold-0 label budgets (train+val+calib counted), mean over the labels that have a draw at every budget."""
+    c = load("budget_text_qwen3-4b-instruct-2507.json")["curve"]
+    B = ["48", "96", "192", "384", "768"]
+    tasks = [t for t in c if all(b in c[t] for b in B)]
+    def mean(m):
+        return [np.mean([np.mean([d[m]["auroc"] for d in c[t][b].values()]) for t in tasks]) for b in B]
+    x = np.arange(len(B))
+    fig, ax = plt.subplots(figsize=(4.6, 2.6))
+    zs = mean("zero_shot")
+    ax.plot(x, zs, color=GREY, lw=1.0, ls=(0, (4, 3)), label="calibrated zero-shot")
+    ax.plot(x, mean("tfidf_tuned"), "-o", color=GREY, lw=1.4, ms=4, mec="white", mew=1, label="tuned TF-IDF")
+    ax.plot(x, mean("embed"), "-o", color=ORANGE, lw=1.4, ms=4, mec="white", mew=1, label="bge-large + head")
+    ax.plot(x, mean("probe_full"), "-o", color=AQUA, lw=1.6, ms=4, mec="white", mew=1, label="probe, fixed full depth")
+    ax.plot(x, mean("probe_auto"), "-o", color=ACCENT, lw=1.8, ms=5, mec="white", mew=1, label="probe, chosen on val")
+    ax.set_xticks(x)
+    ax.set_xticklabels(B)
+    ax.set_ylim(0.65, 1.0)
+    ax.set_xlabel("labelled records per head (train + val + calib)")
+    ax.set_ylabel("mean test AUROC")
+    ax.grid(axis="y", color=LIGHT, lw=0.6)
+    ax.tick_params(length=0)
+    ax.legend(frameon=False, fontsize=7, loc="lower right")
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "budget_curve.pdf"))
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "."
     os.makedirs(out, exist_ok=True)
-    text_methods(out)
-    learning_curve(out)
-    val_size(out)
+    budget_curve(out)
+    if os.path.exists(os.path.join(R, "e6_text_qwen3-4b-instruct-2507.json")):
+        val_size(out)          # earlier single-split run
     print("wrote", sorted(f for f in os.listdir(out) if f.endswith(".pdf")))
