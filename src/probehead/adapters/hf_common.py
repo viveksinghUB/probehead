@@ -1,6 +1,8 @@
 """Shared helpers for Hugging Face models (transformers 4.5x and 5.x)."""
 from __future__ import annotations
 
+import threading
+
 import numpy as np
 
 DTYPES = {"bf16": "bfloat16", "fp16": "float16", "fp32": "float32"}
@@ -80,6 +82,21 @@ def pool(t, mask, pooling: str):
     return mean if pooling == "mean" else torch.cat([last, mean], dim=-1)
 
 
+_LOCK_GUARD = threading.Lock()
+
+
+def _model_lock(model) -> threading.Lock:
+    """The lock that serialises hook registration and forward passes on ``model``."""
+    lock = model.__dict__.get("_probehead_lock")
+    if lock is None:
+        with _LOCK_GUARD:
+            lock = model.__dict__.get("_probehead_lock")
+            if lock is None:
+                lock = threading.Lock()
+                object.__setattr__(model, "_probehead_lock", lock)
+    return lock
+
+
 def hooked_readout(model, run, layers: list[int], mask=None, pooling: str = "last") -> dict[int, np.ndarray]:
     """Run ``run()`` and capture the output of decoder layers ``layers``, pooled.
 
@@ -91,8 +108,17 @@ def hooked_readout(model, run, layers: list[int], mask=None, pooling: str = "las
     stream after layer k (for Qwen4 that is all hyper-connection streams). The
     forward pass stops right after the deepest requested layer (early exit).
     Inputs must be left-padded so the last position is the readout token.
+
+    Forward hooks live on the shared model, so one lock per model serialises the whole
+    register / run / remove sequence: threads sharing a model take turns, never see each
+    other's hooks, and get the same result as a serial run.
     """
+    from ..features import check_layer
     dec = decoder_of(model)
+    layers = [check_layer(k) for k in layers]
+    bad = [k for k in layers if not 1 <= k <= len(dec.layers)]
+    if not layers or bad:
+        raise ValueError(f"layers must be a non-empty list in 1..{len(dec.layers)}, got {layers}")
     got: dict[int, np.ndarray] = {}
     top = max(layers)
 
@@ -104,14 +130,17 @@ def hooked_readout(model, run, layers: list[int], mask=None, pooling: str = "las
                 raise _StopForward
         return hook
 
-    handles = [dec.layers[k - 1].register_forward_hook(make(k)) for k in layers]
-    try:
-        run()
-    except _StopForward:
-        pass
-    finally:
-        for h in handles:
-            h.remove()
+    with _model_lock(model):
+        handles = []
+        try:                                   # a failure while registering still removes earlier hooks
+            for k in layers:
+                handles.append(dec.layers[k - 1].register_forward_hook(make(k)))
+            run()
+        except _StopForward:
+            pass
+        finally:
+            for h in handles:
+                h.remove()
     missing = [k for k in layers if k not in got]
     if missing:
         raise RuntimeError(f"Layers {missing} did not run; is the model truncated below them?")

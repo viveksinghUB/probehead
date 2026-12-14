@@ -107,7 +107,8 @@ def test_bundle_hmac(setup, tmp_path):
     from probehead.bank import _content_digest, _file_entry
     m = json.load(open(f"{p}/manifest.json"))
     m["heads"]["eligible"]["threshold"] = 0.99
-    m["version"] = _content_digest(m, [_file_entry(p, x["file"]) for x in m["heads"].values()])[:12]
+    m["digest"] = _content_digest(m, [_file_entry(p, x["file"]) for x in m["heads"].values()])
+    m["version"] = m["digest"][:12]
     json.dump(m, open(f"{p}/manifest.json", "w"))
     ph.Bundle.load(p)                                   # the checksum alone can't catch this...
     with pytest.raises(ValueError, match="HMAC"):

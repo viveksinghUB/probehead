@@ -1,0 +1,90 @@
+{
+  "format": "probehead-bundle/2",
+  "backbone_key": "4da5851772cf",
+  "source_pooling": "last",
+  "layers": [
+    8
+  ],
+  "heads": {
+    "eligible": {
+      "task": "eligible",
+      "file": "000_eligible.npz",
+      "kind": "logistic",
+      "layer": 8,
+      "pooling": "last",
+      "platt": {
+        "a": 1.0664588016175989,
+        "c": 0.23049018382077358
+      },
+      "threshold": 0.4408546049976758,
+      "threshold_rule": "f1",
+      "info": {
+        "C": 1.0,
+        "C_at_grid_edge": false,
+        "val_auroc_by_C": {
+          "1e-05": 0.806,
+          "0.0001": 0.8098,
+          "0.001": 0.8355,
+          "0.01": 0.8815,
+          "0.1": 0.9117,
+          "1.0": 0.926,
+          "10.0": 0.9162
+        },
+        "n_train": 360,
+        "n_val": 78,
+        "n_calib": 78,
+        "train_base_rate": 0.3667,
+        "calib_base_rate": 0.3462
+      }
+    },
+    "promo": {
+      "task": "promo",
+      "file": "001_promo.npz",
+      "kind": "logistic",
+      "layer": 8,
+      "pooling": "last",
+      "platt": {
+        "a": 1.345859271943603,
+        "c": 0.38584578960723137
+      },
+      "threshold": 0.27075392579223,
+      "threshold_rule": "f1",
+      "info": {
+        "C": 0.01,
+        "C_at_grid_edge": false,
+        "val_auroc_by_C": {
+          "1e-05": 0.8627,
+          "0.0001": 0.8638,
+          "0.001": 0.8672,
+          "0.01": 0.8862,
+          "0.1": 0.8862,
+          "1.0": 0.8672,
+          "10.0": 0.8605
+        },
+        "n_train": 360,
+        "n_val": 78,
+        "n_calib": 78,
+        "train_base_rate": 0.1889,
+        "calib_base_rate": 0.1667
+      }
+    }
+  },
+  "backbone": {
+    "model": "toy/causal-tiny",
+    "revision": null,
+    "resolved_revision": null,
+    "adapter_hash": null,
+    "pooling": "last",
+    "frames": 6,
+    "dtype": "fp32",
+    "prompt": {
+      "question": "Classify this.",
+      "answer_opener": "{\"decision\": \"",
+      "system": null,
+      "include_text": true,
+      "text_label": "Text"
+    }
+  },
+  "version": "b6867c85f5f6",
+  "hmac": "dc9392e58158da9ab760410fcd796e26966bba2f50beaa47b1c1a97ff1aac941"
+}

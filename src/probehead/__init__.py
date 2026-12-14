@@ -1,5 +1,5 @@
-"""probehead: turn any LLM or VLM you choose into a fast, calibrated multi-head
-classifier, for text, images, documents and video. Ships no weights."""
+"""probehead: turn a Hugging Face chat LLM or Qwen-style VLM you choose into a fast,
+calibrated multi-head classifier, for text, images and video. Ships no weights."""
 
 from . import adapters as _adapters  # noqa: F401  (registers built-in model adapters)
 from .adapt import LoRA, TrainConfig, adapt, load_adapter

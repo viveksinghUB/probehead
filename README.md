@@ -21,15 +21,15 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 <!-- HIGHLIGHTS -->
 - **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.948 ± 0.006 over 5 random splits, vs 0.891 for TF-IDF + logistic regression and 0.886 for asking the same model zero-shot.
 - **Largest gains over TF-IDF:** `positive` 0.975 vs 0.700, `toxic` 0.905 vs 0.783, `news_scitech` 0.976 vs 0.897 (test AUROC, probehead vs TF-IDF, one split).
-- **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.037 on average (mean ECE).
+- **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.037 on average (mean ECE). Calibration reflects the prevalence of the calibration sample, so use deployment-representative calibration data.
 - **Faster when every head can read an earlier layer:** the model's forward pass is the slow part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer 18 of 36 takes 40 ms per text instead of 80 ms on a T4 ($3.89 vs $7.77 per 1M). On one split of the text benchmark, `sms_spam`, `email_spam`, `news_sports` chose layer 18; a bank serving all 11 heads still runs to layer 36.
-- **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 random splits): CIFAR-10 97.4% ± 1.1 top-1; UCF101 subset (10 actions) 93.6% ± 3.6. Its 45-clip validation split saturates (see Limitations); a fixed full-depth head, compared after the fact, reached 98.9% ± 0.6.
+- **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 random splits): CIFAR-10 97.4% ± 1.0 top-1; UCF101 subset (10 actions) 93.6% ± 3.7. Its 45-clip validation split saturates (see Limitations); a fixed full-depth head, compared after the fact, reached 98.9% ± 0.6.
 <!-- /HIGHLIGHTS -->
 
-![Text results: probehead 0.948, fine-tuned ModernBERT 0.951, TF-IDF 0.891, zero-shot 0.886 mean AUROC over 5 splits](https://raw.githubusercontent.com/viveksinghUB/probehead/v0.2.1/docs/figures/text_results.png)
+![Text results: probehead 0.948, fine-tuned ModernBERT 0.951, TF-IDF 0.891, zero-shot 0.886 mean AUROC over 5 splits](https://raw.githubusercontent.com/viveksinghUB/probehead/v0.3.0/docs/figures/text_results.png)
 
 
-Numbers are from the benchmarks below: public datasets, one NVIDIA T4, each test split used once.
+Numbers are from the benchmarks below: public datasets, one NVIDIA T4. The test split is scored once per prespecified arm; the fixed full-depth video comparison was chosen after seeing test results.
 
 ## How it works, in three steps
 
@@ -42,10 +42,15 @@ text / image / video ──► your LLM or VLM ──► hidden state at the ans
 
 1. **Prompt up to the answer.** The prompt ends with an answer opener such as `{"label": "`. The hidden state at
    that last token is what the model uses to predict the label's first token.
-2. **Read that vector** at the layers you ask for. The forward pass stops at the deepest one.
+2. **Read that vector** at the layers you ask for: the raw residual stream after layer k, pooled over the answer
+   token, the mean of all tokens, or both. The forward pass stops at the deepest layer.
 3. **Fit a calibrated head per label** (logistic regression + Platt calibration + a threshold rule) on a CPU.
 
-## Try it in a minute (no GPU, no download)
+## Try it in a minute (no GPU, no model or dataset download)
+
+```bash
+pip install probehead
+```
 
 probehead includes a tiny built-in model and a synthetic dataset with two labels, so you can see the whole loop
 on a laptop:
@@ -59,6 +64,9 @@ bb = ph.Backbone("toy/causal-tiny", ph.Prompt("Classify this."), dtype="fp32")
 feats = bb.extract(data, layers="auto", progress=False)        # one pass, hidden states at several layers
 bank = ph.HeadBank(feats, data, layer=8).add("eligible").add("promo").fit()
 print(bank.evaluate("test"))                                   # AUROC with CI, ECE, precision/recall/F1 per head
+
+out = bank.predict(feats)                                      # every record; or extract new data and pass that
+print(out["eligible"]["p"][:3], out["eligible"]["decision"][:3])   # calibrated probability, thresholded decision
 ```
 
 This runs in about 8 seconds on a 2-core CPU. With a real model the code is the same: only the model name and the data change.
@@ -69,8 +77,10 @@ This runs in about 8 seconds on a 2-core CPU. With a real model the code is the 
 pip install "probehead[hf]"
 ```
 
-Requires Python ≥ 3.10 and PyTorch ≥ 2.6. CI runs Python 3.10–3.12 with `transformers` 4.57 and Python 3.12–3.13
-with `transformers` ≥ 5.26.
+Requires Python ≥ 3.10 and PyTorch ≥ 2.6; PyTorch is a base dependency today (the built-in toy model uses it), so
+it is installed even without an extra. CI runs Python 3.10–3.12 with `transformers` 4.57 and Python 3.12–3.13
+with `transformers` ≥ 5.26. The `hf` extra allows any `transformers` ≥ 4.57, but versions between 4.57 and 5.26
+are untested.
 
 ## Quickstart with your own data
 
@@ -84,25 +94,36 @@ data = ph.Dataset.from_csv("messages.csv")           # columns: id, input, split
 
 bb = ph.Backbone("Qwen/Qwen3-4B-Instruct-2507",
                  ph.Prompt("Read the following text and classify it.", answer_opener='{"label": "'),
+                 pooling="last+mean",                 # keep token and mean-pool so each head can choose
+                 revision="<commit>",                 # pin the Hub commit (model and chat template)
                  dtype="bf16")                        # use "fp16" on GPUs without bf16 (e.g. T4)
 
 print(bb.verify_readout(data, "YES", "NO"))           # checks the read-out against the model's own P(YES)
-feats = bb.extract(data, layers="auto", cache="feats/")
+feats = bb.extract(data, layers="auto", cache="feats/")   # one pass; layers from half to full depth
 
-choice = ph.select_layer(feats, data, task="spam")    # cheapest layer not worse than full depth (on val)
-print(choice.report())
-
-bank = ph.HeadBank(feats, data, layer=choice.layer)
-bank.add("spam").add("toxic", threshold={"precision": 0.9}).add("positive")
-bank.fit()                                            # C on val, calibration + threshold on calib
+bank = ph.HeadBank(feats, data)                       # no shared layer: each head picks its own on val
+bank.add("spam", layer="auto", pooling="auto")
+bank.add("toxic", layer="auto", pooling="auto")
+bank.add("positive", layer="auto", pooling="auto")
+bank.fit(select_n_boot=300)                           # layer, pooling, C on val; calibration + threshold on calib
 print(bank.evaluate("test"))
 
 bank.export("bundle/", backbone=bb)                   # servable bundle; linear heads saved as .npz (no pickle)
 ```
 
+This is the recipe the benchmarks use, including `select_n_boot=300` for the layer-selection bootstrap (the default is 1000;
+it is slower and may pick slightly different layers). A cheaper, simpler alternative is one shared layer for every head:
+`ph.HeadBank(feats, data, layer=k)` and `add(name)`; a head can also take a fixed `layer=18, pooling="mean"`.
+
 What each split is for: **train** fits the heads, **val** picks settings (layer, pooling, regularisation),
-**calib** calibrates probabilities and sets thresholds, **test** reports the result. probehead warns if you evaluate
-test more than once.
+**calib** calibrates probabilities and sets thresholds, **test** reports the result. Every head needs both classes
+in train, val and calib (`fit` raises otherwise). The default threshold maximises F1 on calib. To target a precision
+or recall instead, pass `threshold={"precision": 0.9}` (or `{"recall": ...}`) to `add`; if no threshold reaches the
+target on calib, `fit` raises `ValueError`, and because `fit` is all-or-nothing, none of the heads is fitted. A `HeadBank` warns when its test split is evaluated more than
+once; the count is per `HeadBank` object, so a new bank starts again at zero.
+
+Calibration and thresholds reflect the class prevalence of the calib sample. If you balance or subsample your data,
+use a deployment-representative calib split; a precision target met on calib is not a production guarantee.
 
 ## What you can build
 
@@ -118,12 +139,36 @@ Examples from the benchmarks, all trained and evaluated with the code above:
 
 ### Serve a bundle
 
+Export with `backbone=` so the bundle records how to rebuild the backbone. In a new process, rebuild it from the
+bundle, check it, and stop it at the deepest layer the heads read:
+
 ```python
-bb = bb.truncate(choice.layer)                        # drop the layers above the one the heads read
+import probehead as ph
+
 bundle = ph.Bundle.load("bundle/")
+bb = ph.Backbone(**bundle.backbone_kwargs())          # model, revision, prompt, pooling, dtype, modality, frames
+bundle.check_backbone(bb)                             # raises BackboneMismatch if it is not the exported backbone
+bb.truncate(max(bundle.layers))                       # drop the layers above the deepest one the heads read
+
+new_data = ph.Dataset.from_csv("new.csv")             # columns: id, input (no split or label columns needed)
 out = bundle.predict(bb.extract(new_data, layers=bundle.layers))
 out["spam"]["p"], out["spam"]["decision"]             # calibrated probability and thresholded decision
 ```
+
+A bundle exported without `backbone=` holds only the heads; `backbone_kwargs()` raises, and you must build a
+matching backbone yourself (`predict` still checks it). The same recipe works for the built-in toy model. A bundle
+exported from a backbone with a LoRA adapter stores only the adapter's hash; distribute the adapter directory with
+the bundle and pass the loaded adapter to `backbone_kwargs`, which checks it against the recorded hash:
+
+```python
+ref = ph.load_adapter("adapters/sentiment")
+bb = ph.Backbone(**bundle.backbone_kwargs(adapter=ref))   # LoRA bundles
+bundle.check_backbone(bb)
+```
+
+`out["_policy"]` combines the heads: `any_fired`, `top_reason` (the head furthest above its threshold) and
+`soft_or` = 1 − Π(1 − pᵢ). `soft_or` assumes the heads are independent; it is a heuristic, not a calibrated
+probability.
 
 The model's forward pass is the slow step. Scoring 11 heads on its output took 0.05 ms per text on a 2-core CPU,
 against 40–80 ms per text for the Qwen3-4B forward pass on a T4.
@@ -132,24 +177,8 @@ against 40–80 ms per text for the Qwen3-4B forward pass on a T4.
 match what the heads were trained on. A plain array needs `unsafe=True`.
 
 Bundles carry a version hash that detects corrupted or edited files. It is a checksum, not a signature; to sign a
-bundle, pass a secret: `bank.export(path, key=secret)` and `ph.Bundle.load(path, key=secret)` (HMAC-SHA256).
-
-### Let each head pick its own layer and pooling
-
-Extract once with `pooling="last+mean"` at the candidate layers; each head reads its own slice of that pass.
-`"auto"` chooses on the validation split.
-
-```python
-bb = ph.Backbone(model, prompt, pooling="last+mean")
-feats = bb.extract(data, layers="auto", cache="feats/")
-bank = (ph.HeadBank(feats, data)
-        .add("spam", layer="auto", pooling="auto")      # chosen on val
-        .add("toxic", layer=18, pooling="mean")
-        .fit())
-bank.export("bundle/", backbone=bb)
-b = ph.Bundle.load("bundle/")
-b.predict(bb.extract(new_data, layers=b.layers))        # one pass serves every head
-```
+bundle, pass a secret: `bank.export("bundle/", backbone=bb, key=secret)` and `ph.Bundle.load("bundle/", key=secret)`
+(HMAC-SHA256). Bundles with pickled custom heads also need `allow_pickle=True` on load.
 
 ### Images and video
 
@@ -185,26 +214,28 @@ random model; the released checkpoint is not benchmarked. Qwen4 image and video 
 **Good fit**
 - Several labels on the same inputs: one forward pass serves all of them, and you can add a head later from cached
   features without re-running the model.
-- You need probabilities you can act on: heads are calibrated, and thresholds can target a precision or recall.
+- You need probabilities you can act on: heads are calibrated, and thresholds can target a precision or recall, both measured on your calib split, so it should have deployment-like prevalence.
 - You can run an open-weight model and have labelled examples. Benchmark heads trained on 255 to about 1,800 each.
 
 **Consider something else**
-- Keyword-like tasks: TF-IDF + logistic regression matched or beat probehead on SMS spam in the benchmarks.
+- Keyword-like tasks: TF-IDF + logistic regression scored higher AUROC on SMS spam in the single-split run (0.994 vs 0.986), but not over five splits (0.989 vs 0.996). It led on `obscene` in both (five-split AUROC 0.863 vs 0.829, ahead on all 5 splits).
 - You can only call models through an API: probehead needs hidden states.
 - You need to fine-tune the model on images or video: LoRA training (`ph.adapt`) supports Hugging Face text models only.
 
 <!-- GLANCE -->
 ## Benchmarks
 
-One split per benchmark (repeated splits below), one NVIDIA T4 GPU (16 GB), public datasets, each test split used once. Cost = measured throughput × $0.35/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately).
+One split per benchmark (repeated splits below), one NVIDIA T4 GPU (16 GB), public datasets. Every choice is made on the train, val and calib splits, and the test split is scored once per prespecified arm; the fixed full-depth video comparison below was chosen after seeing test results. Cost per 1M items = 10⁶ × $0.35 / (3600 × measured items per second) per GPU, with $0.35/h the Google Cloud on-demand price of one T4 (GPU only; the VM is billed separately). Items per second is batched throughput, not request latency. The "serving cost" columns use the timing taken at the deepest layer any chosen head reads; the per-layer tables below use their own timing of each layer, so the same layer can differ by a few cents between the two.
 
-| task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |
+These single-split tables are the earlier v0.2.0 run (`benchmarks/results/*.json`). The paper run ([benchmarks/results/paper](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/results/paper)) repeats the protocol on five splits; its first split has the same split sizes as the single split here, but its numbers differ a little (e.g. video top-1 98.7% there vs 100.0% here); the cause was not established.
+
+| task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads (at the deepest chosen layer) |
 |---|---|---|---|---|
-| **Text**: 11 heads from one `Qwen3-4B-Instruct-2507` pass (spam ×2, toxicity ×4, sentiment, 4 topics); AUROC · F1 · ECE↓ | **0.957** · **0.816** · **0.034** | TF-IDF + LR: 0.896 · 0.725 · 0.041 | 0.888 · 0.670 · 0.048 | layer 36/36: $7.77 per 1M |
-| **Images**: CIFAR-10 (10 classes, 1782 training items, 429 test) with `Qwen3-VL-2B-Instruct` | 98.1% top-1 · F1 0.978 · ECE 0.013 | CLIP ViT-L/14 probe: 96.5% top-1 · F1 0.952 · ECE 0.011 | **98.6%** top-1 · F1 0.955 · ECE 0.012 | layer 28/28: $3.11 per 1M |
-| **Video**: UCF101 subset (10 classes, 255 training items, 75 test) with `Qwen3-VL-2B-Instruct` | **100.0%** top-1 · F1 0.923 · ECE 0.078 | CLIP ViT-L/14 probe: **100.0%** top-1 · F1 0.963 · ECE 0.061 | 92.0% top-1 · F1 0.894 · ECE 0.065 | layer 14/28: $7.63 per 1M |
+| **Text**: 11 heads from one `Qwen3-4B-Instruct-2507` pass (spam ×2, toxicity ×4, sentiment, 4 topics); AUROC · F1 · ECE↓ | **0.957** · **0.816** · **0.034** | TF-IDF + LR: 0.896 · 0.725 · 0.041 | 0.888 · 0.670 · 0.048 | layer 36/36: $7.76 per 1M |
+| **Images**: CIFAR-10 (10 classes, 1782 training items, 429 test) with `Qwen3-VL-2B-Instruct` | 98.1% top-1 · F1 0.978 · ECE 0.013 | CLIP ViT-L/14 probe: 96.5% top-1 · F1 0.952 · ECE 0.011 | **98.6%** top-1 · F1 0.955 · ECE 0.012 | layer 28/28: $3.10 per 1M |
+| **Video**: UCF101 subset (10 classes, 255 training items, 75 test) with `Qwen3-VL-2B-Instruct` | **100.0%** top-1 · F1 0.923 · ECE 0.078 | CLIP ViT-L/14 probe: **100.0%** top-1 · F1 0.963 · ECE 0.061 | 92.0% top-1 · F1 0.894 · ECE 0.065 | layer 14/28: $7.80 per 1M |
 
-- **One read, many heads:** the 11 text heads share one forward pass ($7.77 per 1M texts for all of them). A deployment that only needs sms_spam, email_spam, news_sports reads layer 18/36: 2.0× the full-depth throughput, $3.89 per 1M.
+- **One read, many heads:** the 11 text heads share one forward pass ($7.76 per 1M texts for all of them). A deployment that only needs sms_spam, email_spam, news_sports reads layer 18/36: 2.0× the full-depth throughput, $3.89 per 1M.
 - **Read-out matches generation** (`verify_readout`): on 16 test items, the model's own P(YES) and probehead's linear read-out differ by at most 0.0003 (text, Qwen3-4B-Instruct-2507), 0.0037 (images, Qwen3-VL-2B-Instruct), 0.0008 (video, Qwen3-VL-2B-Instruct).
 - **Where probehead loses (text):** `sms_spam` AUROC: TF-IDF + LR 0.994 vs probehead 0.986; `obscene` AUROC: TF-IDF + LR 0.911 vs probehead 0.892.
 - **Where probehead loses (images):** top-1: zero-shot, same model (calibrated) 98.6% vs probehead 98.1%.
@@ -214,47 +245,51 @@ One split per benchmark (repeated splits below), one NVIDIA T4 GPU (16 GB), publ
 
 Same data, splits and protocol; only the model changes. Models that don't fit one T4 run split across two (`device="auto"`), and their cost counts both GPUs.
 
-| benchmark | model | GPUs | probehead AUROC · F1 · ECE↓ | top-1 | zero-shot (calibrated) AUROC · F1 · ECE↓ | serving cost, all heads |
+| benchmark | model | GPUs | probehead AUROC · F1 · ECE↓ | top-1 | zero-shot (calibrated) AUROC · F1 · ECE↓ | serving cost, all heads (at the deepest chosen layer) |
 |---|---|---|---|---|---|---|
-| Text | `Qwen3-4B-Instruct-2507` | 1 | 0.957 · 0.816 · 0.034 | – | 0.888 · 0.670 · 0.048 | layer 36/36: $7.77 per 1M |
-| Text | `Qwen3-8B` | 2 | 0.957 · 0.797 · 0.034 | – | 0.861 · 0.649 · 0.050 | layer 36/36: $27.27 per 1M |
-| Images | `Qwen3-VL-2B-Instruct` | 1 | 1.000 · 0.978 · 0.013 | 98.1% | 0.997 · 0.955 · 0.012 | layer 28/28: $3.11 per 1M |
-| Images | `Qwen3-VL-8B-Instruct` | 2 | 0.999 · 0.972 · 0.011 | 97.0% | 0.997 · 0.953 · 0.013 | layer 32/36: $16.68 per 1M |
-| Video | `Qwen3-VL-2B-Instruct` | 1 | 0.998 · 0.923 · 0.078 | 100.0% | 0.988 · 0.894 · 0.065 | layer 14/28: $7.63 per 1M |
-| Video | `Qwen3-VL-8B-Instruct` | 2 | 0.998 · 0.915 · 0.071 | 94.7% | 0.993 · 0.933 · 0.068 | layer 18/36: $35.50 per 1M |
+| Text | `Qwen3-4B-Instruct-2507` | 1 | 0.957 · 0.816 · 0.034 | – | 0.888 · 0.670 · 0.048 | layer 36/36: $7.76 per 1M |
+| Text | `Qwen3-8B` | 2 | 0.957 · 0.797 · 0.034 | – | 0.861 · 0.649 · 0.050 | layer 36/36: $27.29 per 1M |
+| Images | `Qwen3-VL-2B-Instruct` | 1 | 1.000 · 0.978 · 0.013 | 98.1% | 0.997 · 0.955 · 0.012 | layer 28/28: $3.10 per 1M |
+| Images | `Qwen3-VL-8B-Instruct` | 2 | 0.999 · 0.972 · 0.011 | 97.0% | 0.997 · 0.953 · 0.013 | layer 32/36: $16.79 per 1M |
+| Video | `Qwen3-VL-2B-Instruct` | 1 | 0.998 · 0.923 · 0.078 | 100.0% | 0.988 · 0.894 · 0.065 | layer 14/28: $7.80 per 1M |
+| Video | `Qwen3-VL-8B-Instruct` | 2 | 0.998 · 0.915 · 0.071 | 94.7% | 0.993 · 0.933 · 0.068 | layer 18/36: $35.55 per 1M |
 
 - `Qwen3-8B`: a hybrid reasoning model, run with reasoning off (`enable_thinking=False`, probehead's default). The 4B text model is the non-reasoning `Instruct-2507` release; Qwen has no 8B release of that kind.
 
 ### Over five random splits
 
-The table above is one split. Re-running the whole protocol on 5 random splits with the same proportions (the first is the split above) gives these means ± standard deviations ([benchmarks/paper](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/paper)).
+The table above is one split. Re-running the whole protocol on 5 random splits with the same proportions gives these means ± sample standard deviations over the splits, computed from the per-split values ([benchmarks/paper](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/paper)). The first of the five has the same sizes as the split above (see the note above).
 
 | text, 11 heads, `Qwen3-4B-Instruct-2507` | AUROC | F1 | ECE↓ |
 |---|---|---|---|
 | probehead (layer and pooling chosen on val) | 0.948 ± 0.006 | 0.800 ± 0.020 | 0.037 ± 0.003 |
-| probehead, fixed full depth (token + mean-pool) | 0.949 ± 0.005 | 0.794 ± 0.014 | 0.037 ± 0.002 |
+| probehead, fixed full depth (token + mean-pool) | 0.949 ± 0.006 | 0.794 ± 0.014 | 0.037 ± 0.002 |
 | ModernBERT-base, fine-tuned per label | 0.951 ± 0.008 | 0.810 ± 0.008 | 0.040 ± 0.003 |
-| TF-IDF + LR | 0.891 ± 0.008 | 0.719 ± 0.008 | 0.041 ± 0.004 |
+| TF-IDF + LR | 0.891 ± 0.008 | 0.719 ± 0.008 | 0.041 ± 0.005 |
 | zero-shot, same model (calibrated) | 0.886 ± 0.005 | 0.692 ± 0.019 | 0.049 ± 0.004 |
 
 | top-1 accuracy | probehead (chosen on val) | probehead, fixed full depth | CLIP ViT-L/14 probe | zero-shot (calibrated) |
 |---|---|---|---|---|
-| CIFAR-10, `Qwen3-VL-2B-Instruct` | 97.4% ± 1.1 | 97.6% ± 1.0 | 96.9% ± 0.8 | 96.9% ± 1.1 |
-| UCF101 subset, `Qwen3-VL-2B-Instruct` | 93.6% ± 3.6 | 98.9% ± 0.6 | 97.4% ± 2.1 | 88.1% ± 2.7 |
+| CIFAR-10, `Qwen3-VL-2B-Instruct` | 97.4% ± 1.0 | 97.6% ± 1.0 | 96.9% ± 0.8 | 96.9% ± 1.1 |
+| UCF101 subset, `Qwen3-VL-2B-Instruct` | 93.6% ± 3.7 | 98.9% ± 0.6 | 97.4% ± 2.1 | 88.1% ± 2.7 |
 
 - **A stronger TF-IDF:** adding character n-grams and choosing class weights on val lifts TF-IDF to 0.912 ± 0.007 AUROC over the same splits; probehead stays ahead.
-- **Against fine-tuning:** a ModernBERT-base fine-tuned per label scores +0.003 AUROC against probehead, paired over the splits (95% interval -0.004 to +0.011): no detectable difference, but an encoder lead of about 0.01 is not ruled out. It needs one fine-tuned model per label.
-- **Small validation splits:** on video (about 45 validation clips), every head ties at a perfect validation score and the cheapest option wins the tie; a fixed full-depth head is more accurate there (table above). See Limitations.
-- **Another model family, two sizes:** on IBM Granite 3.3, probehead reaches 0.943 ± 0.009 AUROC at 2B and 0.948 ± 0.006 at 8B. Paired over the 5 splits, 8B adds +0.005 AUROC and +0.015 F1, at 5.4× the serving cost ($8.48 vs $46.08 per 1M texts; 8B on 2 × T4).
+- **Against fine-tuning:** a ModernBERT-base fine-tuned per label scores +0.003 AUROC against probehead (mean paired difference over the 5 splits; SD 0.006, range -0.004 to +0.010). By label, the encoder's mean AUROC is higher on 6 of 11 labels and probehead's on 5. There is no inferential test: the splits share records. It needs one fine-tuned model per label.
+- **Small validation splits:** on video (about 45 validation clips), every selected head reached validation AUROC 1.000 on every split, so validation could not rank the options; the cheaper-layer preference is a plausible explanation for the early-layer choices, not a demonstrated cause. A fixed full-depth head is more accurate there (table above), a comparison chosen after seeing test results. See Limitations.
+- **Another model family, two sizes:** on IBM Granite 3.3, probehead reaches 0.943 ± 0.009 AUROC at 2B and 0.948 ± 0.007 at 8B. Paired over the 5 splits, 8B adds +0.005 AUROC and +0.015 F1, at 5.4× the measured full-depth GPU cost under the reported timing conditions ($8.48 vs $46.08 per 1M texts; 2B on one T4, 8B on 2 × T4).
 <!-- /GLANCE -->
 
 ## How it works, in detail
 
-- **Generation is a linear read-out.** For a YES/NO answer, P(YES) = σ((w_YES − w_NO) · h), where h is the
-  normalised last hidden state and w are rows of the output embedding. probehead fits its own logistic-regression
-  heads on h (or on h from an earlier layer). `verify_readout` checks this identity on your model.
+- **Generation is a linear read-out.** For a YES/NO answer, P(YES | YES or NO) = σ((w_YES − w_NO) · h / s), where
+  h is the final hidden state after the model's final norm (norm(h_L), with h_L the residual after the last layer),
+  w are rows of the output embedding, and s is the model's logit scale where it has one (Granite; otherwise s = 1).
+  The output layer's bias is assumed to be zero. `verify_readout` checks this identity on your model. The heads
+  themselves are fit on a different vector: the raw residual after layer k (before the final norm), pooled as above.
+  At full depth that is h_L before the norm, not norm(h_L).
 - **Earlier layers are often as good.** `select_layer` fits the same head at several depths and keeps the cheapest
-  one whose paired-bootstrap 95% lower bound of ΔAUROC versus full depth is ≥ −0.005. In the benchmarks, 8 of 11
+  one whose paired-bootstrap 95% lower bound of ΔAUROC versus the reference is ≥ −0.005. The reference is the
+  deepest extracted layer, which is full depth when you extract with `layers="auto"` on an untruncated backbone (on a truncated one it is the deepest layer available). In the benchmarks, 8 of 11
   text heads, 10 of 11 CIFAR-10 heads and all 10 UCF101 heads chose a layer below full depth. Forward hooks capture
   every requested layer in one pass, and the pass stops at the deepest one.
 - **Pooling is chosen on validation.** `pooling="last"` reads the answer token, `"mean"` averages all tokens,
@@ -264,8 +299,8 @@ The table above is one split. Re-running the whole protocol on 5 random splits w
 
 | Guard | What it prevents |
 |---|---|
-| Four splits with one job each (train / val / calib / test); a warning when test is evaluated again | tuning on the numbers you report |
-| `group_col` leakage check | the same group (e.g. reposts) on both sides of a split |
+| Four splits with one job each (train / val / calib / test); a warning when one bank evaluates test again | tuning on the numbers you report |
+| `group_col` leakage check | the same group (e.g. reposts) on both sides of a split. `evaluate`'s bootstrap intervals still resample records, not groups, so they ignore within-group dependence |
 | Platt calibration with smoothed targets; the threshold sits in the middle of a tied gap | saturated probabilities on easy tasks |
 | Backbone key (model, revision, prompt, frames, dtype, pooling, adapter options, LoRA hash) on caches, heads and bundles | heads running on a different model, prompt or settings. Also pin `revision=`: a changed chat template on the Hub is not visible otherwise |
 | Append-only feature cache with atomic writes and checkpoints | lost or corrupted features when a long GPU job is interrupted |
@@ -286,8 +321,9 @@ template.
 
 **Does a bigger model help?**
 A little, at a high price. Within one release (IBM Granite 3.3), going from 2B to 8B added 0.005 AUROC and 0.015 F1
-on the text benchmark, on every one of 5 splits, at 5.4× the serving cost. Across Qwen releases, the 8B models
-matched or trailed the 4B/2B models at 3.5–5.4× the cost (see "Model size" above). Test on your own data before
+on the text benchmark, on every one of 5 splits, at 5.4× the measured full-depth GPU cost under the reported timing conditions. Across Qwen releases, the 8B models
+matched or trailed the 4B/2B models on AUROC, F1 and top-1 accuracy (the 8B vision models had slightly lower ECE:
+0.011 vs 0.013 on images, 0.071 vs 0.078 on video) at 3.5–5.4× the cost (see "Model size" above). Test on your own data before
 paying for a larger model.
 
 **How much labelled data do I need?**
@@ -302,8 +338,8 @@ calibrated probabilities (this is how the CIFAR-10 and UCF101 top-1 numbers are 
 
 **How does it compare with fine-tuning?**
 A ModernBERT-base fine-tuned separately for each text label reached 0.951 ± 0.008 mean AUROC over 5 splits,
-against 0.948 ± 0.006 for probehead: no detectable difference (paired 95% interval for the encoder's lead, −0.004
-to +0.011), with an encoder lead of about 0.01 not ruled out. The encoder needs one fine-tuned model per label. To fine-tune the backbone itself, `ph.adapt` trains a LoRA adapter
+against 0.948 ± 0.006 for probehead. The mean paired difference is +0.003 AUROC (SD 0.006, range −0.004 to +0.010
+across the 5 splits); the encoder is ahead on 6 of 11 labels. There is no inferential test: the splits share records. The encoder needs one fine-tuned model per label. To fine-tune the backbone itself, `ph.adapt` trains a LoRA adapter
 for binary text tasks (see "LoRA adaptation"); on the SST-2 pilot below, LoRA and probehead were within each other's
 paired bootstrap interval.
 
@@ -324,21 +360,26 @@ No. You bring the model and the labels.
 
 ## Limitations
 
-- In the benchmarks, TF-IDF + logistic regression matched or beat probehead on some text heads (see "Where probehead
-  loses" above). On CIFAR-10, a CLIP ViT-L/14 probe was within the split-to-split spread of probehead (96.9% vs 97.4%
+- In the benchmarks, TF-IDF + logistic regression led probehead on the `obscene` text head (five-split AUROC 0.863 vs
+  0.829, ahead on all 5 splits; F1 0.401 vs 0.337). In the single-split run it also led on `sms_spam` AUROC (see "Where
+  probehead loses" above); over five splits probehead led there. On CIFAR-10, a CLIP ViT-L/14 probe was within the split-to-split spread of probehead (96.9% vs 97.4%
   top-1 over 5 splits).
 - `select_layer` breaks ties toward the cheaper layer, so on saturated tasks it can trade a few tenths of a point for
   speed. A bank runs at the depth of its deepest head: on CIFAR-10, 10 of 11 heads chose layer 14 but the bird head
   chose 28/28, so the 11-head bank runs at full depth.
-- With a small validation split, many choices can tie at a perfect validation score, and ties go to the cheapest
-  layer. On the UCF101 subset (43–47 validation clips), every head tied at validation AUROC 1.000 on every split;
-  over 5 splits the chosen heads reached 93.6% ± 3.6 top-1 on test, against 98.9% ± 0.6 for a fixed full-depth head
+- With a small validation split, many choices can reach a perfect validation score, and equal scores go to the cheapest
+  layer. On the UCF101 subset (43–47 validation clips), every selected head reached validation AUROC 1.000 on every
+  split (50 of 50 heads; 48 chose `last` pooling at layer 14). The cheaper-layer, `last`-first tie-break is a plausible
+  explanation for those choices, not a demonstrated cause;
+  over 5 splits the chosen heads reached 93.6% ± 3.7 top-1 on test, against 98.9% ± 0.6 for a fixed full-depth head
   (`layer=feats.num_layers, pooling="last+mean"`). In text, images and video alike, the chosen heads fell 0.02–0.03 AUROC
-  behind the fixed head at the smallest validation sizes tested (16 texts, 24 images or 3 clips per head). When several heads tie at validation
+  behind the fixed head at the smallest validation sizes tested (about 16 texts or 24 images per head; for video, 3 clips in total, shared by all heads, with only 2–3 of the 10 heads having a positive among them). These are averages over the heads and runs that remained evaluable, not a working all-heads setup at that size. When several heads reach validation
   AUROC 1.000, use a larger validation split or fix `layer=`/`pooling=` yourself.
-- The text benchmark removes exact duplicate texts only. Civil Comments contains near-duplicates, which may inflate
-  every method's text scores. Use `group_col` on your own data where possible.
-- The video benchmark calibrates on 30 clips, so its calibration error is noisier than the others.
+- The text benchmark removes exact duplicate texts only; near-duplicates (MinHash Jaccard ≥ 0.8) were not grouped
+  across splits. They are mainly in SST-2 (66 surplus records), Enron (50) and SMS (23), with almost none in Civil
+  Comments and AG News, and may inflate every method's scores on those heads. Use `group_col` on your own data where
+  possible.
+- The video benchmark calibrates on 30 clips in the single split (30–55 across the five splits), so its calibration error is noisier than the others.
 - Linear heads can only use what the backbone already represents.
 - The input is part of the prompt, so prompt injection can try to steer the decision (see SECURITY.md).
 - fp16 can overflow on some models; probehead raises an error on non-finite features. Use bf16 where the GPU
@@ -366,7 +407,7 @@ Install the LoRA extra with `pip install "probehead[lora,hf]"`.
 <!-- RESULTS -->
 ## Detailed results
 
-Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) made on validation/calibration data; test is used once. Cost = measured throughput × $0.35/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately). Full per-head tables: [benchmarks/RESULTS.md](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/RESULTS.md). Raw numbers: `benchmarks/results/*.json`.
+Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) made on validation/calibration data; the test split is scored once per prespecified arm. Tables below give the throughput of each read-out layer from a per-layer sweep. Cost per 1M items = 10⁶ × $0.35 / (3600 × measured items per second) per GPU, with $0.35/h the Google Cloud on-demand price of one T4 (GPU only; the VM is billed separately). Items per second is batched throughput, not request latency. The "serving cost" columns use the timing taken at the deepest layer any chosen head reads; the per-layer tables below use their own timing of each layer, so the same layer can differ by a few cents between the two. Full per-head tables: [benchmarks/RESULTS.md](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/RESULTS.md). Raw numbers: `benchmarks/results/*.json`.
 
 ### Text: 11 heads, one forward pass · `Qwen/Qwen3-4B-Instruct-2507`
 
@@ -383,10 +424,10 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
-| 18 / 36 | sms_spam (mean), email_spam (mean), news_sports (last+mean) | 25.0 | 40.0 | 2.01× | $3.89 |
-| 25 / 36 | toxic (mean), insult (mean) | 17.9 | 55.9 | 1.44× | $5.43 |
+| 18 / 36 | sms_spam (mean), email_spam (mean), news_sports (last+mean) | 25.0 | 40.0 | 2.00× | $3.89 |
+| 25 / 36 | toxic (mean), insult (mean) | 17.9 | 55.9 | 1.43× | $5.43 |
 | 29 / 36 | obscene (last+mean), positive (last) | 15.5 | 64.7 | 1.24× | $6.29 |
-| 32 / 36 | news_scitech (mean) | 14.1 | 71.2 | 1.13× | $6.92 |
+| 32 / 36 | news_scitech (mean) | 14.1 | 71.2 | 1.12× | $6.92 |
 | 36 / 36 | identity_attack (mean), news_world (last+mean), news_business (mean) | 12.5 | 79.9 | 1.00× | $7.77 |
 
 ### Text: 11 heads, one forward pass · `Qwen/Qwen3-8B` · 2 × T4
@@ -426,8 +467,8 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 
 | read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |
 |---|---|---|---|---|---|
-| 14 / 28 | is_airplane (last), is_automobile (last), is_cat (mean), is_deer (mean), is_dog (mean), is_frog (mean), is_horse (last), is_ship (mean), is_truck (mean), animal (last) | 42.1 | 23.8 | 1.33× | $2.31 |
-| 28 / 28 | is_bird (last) | 31.3 | 32.0 | 0.99× | $3.11 |
+| 14 / 28 | is_airplane (last), is_automobile (last), is_cat (mean), is_deer (mean), is_dog (mean), is_frog (mean), is_horse (last), is_ship (mean), is_truck (mean), animal (last) | 42.1 | 23.8 | 1.35× | $2.31 |
+| 28 / 28 | is_bird (last) | 31.3 | 32.0 | 1.00× | $3.11 |
 
 ### Images: CIFAR-10, 11 heads · `Qwen/Qwen3-VL-8B-Instruct` · 2 × T4
 
@@ -501,9 +542,9 @@ The task prompt was *“Is the sentiment of this sentence positive?”* Local Qw
 
 GPT returned hard labels, so probability metrics are unavailable for that arm. Probehead and LoRA are supervised methods trained with labeled examples; the zero-shot arms are not, so the table is descriptive rather than a comparison under equal supervision. Paired bootstrap intervals for the LoRA comparisons with Qwen3-4B probehead and GPT-6 Luna include zero. The benchmark reproduction work is tracked in [issue #5](https://github.com/viveksinghUB/probehead/issues/5).
 
-Full run artifacts: [report](benchmarks/results/sst2_pilot/sst2_benchmark.md), [metrics and run configuration](benchmarks/results/sst2_pilot/sst2_benchmark.json), and full per-example CSVs for [GPT-6 Luna predictions with text and labels](benchmarks/results/sst2_pilot/sst2_chatgpt_full_predictions.csv), [Qwen3-4B](benchmarks/results/sst2_pilot/sst2_qwen3_4b_predictions.csv), [GPT-6 Luna raw responses](benchmarks/results/sst2_pilot/sst2_chatgpt_predictions.csv), and [Qwen3-4B LoRA](benchmarks/results/sst2_pilot/sst2_finetune_predictions.csv).
+Full run artifacts: [report](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_benchmark.md), [metrics and run configuration](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_benchmark.json), and full per-example CSVs for [GPT-6 Luna predictions with text and labels](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_chatgpt_full_predictions.csv), [Qwen3-4B](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_qwen3_4b_predictions.csv), [GPT-6 Luna raw responses](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_chatgpt_predictions.csv), and [Qwen3-4B LoRA](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_finetune_predictions.csv).
 
-To reconstruct the pinned splits and recompute metrics and paired bootstrap intervals from these predictions, see the [reproduction instructions](benchmarks/sst2_pilot/README.md). A warmed local inference speed comparison between the LoRA and probehead paths is recorded in [the profile](benchmarks/results/sst2_pilot/inference_profile.json).
+To reconstruct the pinned splits and recompute metrics and paired bootstrap intervals from these predictions, see the [reproduction instructions](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/sst2_pilot/README.md). A warmed local inference speed comparison between the LoRA and probehead paths is recorded in [the profile](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/inference_profile.json).
 
 The local warmed profile measured 112 examples after 16 warmups per arm, batch size 8: probehead processed 1.40 examples/s (79.8s) and LoRA scoring 1.12 examples/s (99.9s). For context, the separate GPT-6 Luna run completed all 872 API requests in 276.0s at four concurrent requests (3.16 examples/s); sampled per-request latency was 1.06s at p50 and 2.63s at p95. The GPT figure includes network/provider latency and used different concurrency and batching, so it is an end-to-end service reference, not a hardware-only or strictly apples-to-apples comparison.
 

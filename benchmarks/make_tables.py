@@ -105,7 +105,7 @@ def losses(r: dict, margin: float = 0.005) -> list[str]:
 
 def speed_table(r: dict) -> str:
     sb = r.get("speed_by_layer") or {}
-    full = r["speed"]["full_depth"]
+    full = _sweep_full(r)
     rows = [(int(k), v) for k, v in sb.items()]
     if not any(k == r["layers_total"] for k, _ in rows):
         rows.append((r["layers_total"], full))
@@ -115,7 +115,7 @@ def speed_table(r: dict) -> str:
         heads_at.setdefault(c["layer"], []).append(f"{t} ({c.get('pooling', 'last')})")
     lines = ["| read at layer | heads whose val-chosen layer this is | items/s | ms/item | speed-up | $ per 1M items (T4) |",
              "|---|---|---|---|---|---|"]
-    for k, v in rows:
+    for k, v in rows:              # usd_per_1M_items_T4 is computed from unrounded throughput, rounded once
         lines.append(f"| {k} / {r['layers_total']} | {', '.join(heads_at.get(k, [])) or '–'} | {v['items_per_s']:.1f} | "
                      f"{v['ms_per_item']:.1f} | {v['items_per_s'] / full['items_per_s']:.2f}× | ${v['usd_per_1M_items_T4']:.2f} |")
     return "\n".join(lines)
@@ -235,7 +235,7 @@ def scale_block() -> str:
              "Same data, splits and protocol; only the model changes. Models that don't fit one T4 run split across "
              "two (`device=\"auto\"`), and their cost counts both GPUs.", "",
              "| benchmark | model | GPUs | probehead AUROC · F1 · ECE↓ | top-1 | zero-shot (calibrated) AUROC · F1 · ECE↓ "
-             "| serving cost, all heads |", "|---|---|---|---|---|---|---|"]
+             "| serving cost, all heads (at the deepest chosen layer) |", "|---|---|---|---|---|---|---|"]
     for b, rs in groups.items():
         for r in rs:
             p, z = _means(r, "probehead_auto"), _means(r, "zero_shot")
@@ -244,7 +244,7 @@ def scale_block() -> str:
             lines.append(f"| {TITLES.get(b, b).split(':')[0]} | `{r['model'].split('/')[-1]}` | {_gpus(r)} | "
                          f"{' · '.join(f3(v) for v in p)} | {'–' if acc is None else f'{acc:.1%}'} | "
                          f"{' · '.join(f3(v) for v in z)} | layer {cut}/{r['layers_total']}: "
-                         f"${_cost(r, cut)['usd_per_1M_items_T4']:.2f} per 1M |")
+                         f"${_bank_cost(r)['usd_per_1M_items_T4']:.2f} per 1M |")
     notes = [f"- `{m.split('/')[-1]}`: {n}" for m, n in MODEL_NOTES.items()
              if any(r["model"] == m for rs in groups.values() for r in rs)]
     if notes:
@@ -257,9 +257,43 @@ MODEL_NOTES = {"Qwen/Qwen3-8B": "a hybrid reasoning model, run with reasoning of
                                 "release; Qwen has no 8B release of that kind."}
 
 
-def _cost(r, layer):
-    s = r.get("speed_by_layer", {}).get(str(layer)) or r["speed"]["full_depth"]
-    return s
+def _bank_cost(r) -> dict:
+    """Serving cost of the whole bank: the timing taken at the bank's cut layer (``speed.cut``),
+    i.e. the deepest layer any chosen head reads."""
+    c = r["speed"]["cut"]
+    assert c["layer"] == r["shared_cut_layer"], (r["model"], c["layer"], r["shared_cut_layer"])
+    return c
+
+
+def _sweep_full(r) -> dict:
+    """Full-depth entry of the per-layer sweep (``speed_by_layer``) if it has one, else ``speed.full_depth``."""
+    return (r.get("speed_by_layer") or {}).get(str(r["layers_total"])) or r["speed"]["full_depth"]
+
+
+COST_NOTE = ("Cost per 1M items = 10⁶ × $0.35 / (3600 × measured items per second) per GPU, with $0.35/h the "
+             "Google Cloud on-demand price of one T4 (GPU only; the VM is billed separately). Items per second is "
+             "batched throughput, not request latency. The \"serving cost\" columns use the timing taken at the "
+             "deepest layer any chosen head reads; the per-layer tables below use their own timing of each layer, "
+             "so the same layer can differ by a few cents between the two.")
+
+
+def SINGLE_SPLIT_NOTE() -> str:
+    """Where the single-split tables come from, and how the first of the repeated splits compares."""
+    note = ("These single-split tables are the earlier v0.2.0 run (`benchmarks/results/*.json`). The paper run "
+            f"([benchmarks/results/paper]({REPO}/benchmarks/results/paper)) repeats the protocol on five splits; its first "
+            "split has the same split sizes as the single split here")
+    v, o = _paper("e8_video_qwen3-vl-2b-instruct.json"), _load_by("video_multihead")
+    if v and o:
+        a, b = v["resplits"]["0"]["summary"]["probehead_auto"]["top1"], o["top1_accuracy"]["probehead_auto"]
+        note += f", but its numbers differ a little (e.g. video top-1 {a * 100:.1f}% there vs {b * 100:.1f}% here); the cause was not established"
+    return note + "."
+
+
+def _load_by(benchmark: str):
+    for r in _primary_runs().values():
+        if r["benchmark"] == benchmark:
+            return r
+    return None
 
 
 DATASET = {"image_multihead": "CIFAR-10", "video_multihead": "UCF101 subset (10 actions)"}
@@ -291,7 +325,8 @@ def highlights_block() -> str:
             + " (test AUROC, probehead vs TF-IDF, one split).")
         ece = e8["across_splits"]["probehead_auto"]["ece"]["mean"] if e8 else m["probehead_auto"][2]
         out.append(f"- **Calibrated probabilities:** on text, predicted probabilities differ from the observed "
-                   f"frequencies by {ece:.3f} on average (mean ECE).")
+                   f"frequencies by {ece:.3f} on average (mean ECE). Calibration reflects the prevalence of the calibration "
+                   f"sample, so use deployment-representative calibration data.")
         sb = t.get("speed_by_layer", {})
         full = sb.get(str(t["layers_total"])) or t["speed"]["full_depth"]
         early = min((int(k) for k in sb), default=None)
@@ -322,9 +357,28 @@ def highlights_block() -> str:
 PAPER = os.path.join(HERE, "results", "paper")
 
 
+def _recompute_across(d: dict) -> dict:
+    """Mean and sample SD (ddof=1) of every metric over splits, from the raw per-split values in
+    ``resplits[*].summary``; the SDs stored in ``across_splits`` are already rounded, so rounding them
+    again for display can be off by one in the last digit."""
+    out = {}
+    for m in d["across_splits"]:
+        out[m] = {}
+        for k in d["across_splits"][m]:
+            raw = np.array([r["summary"][m][k] for r in d["resplits"].values()], float)
+            out[m][k] = {"mean": float(raw.mean()), "sd": float(raw.std(ddof=1)),
+                         "min": float(raw.min()), "max": float(raw.max())}
+    return out
+
+
 def _paper(name):
     path = os.path.join(PAPER, name)
-    return json.load(open(path)) if os.path.exists(path) else None
+    if not os.path.exists(path):
+        return None
+    d = json.load(open(path))
+    if "resplits" in d and "across_splits" in d and name.startswith("e8_"):
+        d["across_splits"] = _recompute_across(d)
+    return d
 
 
 def _ms(x):
@@ -332,7 +386,7 @@ def _ms(x):
 
 
 def _pct(x):
-    return f"{x['mean']:.1%} ± {x['sd'] * 100:.1f}"
+    return f"{x['mean'] * 100:.1f}% ± {x['sd'] * 100:.1f}"
 
 
 def _enc_splits():
@@ -360,8 +414,9 @@ def splits_block() -> str:
     rows += [("TF-IDF + LR", a["tfidf_lr"]), ("zero-shot, same model (calibrated)", a["zero_shot"])]
     out = ["### Over five random splits", "",
            f"The table above is one split. Re-running the whole protocol on {n} random splits with the same proportions "
-           "(the first is the split above) gives these means ± standard deviations "
-           "([benchmarks/paper]({}/benchmarks/paper)).".format(REPO), "",
+           "gives these means ± sample standard deviations over the splits, computed from the per-split values "
+           "([benchmarks/paper]({}/benchmarks/paper)). The first of the five has the same sizes as the split "
+           "above (see the note above).".format(REPO), "",
            f"| text, 11 heads, `{t['model'].split('/')[-1]}` | AUROC | F1 | ECE↓ |", "|---|---|---|---|"]
     for name, x in rows:
         out.append(f"| {name} | {_ms(x['auroc'])} | {_ms(x['f1'])} | {_ms(x['ece'])} |")
@@ -388,14 +443,21 @@ def splits_block() -> str:
         d = [float(np.mean([v["auroc"] for v in e1["resplits"][r].values()]))
              - t["resplits"][r]["summary"]["probehead_auto"]["auroc"] for r in sorted(t["resplits"])]
         mu, sd = float(np.mean(d)), float(np.std(d, ddof=1))
-        half = 2.776 * sd / len(d) ** 0.5            # t(0.975, df=4)
+        heads = list(t["resplits"][sorted(t["resplits"])[0]]["heads"]["probehead_auto"])
+        lab = [float(np.mean([e1["resplits"][r][h]["auroc"] - t["resplits"][r]["heads"]["probehead_auto"][h]["auroc"]
+                              for r in sorted(t["resplits"])])) for h in heads]
+        n_enc = sum(x > 0 for x in lab)
         out.append(f"- **Against fine-tuning:** a ModernBERT-base fine-tuned per label scores {mu:+.3f} AUROC against "
-                   f"probehead, paired over the splits (95% interval {mu - half:+.3f} to {mu + half:+.3f}): no detectable "
-                   f"difference, but an encoder lead of about 0.01 is not ruled out. It needs one fine-tuned model per label.")
+                   f"probehead (mean paired difference over the {len(d)} splits; SD {sd:.3f}, range {min(d):+.3f} to "
+                   f"{max(d):+.3f}). By label, the encoder's mean AUROC is higher on {n_enc} of {len(lab)} labels and "
+                   f"probehead's on {len(lab) - n_enc}. There is no inferential test: the splits share records. "
+                   f"It needs one fine-tuned model per label.")
     if vis:
-        out.append("- **Small validation splits:** on video (about 45 validation clips), every head ties at a perfect "
-                   "validation score and the cheapest option wins the tie; a fixed full-depth head is more accurate "
-                   "there (table above). See Limitations.")
+        out.append("- **Small validation splits:** on video (about 45 validation clips), every selected head reached "
+                   "validation AUROC 1.000 on every split, so validation could not rank the options; the cheaper-layer "
+                   "preference is a plausible explanation for the early-layer choices, not a demonstrated cause. A fixed "
+                   "full-depth head is more accurate there (table above), a comparison chosen after seeing test "
+                   "results. See Limitations.")
     g2, g8 = _paper("e8_text_granite-3.3-2b-instruct.json"), _paper("e8_text_granite-3.3-8b-instruct.json")
     sp = _paper("speed.json")
     if g2 and g8:
@@ -409,7 +471,8 @@ def splits_block() -> str:
             c2 = sp["text_granite-3.3-2b-instruct"]["speed"]
             c8 = sp["text_granite-3.3-8b-instruct"]["speed"]
             u2, u8 = c2[max(c2, key=int)]["usd_per_1M_items_T4"], c8[max(c8, key=int)]["usd_per_1M_items_T4"]
-            line += f", at {u8 / u2:.1f}× the serving cost (${u2:.2f} vs ${u8:.2f} per 1M texts; 8B on 2 × T4)"
+            line += (f", at {u8 / u2:.1f}× the measured full-depth GPU cost under the reported timing conditions "
+                     f"(${u2:.2f} vs ${u8:.2f} per 1M texts; 2B on one T4, 8B on 2 × T4)")
         out.append(line + ".")
     return "\n".join(out)
 
@@ -418,8 +481,11 @@ def glance_block() -> str:
     """The README headline table, generated from the results JSON (no hand-typed numbers)."""
     by = _primary_runs()
     lines = ["## Benchmarks", "",
-             f"One split per benchmark (repeated splits below), one NVIDIA T4 GPU (16 GB), public datasets, each test split used once. Cost = measured throughput × ${T4_PRICE}/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately).",
-             "", "| task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads |",
+             "One split per benchmark (repeated splits below), one NVIDIA T4 GPU (16 GB), public datasets. Every "
+             "choice is made on the train, val and calib splits, and the test split is scored once per prespecified "
+             "arm; the fixed full-depth video comparison below was chosen after seeing test results. " + COST_NOTE,
+             "", SINGLE_SPLIT_NOTE(),
+             "", "| task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads (at the deepest chosen layer) |",
              "|---|---|---|---|---|"]
     t = by.get("text_multihead")
     if t:
@@ -438,7 +504,7 @@ def glance_block() -> str:
         lines.append(f"| **Text**: {len(tasks)} heads from one `{t['model'].split('/')[-1]}` pass "
                      f"(spam ×2, toxicity ×4, sentiment, 4 topics); AUROC · F1 · ECE↓ | {cell('probehead_auto')} "
                      f"| TF-IDF + LR: {cell('tfidf_lr')} | {cell('zero_shot')} "
-                     f"| layer {cut}/{t['layers_total']}: ${_cost(t, cut)['usd_per_1M_items_T4']:.2f} per 1M |")
+                     f"| layer {cut}/{t['layers_total']}: ${_bank_cost(t)['usd_per_1M_items_T4']:.2f} per 1M |")
     for key, label in (("image_multihead", "**Images**: CIFAR-10"), ("video_multihead", "**Video**: UCF101 subset")):
         r = by.get(key)
         if not r:
@@ -455,7 +521,7 @@ def glance_block() -> str:
         lines.append(f"| {label} ({len(r['classes'])} classes, {r['splits']['train']} training items, "
                      f"{r['splits']['test']} test) with `{r['model'].split('/')[-1]}` | {f('probehead_auto')} "
                      f"| CLIP ViT-L/14 probe: {f('clip_l14_probe')} | {f('zero_shot')} "
-                     f"| layer {cut}/{r['layers_total']}: ${_cost(r, cut)['usd_per_1M_items_T4']:.2f} per 1M |")
+                     f"| layer {cut}/{r['layers_total']}: ${_bank_cost(r)['usd_per_1M_items_T4']:.2f} per 1M |")
     lines += [""]
     for r in by.values():
         for rows in r["heads"].values():
@@ -470,9 +536,9 @@ def glance_block() -> str:
         sb = t.get("speed_by_layer", {})
         lo = min(int(k) for k in sb)
         heads_lo = [k for k, c in t["layer_choice"].items() if c["layer"] == lo]
-        full = t["speed"]["full_depth"]
+        full = _sweep_full(t)
         lines.append(f"- **One read, many heads:** the {len(t['heads']['probehead_auto'])} text heads share one forward pass "
-                     f"(${_cost(t, t['shared_cut_layer'])['usd_per_1M_items_T4']:.2f} per 1M texts for all of them). "
+                     f"(${_bank_cost(t)['usd_per_1M_items_T4']:.2f} per 1M texts for all of them). "
                      f"A deployment that only needs {', '.join(heads_lo)} reads layer {lo}/{t['layers_total']}: "
                      f"{sb[str(lo)]['items_per_s'] / full['items_per_s']:.1f}× the full-depth throughput, "
                      f"${sb[str(lo)]['usd_per_1M_items_T4']:.2f} per 1M.")
@@ -499,7 +565,8 @@ def glance_block() -> str:
 def readme_block() -> str:
     out = ["## Detailed results", "",
            "Public datasets, deterministic splits, every choice (pooling, layer, C, calibration, threshold) "
-           f"made on validation/calibration data; test is used once. Cost = measured throughput × ${T4_PRICE}/h, the Google Cloud on-demand price of one T4 GPU (GPU only; the VM is billed separately). "
+           "made on validation/calibration data; the test split is scored once per prespecified arm. "
+           "Tables below give the throughput of each read-out layer from a per-layer sweep. " + COST_NOTE + " "
            f"Full per-head tables: [benchmarks/RESULTS.md]({REPO}/benchmarks/RESULTS.md). "
            "Raw numbers: `benchmarks/results/*.json`.", ""]
     for r in _load_runs():

@@ -36,7 +36,10 @@ def title(fig, main, sub):
 def text_methods():
     e8 = load("e8_text_qwen3-4b-instruct-2507.json")
     e1 = load("e1_modernbert-base.json")
-    a = e8["across_splits"]
+    a = {m: {k: {"mean": sum(r["summary"][m][k] for r in e8["resplits"].values()) / len(e8["resplits"]),
+                 "sd": (sum((r["summary"][m][k] - sum(q["summary"][m][k] for q in e8["resplits"].values()) / len(e8["resplits"])) ** 2
+                            for r in e8["resplits"].values()) / (len(e8["resplits"]) - 1)) ** 0.5}
+             for k in ks} for m, ks in e8["across_splits"].items()}      # mean and sd from the raw per-split values
     per = [sum(v["auroc"] for v in rows.values()) / len(rows) for rows in e1["resplits"].values()]
     m = sum(per) / len(per)
     sd = (sum((x - m) ** 2 for x in per) / (len(per) - 1)) ** 0.5

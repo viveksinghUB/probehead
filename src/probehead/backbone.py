@@ -8,6 +8,7 @@ adapter; the rest of the library doesn't change.
 from __future__ import annotations
 
 import copy
+import operator
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -15,7 +16,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .data import Dataset
-from .features import FeatureCache, Features
+from .features import FeatureCache, Features, check_layer
 from .ids import BackboneID, short_hash
 from .prompt import Prompt
 
@@ -95,6 +96,27 @@ def _options_fingerprint(model_adapter, options: dict) -> str:
     return short_hash(opts) if opts else ""
 
 
+_IDENTITY = frozenset({"id", "model", "prompt", "modality", "frames", "pooling", "dtype", "revision",
+                       "adapter", "adapter_options"})
+
+
+def _check_ids(ids) -> list:
+    ids = list(ids)
+    if not ids:
+        raise ValueError("No records: ids is empty (pass ids=None for all records).")
+    return ids
+
+
+def _layer_list(layers) -> list[int]:
+    """Requested layers as sorted unique positive ints (rejects bools, floats like 1.5 and an empty list)."""
+    if isinstance(layers, (str, bytes)) or not hasattr(layers, "__iter__"):
+        raise TypeError(f"layers must be 'auto' or a list of layer numbers, got {layers!r}.")
+    out = [check_layer(k) for k in layers]
+    if not out:
+        raise ValueError("layers is empty; pass 'auto' or at least one layer number.")
+    return sorted(set(out))
+
+
 def auto_layers(num_layers: int) -> list[int]:
     """Candidate cut depths: from half depth to full depth."""
     fr = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
@@ -118,33 +140,63 @@ class Backbone:
             raise ValueError("modality must be 'text', 'vision' or None")
         if pooling not in ("last", "mean", "last+mean"):
             raise ValueError("pooling must be 'last', 'mean' or 'last+mean'")
-        self.pooling = pooling
-        self.model, self.prompt, self.modality = model, prompt, modality
-        self.frames, self.dtype, self.device = frames, dtype, device
-        self.revision, self.adapter = revision, adapter
+        # identity-bearing settings are read-only: the backbone key is computed from them once
+        self._pooling = pooling
+        self._model, self._prompt, self._modality = model, prompt, modality
+        self._frames, self._dtype, self.device = frames, dtype, device
+        self._revision, self._adapter = revision, adapter
         self._impl = model_adapter
         self._custom_adapter = model_adapter is not None
-        self.adapter_options = dict(adapter_options or {})
-        self.id = BackboneID(model=model, prompt_hash=prompt.hash, frames=frames, dtype=dtype,
+        self._adapter_options = copy.deepcopy(dict(adapter_options or {}))
+        self._id = BackboneID(model=model, prompt_hash=prompt.hash, frames=frames, dtype=dtype,
                              revision=revision, adapter_hash=adapter.hash if adapter else None,
                              modality=modality or "auto", pooling=pooling,
                              options_hash=_options_fingerprint(model_adapter, self.adapter_options))
         self._loaded = False
+        self._invalid: str | None = None
         self.full_layers: int | None = None
         self.truncated_at: int | None = None
 
+    id = property(lambda self: self._id)
+
     @property
     def key(self) -> str:
-        return self.id.key
+        return self._id.key
+
+    model = property(lambda self: self._model)
+    prompt = property(lambda self: self._prompt)
+    modality = property(lambda self: self._modality)
+    frames = property(lambda self: self._frames)
+    pooling = property(lambda self: self._pooling)
+    dtype = property(lambda self: self._dtype)
+    revision = property(lambda self: self._revision)
+    adapter = property(lambda self: self._adapter)
+    # a copy, so mutating the returned dict can't change settings behind the (already computed) key
+    adapter_options = property(lambda self: copy.deepcopy(self._adapter_options))
+
+    def __setattr__(self, name, value):
+        if name in _IDENTITY:
+            raise AttributeError(f"Backbone.{name} is part of the backbone key and can't be changed; "
+                                 f"construct a new Backbone(...) instead.")
+        super().__setattr__(name, value)
 
     def __repr__(self) -> str:
         cut = f" · serving layers 1–{self.truncated_at}" if self.truncated_at else ""
         return f"Backbone({self.id.describe()}{cut})"
 
     def _ensure_loaded(self) -> ModelAdapter:
+        if self._invalid:
+            raise RuntimeError(self._invalid)
         if self._impl is None:
             self._impl = resolve_adapter(self.model, self.modality, **self.adapter_options)
         if not self._loaded:
+            if self.adapter is not None:
+                from .adapt import hash_adapter_dir
+                now = hash_adapter_dir(self.adapter.path)
+                if now != self.adapter.hash:
+                    raise ValueError(f"The adapter at {self.adapter.path!r} changed since it was "
+                                     f"referenced (hash {self.adapter.hash} -> {now}); reload it with "
+                                     f"load_adapter() so features are keyed by what is actually loaded.")
             self._impl.load(self.model, dtype=self.dtype, device=self.device, revision=self.revision,
                             adapter_path=self.adapter.path if self.adapter else None)
             self._loaded = True
@@ -211,15 +263,21 @@ class Backbone:
 
     def verify_readout(self, data: Dataset, yes: str, no: str, *, n: int = 8,
                        ids: list[str] | None = None, batch_size: int = 4, tol: float = 0.02) -> dict:
-        """Prove the readout is the decision point.
+        """A generation-path consistency diagnostic.
 
-        Generation's P(yes) over {yes, no} equals sigmoid((w_yes - w_no) · h_final)
-        at the last prompt token: a fixed linear head. If they agree, the library
-        reads the right position, and later differences come from your heads.
+        Generation's P(yes | yes or no) is a fixed linear head on the final hidden state at the
+        last prompt token: sigma((w_yes - w_no) . norm(h_L) / s), with h_L the last layer's raw
+        residual, norm the final norm and s the model's logit scaling (1 for most models).
+        This checks that the model's own generation scores match that identity on ``n`` records,
+        which shows the prompt ends where the answer is decided. It does not exercise
+        ``extract`` or the layer hooks (probes read the raw residual after layer k, before the
+        final norm, pooled as configured), so it says nothing about the features themselves.
         """
-        ids = (ids or data.ids)[:n]
+        from .calibrate import sigmoid as sig
+        if isinstance(n, bool) or operator.index(n) < 1:
+            raise ValueError(f"n must be a positive integer, got {n!r}.")
+        ids = _check_ids(data.ids if ids is None else ids)[:n]
         s = self._answer_scores(data, ids, yes, no, batch_size)
-        sig = lambda z: 1 / (1 + np.exp(-z))  # noqa: E731
         err_norm = float(np.max(np.abs(sig(s["z_head_norm"]) - s["p_gen"])))
         err_raw = float(np.max(np.abs(sig(s["z_head_raw"]) - s["p_gen"])))
         return {"n": len(ids), "max_abs_diff_with_final_norm": err_norm,
@@ -234,7 +292,7 @@ class Backbone:
         ``logit=True`` returns the exact log-odds (logit_yes - logit_no) instead, which
         doesn't saturate the way probabilities do: use it for calibration and ranking.
         """
-        s = self._answer_scores(data, ids or data.ids, yes, no, batch_size)
+        s = self._answer_scores(data, _check_ids(data.ids if ids is None else ids), yes, no, batch_size)
         return s["z_gen"] if logit else s["p_gen"]
 
     # ------------------------------------------------------------ extraction
@@ -251,11 +309,14 @@ class Backbone:
         total = self.full_layers or impl.num_layers
         if layers == "auto" and self.truncated_at is not None:
             layers = [self.truncated_at]          # a truncated model serves one layer
-        want_layers = auto_layers(total) if layers == "auto" else sorted(set(layers))
+        want_layers = auto_layers(total) if layers == "auto" else _layer_list(layers)
         bad = [k for k in want_layers if not 1 <= k <= impl.num_layers]
         if bad:
             raise ValueError(f"Layers {bad} out of range 1..{impl.num_layers}"
                              + (f" (truncated at {self.truncated_at})" if self.truncated_at else ""))
+        hidden_size = getattr(impl, "hidden_size", None)
+        hidden_size = hidden_size if isinstance(hidden_size, int) and hidden_size > 0 else None
+        step = (2 if self.pooling == "last+mean" else 1) * (hidden_size or 1)
         want_ids = [str(i) for i in (ids if ids is not None else data.ids)]
         if not want_ids:
             raise ValueError("No records to extract.")
@@ -263,12 +324,16 @@ class Backbone:
             raise ValueError("ids contains duplicates")
 
         store = FeatureCache(cache, self.key, total, self.pooling) if cache else None
+        if store:                                 # cache hits must be what this backbone would compute
+            hidden = getattr(impl, "hidden_size", None)
+            store.check(want_layers, hidden if isinstance(hidden, int) and hidden > 0 else None)
         # cache rows are keyed by content, not just id: edited records or a different text_col recompute
         ck = ({i: data.content_key(i, self.prompt.include_text) for i in want_ids} if store else {})
         missing_keys = set(store.missing([ck[i] for i in want_ids], want_layers)) if store else set()
         todo = [i for i in want_ids if ck[i] in missing_keys] if store else want_ids
         fresh: dict[int, list] = {k: [] for k in want_layers}
         done_ids: list[str] = []
+        widths: dict[int, int] = {}               # feature width per layer, kept across checkpoints
         n_done = 0
 
         def flush():
@@ -282,6 +347,22 @@ class Backbone:
                                input_col=data.input_col, text_col=data.text_col, pooling=self.pooling)
             arrs = {k: np.asarray(res[k], dtype=np.float32) for k in want_layers}
             for k, arr in arrs.items():           # validate the whole batch before keeping any of it
+                width = widths.get(k)
+                if (arr.ndim != 2 or arr.shape[0] != len(batch) or arr.shape[1] == 0
+                        or width not in (None, arr.shape[1])):
+                    flush()                       # keep the good batches already done
+                    raise ValueError(f"{type(impl).__name__}.readout returned shape {arr.shape} at layer {k} "
+                                     f"for a batch of {len(batch)}; expected ({len(batch)}, "
+                                     f"{width or 'n_features > 0'}): 2-D, one row per record, the same "
+                                     f"width in every batch.")
+                if arr.shape[1] % step:
+                    flush()
+                    raise ValueError(
+                        f"{type(impl).__name__}.readout returned width {arr.shape[1]} at layer {k}, "
+                        f"which does not fit pooling='{self.pooling}'"
+                        + (f" with hidden size {hidden_size}" if hidden_size else "")
+                        + (": 'last+mean' vectors must be two equal halves." if not hidden_size
+                           and self.pooling == "last+mean" else "."))
                 if not np.isfinite(arr).all():
                     bad_ids = [batch[j][data.id_col] for j in np.where(~np.isfinite(arr).all(1))[0]]
                     flush()                       # keep the good batches already done
@@ -290,6 +371,7 @@ class Backbone:
                         f"This is usually fp16 overflow: use dtype='bf16' (Ampere+ GPUs) or 'fp32'.")
             for k, arr in arrs.items():
                 fresh[k].append(arr)
+                widths[k] = arr.shape[1]
             done_ids.extend(str(r[data.id_col]) for r in batch)
             n_done += len(batch)
             if progress:

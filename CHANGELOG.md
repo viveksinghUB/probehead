@@ -1,5 +1,82 @@
 # Changelog
 
+## 0.3.0 — 2026-12-14
+
+Behaviour changes and fixes since 0.2.1. Several calls that 0.2.x accepted now raise an error; see "Upgrading from
+0.2.x" below.
+
+### Upgrading from 0.2.x
+
+| In 0.2.x | In 0.3.0 | What to do |
+|---|---|---|
+| `bank.fit(names=[])` fit every head | fits nothing (a no-op); unknown names raise | Use `fit()` to fit every head |
+| `ids=[]` in `Backbone.zero_shot` and `verify_readout` meant all records | `ValueError` | Pass `ids=None` for all records |
+| Backbone identity attributes (model, prompt, pooling, frames, dtype, revision, adapter, adapter options) could be assigned | read-only (`AttributeError`; `adapter_options` returns a copy) | Construct a new `Backbone` with the new setting |
+| `add(name)` on an existing name replaced the spec silently | warns and drops the fitted head | Call `fit()` again before `predict` or `export` |
+| Every head was saved as `.npz`, or pickled if custom | only an exact `LogisticHead` is saved as `.npz`; its subclasses are pickled | Load such bundles with `Bundle.load(path, allow_pickle=True)` (trusted bundles only), or use `LogisticHead` itself |
+| `select_layer(split="test"\|"calib")` was allowed | `ValueError` unless `allow_held_out=True` | Select on `val`; opt in only if you accept that the chosen layer sees those labels |
+| Bundle format `probehead-bundle/2` | writes `/3`: head files named by content hash, full SHA-256 `digest` | Bundles from 0.2.x still load in 0.3.0; 0.2.x cannot read `/3` bundles, so upgrade serving hosts first |
+| Malformed inputs were often accepted | new validation errors (non-finite or non-binary labels, empty calib split, bad threshold rules, odd `last+mean` widths, duplicate ids, malformed manifests, cache width or pooling mismatches) | Fix the input; the messages name the head or file |
+| Serving recipe read `bundle.manifest["backbone"]` by hand | `Bundle.backbone_kwargs()` and `Bundle.check_backbone(bb)` | See "Serve a bundle" in the README |
+| 0.2.x bundles recorded neither `modality` nor `adapter_options` | 0.2.x bundles load and predict. For them `backbone_kwargs()` assumes the default `modality` and `adapter_options`, and raises if the defaults do not reproduce the recorded backbone key | Rebuild the backbone by hand and check it with `check_backbone(bb)`, or re-export with 0.3.0 |
+
+### Changed
+
+- `select_layer` / `compare`: heads always fit on train with C chosen on val; `split` only picks the scored rows.
+  Warns when the reference is not full depth.
+- `HeadBank.export`: refuses an empty bank, checks the backbone before writing, and updates an existing bundle
+  directory with one atomic manifest rename (head files are named by content hash, so a reader sees either the
+  complete previous bundle or the complete new one). It stores the full SHA-256 `digest`, which `Bundle.load`
+  verifies (older bundles fall back to the short version). With `backbone=` it also records `modality` and
+  `adapter_options`.
+- `HeadBank.fit` is all-or-nothing and rejects unknown names. `add()` rejects `_policy` and empty names.
+- `evaluate(band=)`; unrounded thresholds in `Report.to_dict()`; the test-reuse warning counts only successful,
+  per-instance evaluations. `soft_or` is computed in log space and documented as an independence heuristic.
+  The base-rate warning also fires on large relative shifts for rare labels.
+- `choose_threshold` is O(n log n) and gives equivalent thresholds on ordinary inputs; the midpoint between
+  adjacent floats is now computed so that it separates them. Infeasible precision or recall targets raise
+  `ValueError`.
+- `Features.save` refuses derived pooling views, and feature caches check pooling, layer count and widths.
+- `adapt()`: `decision+reason` targets are valid JSON; the seed is applied inside `torch.random.fork_rng`, so the caller's torch RNG state is unchanged; gradient accumulation is token-weighted
+  like validation; model changes during setup are undone on failure; `lr` must be finite; `load_adapter` rejects
+  missing or empty directories. Forward hooks are removed if registration fails.
+- README: the quickstart is the benchmarked per-head recipe with the default F1 threshold (precision targets are
+  shown separately); the serving example uses `Bundle.backbone_kwargs()` and `check_backbone`, with a LoRA note and
+  a signing example that passes `backbone=`; the read-out description separates the raw residual the heads read
+  from the normed state in the generation identity; benchmark standard deviations are computed once from the
+  per-split values (CIFAR-10 top-1 97.4% ± 1.0, UCF101 93.6% ± 3.7); single-split serving costs are the timings
+  at the deepest chosen layer; the smallest-validation experiment is described correctly (about 16 texts or 24
+  images per head; for video 3 clips in total); links to benchmark artifacts are absolute.
+
+- `predict`, `Bundle.predict` and `evaluate` raise a `ValueError` naming the head and the first offending rows when a
+  score is NaN or infinite, instead of returning `p=NaN` with `decision=False`.
+- `band` is validated (finite, >= 0) in `predict` and `evaluate`, and the report records it.
+- `HeadBank.export` removes unreferenced head files only when it holds the directory lock.
+- `adapt()` with `train.warm_start` reads the saved adapter's config and raises if an explicit `lora=` setting
+  conflicts with it. `adapt()` also writes its effective settings to `probehead_adapt.json` in the adapter
+  directory, so newly trained adapters hash differently from 0.2.x ones; adapters trained with 0.2.x keep their
+  hash. It raises on a non-finite loss and saves nothing, reads labels only for train and val records, and restores
+  per-module train/eval flags.
+- Hook-based extraction takes a per-model lock, so concurrent extractions on one Hugging Face model are serialised.
+- `Features.load` checks the cache against the backbone's pooling (and depth and hidden size when known) and checks
+  the rows it reads for non-finite values.
+- Layer keys given as NumPy integers are normalised to `int`.
+
+### Added
+
+- `Bundle.backbone_kwargs(adapter=...)` and `Bundle.check_backbone(bb)`. For a LoRA bundle, pass the loaded adapter:
+  `ref = ph.load_adapter(path); bb = ph.Backbone(**bundle.backbone_kwargs(adapter=ref))`. Its hash must equal the
+  recorded one.
+- Input validation in `Platt.fit`, `LogisticHead.fit`, `Features`/`FeatureView` and `Backbone.extract`
+  (layer lists, adapter output shapes).
+
+### Not yet fixed
+
+- Bootstrap confidence intervals in `evaluate` resample rows, not groups, so they do not account for related
+  records even when `group_col` is used for splitting.
+- `torch` is a base dependency; there is no scoring-only install.
+
+
 ## 0.2.1
 
 Documentation only.

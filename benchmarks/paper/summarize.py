@@ -21,8 +21,15 @@ for p in sorted(glob.glob(os.path.join(R, "e8_*.json"))):
     d = json.load(open(p))
     print(f"\nE8 {d['bundle']}  ({len(d['resplits'])} splits)")
     for m, ks in d.get("across_splits", {}).items():
-        print(f"  {m:16s} " + "  ".join(f"{k} {v['mean']:.3f}±{v['sd']:.3f} [{v['min']:.3f},{v['max']:.3f}]"
-                                         for k, v in ks.items()))
+        parts = []
+        for k in ks:          # recompute from the raw per-split values: the stored SDs are already rounded
+            raw = np.array([r["summary"][m][k] for r in d["resplits"].values()], float)
+            mu, sd = raw.mean(), raw.std(ddof=1)
+            if k == "top1":   # percent: convert before rounding
+                parts.append(f"{k} {mu * 100:.1f}% ± {sd * 100:.1f} [{raw.min() * 100:.1f}, {raw.max() * 100:.1f}]")
+            else:
+                parts.append(f"{k} {mu:.3f}±{sd:.3f} [{raw.min():.3f},{raw.max():.3f}]")
+        print(f"  {m:16s} " + "  ".join(parts))
 
 e1 = next((json.load(open(p)) for p in glob.glob(os.path.join(R, "e1_modernbert*.json")) if "curve" not in p), None)
 e8t = load("e8_text_qwen3-4b-instruct-2507.json")

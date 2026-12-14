@@ -9,3 +9,5 @@ bundle*/
 *.npz
 .ipynb_checkpoints/
 !tests/data/*.npz
+reviews/
+!tests/data/legacy_bundle_v021/*.npz

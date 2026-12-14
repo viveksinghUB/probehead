@@ -40,7 +40,11 @@ class LogisticHead(Head):
     name = "logistic"
 
     def __init__(self, Cs=DEFAULT_CS, max_iter: int = 2000, class_weight=None):
-        self.Cs, self.max_iter, self.class_weight = tuple(Cs), max_iter, class_weight
+        Cs = tuple(Cs)
+        if not Cs or not all(isinstance(c, (int, float, np.integer, np.floating)) and not isinstance(c, bool)
+                             and np.isfinite(c) and c > 0 for c in Cs):
+            raise ValueError(f"Cs must be a non-empty collection of positive finite numbers; got {Cs!r}.")
+        self.Cs, self.max_iter, self.class_weight = Cs, max_iter, class_weight
         self.C = None
         self.w = self.b = None
         self.val_auroc = {}
@@ -52,27 +56,39 @@ class LogisticHead(Head):
         return m.fit(Xs, y)
 
     def fit(self, X, y, X_val=None, y_val=None):
-        X = np.asarray(X, np.float64)
+        X, y = np.asarray(X, np.float64), np.asarray(y)
+        if X.ndim != 2 or y.ndim != 1 or len(X) != len(y):
+            raise ValueError(f"LogisticHead.fit needs X of shape (n, d) and y of shape (n,); got {X.shape} "
+                             f"and {y.shape}.")
+        if not np.isin(y, (0, 1)).all():
+            raise ValueError(f"LogisticHead needs binary labels in {{0, 1}}; "
+                             f"got {np.unique(y)[:5].tolist()}.")
+        if X_val is not None:
+            X_val, y_val = np.asarray(X_val, np.float64), np.asarray(y_val)
+            if X_val.ndim != 2 or X_val.shape[1] != X.shape[1]:
+                raise ValueError(f"X_val has shape {X_val.shape}; it needs {X.shape[1]} columns like X "
+                                 f"(same layer and pooling).")
+            if y_val.ndim != 1 or len(y_val) != len(X_val) or not np.isin(y_val, (0, 1)).all():
+                raise ValueError("y_val must be 1-D binary labels in {0, 1}, one per row of X_val.")
         mu, sd = X.mean(0), X.std(0)
         sd[sd < 1e-8] = 1.0
         Xs = (X - mu) / sd
+        val_auroc = {}                                   # local: nothing from an earlier fit leaks in
         if X_val is not None and len(self.Cs) > 1:
             Xv = (np.asarray(X_val, np.float64) - mu) / sd
             m, coefs = None, {}
             for C in sorted(self.Cs):  # warm-start along the path: small C converges fast
                 m = self._fit_one(Xs, y, C, m)
-                self.val_auroc[C] = auroc(y_val, m.decision_function(Xv))
+                val_auroc[C] = auroc(y_val, m.decision_function(Xv))
                 coefs[C] = (m.coef_[0].copy(), float(m.intercept_[0]))
-            self.C = max(self.val_auroc, key=self.val_auroc.get)
+            C = max(val_auroc, key=val_auroc.get)
+            w, b0 = coefs[C]
         else:
-            self.C = self.Cs[len(self.Cs) // 2] if len(self.Cs) > 1 else self.Cs[0]
-        if X_val is not None and len(self.Cs) > 1:
-            w, b0 = coefs[self.C]
-        else:
-            m = self._fit_one(Xs, y, self.C)
+            C = self.Cs[len(self.Cs) // 2] if len(self.Cs) > 1 else self.Cs[0]
+            m = self._fit_one(Xs, y, C)
             w, b0 = m.coef_[0], float(m.intercept_[0])
-        self.w = (w / sd).astype(np.float64)
-        self.b = float(b0 - np.sum(w * mu / sd))
+        w_out, b_out = (w / sd).astype(np.float64), float(b0 - np.sum(w * mu / sd))
+        self.C, self.val_auroc, self.w, self.b = C, val_auroc, w_out, b_out  # commit together
         return self
 
     def logit(self, X):

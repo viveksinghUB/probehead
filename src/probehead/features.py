@@ -8,10 +8,12 @@ produce, so one pass gives every candidate cut depth.
 from __future__ import annotations
 
 import json
+import operator
 import os
 import tempfile
 import time
 import uuid
+import zipfile
 from dataclasses import dataclass
 
 import numpy as np
@@ -29,9 +31,17 @@ class FeatureView:
     layer: int
     backbone_key: str
     pooling: str = "last"
+    source_pooling: str | None = None    # pooling of the extraction these rows came from
+    num_layers: int | None = None        # decoder layers in the full model (None if unknown)
+
+    def __post_init__(self):
+        self.layer = check_layer(self.layer)
+        _validate_layers({self.layer: self.X}, self.ids, self.pooling, "FeatureView")
+        if self.source_pooling is None:
+            self.source_pooling = self.pooling
 
     def rows(self, ids: list[str]) -> np.ndarray:
-        pos = {i: n for n, i in enumerate(self.ids)}
+        pos = _positions(self.ids)
         missing = [i for i in ids if i not in pos]
         if missing:
             raise KeyError(f"{len(missing)} ids have no features, e.g. {missing[:3]}")
@@ -40,16 +50,36 @@ class FeatureView:
 
 @dataclass
 class Features:
+    """Per-layer feature matrices for a list of ids.
+
+    Shapes, pooling and layer keys are validated on construction, but values are not scanned for
+    NaN/inf (that would cost a pass over every array). Reads from a ``FeatureCache`` are checked
+    for finite values, and ``extract`` rejects non-finite model output.
+    """
     ids: list[str]
     layers: dict[int, np.ndarray]   # layer -> (n, d)
     backbone_key: str
     num_layers: int                 # total decoder layers in the full model
     pooling: str = "last"           # how these vectors were pooled ("last", "mean", "last+mean")
+    source_pooling: str | None = None   # pooling of the extraction they came from (default: pooling)
+
+    def __post_init__(self):
+        _validate_layers(self.layers, self.ids, self.pooling, "Features")
+        normal = {check_layer(k): v for k, v in self.layers.items()}   # numpy ints -> int
+        if len(normal) != len(self.layers):
+            raise ValueError("Layer keys collide after conversion to int.")
+        self.layers = normal
+        if self.source_pooling is None:
+            self.source_pooling = self.pooling
+        if self.source_pooling not in POOLINGS:
+            raise ValueError(f"source_pooling must be one of {POOLINGS}, got {self.source_pooling!r}")
 
     def at(self, layer: int) -> FeatureView:
+        layer = check_layer(layer)
         if layer not in self.layers:
             raise KeyError(f"Layer {layer} not extracted; have {sorted(self.layers)}")
-        return FeatureView(self.layers[layer], self.ids, layer, self.backbone_key, self.pooling)
+        return FeatureView(self.layers[layer], self.ids, layer, self.backbone_key, self.pooling,
+                           self.source_pooling, self.num_layers)
 
     def pooled(self, pooling: str) -> Features:
         """The same rows with another pooling. A ``last+mean`` read contains all three:
@@ -61,10 +91,14 @@ class Features:
         if self.pooling != "last+mean":
             raise ValueError(f"These features were extracted with pooling='{self.pooling}'; "
                              f"extract with pooling='last+mean' to get '{pooling}' too.")
-        d = next(iter(self.layers.values())).shape[1] // 2
-        sl = slice(0, d) if pooling == "last" else slice(d, 2 * d)
-        return Features(self.ids, {k: v[:, sl] for k, v in self.layers.items()},
-                        self.backbone_key, self.num_layers, pooling)
+        out = {}
+        for k, v in self.layers.items():         # split each layer by its own width
+            if v.shape[1] % 2:
+                raise ValueError(f"Layer {k} has odd width {v.shape[1]}; a 'last+mean' vector is two "
+                                 f"equal halves. These features were not pooled 'last+mean'.")
+            d = v.shape[1] // 2
+            out[k] = v[:, :d] if pooling == "last" else v[:, d:]
+        return Features(self.ids, out, self.backbone_key, self.num_layers, pooling, self.source_pooling)
 
     @property
     def available_layers(self) -> list[int]:
@@ -74,6 +108,11 @@ class Features:
     def save(self, cache_dir: str, data, *, include_text: bool = True) -> str:
         """Write to a cache that ``extract(cache=...)`` reuses. Rows are keyed by content,
         so ``data`` must be the Dataset these features came from (``include_text`` as in the Prompt)."""
+        if self.pooling != self.source_pooling:
+            raise ValueError(
+                f"These are a pooling='{self.pooling}' view of a '{self.source_pooling}' extraction; "
+                f"saving them would mix widths into that extraction's cache. Save the original "
+                f"Features instead (views are free to recompute with .pooled()).")
         c = FeatureCache(cache_dir, self.backbone_key, self.num_layers, self.pooling)
         keys = [data.content_key(i, include_text) for i in self.ids]
         for k, X in self.layers.items():
@@ -84,13 +123,21 @@ class Features:
     def load(cls, cache_dir: str, backbone, data, layers: list[int] | None = None) -> Features | None:
         """Cached features for the records of ``data`` (as ``backbone`` would extract them) that
         are present in every requested layer (default: all cached layers). Ids are ``data``'s ids;
-        records whose content changed since caching are left out."""
-        c = FeatureCache(cache_dir, backbone.key)
+        records whose content changed since caching are left out.
+
+        The cache is checked against the backbone's pooling (and its depth and hidden size when the
+        model is already loaded), so a mislabelled or mixed cache raises instead of loading.
+        Rows read here are checked for finite values."""
+        depth = getattr(backbone, "full_layers", None)
+        c = FeatureCache(cache_dir, backbone.key, depth if isinstance(depth, int) and depth > 0 else None,
+                         backbone.pooling)
         if not c.exists():
             return None
-        layers = layers or c.layers()
+        layers = [check_layer(k) for k in layers] if layers else c.layers()
         if not layers or any(k not in c.layers() for k in layers):
             return None
+        hidden = getattr(getattr(backbone, "_impl", None), "hidden_size", None)
+        c.check(layers, hidden if isinstance(hidden, int) and hidden > 0 else None)
         keys = {i: data.content_key(i, backbone.prompt.include_text) for i in data.ids}
         have = set(keys.values()) - set(c.missing(list(keys.values()), layers))
         ids = [i for i in data.ids if keys[i] in have]
@@ -100,10 +147,10 @@ class Features:
         return Features(ids, got.layers, got.backbone_key, got.num_layers, got.pooling)
 
     def subset(self, ids: list[str], layers: list[int]) -> Features:
-        pos = {i: n for n, i in enumerate(self.ids)}
+        pos = _positions(self.ids)
         idx = [pos[i] for i in ids]
         return Features(list(ids), {k: self.layers[k][idx] for k in layers},
-                        self.backbone_key, self.num_layers, self.pooling)
+                        self.backbone_key, self.num_layers, self.pooling, self.source_pooling)
 
 
 class FeatureCache:
@@ -135,6 +182,19 @@ class FeatureCache:
         with open(os.path.join(self.dir, "meta.json")) as f:
             meta = json.load(f)
         check_same(self.key, meta["backbone_key"], "Feature cache")
+        have = meta.get("pooling", "last")
+        if have not in POOLINGS:
+            raise ValueError(f"Feature cache at {self.dir} has invalid pooling {have!r} in meta.json.")
+        if self._pooling and self._pooling != have:
+            raise ValueError(f"This cache holds pooling='{have}' features, not '{self._pooling}'. "
+                             f"Use a fresh cache_dir for a new extraction with the requested pooling, "
+                             f"or save the original extraction and derive the pooling in memory "
+                             f"(Features.pooled(...)).")
+        n = meta.get("num_layers")
+        if not isinstance(n, int) or isinstance(n, bool) or n < 1:
+            raise ValueError(f"Feature cache at {self.dir} has invalid num_layers {n!r} in meta.json.")
+        if self._num_layers and self._num_layers != n:
+            raise ValueError(f"This cache was built for a {n}-layer model, not {self._num_layers}.")
         return meta
 
     @property
@@ -174,11 +234,59 @@ class FeatureCache:
             arrays.append(X)
             for r, i in enumerate(sid):
                 pos[i] = (si, r)
+        if len({a.shape[1] for a in arrays if a.ndim == 2 and len(a)}) > 1:
+            raise ValueError(f"Cache layer {k} holds shards of different widths; it is corrupt. "
+                             f"Use a fresh cache_dir.")
         ids = list(pos)
         X = (np.stack([arrays[si][r] for si, r in pos.values()]).astype(np.float32) if ids
              else np.zeros((0, 0), np.float32))
+        if X.size and not np.isfinite(X).all():
+            bad = int((~np.isfinite(X).all(1)).sum())
+            raise ValueError(f"Feature cache {self.dir} layer {k} holds non-finite values in {bad} "
+                             f"row(s); it is corrupt. Delete the cache or use a fresh cache_dir.")
         self._loaded[k] = (shards, ids, X)
         return ids, X
+
+    def _widths(self, k: int) -> set[int]:
+        """Feature widths of layer ``k``'s non-empty shards, from their headers only."""
+        out = set()
+        for name in self._shards(k):
+            try:
+                with zipfile.ZipFile(os.path.join(self.dir, name)) as z, z.open("X.npy") as f:
+                    version = np.lib.format.read_magic(f)
+                    read = (np.lib.format.read_array_header_1_0 if version == (1, 0)
+                            else np.lib.format.read_array_header_2_0)
+                    shape = read(f)[0]
+            except FileNotFoundError:            # compacted away meanwhile
+                continue
+            if len(shape) != 2:
+                raise ValueError(f"Cache shard {name} is not 2-D (shape {shape}).")
+            if shape[0]:
+                out.add(int(shape[1]))
+        return out
+
+    def check(self, layers: list[int], unit: int | None = None) -> None:
+        """Raise ValueError if the cache's metadata or stored widths are inconsistent.
+
+        Checks pooling / num_layers / backbone key against this cache's expectations, that every
+        shard of a layer has the same width, that ``last+mean`` widths are even and, when ``unit``
+        (the model's hidden size) is given, that widths are a whole multiple of it (twice it for
+        ``last+mean``)."""
+        if not self.exists():
+            return
+        pooling = self._meta().get("pooling", "last")
+        for k in layers:
+            widths = self._widths(k)
+            if len(widths) > 1:
+                raise ValueError(f"Cache layer {k} holds shards of different widths {sorted(widths)}; "
+                                 f"it is corrupt or was written by mixed poolings. Use a fresh cache_dir.")
+            for w in widths:
+                step = (2 * unit if pooling == "last+mean" else unit) if unit else (
+                    2 if pooling == "last+mean" else 1)
+                if w % step:
+                    raise ValueError(f"Cache layer {k} has width {w}, which does not fit pooling="
+                                     f"'{pooling}'" + (f" with hidden size {unit}" if unit else "")
+                                     + ". The cache is corrupt or mislabelled; use a fresh cache_dir.")
 
     def ids(self, k: int) -> list[str]:
         return self._read(k)[0]
@@ -189,6 +297,7 @@ class FeatureCache:
         return [i for i in ids if not all(i in h for h in have)]
 
     def get(self, ids: list[str], layers: list[int]) -> Features:
+        """Rows for ``ids`` at ``layers``; raises if a layer holds non-finite values."""
         out = {}
         for k in layers:
             kid, X = self._read(k)
@@ -197,16 +306,38 @@ class FeatureCache:
         return Features(list(ids), out, self.key, self.num_layers, self.pooling)
 
     def write(self, k: int, ids: list[str], X: np.ndarray) -> None:
-        """Append rows for layer ``k`` as a new shard (never rewrites existing data)."""
+        """Append rows for layer ``k`` as a new shard (never rewrites existing data).
+
+        Refuses rows whose pooling or width differs from what the cache already holds (e.g. a
+        ``Features.pooled("last")`` view of a ``last+mean`` extraction), so a derived view can
+        never be mixed into the original extraction's cache."""
+        X = np.asarray(X)
+        if X.ndim != 2 or len(X) != len(ids):
+            raise ValueError(f"write() needs X of shape (len(ids), d); got {X.shape} for {len(ids)} ids.")
+        if self._pooling is not None and self._pooling not in POOLINGS:
+            raise ValueError(f"pooling must be one of {POOLINGS}")
+        if self.exists():
+            self._meta()                     # validates key, pooling and num_layers before any write
+        if self.pooling == "last+mean" and X.shape[1] % 2:
+            raise ValueError(f"Layer {k}: width {X.shape[1]} is odd, but 'last+mean' vectors are two "
+                             f"equal halves; nothing was written to {self.dir}.")
         os.makedirs(self.dir, exist_ok=True)
-        if not self.exists():
-            _atomic_write(os.path.join(self.dir, "meta.json"),
-                          lambda f: f.write(json.dumps({
-                              "backbone_key": self.key, "num_layers": self.num_layers,
-                              "pooling": self.pooling}).encode()))
-        name = f"L{k}.{time.time_ns():020d}-{uuid.uuid4().hex[:8]}.npz"
-        _atomic_write(os.path.join(self.dir, name),
-                      lambda f: np.savez(f, ids=np.array(list(ids), dtype=str), X=np.asarray(X, np.float32)))
+        with _DirLock(self.dir):             # meta init, width check and publish are one step
+            if self.exists():
+                self._meta()
+            else:
+                _atomic_write(os.path.join(self.dir, "meta.json"),
+                              lambda f: f.write(json.dumps({
+                                  "backbone_key": self.key, "num_layers": self.num_layers,
+                                  "pooling": self.pooling}).encode()))
+            widths = self._widths(k)
+            if widths and widths != {X.shape[1]}:
+                raise ValueError(f"Layer {k} in this cache has width {sorted(widths)}; refusing to write "
+                                 f"width {X.shape[1]}. Use a different cache_dir.")
+            name = f"L{k}.{time.time_ns():020d}-{uuid.uuid4().hex[:8]}.npz"
+            _atomic_write(os.path.join(self.dir, name),
+                          lambda f: np.savez(f, ids=np.array(list(ids), dtype=str),
+                                             X=np.asarray(X, np.float32)))
 
     def compact(self, k: int, *, min_shards: int = 2) -> None:
         """Merge layer ``k``'s shards into one (safe with concurrent writers) when it has at
@@ -221,6 +352,50 @@ class FeatureCache:
                           lambda f: np.savez(f, ids=np.array(ids, dtype=str), X=X))
             for old in shards:                   # only the shards that were merged
                 os.remove(os.path.join(self.dir, old))
+
+
+def check_layer(k) -> int:
+    """A layer number: a positive integer (Python or numpy), never a bool."""
+    if isinstance(k, (bool, np.bool_)):
+        raise TypeError(f"Layer numbers must be integers, got {k!r}.")
+    try:
+        k = operator.index(k)
+    except TypeError:
+        raise TypeError(f"Layer numbers must be integers, got {k!r}.") from None
+    if k < 1:
+        raise ValueError(f"Layer numbers must be positive, got {k}.")
+    return k
+
+
+def _validate_layers(layers: dict, ids, pooling: str, what: str) -> None:
+    if pooling not in POOLINGS:
+        raise ValueError(f"pooling must be one of {POOLINGS}, got {pooling!r}")
+    _positions(ids)                          # duplicate ids would make rows ambiguous
+    for k, X in layers.items():
+        check_layer(k)
+        if not isinstance(X, np.ndarray) or X.ndim != 2:
+            raise ValueError(f"{what}: layer {k} must be a 2-D array, got "
+                             f"{getattr(X, 'shape', type(X).__name__)}.")
+        if X.shape[0] != len(ids):
+            raise ValueError(f"{what}: layer {k} has {X.shape[0]} rows for {len(ids)} ids.")
+        if X.shape[1] == 0 and len(ids):
+            raise ValueError(f"{what}: layer {k} has zero width.")
+        if pooling == "last+mean" and X.shape[1] % 2:
+            raise ValueError(f"{what}: layer {k} has odd width {X.shape[1]}; 'last+mean' vectors are "
+                             f"two equal halves.")
+
+
+def _positions(ids) -> dict[str, int]:
+    pos = {i: n for n, i in enumerate(ids)}
+    if len(pos) != len(ids):
+        seen, dup = set(), []
+        for i in ids:
+            if i in seen:
+                dup.append(i)
+            seen.add(i)
+        raise ValueError(f"{len(ids) - len(pos)} duplicate ids in features, e.g. {dup[:3]}; "
+                         f"ids must be unique.")
+    return pos
 
 
 class _DirLock:

@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 import random
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -45,18 +47,170 @@ class TrainConfig:
 
 
 def hash_adapter_dir(path: str) -> str:
-    h = hashlib.sha256()
-    for root, _, files in sorted(os.walk(path)):
+    if not os.path.isdir(path):
+        raise FileNotFoundError(f"Adapter directory {path!r} does not exist (or is not a directory).")
+    h, n = hashlib.sha256(), 0
+    for root, _, files in sorted(os.walk(path)):     # unchanged digest: existing adapter keys stay valid
         for f in sorted(files):
             with open(os.path.join(root, f), "rb") as fp:
                 h.update(f.encode())
                 h.update(fp.read())
+            n += 1
+    if not n:
+        raise FileNotFoundError(f"Adapter directory {path!r} contains no files; is it the right path?")
     return h.hexdigest()[:12]
 
 
 def load_adapter(path: str) -> AdapterRef:
     """Reference an adapter trained elsewhere (e.g. with PEFT directly)."""
     return AdapterRef(path=path, hash=hash_adapter_dir(path))
+
+
+def _target_text(label_text: str, target: str, reason: str | None = None) -> str:
+    """The training target written after the answer opener ``{"label": "``: it closes the JSON object."""
+    answer = json.dumps(str(label_text), ensure_ascii=False)[1:-1]
+    if target == "decision+reason":
+        return answer + '", "reason": ' + json.dumps(str(reason), ensure_ascii=False) + "}"
+    return answer + '"}'
+
+
+def _accum_weights(token_counts: list[int], grad_accum: int) -> list[float]:
+    """Per-micro-batch loss scale so an accumulation group's gradient equals the token-averaged loss.
+
+    Each micro-batch loss is a mean over its supervised tokens; scaling it by
+    tokens / group tokens weights every token equally, as the validation loss does.
+    """
+    out = []
+    for start in range(0, len(token_counts), grad_accum):
+        group = token_counts[start:start + grad_accum]
+        total = max(sum(group), 1)
+        out.extend(c / total for c in group)
+    return out
+
+
+_MISSING = object()
+
+
+def _is_tuner_layer(m) -> bool:
+    from peft.tuners.tuners_utils import BaseTunerLayer
+    return isinstance(m, BaseTunerLayer)
+
+
+def _snapshot_model(model) -> dict:
+    """Everything adapt() may change on a model, so it can be put back exactly."""
+    cfg = model.config
+    return {
+        "training": model.training,
+        "modes": {id(m): m.training for m in model.modules()},
+        "peft_attrs": {a: vars(model).get(a, _MISSING) for a in ("peft_config", "_hf_peft_config_loaded")},
+        "use_cache": vars(cfg).get("use_cache", _MISSING),
+        "requires_grad": {id(p): p.requires_grad for p in model.parameters()},
+        "checkpointing": bool(getattr(model, "is_gradient_checkpointing", False)),
+        "ckpt_flags": {id(m): m.gradient_checkpointing for m in model.modules()
+                       if hasattr(m, "gradient_checkpointing")},
+        "fwd_hooks": {id(m): set(m._forward_hooks) for m in model.modules()},
+        "rg_hook_attrs": {a: vars(model).get(a, _MISSING)
+                          for a in ("_require_grads_hooks", "_require_grads_hook")},
+    }
+
+
+def _unwrap_lora_layers(model) -> None:
+    """Put the original layer back wherever a PEFT wrapper replaced it (works on a half-built wrapper)."""
+    from peft.tuners.tuners_utils import BaseTunerLayer
+    for _ in range(8):                         # nested wrappers unwrap one level per pass
+        found = False
+        for parent in list(model.modules()):
+            for name, child in list(parent.named_children()):
+                if isinstance(child, BaseTunerLayer):
+                    setattr(parent, name, child.get_base_layer())
+                    found = True
+        if not found:
+            break
+    for attr in ("peft_config", "_hf_peft_config_loaded"):   # restored from the snapshot afterwards
+        vars(model).pop(attr, None)
+
+
+def _restore_model(model, snap: dict, *, unwrap: bool) -> list[str]:
+    """Undo every change recorded in ``snap``; keeps going past individual failures.
+
+    Returns descriptions of the steps that failed (empty when everything was restored)."""
+    errors: list[str] = []
+
+    def step(label, fn):
+        try:
+            fn()
+        except Exception as e:                 # noqa: BLE001  restore must continue
+            errors.append(f"{label}: {e!r}")
+
+    if unwrap:
+        step("remove LoRA modules", lambda: _unwrap_lora_layers(model))
+
+    def hooks():
+        for m in model.modules():
+            keep = snap["fwd_hooks"].get(id(m))
+            if keep is None:
+                continue
+            for key in [k for k in m._forward_hooks if k not in keep]:
+                del m._forward_hooks[key]
+                m._forward_hooks_with_kwargs.pop(key, None)
+                m._forward_hooks_always_called.pop(key, None)
+        for attr, old in snap["rg_hook_attrs"].items():
+            if old is _MISSING:
+                vars(model).pop(attr, None)
+            else:
+                vars(model)[attr] = old
+    step("input-require-grads hooks", hooks)
+
+    def checkpointing():
+        if getattr(model, "is_gradient_checkpointing", False) and not snap["checkpointing"]:
+            off = (getattr(model, "activation_checkpointing_disable", None)
+                   or model.gradient_checkpointing_disable)
+            off()
+        for m in model.modules():
+            if id(m) in snap["ckpt_flags"] and m.gradient_checkpointing != snap["ckpt_flags"][id(m)]:
+                m.gradient_checkpointing = snap["ckpt_flags"][id(m)]
+    step("gradient checkpointing", checkpointing)
+
+    def grads():
+        for p in model.parameters():
+            if id(p) in snap["requires_grad"]:
+                p.requires_grad_(snap["requires_grad"][id(p)])
+            else:
+                p.requires_grad_(False)
+    step("requires_grad flags", grads)
+
+    def cache():
+        cfg = model.config
+        if snap["use_cache"] is _MISSING:
+            vars(cfg).pop("use_cache", None)
+        else:
+            cfg.use_cache = snap["use_cache"]
+    step("config.use_cache", cache)
+
+    def peft_attrs():
+        for attr, old in snap["peft_attrs"].items():
+            if old is _MISSING:
+                vars(model).pop(attr, None)
+            else:
+                vars(model)[attr] = old
+    step("peft attributes", peft_attrs)
+
+    def modes():
+        model.train(snap["training"])
+        for m in model.modules():              # modules may have been in mixed train/eval states
+            if id(m) in snap["modes"]:
+                m.training = snap["modes"][id(m)]
+    step("train/eval mode", modes)
+    return errors
+
+
+def _check_config(train: TrainConfig, lora: LoRA) -> None:
+    if train.epochs < 1 or train.batch_size < 1 or train.grad_accum < 1:
+        raise ValueError("epochs, batch_size and grad_accum must all be positive.")
+    if not isinstance(train.lr, (int, float)) or not math.isfinite(train.lr) or train.lr <= 0:
+        raise ValueError(f"lr must be a finite positive number, got {train.lr!r}.")
+    if lora.r < 1 or lora.alpha < 1 or not 0 <= lora.dropout < 1:
+        raise ValueError("LoRA r and alpha must be positive and dropout must be in [0, 1).")
 
 
 def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
@@ -66,8 +220,29 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
 
     target="decision"         : learn to write the label after the answer opener.
     target="decision+reason"  : also write a short reason (needs ``reason_col``).
+
+    Only the ``train`` and ``val`` labels are read. Training is seeded from
+    ``train.extra["seed"]`` (default 42) but runs on a private copy of the random state, so the
+    caller's torch RNG is left exactly as it was. With ``train.warm_start`` the saved adapter's
+    own configuration is used (LoRA alpha and dropout included); a ``lora`` that explicitly
+    conflicts with it (rank, targets or layers) raises. The effective settings are written next
+    to the adapter as ``probehead_adapt.json``. A non-finite training loss raises and leaves no
+    adapter behind; the backbone is restored either way.
     """
-    lora = lora or LoRA()
+    try:
+        import torch
+    except ImportError:
+        torch = None
+    if torch is None:
+        return _adapt(backbone, data, target, reason_col, task, lora, train)
+    devices = list(range(torch.cuda.device_count())) if torch.cuda.is_available() else []
+    with torch.random.fork_rng(devices=devices):
+        return _adapt(backbone, data, target, reason_col, task, lora, train)
+
+
+def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
+    lora_explicit = lora_arg is not None
+    lora = lora_arg or LoRA()
     train = train or TrainConfig()
     if target not in TARGETS:
         raise ValueError(f"target must be one of {TARGETS}")
@@ -75,6 +250,7 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
         raise ValueError("target='decision+reason' needs reason_col= (a column with short reasons).")
     if backbone.adapter is not None and train.warm_start is None:
         raise ValueError("This backbone already has an adapter; pass train.warm_start to continue it.")
+    _check_config(train, lora)
 
     # Import the optional dependencies only when adaptation is requested.
     try:
@@ -93,18 +269,16 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
         raise NotImplementedError("adapt() currently supports Hugging Face causal text models only.")
     if backbone.truncated_at is not None:
         raise ValueError("Cannot adapt a truncated backbone; create an untruncated Backbone first.")
-    if train.epochs < 1 or train.batch_size < 1 or train.grad_accum < 1:
-        raise ValueError("epochs, batch_size and grad_accum must all be positive.")
-    if train.lr <= 0:
-        raise ValueError("lr must be positive.")
-    if lora.r < 1 or lora.alpha < 1 or not 0 <= lora.dropout < 1:
-        raise ValueError("LoRA r and alpha must be positive and dropout must be in [0, 1).")
 
     extra = train.extra or {}
     seed = int(extra.get("seed", 42))
     rng = random.Random(seed)
-    labels = data.labels(task, data.ids)
-    usable = {rid: int(y) for rid, y in zip(data.ids, labels) if y in (0, 1)}
+    torch.manual_seed(seed)                   # LoRA init and dropout are reproducible from the same seed
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+    needed = data.split_ids("train") + data.split_ids("val")      # calib/test labels are never read
+    labels = data.labels(task, needed)
+    usable = {rid: int(y) for rid, y in zip(needed, labels) if y in (0, 1)}
     train_ids = [i for i in data.split_ids("train") if i in usable]
     val_ids = [i for i in data.split_ids("val") if i in usable]
     if not train_ids:
@@ -126,7 +300,7 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
                     value = str(raw).strip()
                     seen[value] = seen.get(value, 0) + 1
             label_texts[str(y)] = max(seen, key=seen.get) if seen else fallback
-    if not isinstance(label_texts, dict) or set(label_texts) < {"0", "1"}:
+    if not isinstance(label_texts, dict) or not {"0", "1"}.issubset(label_texts):
         raise ValueError("train.extra['label_texts'] must map both '0' and '1' to output strings.")
     label_texts = {0: str(label_texts["0"]), 1: str(label_texts["1"])}
     if not all(label_texts.values()) or label_texts[0] == label_texts[1]:
@@ -134,14 +308,12 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
 
     def make_example(rid):
         record = data.record(rid)
-        answer = json.dumps(label_texts[usable[rid]], ensure_ascii=False)[1:-1]
+        reason = None
         if target == "decision+reason":
             reason = record.get(reason_col)
             if reason is None or not str(reason).strip():
                 raise ValueError(f"Record {rid!r} has no value in reason_col={reason_col!r}.")
-            answer += '", "reason": ' + json.dumps(str(reason), ensure_ascii=False)
-        else:
-            answer += '"}'
+        answer = _target_text(label_texts[usable[rid]], target, reason)
         prefix = impl.encode(backbone.prompt, str(record.get(data.input_col, "")))
         opener_ids = impl.tokenizer.encode(backbone.prompt.answer_opener, add_special_tokens=False)
         full_answer_ids = impl.tokenizer.encode(backbone.prompt.answer_opener + answer,
@@ -160,77 +332,73 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
 
     # Resolve the public target groups to actual linear modules. Full module names let PEFT
     # restrict insertion to the requested decoder layers without architecture-specific regexes.
-    target_names = {
-        "attn": ("q_proj", "k_proj", "v_proj", "o_proj", "query", "key", "value", "dense"),
-        "mlp": ("gate_proj", "up_proj", "down_proj", "fc1", "fc2"),
-    }
-    unknown = set(lora.targets) - set(target_names)
-    if unknown:
-        raise ValueError(f"Unsupported LoRA target groups {sorted(unknown)}; use 'attn' and/or 'mlp'.")
-    decoder = decoder_of(impl.model)
-    layers = list(decoder.layers)
-    if lora.layers is not None and any(k < 1 or k > len(layers) for k in lora.layers):
-        raise ValueError(f"LoRA layer numbers must be in 1..{len(layers)}.")
-    layer_ids = set(range(1, len(layers) + 1)) if lora.layers is None else set(lora.layers)
-    module_layer = {}
-    for name, module in impl.model.named_modules():
-        for index, layer in enumerate(layers, 1):
-            if module is layer:
-                module_layer[name] = index
-                break
-    allowed = set().union(*(set(target_names[t]) for t in lora.targets)) if lora.targets else set()
-    chosen = []
-    for name, module in impl.model.named_modules():
-        if not name or not isinstance(module, torch.nn.Linear) or name.rsplit(".", 1)[-1] not in allowed:
-            continue
-        layer_index = next((idx for prefix, idx in module_layer.items()
-                            if name.startswith(prefix + ".")), None)
-        if layer_index in layer_ids:
-            chosen.append(name)
-    if not chosen:
-        raise ValueError("No matching linear modules found for the requested LoRA targets/layers.")
+    def discover() -> list[str]:
+        target_names = {
+            "attn": ("q_proj", "k_proj", "v_proj", "o_proj", "query", "key", "value", "dense"),
+            "mlp": ("gate_proj", "up_proj", "down_proj", "fc1", "fc2"),
+        }
+        unknown = set(lora.targets) - set(target_names)
+        if unknown:
+            raise ValueError(f"Unsupported LoRA target groups {sorted(unknown)}; use 'attn' and/or 'mlp'.")
+        decoder = decoder_of(impl.model)
+        layers = list(decoder.layers)
+        if lora.layers is not None and any(k < 1 or k > len(layers) for k in lora.layers):
+            raise ValueError(f"LoRA layer numbers must be in 1..{len(layers)}.")
+        layer_ids = set(range(1, len(layers) + 1)) if lora.layers is None else set(lora.layers)
+        module_layer = {}
+        for name, module in impl.model.named_modules():
+            for index, layer in enumerate(layers, 1):
+                if module is layer:
+                    module_layer[name] = index
+                    break
+        allowed = set().union(*(set(target_names[t]) for t in lora.targets)) if lora.targets else set()
+        found = []
+        for name, module in impl.model.named_modules():
+            if not name or not isinstance(module, torch.nn.Linear) or name.rsplit(".", 1)[-1] not in allowed:
+                continue
+            layer_index = next((idx for prefix, idx in module_layer.items()
+                                if name.startswith(prefix + ".")), None)
+            if layer_index in layer_ids:
+                found.append(name)
+        if not found:
+            raise ValueError("No matching linear modules found for the requested LoRA targets/layers.")
+        return found
+
+    chosen: list[str] = []
+    effective = {"r": lora.r, "alpha": lora.alpha, "dropout": lora.dropout,
+                 "targets": list(lora.targets), "layers": list(lora.layers) if lora.layers else None}
+    if train.warm_start:
+        # Continue an existing adapter: its saved configuration decides what is trained.
+        from peft import PeftConfig
+        saved = PeftConfig.from_pretrained(train.warm_start)
+        if lora_explicit:
+            problems = []
+            if saved.r != lora.r:
+                problems.append(f"r={lora.r} (adapter has r={saved.r})")
+            saved_targets = saved.target_modules
+            if not isinstance(saved_targets, str) and set(discover()) != set(saved_targets or ()):
+                problems.append("targets/layers select different modules than the adapter was trained on")
+            if problems:
+                raise ValueError(f"lora= conflicts with the adapter at {train.warm_start!r}: "
+                                 + "; ".join(problems) + ". Omit lora= to continue the adapter as saved.")
+        effective = {"r": saved.r, "alpha": saved.lora_alpha, "dropout": saved.lora_dropout,
+                     "target_modules": (saved.target_modules if isinstance(saved.target_modules, str)
+                                        else sorted(saved.target_modules or ()))}
+    else:
+        chosen = discover()
+        effective["target_modules"] = chosen
 
     # Keep a base model available on the original Backbone after training. Only LoRA weights
     # are optimized; the frozen weights are restored to their original requires_grad state.
     base_model = impl.model
-    base_requires_grad = {id(p): p.requires_grad for p in base_model.parameters()}
-    was_training = base_model.training
-    was_use_cache = getattr(base_model.config, "use_cache", None)
-    was_gradient_checkpointing = getattr(base_model, "is_gradient_checkpointing", False)
-    if backbone.adapter is not None:
-        if os.path.realpath(train.warm_start) != os.path.realpath(backbone.adapter.path):
-            raise ValueError("For a backbone with an adapter, warm_start must reference that adapter path.")
-        model = base_model
-        for name, param in model.named_parameters():
-            if "lora_" in name:
-                param.requires_grad_(True)
-    else:
-        config = LoraConfig(task_type=TaskType.CAUSAL_LM, r=lora.r, lora_alpha=lora.alpha,
-                            lora_dropout=lora.dropout, target_modules=chosen, bias="none")
-        if train.warm_start:
-            from peft import PeftModel
-            model = PeftModel.from_pretrained(base_model, train.warm_start, is_trainable=True)
-        else:
-            model = get_peft_model(base_model, config)
-    impl.model = model
-    model.config.use_cache = False
-    if train.gradient_checkpointing:
-        model.gradient_checkpointing_enable()
-        if hasattr(model, "enable_input_require_grads"):
-            model.enable_input_require_grads()
-    trainable = [p for p in model.parameters() if p.requires_grad]
-    if not trainable:
-        impl.model = base_model
-        raise ValueError("No trainable LoRA weights were found.")
-    original_adapter_state = None
-    if backbone.adapter is not None:
-        original_adapter_state = {
-            name: param.detach().cpu().clone()
-            for name, param in model.named_parameters() if param.requires_grad
-        }
-    optimizer = torch.optim.AdamW(trainable, lr=train.lr)
-    device = next(model.parameters()).device
+    snap = _snapshot_model(base_model)
+    was_gradient_checkpointing = snap["checkpointing"]
+    if backbone.adapter is not None and (
+            os.path.realpath(train.warm_start) != os.path.realpath(backbone.adapter.path)):
+        raise ValueError("For a backbone with an adapter, warm_start must reference that adapter path.")
     pad_id = impl.pad_id
+    model = device = None
+    original_adapter_state = None
 
     def batches(ids):
         for start in range(0, len(ids), train.batch_size):
@@ -247,6 +415,12 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
                 targets[row, prompt_len:len(seq)] = torch.tensor(seq[prompt_len:], dtype=torch.long)
             yield input_ids.to(device), attention.to(device), targets.to(device)
 
+    def n_supervised(ids):
+        """Supervised tokens per micro-batch, counted as the shifted causal-LM loss counts them."""
+        return [sum(len(examples[i][0]) + len(examples[i][1]) - max(len(examples[i][0]), 1)
+                    for i in ids[start:start + train.batch_size])
+                for start in range(0, len(ids), train.batch_size)]
+
     def evaluate(ids):
         if not ids:
             return None
@@ -257,29 +431,67 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
                 out = model(input_ids=input_ids, attention_mask=attention, labels=targets,
                             use_cache=False)
                 count = int((targets[:, 1:] != -100).sum().item())
+                if not torch.isfinite(out.loss):
+                    raise FloatingPointError("Validation loss is not finite; no adapter was saved. "
+                                             "Check the data, learning rate and dtype (fp16 can overflow).")
                 total_loss += float(out.loss) * count
                 total_tokens += count
         return total_loss / max(total_tokens, 1)
 
     best_loss, best_state = float("inf"), None
-    try:
+    try:   # every mutation of the backbone happens in here, so a failure anywhere restores it
+        if backbone.adapter is not None:
+            model = base_model
+            for name, param in model.named_parameters():
+                if "lora_" in name:
+                    param.requires_grad_(True)
+        else:
+            if train.warm_start:
+                from peft import PeftModel
+                model = PeftModel.from_pretrained(base_model, train.warm_start, is_trainable=True)
+            else:
+                config = LoraConfig(task_type=TaskType.CAUSAL_LM, r=lora.r, lora_alpha=lora.alpha,
+                                    lora_dropout=lora.dropout, target_modules=chosen, bias="none")
+                model = get_peft_model(base_model, config)
+        impl.model = model
+        model.config.use_cache = False
+        if train.gradient_checkpointing:
+            on = (getattr(model, "activation_checkpointing_enable", None)
+                  or model.gradient_checkpointing_enable)
+            if not was_gradient_checkpointing:
+                on()
+            if hasattr(model, "enable_input_require_grads"):
+                model.enable_input_require_grads()
+        trainable = [p for p in model.parameters() if p.requires_grad]
+        if not trainable:
+            raise ValueError("No trainable LoRA weights were found.")
+        if backbone.adapter is not None:
+            original_adapter_state = {
+                name: param.detach().cpu().clone()
+                for name, param in model.named_parameters() if param.requires_grad
+            }
+        optimizer = torch.optim.AdamW(trainable, lr=train.lr)
+        device = next(model.parameters()).device
+
         for _epoch in range(train.epochs):
             model.train()
             order = train_ids.copy()
             rng.shuffle(order)
+            weights = _accum_weights(n_supervised(order), train.grad_accum)
             optimizer.zero_grad(set_to_none=True)
             step_in_group = 0
-            total_batches = (len(order) + train.batch_size - 1) // train.batch_size
             for batch_index, (input_ids, attention, targets) in enumerate(batches(order), 1):
                 out = model(input_ids=input_ids, attention_mask=attention, labels=targets,
                             use_cache=False)
-                group_start = ((batch_index - 1) // train.grad_accum) * train.grad_accum
-                group_size = min(train.grad_accum, total_batches - group_start)
-                (out.loss / group_size).backward()
+                if not torch.isfinite(out.loss):
+                    raise FloatingPointError(
+                        f"Training loss is not finite (epoch {_epoch + 1}, batch {batch_index}); no adapter "
+                        f"was saved. Lower the learning rate or check the data and dtype "
+                        f"(fp16 can overflow).")
+                (out.loss * weights[batch_index - 1]).backward()
                 step_in_group += 1
-                is_last_batch = batch_index == total_batches
-                if step_in_group == train.grad_accum or is_last_batch:
-                    torch.nn.utils.clip_grad_norm_(trainable, 1.0)
+                if step_in_group == train.grad_accum or batch_index == len(weights):
+                    torch.nn.utils.clip_grad_norm_(trainable, 1.0, error_if_nonfinite=True)
                     optimizer.step()
                     optimizer.zero_grad(set_to_none=True)
                     step_in_group = 0
@@ -300,25 +512,30 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
         output_dir = Path(train.output_dir)
         output_dir.mkdir(parents=True, exist_ok=True)
         model.save_pretrained(output_dir, safe_serialization=True)
+        (output_dir / "probehead_adapt.json").write_text(json.dumps(
+            {**effective, "seed": seed, "epochs": train.epochs, "lr": train.lr,
+             "warm_start": train.warm_start}, indent=2, sort_keys=True, default=str))
     finally:
-        if train.gradient_checkpointing and not was_gradient_checkpointing:
-            model.gradient_checkpointing_disable()
-        if backbone.adapter is None:
-            # PEFT replaces target Linear modules in-place; unload them before returning the
-            # original frozen backbone to the caller.
-            restored_model = model.unload()
-        else:
+        failures: list[str] = []
+        if model is not None and backbone.adapter is not None and original_adapter_state:
             # Continue-training an already adapted Backbone must not mutate its loaded adapter.
-            with torch.no_grad():
-                for name, param in model.named_parameters():
-                    if name in original_adapter_state:
-                        param.copy_(original_adapter_state[name].to(device=param.device, dtype=param.dtype))
-            restored_model = base_model
-        impl.model = restored_model
-        restored_model.train(was_training)
-        if was_use_cache is not None:
-            restored_model.config.use_cache = was_use_cache
-        for param in restored_model.parameters():
-            if id(param) in base_requires_grad:
-                param.requires_grad_(base_requires_grad[id(param)])
+            try:
+                with torch.no_grad():
+                    for name, param in model.named_parameters():
+                        if name in original_adapter_state:
+                            param.copy_(original_adapter_state[name].to(device=param.device,
+                                                                        dtype=param.dtype))
+            except Exception as e:             # noqa: BLE001
+                failures.append(f"adapter weights: {e!r}")
+        # A fresh adapter replaces target Linear modules in place (also when construction fails
+        # half-way): put the original layers back so the caller gets the frozen base model.
+        failures += _restore_model(base_model, snap, unwrap=backbone.adapter is None)
+        if backbone.adapter is None and any(
+                True for m in base_model.modules() if _is_tuner_layer(m)):
+            failures.append("LoRA modules could not be removed")
+        impl.model = base_model
+        if failures:
+            backbone._invalid = ("adapt() could not restore the base model (" + "; ".join(failures)
+                                 + "); reload the backbone")
+            warnings.warn(f"adapt(): {backbone._invalid}", RuntimeWarning, stacklevel=2)
     return load_adapter(str(output_dir))
