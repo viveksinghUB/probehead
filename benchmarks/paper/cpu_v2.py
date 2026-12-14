@@ -215,22 +215,43 @@ def cmd_budget(path, embed_path=None, budgets=BUDGETS, seeds=LC_SEEDS, tasks=Non
         embed = z["X"][[pos[i] for i in b.ids]]
     base = b.fold(0)
     out_path = os.path.join(OUT, f"budget_{tag}.json")
-    res = {"bundle": tag, "model": b.meta["model"], "library": library_info(), "budgets": list(budgets), "split": "60/20/20 train/val/calib",
+    res = {"bundle": tag, "model": b.meta["model"], "library": library_info(), "budgets": list(budgets), "split": "60/20/20 train/val/calib, whole near-duplicate groups",
            "curve": {}}
     rng_all = {}
+    gof = dict(zip(b.ids, b.group))
+    if os.path.exists(out_path):                      # resume: keep labels already computed
+        import json
+        old = json.load(open(out_path))
+        if old.get("split") == res["split"]:
+            res["curve"] = old["curve"]
     for t in b.tasks:
+        if t in res["curve"]:
+            continue
         pool = [i for i, s, v in zip(b.ids, base, b.y[t]) if s != "test" and v >= 0]
         y = dict(zip(b.ids, b.y[t]))
+        members = {}                                  # near-duplicate groups stay in one role
+        for i in pool:
+            members.setdefault(gof[i], []).append(i)
+        gkeys = list(members)
         for B in budgets:
             if B > len(pool):
                 continue
             for seed in seeds:
                 rng = rng_all.setdefault((t, B, seed), np.random.default_rng(1000 * seed + B))
-                pick = [pool[i] for i in rng.permutation(len(pool))[:B]]
+                n_tr, n_va = round(0.6 * B), round(0.2 * B)
+                pick, role = [], {}
+                for gi in rng.permutation(len(gkeys)):        # whole groups, in random order
+                    g = members[gkeys[gi]]
+                    if len(pick) + len(g) > B:
+                        continue
+                    r = "train" if len(pick) < n_tr else "val" if len(pick) < n_tr + n_va else "calib"
+                    for i in g:
+                        role[i] = r
+                    pick += g
+                    if len(pick) == B:
+                        break
                 if len({y[i] for i in pick}) < 2:
                     continue
-                n_tr, n_va = round(0.6 * B), round(0.2 * B)
-                role = {i: ("train" if k < n_tr else "val" if k < n_tr + n_va else "calib") for k, i in enumerate(pick)}
                 sp = [("test" if s == "test" else role.get(i, "")) for i, s in zip(b.ids, base)]
                 ok = all(len({y[i] for i in pick if role[i] == r}) == 2 for r in ("train", "val", "calib"))
                 if not ok:

@@ -19,11 +19,10 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 ## Why probehead
 
 <!-- HIGHLIGHTS -->
-- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.948 ± 0.006 over 5 random splits, vs 0.891 for TF-IDF + logistic regression and 0.886 for asking the same model zero-shot.
-- **Largest gains over TF-IDF:** `positive` 0.975 vs 0.700, `toxic` 0.905 vs 0.783, `news_scitech` 0.976 vs 0.897 (test AUROC, probehead vs TF-IDF, one split).
-- **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.037 on average (mean ECE). Calibration reflects the prevalence of the calibration sample, so use deployment-representative calibration data.
-- **Faster when every head can read an earlier layer:** the model's forward pass is the slow part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer 18 of 36 takes 40 ms per text instead of 80 ms on a T4 ($3.89 vs $7.77 per 1M). On one split of the text benchmark, `sms_spam`, `email_spam`, `news_sports` chose layer 18; a bank serving all 11 heads still runs to layer 36.
-- **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 random splits): CIFAR-10 97.4% ± 1.0 top-1; UCF101 subset (10 actions) 93.6% ± 3.7. Its 45-clip validation split saturates (see Limitations); a fixed full-depth head, compared after the fact, reached 98.9% ± 0.6.
+- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.945 ± 0.006 over 5 disjoint test folds, vs 0.903 for tuned TF-IDF and 0.884 for asking the same model zero-shot. A fine-tuned ModernBERT-base (0.950) and `bge-large` embeddings with the same heads (0.936) show no significant difference from probehead.
+- **Largest gains over tuned TF-IDF:** `positive` 0.962 vs 0.725, `toxic` 0.886 vs 0.809, `insult` 0.862 vs 0.818 (mean test AUROC over the folds).
+- **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.031 on average (mean ECE). Calibration reflects the prevalence of the calibration sample, so use deployment-representative calibration data.
+- **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 folds): CIFAR-10 97.4% ± 0.4 top-1; UCF101 subset (10 actions) 94.8% ± 3.3 with the layer chosen on 42 to 55 validation clips, 98.8% ± 1.2 with the layer fixed at full depth.
 <!-- /HIGHLIGHTS -->
 
 ![Text results: probehead 0.948, fine-tuned ModernBERT 0.951, TF-IDF 0.891, zero-shot 0.886 mean AUROC over 5 splits](https://raw.githubusercontent.com/viveksinghUB/probehead/v0.3.0/docs/figures/text_results.png)
@@ -250,9 +249,52 @@ Numbers below are mean test AUROC over five folds with disjoint test sets, from
 <!-- GLANCE -->
 ## Benchmarks
 
-One split per benchmark (repeated splits below), one NVIDIA T4 GPU (16 GB), public datasets. Every choice is made on the train, val and calib splits, and the test split is scored once per prespecified arm; the fixed full-depth video comparison below was chosen after seeing test results. Cost per 1M items = 10⁶ × $0.35 / (3600 × measured items per second) per GPU, with $0.35/h the Google Cloud on-demand price of one T4 (GPU only; the VM is billed separately). Items per second is batched throughput, not request latency. The "serving cost" columns use the timing taken at the deepest layer any chosen head reads; the per-layer tables below use their own timing of each layer, so the same layer can differ by a few cents between the two.
+### Five disjoint test folds
 
-These single-split tables are the earlier v0.2.0 run (`benchmarks/results/*.json`). The paper run ([benchmarks/results/paper](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/results/paper)) repeats the protocol on five splits; its first split has the same split sizes as the single split here, but its numbers differ a little (e.g. video top-1 98.7% there vs 100.0% here); the cause was not established.
+Each dataset is split into five folds whose test sets are disjoint and cover the data; near-duplicate texts, comment threads and video groups never straddle two splits. Mean ± sd over the folds of the mean over heads. Δ is the paired difference against probehead (layer chosen on val) with a Nadeau–Bengio corrected 95% interval. Results: [benchmarks/results/paper](https://github.com/viveksinghUB/probehead/tree/paper-run3/benchmarks/results/paper).
+
+| text, 11 heads, `Qwen3-4B-Instruct-2507` | AUROC | F1 | ECE↓ | Δ AUROC |
+|---|---|---|---|---|
+| probehead (layer and pooling chosen on val) | 0.945 ± 0.006 | 0.789 | 0.031 | – |
+| probehead, fixed full depth (token + mean-pool) | 0.944 ± 0.006 | 0.794 | 0.031 | -0.001 [-0.012, +0.011] |
+| ModernBERT-base, fine-tuned, one multi-task model per dataset | 0.950 ± 0.008 | 0.810 | 0.034 | +0.005 [-0.007, +0.018] |
+| ModernBERT-base, fine-tuned per label | 0.948 ± 0.008 | 0.807 | 0.033 | +0.003 [-0.012, +0.019] |
+| bge-large-en-v1.5 embeddings + the same heads | 0.936 ± 0.006 | 0.771 | 0.034 | -0.009 [-0.024, +0.005] |
+| TF-IDF, word + character n-grams (tuned) | 0.903 ± 0.011 | 0.739 | 0.038 | -0.042 [-0.065, -0.020] |
+| TF-IDF + LR | 0.882 ± 0.011 | 0.716 | 0.040 | -0.063 [-0.085, -0.040] |
+| zero-shot, same model (calibrated) | 0.884 ± 0.004 | 0.696 | 0.042 | -0.061 [-0.074, -0.047] |
+
+| AUROC | GoEmotions (18 heads) | ECtHR (8 heads) | TweetEval irony (1 head) |
+|---|---|---|---|
+| probehead (layer and pooling chosen on val) | 0.888 ± 0.003 | 0.924 ± 0.006 | 0.853 ± 0.007 |
+| probehead, fixed full depth (token + mean-pool) | 0.888 ± 0.004 | 0.931 ± 0.008 | 0.842 ± 0.010 |
+| ModernBERT-base, fine-tuned, one multi-task model per dataset | 0.885 ± 0.007 | 0.927 ± 0.005 | – |
+| ModernBERT-base, fine-tuned per label | – | – | 0.830 ± 0.017 |
+| bge-large-en-v1.5 embeddings + the same heads | 0.867 ± 0.004 | 0.892 ± 0.008 | 0.763 ± 0.016 |
+| TF-IDF, word + character n-grams (tuned) | 0.827 ± 0.010 | 0.935 ± 0.007 | 0.731 ± 0.016 |
+| TF-IDF + LR | 0.798 ± 0.010 | 0.935 ± 0.007 | 0.706 ± 0.020 |
+| zero-shot, same model (calibrated) | 0.807 (8 labels; probehead 0.902 on them) | – | 0.699 ± 0.013 |
+
+| `Qwen3-VL-2B-Instruct` | method | AUROC | F1 | top-1 |
+|---|---|---|---|---|
+| CIFAR-10 | probehead (layer and pooling chosen on val) | 0.999 | 0.965 | 97.4% ± 0.4 |
+| CIFAR-10 | probehead, fixed full depth (token + mean-pool) | 0.999 | 0.973 | 97.9% ± 0.3 |
+| CIFAR-10 | zero-shot, same model (calibrated) | 0.997 | 0.943 | – |
+| CIFAR-10 | CLIP ViT-L/14 probe | 0.998 | 0.961 | – |
+| UCF101 subset (10 actions) | probehead (layer and pooling chosen on val) | 0.992 | 0.854 | 94.8% ± 3.3 |
+| UCF101 subset (10 actions) | probehead, fixed full depth (token + mean-pool) | 0.998 | 0.958 | 98.8% ± 1.2 |
+| UCF101 subset (10 actions) | zero-shot, same model (calibrated) | 0.986 | 0.911 | – |
+| UCF101 subset (10 actions) | CLIP ViT-L/14 probe | 0.999 | 0.934 | – |
+
+- **Another model family, two sizes:** IBM Granite 3.3 reaches 0.937 AUROC at 2B and 0.945 at 8B; the paired gain is +0.008 [+0.002, +0.014], and +0.004 [-0.004, +0.012] without the rarest label (`obscene`).
+- **Serving cost on one T4** (GPU forward pass only, batched): probehead's `Qwen3-4B` pass 98.3 ms per text at full depth ($9.56 per 1M) and 43.6 ms at layer 18 ($4.24); ModernBERT-base 5.4 ms per model ($0.52); bge-large 14.1 ms ($1.37).
+- **Few labels** (one fold, mean over the 9 labels with a valid draw at every budget; every label counted, split 60:20:20 into train, val and calib): fixed full-depth probehead vs calibrated zero-shot AUROC by labelled records per head: 48: 0.922 vs 0.918, 96: 0.937 vs 0.918, 192: 0.941 vs 0.918, 384: 0.946 vs 0.918, 768: 0.953 vs 0.918.
+
+### Earlier single-split run
+
+One split per benchmark, one NVIDIA T4 GPU (16 GB), public datasets. Every choice is made on the train, val and calib splits, and the test split is scored once per prespecified arm; the fixed full-depth video comparison below was chosen after seeing test results. Cost per 1M items = 10⁶ × $0.35 / (3600 × measured items per second) per GPU, with $0.35/h the Google Cloud on-demand price of one T4 (GPU only; the VM is billed separately). Items per second is batched throughput, not request latency. The "serving cost" columns use the timing taken at the deepest layer any chosen head reads; the per-layer tables below use their own timing of each layer, so the same layer can differ by a few cents between the two.
+
+These tables are the earlier v0.2.0 run on one fixed split (`benchmarks/results/*.json`), kept for reference; the five-fold results above supersede them.
 
 | task | probehead | best baseline | zero-shot, same model (calibrated) | serving cost, all heads (at the deepest chosen layer) |
 |---|---|---|---|---|
@@ -280,28 +322,6 @@ Same data, splits and protocol; only the model changes. Models that don't fit on
 | Video | `Qwen3-VL-8B-Instruct` | 2 | 0.998 · 0.915 · 0.071 | 94.7% | 0.993 · 0.933 · 0.068 | layer 18/36: $35.55 per 1M |
 
 - `Qwen3-8B`: a hybrid reasoning model, run with reasoning off (`enable_thinking=False`, probehead's default). The 4B text model is the non-reasoning `Instruct-2507` release; Qwen has no 8B release of that kind.
-
-### Over five random splits
-
-The table above is one split. Re-running the whole protocol on 5 random splits with the same proportions gives these means ± sample standard deviations over the splits, computed from the per-split values ([benchmarks/paper](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/paper)). The first of the five has the same sizes as the split above (see the note above).
-
-| text, 11 heads, `Qwen3-4B-Instruct-2507` | AUROC | F1 | ECE↓ |
-|---|---|---|---|
-| probehead (layer and pooling chosen on val) | 0.948 ± 0.006 | 0.800 ± 0.020 | 0.037 ± 0.003 |
-| probehead, fixed full depth (token + mean-pool) | 0.949 ± 0.006 | 0.794 ± 0.014 | 0.037 ± 0.002 |
-| ModernBERT-base, fine-tuned per label | 0.951 ± 0.008 | 0.810 ± 0.008 | 0.040 ± 0.003 |
-| TF-IDF + LR | 0.891 ± 0.008 | 0.719 ± 0.008 | 0.041 ± 0.005 |
-| zero-shot, same model (calibrated) | 0.886 ± 0.005 | 0.692 ± 0.019 | 0.049 ± 0.004 |
-
-| top-1 accuracy | probehead (chosen on val) | probehead, fixed full depth | CLIP ViT-L/14 probe | zero-shot (calibrated) |
-|---|---|---|---|---|
-| CIFAR-10, `Qwen3-VL-2B-Instruct` | 97.4% ± 1.0 | 97.6% ± 1.0 | 96.9% ± 0.8 | 96.9% ± 1.1 |
-| UCF101 subset, `Qwen3-VL-2B-Instruct` | 93.6% ± 3.7 | 98.9% ± 0.6 | 97.4% ± 2.1 | 88.1% ± 2.7 |
-
-- **A stronger TF-IDF:** adding character n-grams and choosing class weights on val lifts TF-IDF to 0.912 ± 0.007 AUROC over the same splits; probehead stays ahead.
-- **Against fine-tuning:** a ModernBERT-base fine-tuned per label scores +0.003 AUROC against probehead (mean paired difference over the 5 splits; SD 0.006, range -0.004 to +0.010). By label, the encoder's mean AUROC is higher on 6 of 11 labels and probehead's on 5. There is no inferential test: the splits share records. It needs one fine-tuned model per label.
-- **Small validation splits:** on video (about 45 validation clips), every selected head reached validation AUROC 1.000 on every split (50 of 50 heads). The cheaper-layer tie-break is a possible mechanism for the early-layer choices, not a demonstrated cause; the candidates' validation scores were not recorded in the results. A fixed full-depth head is more accurate there (table above), a comparison chosen after seeing test results. See Limitations.
-- **Another model family, two sizes:** on IBM Granite 3.3, probehead reaches 0.943 ± 0.009 AUROC at 2B and 0.948 ± 0.007 at 8B. Over the 5 splits the mean paired gain from 2B to 8B is +0.005 AUROC and +0.015 F1 (positive on every split), at 5.4× the measured full-depth GPU cost under the reported timing conditions ($8.48 vs $46.08 per 1M texts; 2B on one T4, 8B on 2 × T4).
 <!-- /GLANCE -->
 
 ## How it works, in detail

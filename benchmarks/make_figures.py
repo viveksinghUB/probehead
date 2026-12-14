@@ -34,24 +34,19 @@ def title(fig, main, sub):
 
 
 def text_methods():
-    e8 = load("e8_text_qwen3-4b-instruct-2507.json")
-    e1 = load("e1_modernbert-base.json")
-    a = {m: {k: {"mean": sum(r["summary"][m][k] for r in e8["resplits"].values()) / len(e8["resplits"]),
-                 "sd": (sum((r["summary"][m][k] - sum(q["summary"][m][k] for q in e8["resplits"].values()) / len(e8["resplits"])) ** 2
-                            for r in e8["resplits"].values()) / (len(e8["resplits"]) - 1)) ** 0.5}
-             for k in ks} for m, ks in e8["across_splits"].items()}      # mean and sd from the raw per-split values
-    per = [sum(v["auroc"] for v in rows.values()) / len(rows) for rows in e1["resplits"].values()]
-    m = sum(per) / len(per)
-    sd = (sum((x - m) ** 2 for x in per) / (len(per) - 1)) ** 0.5
-    rows = [("probehead (Qwen3-4B, frozen)", a["probehead_auto"]["auroc"]["mean"], a["probehead_auto"]["auroc"]["sd"], True),
-            ("ModernBERT-base, fine-tuned per label", m, sd, False),
-            ("TF-IDF, word + char n-grams (tuned)", load("tfidf_strong.json")["mean"], load("tfidf_strong.json")["sd"], False),
-            ("TF-IDF + logistic regression", a["tfidf_lr"]["auroc"]["mean"], a["tfidf_lr"]["auroc"]["sd"], False),
-            ("zero-shot, same Qwen3-4B (calibrated)", a["zero_shot"]["auroc"]["mean"], a["zero_shot"]["auroc"]["sd"], False)]
-    fig, ax = plt.subplots(figsize=(9, 4.0), dpi=150)
-    fig.subplots_adjust(left=0.36, right=0.97, top=0.76, bottom=0.15)
-    for i, (_name, mu, s, hi) in enumerate(rows):
+    """Five disjoint test folds (paper run 2): mean and sd of the fold-level mean AUROC."""
+    t = load("paper_v2_numbers.json")["text"]["table"]
+    rows = [("probehead (Qwen3-4B, frozen)", "probe_auto", True),
+            ("ModernBERT-base, fine-tuned, multi-task", "encoder_multitask", False),
+            ("ModernBERT-base, fine-tuned per label", "encoder_perlabel", False),
+            ("bge-large embeddings + same heads", "embed", False),
+            ("TF-IDF, word + char n-grams (tuned)", "tfidf_tuned", False),
+            ("zero-shot, same Qwen3-4B (calibrated)", "zero_shot", False)]
+    fig, ax = plt.subplots(figsize=(9, 4.3), dpi=150)
+    fig.subplots_adjust(left=0.38, right=0.97, top=0.76, bottom=0.14)
+    for i, (_name, key, hi) in enumerate(rows):
         y = len(rows) - 1 - i
+        mu, s = t[key]["auroc"]["mean"], t[key]["auroc"]["sd"]
         c = ACCENT if hi else GREY
         ax.plot([mu - s, mu + s], [y, y], color=c, lw=2, solid_capstyle="round")
         ax.plot(mu, y, "o", ms=9, color=c, mec="white", mew=2)
@@ -63,8 +58,8 @@ def text_methods():
     ax.grid(axis="x", color=LIGHT, lw=0.8)
     ax.tick_params(length=0)
     ax.spines["left"].set_visible(False)
-    title(fig, "Text: probehead and a fine-tuned encoder are within noise of each other",
-          f"Mean test AUROC, 11 labels; dot = mean, line = ± 1 sd over {len(e8['resplits'])} random splits. probehead: one frozen pass for all heads")
+    title(fig, "Text: 11 labels, mean test AUROC",
+          "Dot = mean, line = ± 1 sd over 5 disjoint test folds. probehead: one frozen pass for all heads")
     fig.savefig(os.path.join(OUT, "text_results.png"))
     plt.close(fig)
 
@@ -105,5 +100,4 @@ def learning_curve():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     text_methods()
-    learning_curve()
     print("wrote", sorted(os.listdir(OUT)))

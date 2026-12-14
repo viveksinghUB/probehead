@@ -278,15 +278,9 @@ COST_NOTE = ("Cost per 1M items = 10⁶ × $0.35 / (3600 × measured items per s
 
 
 def SINGLE_SPLIT_NOTE() -> str:
-    """Where the single-split tables come from, and how the first of the repeated splits compares."""
-    note = ("These single-split tables are the earlier v0.2.0 run (`benchmarks/results/*.json`). The paper run "
-            f"([benchmarks/results/paper]({REPO}/benchmarks/results/paper)) repeats the protocol on five splits; its first "
-            "split has the same split sizes as the single split here")
-    v, o = _paper("e8_video_qwen3-vl-2b-instruct.json"), _load_by("video_multihead")
-    if v and o:
-        a, b = v["resplits"]["0"]["summary"]["probehead_auto"]["top1"], o["top1_accuracy"]["probehead_auto"]
-        note += f", but its numbers differ a little (e.g. video top-1 {a * 100:.1f}% there vs {b * 100:.1f}% here); the cause was not established"
-    return note + "."
+    """Where the single-split tables come from."""
+    return ("These tables are the earlier v0.2.0 run on one fixed split (`benchmarks/results/*.json`), kept for "
+            "reference; the five-fold results above supersede them.")
 
 
 def _load_by(benchmark: str):
@@ -300,57 +294,32 @@ DATASET = {"image_multihead": "CIFAR-10", "video_multihead": "UCF101 subset (10 
 
 
 def highlights_block() -> str:
-    """Top-of-README highlights, computed from the primary runs (no hand-typed numbers)."""
-    by = _primary_runs()
-    out = []
-    t = by.get("text_multihead")
-    if t:
-        h = t["heads"]
-        ts = list(h["probehead_auto"])
-        m = {k: [mean_metric(h[k], ts, x) for x in ("auroc", "f1", "ece")] for k in ("probehead_auto", "tfidf_lr", "zero_shot")}
-        gains = sorted(ts, key=lambda x: h["probehead_auto"][x]["auroc"] - h["tfidf_lr"][x]["auroc"], reverse=True)[:3]
-        e8 = _paper("e8_text_qwen3-4b-instruct-2507.json")
-        if e8:
-            a = e8["across_splits"]
-            out.append(f"- **{len(ts)} classifiers from one forward pass.** On text (`{t['model'].split('/')[-1]}`), mean "
-                       f"test AUROC {_ms(a['probehead_auto']['auroc'])} over {len(e8['resplits'])} random splits, vs "
-                       f"{a['tfidf_lr']['auroc']['mean']:.3f} for TF-IDF + logistic regression and "
-                       f"{a['zero_shot']['auroc']['mean']:.3f} for asking the same model zero-shot.")
-        else:
-            out.append(f"- **{len(ts)} classifiers from one forward pass.** On text (`{t['model'].split('/')[-1]}`), mean test "
-                       f"AUROC {m['probehead_auto'][0]:.3f}, vs {m['tfidf_lr'][0]:.3f} for TF-IDF + logistic regression and "
-                       f"{m['zero_shot'][0]:.3f} for asking the same model zero-shot.")
-        out.append("- **Largest gains over TF-IDF:** " + ", ".join(
-            f"`{x}` {h['probehead_auto'][x]['auroc']:.3f} vs {h['tfidf_lr'][x]['auroc']:.3f}" for x in gains)
-            + " (test AUROC, probehead vs TF-IDF, one split).")
-        ece = e8["across_splits"]["probehead_auto"]["ece"]["mean"] if e8 else m["probehead_auto"][2]
-        out.append(f"- **Calibrated probabilities:** on text, predicted probabilities differ from the observed "
-                   f"frequencies by {ece:.3f} on average (mean ECE). Calibration reflects the prevalence of the calibration "
-                   f"sample, so use deployment-representative calibration data.")
-        sb = t.get("speed_by_layer", {})
-        full = sb.get(str(t["layers_total"])) or t["speed"]["full_depth"]
-        early = min((int(k) for k in sb), default=None)
-        users = [x for x, c in t["layer_choice"].items() if c["layer"] == early]
-        if early and users and early < t["layers_total"]:
-            e = sb[str(early)]
-            out.append(f"- **Faster when every head can read an earlier layer:** the model's forward pass is the slow "
-                       f"part (scoring 11 heads takes 0.05 ms per text on a CPU). Stopping it at layer {early} of "
-                       f"{t['layers_total']} takes {e['ms_per_item']:.0f} ms per text instead of {full['ms_per_item']:.0f} ms "
-                       f"on a T4 (${e['usd_per_1M_items_T4']:.2f} vs ${full['usd_per_1M_items_T4']:.2f} per 1M). On one split of the "
-                       f"text benchmark, {', '.join(f'`{u}`' for u in users)} chose layer {early}; a bank serving all "
-                       f"{len(t['layer_choice'])} heads still runs to layer {t['shared_cut_layer']}.")
-    vis = [r for b, r in by.items() if b != "text_multihead"]
-    im, vd = _paper("e8_image_qwen3-vl-2b-instruct.json"), _paper("e8_video_qwen3-vl-2b-instruct.json")
+    """Top-of-README highlights, from the five-fold results (no hand-typed numbers)."""
+    v = _v2()
+    if not v:
+        return ""
+    t, out = v["text"], []
+    tab, d = t["table"], t["paired_vs_probe_auto"]
+    out.append(f"- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC "
+               f"{_f(tab['probe_auto']['auroc']['mean'])} ± {_f(tab['probe_auto']['auroc']['sd'])} over 5 disjoint test "
+               f"folds, vs {_f(tab['tfidf_tuned']['auroc']['mean'])} for tuned TF-IDF and "
+               f"{_f(tab['zero_shot']['auroc']['mean'])} for asking the same model zero-shot. A fine-tuned ModernBERT-base "
+               f"({_f(tab['encoder_multitask']['auroc']['mean'])}) and `bge-large` embeddings with the same heads "
+               f"({_f(tab['embed']['auroc']['mean'])}) show no significant difference from probehead.")
+    pl = t["per_label_auroc"]
+    gains = sorted(pl["probe_auto"], key=lambda x: pl["probe_auto"][x] - pl["tfidf_tuned"][x], reverse=True)[:3]
+    out.append("- **Largest gains over tuned TF-IDF:** " + ", ".join(
+        f"`{x}` {_f(pl['probe_auto'][x])} vs {_f(pl['tfidf_tuned'][x])}" for x in gains)
+        + " (mean test AUROC over the folds).")
+    out.append(f"- **Calibrated probabilities:** on text, predicted probabilities differ from the observed "
+               f"frequencies by {_f(tab['probe_auto']['ece']['mean'])} on average (mean ECE). Calibration reflects the "
+               f"prevalence of the calibration sample, so use deployment-representative calibration data.")
+    im, vd = v.get("image"), v.get("video")
     if im and vd:
-        a, b = im["across_splits"], vd["across_splits"]
-        out.append(f"- **Images and video too** (`{im['model'].split('/')[-1]}`, {len(im['resplits'])} random splits): "
-                   f"CIFAR-10 {_pct(a['probehead_auto']['top1'])} top-1; UCF101 subset (10 actions) "
-                   f"{_pct(b['probehead_auto']['top1'])}. Its 45-clip validation split saturates (see Limitations); "
-                   f"a fixed full-depth head, compared after the fact, reached {_pct(b['full_last+mean']['top1'])}.")
-    elif vis:
-        out.append("- **Images and video too:** " + "; ".join(
-            f"{DATASET.get(r['benchmark'], r['benchmark'])} "
-            f"{r['top1_accuracy']['probehead_auto']:.1%} top-1 with `{r['model'].split('/')[-1]}`" for r in vis) + ".")
+        pct = lambda x: f"{x['mean'] * 100:.1f}% ± {x['sd'] * 100:.1f}"
+        out.append(f"- **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 folds): CIFAR-10 {pct(im['top1']['probe_auto'])} "
+                   f"top-1; UCF101 subset (10 actions) {pct(vd['top1']['probe_auto'])} with the layer chosen on 42 to 55 "
+                   f"validation clips, {pct(vd['top1']['probe_full'])} with the layer fixed at full depth.")
     return "\n".join(out)
 
 
@@ -479,11 +448,115 @@ def splits_block() -> str:
     return "\n".join(out)
 
 
+TAG = "paper-run3"
+TAGGED = f"https://github.com/viveksinghUB/probehead/tree/{TAG}"
+
+
+def _v2():
+    path = os.path.join(HERE, "results", "paper", "paper_v2_numbers.json")
+    return json.load(open(path)) if os.path.exists(path) else None
+
+
+def _f(x, n=3):
+    return f"{x:.{n}f}"
+
+
+def _ci(d, n=3):
+    return f"{d['mean']:+.{n}f} [{d['lo']:+.{n}f}, {d['hi']:+.{n}f}]"
+
+
+V2_NAMES = [("probe_auto", "probehead (layer and pooling chosen on val)"),
+            ("probe_full", "probehead, fixed full depth (token + mean-pool)"),
+            ("encoder_multitask", "ModernBERT-base, fine-tuned, one multi-task model per dataset"),
+            ("encoder_perlabel", "ModernBERT-base, fine-tuned per label"),
+            ("embed", "bge-large-en-v1.5 embeddings + the same heads"),
+            ("tfidf_tuned", "TF-IDF, word + character n-grams (tuned)"),
+            ("tfidf", "TF-IDF + LR"),
+            ("zero_shot", "zero-shot, same model (calibrated)"),
+            ("clip", "CLIP ViT-L/14 probe")]
+
+
+def folds_block() -> str:
+    """Five disjoint test folds (paper run 2), from results/paper/paper_v2_numbers.json."""
+    v = _v2()
+    if not v:
+        return ""
+    t = v["text"]
+    out = ["### Five disjoint test folds", "",
+           "Each dataset is split into five folds whose test sets are disjoint and cover the data; near-duplicate "
+           "texts, comment threads and video groups never straddle two splits. Mean ± sd over the folds of the mean "
+           "over heads. Δ is the paired difference against probehead (layer chosen on val) with a Nadeau–Bengio "
+           f"corrected 95% interval. Results: [benchmarks/results/paper]({TAGGED}/benchmarks/results/paper).", "",
+           "| text, 11 heads, `Qwen3-4B-Instruct-2507` | AUROC | F1 | ECE↓ | Δ AUROC |", "|---|---|---|---|---|"]
+    for k, name in V2_NAMES:
+        if k in t["table"]:
+            r = t["table"][k]
+            d = t["paired_vs_probe_auto"].get(k)
+            out.append(f"| {name} | {_f(r['auroc']['mean'])} ± {_f(r['auroc']['sd'])} | {_f(r['f1']['mean'])} "
+                       f"| {_f(r['ece']['mean'])} | {_ci(d) if d else '–'} |")
+    ds = [("goemotions", "GoEmotions (18 heads)"), ("ecthr", "ECtHR (8 heads)"), ("irony", "TweetEval irony (1 head)")]
+    out += ["", "| AUROC | " + " | ".join(n for _, n in ds) + " |", "|---|" + "---|" * len(ds)]
+    for k, name in V2_NAMES:
+        cells = []
+        for d, _ in ds:
+            tab = v.get(d, {}).get("table", {})
+            if k in tab:
+                cells.append(f"{_f(tab[k]['auroc']['mean'])} ± {_f(tab[k]['auroc']['sd'])}")
+            elif k == "zero_shot" and "zero_shot_subset" in v.get(d, {}):
+                z = v[d]["zero_shot_subset"]
+                cells.append(f"{_f(z['table']['zero_shot']['auroc']['mean'])} ({len(z['tasks'])} labels; probehead "
+                             f"{_f(z['table']['probe_auto']['auroc']['mean'])} on them)")
+            else:
+                cells.append("–")
+        if any(c != "–" for c in cells):
+            out.append(f"| {name} | " + " | ".join(cells) + " |")
+    vis = [("image", "CIFAR-10"), ("video", "UCF101 subset (10 actions)")]
+    out += ["", "| `Qwen3-VL-2B-Instruct` | method | AUROC | F1 | top-1 |", "|---|---|---|---|---|"]
+    for d, label in vis:
+        x = v.get(d)
+        if not x:
+            continue
+        for k, name in V2_NAMES:
+            if k in x["table"]:
+                r = x["table"][k]
+                top = x["top1"].get(k)
+                tp = f"{top['mean'] * 100:.1f}% ± {top['sd'] * 100:.1f}" if top else "–"
+                out.append(f"| {label} | {name} | {_f(r['auroc']['mean'])} | {_f(r['f1']['mean'])} | {tp} |")
+    out.append("")
+    g = v.get("granite")
+    if g:
+        a = g["probe_auto"]
+        out.append(f"- **Another model family, two sizes:** IBM Granite 3.3 reaches {_f(a['2b']['mean'])} AUROC at 2B "
+                   f"and {_f(a['8b']['mean'])} at 8B; the paired gain is {_ci(a['8b_minus_2b'])}, and "
+                   f"{_ci(a['8b_minus_2b_without_obscene'])} without the rarest label (`obscene`).")
+    sp = v.get("speed")
+    if sp:
+        full = sp["probe"][max(sp["probe"], key=int)]
+        lo = sp["probe"][min(sp["probe"], key=int)]
+        out.append(f"- **Serving cost on one T4** (GPU forward pass only, batched): probehead's `Qwen3-4B` pass "
+                   f"{full['ms_per_item']:.1f} ms per text at full depth (${full['usd_per_1M_items_T4']:.2f} per 1M) and "
+                   f"{lo['ms_per_item']:.1f} ms at layer {lo['layer']} (${lo['usd_per_1M_items_T4']:.2f}); ModernBERT-base "
+                   f"{sp['modernbert_base']['ms_per_item']:.1f} ms per model (${sp['modernbert_base']['usd_per_1M_items_T4']:.2f}); "
+                   f"bge-large {sp['bge_large']['ms_per_item']:.1f} ms (${sp['bge_large']['usd_per_1M_items_T4']:.2f}).")
+    b = v.get("budget")
+    if b and "labels" in b:
+        Bs = [k for k in b if k.isdigit()]
+        cells = ", ".join(f"{B}: {_f(b[B]['probe_full']['mean'])} vs {_f(b[B]['zero_shot']['mean'])}" for B in Bs)
+        out.append(f"- **Few labels** (one fold, mean over the {len(b['labels'])} labels with a valid draw at every "
+                   "budget; every label counted, split 60:20:20 into train, val and calib): fixed full-depth "
+                   f"probehead vs calibrated zero-shot AUROC by labelled records per head: {cells}.")
+    return "\n".join(out)
+
+
 def glance_block() -> str:
     """The README headline table, generated from the results JSON (no hand-typed numbers)."""
     by = _primary_runs()
-    lines = ["## Benchmarks", "",
-             "One split per benchmark (repeated splits below), one NVIDIA T4 GPU (16 GB), public datasets. Every "
+    lines = ["## Benchmarks", ""]
+    fb = folds_block()
+    if fb:
+        lines += [fb, "", "### Earlier single-split run", ""]
+    lines += [
+             "One split per benchmark, one NVIDIA T4 GPU (16 GB), public datasets. Every "
              "choice is made on the train, val and calib splits, and the test split is scored once per prespecified "
              "arm; the fixed full-depth video comparison below was chosen after seeing test results. " + COST_NOTE,
              "", SINGLE_SPLIT_NOTE(),
@@ -558,9 +631,6 @@ def glance_block() -> str:
     sb = scale_block()
     if sb:
         lines += ["", sb]
-    sp = splits_block()
-    if sp:
-        lines += ["", sp]
     return "\n".join(lines)
 
 

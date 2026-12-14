@@ -1,4 +1,9 @@
-"""Every number the v2 paper uses, from benchmarks/results/paper/*.json, into one JSON (and a printout).
+"""The fold-evaluation numbers of the paper, from benchmarks/results/paper/*.json, into one JSON.
+
+Covers the fold results, label budgets, in-context learning, the encoder learning curve and the
+clean timings. The single-split studies of the earlier run (validation size, calibration maps,
+Granite timings, Qwen 8B) come from that run's own result files (e6_*, e7_*, e8_*, speed.json).
+Values are kept to 6 decimals so that the paper rounds once.
 
     python benchmarks/paper/summarize_v2.py          # writes results/paper/paper_v2_numbers.json
 
@@ -28,7 +33,7 @@ def load(name):
 
 def ms(v):
     v = np.asarray(v, float)
-    return {"mean": round(float(v.mean()), 4), "sd": round(float(v.std(ddof=1)), 4) if len(v) > 1 else 0.0,
+    return {"mean": round(float(v.mean()), 6), "sd": round(float(v.std(ddof=1)), 6) if len(v) > 1 else 0.0,
             "n": int(len(v))}
 
 
@@ -37,8 +42,8 @@ def nb_interval(d, test_over_train):
     k = len(d)
     se = np.sqrt(d.var(ddof=1) * (1 / k + test_over_train))
     h = stats.t.ppf(0.975, k - 1) * se
-    return {"mean": round(float(d.mean()), 4), "lo": round(float(d.mean() - h), 4), "hi": round(float(d.mean() + h), 4),
-            "per_fold": [round(float(x), 4) for x in d]}
+    return {"mean": round(float(d.mean()), 6), "lo": round(float(d.mean() - h), 6), "hi": round(float(d.mean() + h), 6),
+            "per_fold": [round(float(x), 6) for x in d]}
 
 
 def fold_heads(folds_json):
@@ -94,8 +99,10 @@ def macro_by_source(per):
 
 
 def ratio_of(folds_json):
-    c = next(iter(folds_json["folds"].values()))["split_counts"]
-    return c["test"] / c["train"]
+    """n_test / n_train for the Nadeau-Bengio correction: mean over folds."""
+    assert len(folds_json["folds"]) == 5, f"{folds_json.get('bundle')}: expected 5 folds"
+    return float(np.mean([x["split_counts"]["test"] / x["split_counts"]["train"]
+                          for x in folds_json["folds"].values()]))
 
 
 def main():
@@ -136,9 +143,11 @@ def main():
             zs = per.get("zero_shot")
             if zs:
                 zt = sorted(next(iter(zs.values())))
-                if len(zt) < res[d]["heads"]:           # zero-shot covers a subset: compare on that subset
+                if len(zt) < res[d]["heads"]:           # zero-shot covers a subset: compare on that subset only
                     st, sd = method_table(per, tasks=zt, ratio=ratio_of(x))
                     res[d]["zero_shot_subset"] = {"tasks": zt, "table": st, "paired_vs_probe_auto": sd}
+                    res[d]["table"].pop("zero_shot", None)
+                    res[d]["paired_vs_probe_auto"].pop("zero_shot", None)
     # ---- vision
     for d in ("image_qwen3-vl-2b-instruct", "video_qwen3-vl-2b-instruct"):
         x = load(f"folds_{d}.json")
@@ -165,12 +174,18 @@ def main():
     # ---- label budgets (every label counted)
     bud = load("budget_text_qwen3-4b-instruct-2507.json")
     if bud:
-        curve = {}
-        for B in map(str, bud["budgets"]):
-            cells = [s for t in bud["curve"].values() if B in t for s in t[B].values()]
-            methods = sorted({m for c in cells for m in c})
-            curve[B] = {m: ms([np.mean([c[m]["auroc"] for c in [s for s in t[B].values() if m in s]])
-                               for t in bud["curve"].values() if B in t]) for m in methods}
+        B_all = list(map(str, bud["budgets"]))
+        common = [t for t, c in bud["curve"].items() if all(B in c for B in B_all)]
+        curve = {"labels": common, "split": bud.get("split"),
+                 "valid_draws": {t: {B: len(c.get(B, {})) for B in B_all} for t, c in bud["curve"].items()}}
+        for B in B_all:
+            per_label = {t: {m: float(np.mean([d[m]["auroc"] for d in bud["curve"][t][B].values()]))
+                             for m in next(iter(bud["curve"][t][B].values()))} for t in common}
+            methods = sorted(next(iter(per_label.values())))
+            row = {m: ms([per_label[t][m] for t in common]) for m in methods}
+            diff = [per_label[t]["probe_full"] - per_label[t]["zero_shot"] for t in common]
+            row["probe_full_minus_zero_shot"] = {**ms(diff), "labels_ahead": int(sum(x > 0 for x in diff))}
+            curve[B] = row
         res["budget"] = curve
     icl = load("icl_qwen3-4b-instruct-2507.json")
     if icl:
