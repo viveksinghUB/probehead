@@ -1,0 +1,245 @@
+"""Round-6 analyses on cached features (CPU): what the selection, calibration and depth results depend on.
+
+    python benchmarks/paper/ablation_v3.py factorial BUNDLE [--out DIR]   # five folds
+    python benchmarks/paper/ablation_v3.py depthcap  BUNDLE [--out DIR]   # five folds, text
+    python benchmarks/paper/ablation_v3.py addcost   BUNDLE --embed EMBED.npz [--out DIR]
+
+factorial : per fold, heads with fixed or selected layer crossed with fixed or selected pooling
+            (full/last+mean is the paper's fixed probe, auto/auto its selected probe), the
+            shallowest layer with the answer token, full depth with the answer token, and a
+            plain argmax selector (highest val AUROC over every layer and pooling, no bootstrap
+            and no shallow preference). For the fixed and selected probes, test calibration of
+            the raw head probabilities, Platt, temperature scaling and isotonic regression,
+            each fitted on calib. Also the selector's candidate rows per head.
+depthcap  : one depth cap for the whole bank: fixed last+mean heads at each extracted layer;
+            the cap is chosen on val (the shallowest cap whose mean val AUROC is within 0.005 of
+            full depth) and its test AUROC and measured forward-pass cost are reported.
+addcost   : wall time and peak memory to fit 1 and 10 new heads on cached features (fold 0):
+            fixed probe, selected probe, bge-large + head, tuned TF-IDF; plus feature-cache sizes.
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import resource
+import sys
+import time
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
+sys.path.insert(0, HERE)
+from common import scores_report  # noqa: E402
+from common_paper import Bundle, save_json, split_digests  # noqa: E402
+from cpu_v2 import ids_of, library_info, tag_of, tfidf_fit  # noqa: E402
+
+import probehead as ph  # noqa: E402
+from probehead.bank import _slice  # noqa: E402
+from probehead.calibrate import Platt  # noqa: E402
+from probehead.metrics import auroc  # noqa: E402
+
+OUT = os.path.join(HERE, "..", "results", "paper")
+FOLDS = (0, 1, 2, 3, 4)
+
+
+def arms(L, Lmin):
+    return {"full_lastmean": (L, "last+mean"), "full_auto": (L, "auto"), "auto_lastmean": ("auto", "last+mean"),
+            "auto_auto": ("auto", "auto"), "min_last": (Lmin, "last"), "full_last": (L, "last")}
+
+
+def _sig(z):
+    return 1 / (1 + np.exp(-np.clip(z, -500, 500)))
+
+
+def temperature(zc, yc):
+    """p = sigmoid(z / T), T fitted by log-loss on calib (no shift)."""
+    from scipy.optimize import minimize_scalar
+
+    def nll(logt):
+        p = np.clip(_sig(zc / np.exp(logt)), 1e-12, 1 - 1e-12)
+        return -np.mean(yc * np.log(p) + (1 - yc) * np.log(1 - p))
+    t = float(np.exp(minimize_scalar(nll, bounds=(-6, 6), method="bounded").x))
+    return lambda z: _sig(z / t)
+
+
+def isotonic(zc, yc):
+    from sklearn.isotonic import IsotonicRegression
+    m = IsotonicRegression(out_of_bounds="clip", y_min=0.0, y_max=1.0).fit(zc, yc)
+    return lambda z: m.predict(z)
+
+
+def calib_maps(fh, feats, data, task, sp, ids):
+    """Test metrics of the raw head probabilities and of three maps fitted on calib."""
+    ca, te = ids_of(sp, ids, data.labels(task, ids), "calib"), ids_of(sp, ids, data.labels(task, ids), "test")
+    zc = np.asarray(fh.head.logit(_slice(feats, fh.layer, fh.pooling, ca)), float)
+    zt = np.asarray(fh.head.logit(_slice(feats, fh.layer, fh.pooling, te)), float)
+    yc, yt = data.labels(task, ca), data.labels(task, te)
+    maps = {"none": _sig, "platt": Platt.fit(zc, yc), "temperature": temperature(zc, yc), "isotonic": isotonic(zc, yc)}
+    out = {}
+    for name, f in maps.items():
+        r = scores_report(yt, np.clip(f(zt), 0, 1))
+        out[name] = {k: r[k] for k in ("auroc", "ece", "brier", "log_loss")}
+    return out
+
+
+def argmax_choice(trace):
+    """Highest val AUROC over every (layer, pooling) row; ties go to the deeper layer."""
+    best = max(((r["auroc"], r["layer"], p) for p, rows in trace.items() for r in rows))
+    return best[1], best[2]
+
+
+def cmd_factorial(path, folds=FOLDS):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features()
+    L, Lmin = max(feats.available_layers), min(feats.available_layers)
+    out_path = os.path.join(OUT, f"ablation_{tag}.json")
+    res = {"bundle": tag, "model": b.meta["model"], "library": library_info(), "arms": arms(L, Lmin), "folds": {}}
+    for f in folds:
+        t0 = time.time()
+        sp = b.fold(f)
+        data = b.dataset(splits=sp)
+        bank = ph.HeadBank(feats, data)
+        for arm, (layer, pooling) in arms(L, Lmin).items():
+            for t in b.tasks:
+                bank.add(f"{arm}/{t}", task=t, layer=layer, pooling=pooling)
+        bank.fit(select_n_boot=300)
+        trace, argmax = {}, {}
+        for t in b.tasks:
+            tr = bank.heads[f"auto_auto/{t}"].info["selection"]["layer_rows"]
+            trace[t] = {p: [{k: (round(float(v), 4) if isinstance(v, float) else v) for k, v in r.items()} for r in rows]
+                        for p, rows in tr.items()}
+            argmax[t] = argmax_choice(tr)
+        bank2 = ph.HeadBank(feats, data)
+        for t in b.tasks:
+            bank2.add(f"argmax/{t}", task=t, layer=argmax[t][0], pooling=argmax[t][1])
+        bank2.fit()
+        test_all = [i for i, s in zip(b.ids, sp) if s == "test"]
+        pos = {i: n for n, i in enumerate(test_all)}
+        P = {**bank.predict(feats.subset(test_all, bank.layers)), **bank2.predict(feats.subset(test_all, bank2.layers))}
+        heads = {**bank.heads, **bank2.heads}
+        rows, choices = {}, {}
+        for name, fh in heads.items():
+            arm, t = name.split("/", 1)
+            te = ids_of(sp, b.ids, b.y[t], "test")
+            rows.setdefault(arm, {})[t] = scores_report(data.labels(t, te), P[name]["p"][[pos[i] for i in te]],
+                                                        fh.threshold)
+            choices.setdefault(arm, {})[t] = {"layer": fh.layer, "pooling": fh.pooling}
+        top1 = {}
+        if b.label is not None:
+            cls = [t for t in b.tasks if t.startswith("is_")]
+            y1 = np.array([int(b.label[b.ids.index(i)]) for i in test_all])
+            for arm in rows:
+                top1[arm] = float((np.stack([P[f"{arm}/{t}"]["p"] for t in cls], 1).argmax(1) == y1).mean())
+        cal = {arm: {t: calib_maps(heads[f"{arm}/{t}"], feats, data, t, sp, b.ids) for t in b.tasks}
+               for arm in ("full_lastmean", "auto_auto")}
+        res["folds"][str(f)] = {"heads": rows, "choices": choices, "trace": trace, "top1": top1, "calibration": cal,
+                                "split_digests": split_digests(b.ids, sp), "seconds": round(time.time() - t0, 1)}
+        print(f"factorial {tag} f{f}: " + "  ".join(
+            f"{a} {np.mean([r['auroc'] for r in h.values()]):.4f}/{np.mean([r['f1'] for r in h.values()]):.3f}"
+            for a, h in rows.items()) + f" ({time.time() - t0:.0f}s)", flush=True)
+        save_json(res, out_path)
+
+
+def cmd_depthcap(path, folds=FOLDS):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features()
+    layers = sorted(feats.available_layers)
+    out_path = os.path.join(OUT, f"depthcap_{tag}.json")
+    res = {"bundle": tag, "library": library_info(), "layers": layers, "rule": "shallowest cap with mean val "
+           "AUROC >= full depth's - 0.005", "folds": {}}
+    for f in folds:
+        sp = b.fold(f)
+        data = b.dataset(splits=sp)
+        bank = ph.HeadBank(feats, data)
+        for k in layers:
+            for t in b.tasks:
+                bank.add(f"{k}/{t}", task=t, layer=k, pooling="last+mean")
+        bank.fit()
+        test_all = [i for i, s in zip(b.ids, sp) if s == "test"]
+        pos = {i: n for n, i in enumerate(test_all)}
+        P = bank.predict(feats.subset(test_all, bank.layers))
+        per = {}
+        for k in layers:
+            val, test = [], []
+            for t in b.tasks:
+                fh = bank.heads[f"{k}/{t}"]
+                va, te = ids_of(sp, b.ids, b.y[t], "val"), ids_of(sp, b.ids, b.y[t], "test")
+                val.append(auroc(data.labels(t, va), fh.head.logit(_slice(feats, k, "last+mean", va))))
+                test.append(auroc(data.labels(t, te), P[f"{k}/{t}"]["p"][[pos[i] for i in te]]))
+            per[str(k)] = {"val_auroc": round(float(np.mean(val)), 6), "test_auroc": round(float(np.mean(test)), 6)}
+        full = per[str(layers[-1])]["val_auroc"]
+        cap = min(k for k in layers if per[str(k)]["val_auroc"] >= full - 0.005)
+        res["folds"][str(f)] = {"by_cap": per, "chosen_cap": cap}
+        print(f"depthcap {tag} f{f}: chosen {cap}; " + "  ".join(f"{k}:{v['test_auroc']:.4f}" for k, v in per.items()),
+              flush=True)
+        save_json(res, out_path)
+
+
+def _peak_mb():
+    r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return r / 1e6 if sys.platform == "darwin" else r / 1e3
+
+
+def cmd_addcost(path, embed_path):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features()
+    L = max(feats.available_layers)
+    sp = b.fold(0)
+    data = b.dataset(splits=sp)
+    z = np.load(embed_path)
+    posz = {i: n for n, i in enumerate(z["ids"].tolist())}
+    E = np.asarray(z["X"][[posz[i] for i in b.ids]], np.float32)
+    view = ph.FeatureView(E, b.ids, 1, "bge")
+    txt = dict(zip(b.ids, b.text))
+    res = {"bundle": tag, "library": library_info(), "cpu_count": os.cpu_count(),
+           "cache_bytes": {"probe_all_layers_fp16": int(sum(v.nbytes for v in b.layers.values())),
+                           "probe_one_layer_fp16": int(b.layers[L].nbytes), "bge_fp32": int(E.nbytes)},
+           "records": len(b.ids), "fit": {}}
+    for n in (1, 10):
+        tasks = (b.tasks * 2)[:n]
+        for name in ("probe_full", "probe_auto", "bge", "tfidf_tuned"):
+            t0 = time.process_time()
+            w0 = time.time()
+            if name == "bge":
+                bank = ph.HeadBank(view, data)
+                for i, t in enumerate(tasks):
+                    bank.add(f"h{i}", task=t)
+                bank.fit()
+            elif name == "tfidf_tuned":
+                for t in tasks:
+                    s_ = {s: ids_of(sp, b.ids, b.y[t], s) for s in ("train", "val", "calib")}
+                    f = tfidf_fit([txt[i] for i in s_["train"]], data.labels(t, s_["train"]),
+                                  [txt[i] for i in s_["val"]], data.labels(t, s_["val"]), True)
+                    Platt.fit(f([txt[i] for i in s_["calib"]]), data.labels(t, s_["calib"]))
+            else:
+                bank = ph.HeadBank(feats, data)
+                for i, t in enumerate(tasks):
+                    if name == "probe_full":
+                        bank.add(f"h{i}", task=t, layer=L, pooling="last+mean")
+                    else:
+                        bank.add(f"h{i}", task=t, layer="auto", pooling="auto")
+                bank.fit(select_n_boot=300)
+            res["fit"].setdefault(name, {})[str(n)] = {"wall_s": round(time.time() - w0, 2),
+                                                       "cpu_s": round(time.process_time() - t0, 2),
+                                                       "peak_rss_mb_so_far": round(_peak_mb(), 1)}
+            print(f"addcost {name} {n} heads: {res['fit'][name][str(n)]}", flush=True)
+    save_json(res, os.path.join(OUT, f"addcost_{tag}.json"))
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["factorial", "depthcap", "addcost"])
+    ap.add_argument("bundle")
+    ap.add_argument("--embed", default=None)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--folds", type=int, nargs="*", default=list(FOLDS))
+    a = ap.parse_args()
+    if a.out:
+        OUT = a.out
+    if a.cmd == "factorial":
+        cmd_factorial(a.bundle, a.folds)
+    elif a.cmd == "depthcap":
+        cmd_depthcap(a.bundle, a.folds)
+    else:
+        cmd_addcost(a.bundle, a.embed)

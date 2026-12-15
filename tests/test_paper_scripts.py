@@ -119,3 +119,24 @@ def test_strict_summary_refuses_missing_folds_tasks_and_nan():
     bad["2"]["x"]["auroc"] = float("nan")
     with pytest.raises(sv.SummaryError, match="auroc"):
         sv.check({"probe_auto": _per(), "m": bad}, "d")
+
+
+def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
+    import ablation_v3 as ab
+    path = _bundle(tmp_path)
+    monkeypatch.setattr(ab, "OUT", str(tmp_path))
+    ab.cmd_factorial(path, folds=(0,))
+    res = json.load(open(tmp_path / "ablation_syn.json"))
+    f0 = res["folds"]["0"]
+    assert set(f0["heads"]) == set(ab.arms(4, 2)) | {"argmax"}
+    assert set(f0["calibration"]["full_lastmean"]["a"]) == {"none", "platt", "temperature", "isotonic"}
+    ab.cmd_depthcap(path, folds=(0,))
+    d = json.load(open(tmp_path / "depthcap_syn.json"))["folds"]["0"]
+    assert d["chosen_cap"] in (2, 4) and set(d["by_cap"]) == {"2", "4"}
+    emb = tmp_path / "embed.npz"
+    b = cp.Bundle(path)
+    X = np.random.default_rng(1).normal(size=(len(b.ids), 8)).astype(np.float32)
+    np.savez(emb, ids=np.array(b.ids), X=X)
+    ab.cmd_addcost(path, str(emb))
+    a = json.load(open(tmp_path / "addcost_syn.json"))
+    assert set(a["fit"]) == {"probe_full", "probe_auto", "bge", "tfidf_tuned"}
