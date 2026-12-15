@@ -1,8 +1,11 @@
 """Clean timings (GPU, nothing else running): probe backbone per layer and the baselines' encoders.
 
-    python benchmarks/paper/speed.py --out paper_out
+    python benchmarks/paper/speed.py --out paper_out                    # speed_clean.json
+    python benchmarks/paper/speed.py --out paper_out --mix 0 1 2        # speed_mix.json
 
-Same 512 texts from the text benchmark (test split order), fp16, one T4. Cost = items/s ->
+Without --mix: the first 512 texts of the test split, which are SMS, Enron and Civil Comments only. With --mix: one
+random sample of 512 texts per seed, each source in proportion to its share of the benchmark and in random order, and
+the encoders also at the probe's batch size. fp16, one T4. Cost = items/s ->
 $ per 1M items at $0.35 per T4-hour. An encoder's cost is per label (per-label model) or per
 source (multi-task model); the CPU analysis multiplies by the number of models a text needs.
 """
@@ -46,26 +49,58 @@ def encoder_speed(name, texts, max_len, bs, cls):
             "ms_per_item": round(1000 / ips, 2), "usd_per_1M_items_T4": round(1e6 / ips / 3600 * T4_DOLLARS_PER_HOUR, 2)}
 
 
+def mixed_sample(sources: dict[str, str], n: int, seed: int) -> list[str]:
+    """``n`` ids in random order, each source in proportion to its share (largest remainders)."""
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    by: dict[str, list[str]] = {}
+    for i, s in sources.items():
+        by.setdefault(s, []).append(i)
+    share = {s: n * len(v) / len(sources) for s, v in by.items()}
+    take = {s: int(x) for s, x in share.items()}
+    for s in sorted(share, key=lambda s: (take[s] - share[s], s))[:n - sum(take.values())]:
+        take[s] += 1
+    ids = [by[s][j] for s in sorted(by) for j in rng.permutation(len(by[s]))[:take[s]]]
+    return [ids[j] for j in rng.permutation(len(ids))]
+
+
 def main():
     import text_multihead as tm
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="Qwen/Qwen3-4B-Instruct-2507")
     ap.add_argument("--out", default="paper_out")
+    ap.add_argument("--mix", type=int, nargs="*", default=None, help="seeds of representative samples")
     a = ap.parse_args()
     data = tm.build_dataset(1500)
-    ids = data.split_ids("test")[:512]
-    texts = [str(data.record(i)["input"]) for i in ids]
+    if a.mix is None:
+        samples = {"clean": data.split_ids("test")[:512]}
+    else:
+        src = {i: data.record(i)["source"] for i in data.ids}
+        samples = {str(m): mixed_sample(src, 512, m) for m in a.mix}
+    import torch
+    import transformers
     bb = ph.Backbone(a.model, ph.Prompt(question="Read the following text and classify it.", answer_opener='{"label": "'),
                      dtype="fp16", device="cuda", pooling="last+mean", adapter_options={"max_input_tokens": 256})
     from probehead.backbone import auto_layers
-    res = {"texts": len(ids), "probe": {str(k): throughput(bb, data, k, ids, 16) for k in auto_layers(bb.num_layers)}}
+    runs = {k: {"texts": len(ids), "probe": {str(n): throughput(bb, data, n, ids, 16) for n in auto_layers(bb.num_layers)}}
+            for k, ids in samples.items()}
     del bb
-    import torch
     torch.cuda.empty_cache()
-    res["modernbert_base"] = encoder_speed("answerdotai/ModernBERT-base", texts, 256, 32, cls=True)
-    res["bge_large"] = encoder_speed("BAAI/bge-large-en-v1.5", texts, 512, 32, cls=False)
-    res["gpu"] = torch.cuda.get_device_name(0)
-    save_json(res, os.path.join(a.out, "speed_clean.json"))
+    for k, ids in samples.items():
+        texts = [str(data.record(i)["input"]) for i in ids]
+        runs[k]["modernbert_base"] = encoder_speed("answerdotai/ModernBERT-base", texts, 256, 32, cls=True)
+        runs[k]["bge_large"] = encoder_speed("BAAI/bge-large-en-v1.5", texts, 512, 32, cls=False)
+        if a.mix is not None:
+            from collections import Counter
+            runs[k]["sources"] = dict(Counter(src[i] for i in ids))
+            runs[k]["modernbert_base_bs16"] = encoder_speed("answerdotai/ModernBERT-base", texts, 256, 16, cls=True)
+            runs[k]["bge_large_bs16"] = encoder_speed("BAAI/bge-large-en-v1.5", texts, 512, 16, cls=False)
+    env = {"gpu": torch.cuda.get_device_name(0), "torch": torch.__version__, "transformers": transformers.__version__}
+    if a.mix is None:
+        res, name = {**runs["clean"], **env}, "speed_clean.json"
+    else:
+        res, name = {"samples": runs, **env}, "speed_mix.json"
+    save_json(res, os.path.join(a.out, name))
     print(res)
 
 

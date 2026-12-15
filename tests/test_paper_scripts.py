@@ -249,3 +249,12 @@ def test_stored_summary_has_the_round_7_checks():
     assert set(v["budget_ablation"]["by_budget"]) == {"48", "96", "192"}
     three = {"text", "goemotions", "irony"}
     assert set(v["ties"]) == three | {"video"} and set(v["qwen4"]) == three
+
+
+def test_timing_sample_matches_the_benchmark_mix():
+    import speed
+    src = {f"{s}{i}": s for s, n in (("a", 3000), ("b", 1500), ("c", 1500)) for i in range(n)}
+    ids = speed.mixed_sample(src, 512, 0)
+    n = {s: sum(src[i] == s for i in ids) for s in "abc"}
+    assert len(set(ids)) == 512 and n == {"a": 256, "b": 128, "c": 128}
+    assert ids != sorted(ids) and ids == speed.mixed_sample(src, 512, 0) != speed.mixed_sample(src, 512, 1)
