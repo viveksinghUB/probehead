@@ -56,6 +56,9 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "depthcap_text_qwen3-4b-instruct-2507.json",
             *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json",
             "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
+            "e1v2_text_budget-early_modernbert-base.json", "e1v2_text_budget-short_modernbert-base.json",
+            "budgetablation_text_qwen3-4b-instruct-2507.json", "ties_video_qwen3-vl-2b-instruct.json",
+            *[f"ties_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "irony")],
             *[f"folds_{d}_qwen4-35b-a3b.json" for d in ("text", "goemotions", "irony")]]
 STRICT = True
 
@@ -380,6 +383,49 @@ def budget_folds_block(runs):
     return out
 
 
+def budget_ablation_block(ab, runs, labels):
+    """Fixed or selected layer x pooling on the probe's label-budget draws, minus the fixed probe. No interval (see above)."""
+    need(sorted(ab["folds"]) == FOLDS, "budget ablation: folds missing")
+    arms = list(ab["arms"])
+    out = {"labels": labels, "by_budget": {}}
+    for B in map(str, ab["budgets"]):
+        cells = {a: np.zeros((len(runs), len(labels))) for a in arms}
+        for i, r in enumerate(runs):
+            for j, t in enumerate(labels):
+                new, old = ab["folds"][str(r["fold"])][t][B], r["curve"][t][B]
+                need(set(new) == set(old), f"budget ablation: {r['fold']}/{t}/{B} has other draws than the probe run")
+                for arm, m in (("full_lastmean", "probe_full"), ("auto_auto", "probe_auto")):
+                    for s in new:
+                        need(abs(new[s][arm]["auroc"] - old[s][m]["auroc"]) < 1e-9, f"budget ablation: {t}/{B}/{s} {arm}")
+                for a in arms:
+                    cells[a][i, j] = np.mean([x[a]["auroc"] for x in new.values()])
+        row = {"auroc": {a: ms(c.mean(1)) for a, c in cells.items()}, "minus_fixed": {}}
+        for a in arms:
+            if a != "full_lastmean":
+                d = cells[a] - cells["full_lastmean"]
+                row["minus_fixed"][a] = {**ms(d.mean(1)), "per_fold": [r6(x) for x in d.mean(1)],
+                                         "folds_behind": int((d.mean(1) < 0).sum()), "labels_behind": int((d.mean(0) < 0).sum())}
+        out["by_budget"][B] = row
+    return out
+
+
+def ties_block(tb, folds_json):
+    """Two best-val selectors that differ only in the depth preferred on ties."""
+    need(sorted(tb["folds"]) == FOLDS, "ties: folds missing")
+    r, _ = ratios(folds_json)
+    out = {}
+    for k in ("auroc", "f1"):
+        v = {a: np.array([np.mean([h[k] for h in tb["folds"][f]["heads"][a].values()]) for f in FOLDS])
+             for a in ("ties_shallowest", "ties_deepest")}
+        fix = np.array([np.mean([h[k] for h in folds_json["folds"][f]["heads"]["probe_full"].values()]) for f in FOLDS])
+        out[k] = {**{a: ms(x) for a, x in v.items()},
+                  **{f"{a}_minus_fixed": nb_interval(x - fix, r) for a, x in v.items()},
+                  "deepest_minus_shallowest": nb_interval(v["ties_deepest"] - v["ties_shallowest"], r)}
+    out["choices"] = {a: dict(Counter(f"{c['layer']}/{c['pooling']}" for f in FOLDS for c in tb["folds"][f]["choices"][a].values()))
+                      for a in ("ties_shallowest", "ties_deepest")}
+    return out
+
+
 def budget_encoder_block(enc, runs, labels):
     """ModernBERT against the probe's methods on identical label-budget draws (the encoder's draws only).
 
@@ -592,12 +638,31 @@ def main():
         eb = load("e1v2_text_budget_modernbert-base.json")
         if eb:
             res["budget_encoder"] = budget_encoder_block(eb, runs, res["budget_folds"]["labels"])
+        for recipe in ("early", "short"):
+            er = load(f"e1v2_text_budget-{recipe}_modernbert-base.json")
+            if er:
+                need(er["recipe"] == recipe, f"budget encoder: file for {recipe} holds recipe {er['recipe']}")
+                need({f: {t: {B: sorted(r) for B, r in c.items()} for t, c in x.items()} for f, x in er["curve"].items()}
+                     == {f: {t: {B: sorted(c[B]) for B in map(str, er["budgets"])} for t, c in x.items()}
+                         for f, x in eb["curve"].items()}, f"budget encoder: {recipe} uses other draws than the original run")
+                block = budget_encoder_block(er, runs, res["budget_folds"]["labels"])
+                block["recipe_config"] = er["recipe_config"]
+                for B, row in block["by_budget"].items():
+                    row["chosen_epochs"] = dict(sorted(Counter(
+                        d["best_epoch"] for x in er["curve"].values() for c in x.values() for d in c[B].values()).items()))
+                res.setdefault("budget_encoder_recipes", {})[recipe] = block
+        ba = load("budgetablation_text_qwen3-4b-instruct-2507.json")
+        if ba:
+            res["budget_ablation"] = budget_ablation_block(ba, runs, res["budget_folds"]["labels"])
     res["ablation"] = {}
     for d in ("text", "goemotions", "irony", "image", "video"):
         bundle = f"{d}_{'qwen3-vl-2b-instruct' if d in ('image', 'video') else 'qwen3-4b-instruct-2507'}"
         ab, x = load(f"ablation_{bundle}.json"), load(f"folds_{bundle}.json")
         if ab and x:
             res["ablation"][d] = ablation_block(ab, x, d)
+        tb = load(f"ties_{bundle}.json") if d != "image" else None
+        if tb and x:
+            res.setdefault("ties", {})[d] = ties_block(tb, x)
     dc = load("depthcap_text_qwen3-4b-instruct-2507.json")
     if dc and t and sp:
         res["depthcap"] = depthcap_block(dc, t, sp)

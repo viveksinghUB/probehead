@@ -241,3 +241,11 @@ def test_near_dup_group_names_do_not_depend_on_query_order(monkeypatch):
                             lambda self, m, order=order: sorted(query(self, m), key=int, reverse=order))
         names.append(e3_data.near_dup_groups(texts, ["a", "b", "c", "d"], threshold=0.5, shingle=3))
     assert names[0] == names[1] and len(set(names[0][:3])) == 1
+
+
+def test_stored_summary_has_the_round_7_checks():
+    v = json.load(open(os.path.join(sv.R, "paper_v2_numbers.json")))
+    assert set(v["budget_encoder_recipes"]) == {"early", "short"}
+    assert set(v["budget_ablation"]["by_budget"]) == {"48", "96", "192"}
+    three = {"text", "goemotions", "irony"}
+    assert set(v["ties"]) == three | {"video"} and set(v["qwen4"]) == three

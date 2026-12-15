@@ -583,8 +583,14 @@ def folds_block() -> str:
     if e:
         cells = ", ".join(f"{B}: " + " / ".join(_f(x["methods"][m]["auroc"]["mean"]) for m in ("probe_full", "encoder"))
                           for B, x in e["by_budget"].items())
-        out.append("- **Few labels, against a fine-tuned encoder** (the same labels and records, one draw per label and "
-                   f"fold): fixed full-depth probehead / ModernBERT-base fine-tuned per label: {cells}.")
+        line = ("- **Few labels, against a fine-tuned encoder** (the same labels, probehead's draws rebuilt from their seeds, one "
+                f"draw per label and fold): fixed full-depth probehead / ModernBERT-base fine-tuned per label: {cells}.")
+        alt = v.get("budget_encoder_recipes")
+        if alt:
+            low = " and ".join(_f(alt[k]["by_budget"]["48"]["methods"]["encoder"]["auroc"]["mean"]) for k in ("early", "short"))
+            line += (" Checking the encoder after each of its first 10 epochs, or training it for 20 epochs instead, did not "
+                     f"help it ({low} at 48 labels).")
+        out.append(line)
     return "\n".join(out)
 
 

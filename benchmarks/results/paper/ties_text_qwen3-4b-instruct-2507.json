@@ -1,0 +1,1069 @@
+{
+  "bundle": "text_qwen3-4b-instruct-2507",
+  "library": {
+    "probehead": "0.3.2",
+    "commit": "6e2d215"
+  },
+  "folds": {
+    "0": {
+      "heads": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "auroc": 0.9926,
+            "f1": 0.9176,
+            "ece": 0.0197
+          },
+          "email_spam": {
+            "auroc": 0.9986,
+            "f1": 0.977,
+            "ece": 0.0319
+          },
+          "toxic": {
+            "auroc": 0.8899,
+            "f1": 0.8146,
+            "ece": 0.0386
+          },
+          "insult": {
+            "auroc": 0.8759,
+            "f1": 0.73,
+            "ece": 0.0428
+          },
+          "obscene": {
+            "auroc": 0.8571,
+            "f1": 0.4242,
+            "ece": 0.0062
+          },
+          "identity_attack": {
+            "auroc": 0.9654,
+            "f1": 0.4242,
+            "ece": 0.0147
+          },
+          "positive": {
+            "auroc": 0.9635,
+            "f1": 0.8953,
+            "ece": 0.0377
+          },
+          "news_world": {
+            "auroc": 0.9933,
+            "f1": 0.9194,
+            "ece": 0.0384
+          },
+          "news_sports": {
+            "auroc": 0.9993,
+            "f1": 0.9773,
+            "ece": 0.0357
+          },
+          "news_business": {
+            "auroc": 0.9579,
+            "f1": 0.8176,
+            "ece": 0.0456
+          },
+          "news_scitech": {
+            "auroc": 0.9715,
+            "f1": 0.8627,
+            "ece": 0.0249
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "auroc": 0.9931,
+            "f1": 0.9286,
+            "ece": 0.0229
+          },
+          "email_spam": {
+            "auroc": 0.9992,
+            "f1": 0.9801,
+            "ece": 0.0292
+          },
+          "toxic": {
+            "auroc": 0.8899,
+            "f1": 0.8146,
+            "ece": 0.0386
+          },
+          "insult": {
+            "auroc": 0.8759,
+            "f1": 0.73,
+            "ece": 0.0428
+          },
+          "obscene": {
+            "auroc": 0.8571,
+            "f1": 0.4242,
+            "ece": 0.0062
+          },
+          "identity_attack": {
+            "auroc": 0.9654,
+            "f1": 0.4242,
+            "ece": 0.0147
+          },
+          "positive": {
+            "auroc": 0.9635,
+            "f1": 0.8953,
+            "ece": 0.0377
+          },
+          "news_world": {
+            "auroc": 0.9933,
+            "f1": 0.9194,
+            "ece": 0.0384
+          },
+          "news_sports": {
+            "auroc": 0.9993,
+            "f1": 0.9773,
+            "ece": 0.0357
+          },
+          "news_business": {
+            "auroc": 0.9579,
+            "f1": 0.8176,
+            "ece": 0.0456
+          },
+          "news_scitech": {
+            "auroc": 0.9715,
+            "f1": 0.8627,
+            "ece": 0.0249
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "layer": 18,
+            "pooling": "last"
+          },
+          "email_spam": {
+            "layer": 22,
+            "pooling": "mean"
+          },
+          "toxic": {
+            "layer": 32,
+            "pooling": "last+mean"
+          },
+          "insult": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "obscene": {
+            "layer": 22,
+            "pooling": "last+mean"
+          },
+          "identity_attack": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "positive": {
+            "layer": 25,
+            "pooling": "last+mean"
+          },
+          "news_world": {
+            "layer": 32,
+            "pooling": "last+mean"
+          },
+          "news_sports": {
+            "layer": 25,
+            "pooling": "last+mean"
+          },
+          "news_business": {
+            "layer": 36,
+            "pooling": "mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "mean"
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "layer": 36,
+            "pooling": "last"
+          },
+          "email_spam": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "toxic": {
+            "layer": 32,
+            "pooling": "last+mean"
+          },
+          "insult": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "obscene": {
+            "layer": 22,
+            "pooling": "last+mean"
+          },
+          "identity_attack": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "positive": {
+            "layer": 25,
+            "pooling": "last+mean"
+          },
+          "news_world": {
+            "layer": 32,
+            "pooling": "last+mean"
+          },
+          "news_sports": {
+            "layer": 25,
+            "pooling": "last+mean"
+          },
+          "news_business": {
+            "layer": 36,
+            "pooling": "mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "mean"
+          }
+        }
+      }
+    },
+    "1": {
+      "heads": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "auroc": 0.998,
+            "f1": 0.9459,
+            "ece": 0.0171
+          },
+          "email_spam": {
+            "auroc": 0.9986,
+            "f1": 0.9831,
+            "ece": 0.0359
+          },
+          "toxic": {
+            "auroc": 0.8623,
+            "f1": 0.7909,
+            "ece": 0.0373
+          },
+          "insult": {
+            "auroc": 0.86,
+            "f1": 0.7112,
+            "ece": 0.0426
+          },
+          "obscene": {
+            "auroc": 0.814,
+            "f1": 0.125,
+            "ece": 0.0087
+          },
+          "identity_attack": {
+            "auroc": 0.9492,
+            "f1": 0.5714,
+            "ece": 0.0126
+          },
+          "positive": {
+            "auroc": 0.9589,
+            "f1": 0.8925,
+            "ece": 0.0491
+          },
+          "news_world": {
+            "auroc": 0.9563,
+            "f1": 0.8816,
+            "ece": 0.0295
+          },
+          "news_sports": {
+            "auroc": 0.9912,
+            "f1": 0.9593,
+            "ece": 0.0281
+          },
+          "news_business": {
+            "auroc": 0.9788,
+            "f1": 0.8652,
+            "ece": 0.0514
+          },
+          "news_scitech": {
+            "auroc": 0.9758,
+            "f1": 0.8235,
+            "ece": 0.0256
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "auroc": 0.998,
+            "f1": 0.9459,
+            "ece": 0.0171
+          },
+          "email_spam": {
+            "auroc": 0.9963,
+            "f1": 0.9508,
+            "ece": 0.0316
+          },
+          "toxic": {
+            "auroc": 0.8623,
+            "f1": 0.7909,
+            "ece": 0.0373
+          },
+          "insult": {
+            "auroc": 0.86,
+            "f1": 0.7112,
+            "ece": 0.0426
+          },
+          "obscene": {
+            "auroc": 0.814,
+            "f1": 0.125,
+            "ece": 0.0087
+          },
+          "identity_attack": {
+            "auroc": 0.9492,
+            "f1": 0.5714,
+            "ece": 0.0126
+          },
+          "positive": {
+            "auroc": 0.9589,
+            "f1": 0.8925,
+            "ece": 0.0491
+          },
+          "news_world": {
+            "auroc": 0.9563,
+            "f1": 0.8816,
+            "ece": 0.0295
+          },
+          "news_sports": {
+            "auroc": 0.9896,
+            "f1": 0.9524,
+            "ece": 0.0287
+          },
+          "news_business": {
+            "auroc": 0.9788,
+            "f1": 0.8652,
+            "ece": 0.0514
+          },
+          "news_scitech": {
+            "auroc": 0.9758,
+            "f1": 0.8235,
+            "ece": 0.0256
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "layer": 32,
+            "pooling": "mean"
+          },
+          "email_spam": {
+            "layer": 18,
+            "pooling": "last"
+          },
+          "toxic": {
+            "layer": 22,
+            "pooling": "last"
+          },
+          "insult": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "obscene": {
+            "layer": 18,
+            "pooling": "last"
+          },
+          "identity_attack": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "positive": {
+            "layer": 22,
+            "pooling": "last"
+          },
+          "news_world": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "news_sports": {
+            "layer": 18,
+            "pooling": "mean"
+          },
+          "news_business": {
+            "layer": 36,
+            "pooling": "mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "last"
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "layer": 32,
+            "pooling": "mean"
+          },
+          "email_spam": {
+            "layer": 36,
+            "pooling": "last"
+          },
+          "toxic": {
+            "layer": 22,
+            "pooling": "last"
+          },
+          "insult": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "obscene": {
+            "layer": 18,
+            "pooling": "last"
+          },
+          "identity_attack": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "positive": {
+            "layer": 22,
+            "pooling": "last"
+          },
+          "news_world": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "news_sports": {
+            "layer": 36,
+            "pooling": "last"
+          },
+          "news_business": {
+            "layer": 36,
+            "pooling": "mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "last"
+          }
+        }
+      }
+    },
+    "2": {
+      "heads": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "auroc": 0.9823,
+            "f1": 0.9535,
+            "ece": 0.025
+          },
+          "email_spam": {
+            "auroc": 0.9999,
+            "f1": 0.9935,
+            "ece": 0.0365
+          },
+          "toxic": {
+            "auroc": 0.8872,
+            "f1": 0.7963,
+            "ece": 0.054
+          },
+          "insult": {
+            "auroc": 0.8617,
+            "f1": 0.6812,
+            "ece": 0.0463
+          },
+          "obscene": {
+            "auroc": 0.7188,
+            "f1": 0.1379,
+            "ece": 0.0254
+          },
+          "identity_attack": {
+            "auroc": 0.9382,
+            "f1": 0.5373,
+            "ece": 0.0213
+          },
+          "positive": {
+            "auroc": 0.9721,
+            "f1": 0.9107,
+            "ece": 0.03
+          },
+          "news_world": {
+            "auroc": 0.9843,
+            "f1": 0.9272,
+            "ece": 0.03
+          },
+          "news_sports": {
+            "auroc": 0.9951,
+            "f1": 0.9524,
+            "ece": 0.0272
+          },
+          "news_business": {
+            "auroc": 0.978,
+            "f1": 0.8557,
+            "ece": 0.0504
+          },
+          "news_scitech": {
+            "auroc": 0.9733,
+            "f1": 0.8757,
+            "ece": 0.0616
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "auroc": 0.9882,
+            "f1": 0.8861,
+            "ece": 0.0308
+          },
+          "email_spam": {
+            "auroc": 0.9999,
+            "f1": 0.9935,
+            "ece": 0.0365
+          },
+          "toxic": {
+            "auroc": 0.8872,
+            "f1": 0.7963,
+            "ece": 0.054
+          },
+          "insult": {
+            "auroc": 0.8617,
+            "f1": 0.6812,
+            "ece": 0.0463
+          },
+          "obscene": {
+            "auroc": 0.7188,
+            "f1": 0.1379,
+            "ece": 0.0254
+          },
+          "identity_attack": {
+            "auroc": 0.9382,
+            "f1": 0.5373,
+            "ece": 0.0213
+          },
+          "positive": {
+            "auroc": 0.9721,
+            "f1": 0.9107,
+            "ece": 0.03
+          },
+          "news_world": {
+            "auroc": 0.9843,
+            "f1": 0.9272,
+            "ece": 0.03
+          },
+          "news_sports": {
+            "auroc": 0.9938,
+            "f1": 0.9272,
+            "ece": 0.0254
+          },
+          "news_business": {
+            "auroc": 0.978,
+            "f1": 0.8557,
+            "ece": 0.0504
+          },
+          "news_scitech": {
+            "auroc": 0.9733,
+            "f1": 0.8757,
+            "ece": 0.0616
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "layer": 18,
+            "pooling": "last"
+          },
+          "email_spam": {
+            "layer": 18,
+            "pooling": "last+mean"
+          },
+          "toxic": {
+            "layer": 25,
+            "pooling": "last+mean"
+          },
+          "insult": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "obscene": {
+            "layer": 29,
+            "pooling": "mean"
+          },
+          "identity_attack": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "positive": {
+            "layer": 25,
+            "pooling": "last+mean"
+          },
+          "news_world": {
+            "layer": 32,
+            "pooling": "mean"
+          },
+          "news_sports": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "news_business": {
+            "layer": 36,
+            "pooling": "last+mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "last"
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "layer": 36,
+            "pooling": "mean"
+          },
+          "email_spam": {
+            "layer": 18,
+            "pooling": "last+mean"
+          },
+          "toxic": {
+            "layer": 25,
+            "pooling": "last+mean"
+          },
+          "insult": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "obscene": {
+            "layer": 29,
+            "pooling": "mean"
+          },
+          "identity_attack": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "positive": {
+            "layer": 25,
+            "pooling": "last+mean"
+          },
+          "news_world": {
+            "layer": 32,
+            "pooling": "mean"
+          },
+          "news_sports": {
+            "layer": 36,
+            "pooling": "last"
+          },
+          "news_business": {
+            "layer": 36,
+            "pooling": "last+mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "last"
+          }
+        }
+      }
+    },
+    "3": {
+      "heads": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "auroc": 0.9989,
+            "f1": 0.9508,
+            "ece": 0.0158
+          },
+          "email_spam": {
+            "auroc": 0.9989,
+            "f1": 0.9932,
+            "ece": 0.024
+          },
+          "toxic": {
+            "auroc": 0.8912,
+            "f1": 0.8028,
+            "ece": 0.0197
+          },
+          "insult": {
+            "auroc": 0.8553,
+            "f1": 0.678,
+            "ece": 0.05
+          },
+          "obscene": {
+            "auroc": 0.828,
+            "f1": 0.2857,
+            "ece": 0.0077
+          },
+          "identity_attack": {
+            "auroc": 0.9152,
+            "f1": 0.4444,
+            "ece": 0.0098
+          },
+          "positive": {
+            "auroc": 0.9565,
+            "f1": 0.9107,
+            "ece": 0.0769
+          },
+          "news_world": {
+            "auroc": 0.9877,
+            "f1": 0.8971,
+            "ece": 0.0411
+          },
+          "news_sports": {
+            "auroc": 1.0,
+            "f1": 0.9861,
+            "ece": 0.0201
+          },
+          "news_business": {
+            "auroc": 0.964,
+            "f1": 0.8462,
+            "ece": 0.0316
+          },
+          "news_scitech": {
+            "auroc": 0.9669,
+            "f1": 0.7927,
+            "ece": 0.0479
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "auroc": 0.9989,
+            "f1": 0.9508,
+            "ece": 0.0158
+          },
+          "email_spam": {
+            "auroc": 0.9989,
+            "f1": 0.9932,
+            "ece": 0.024
+          },
+          "toxic": {
+            "auroc": 0.8912,
+            "f1": 0.8028,
+            "ece": 0.0197
+          },
+          "insult": {
+            "auroc": 0.8553,
+            "f1": 0.678,
+            "ece": 0.05
+          },
+          "obscene": {
+            "auroc": 0.828,
+            "f1": 0.2857,
+            "ece": 0.0077
+          },
+          "identity_attack": {
+            "auroc": 0.9152,
+            "f1": 0.4444,
+            "ece": 0.0098
+          },
+          "positive": {
+            "auroc": 0.9565,
+            "f1": 0.9107,
+            "ece": 0.0769
+          },
+          "news_world": {
+            "auroc": 0.9877,
+            "f1": 0.8971,
+            "ece": 0.0411
+          },
+          "news_sports": {
+            "auroc": 1.0,
+            "f1": 0.9861,
+            "ece": 0.018
+          },
+          "news_business": {
+            "auroc": 0.964,
+            "f1": 0.8462,
+            "ece": 0.0316
+          },
+          "news_scitech": {
+            "auroc": 0.9669,
+            "f1": 0.7927,
+            "ece": 0.0479
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "layer": 32,
+            "pooling": "last"
+          },
+          "email_spam": {
+            "layer": 29,
+            "pooling": "mean"
+          },
+          "toxic": {
+            "layer": 29,
+            "pooling": "mean"
+          },
+          "insult": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "obscene": {
+            "layer": 22,
+            "pooling": "last+mean"
+          },
+          "identity_attack": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "positive": {
+            "layer": 18,
+            "pooling": "last+mean"
+          },
+          "news_world": {
+            "layer": 32,
+            "pooling": "last"
+          },
+          "news_sports": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "news_business": {
+            "layer": 36,
+            "pooling": "last+mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "last"
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "layer": 32,
+            "pooling": "last"
+          },
+          "email_spam": {
+            "layer": 29,
+            "pooling": "mean"
+          },
+          "toxic": {
+            "layer": 29,
+            "pooling": "mean"
+          },
+          "insult": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "obscene": {
+            "layer": 22,
+            "pooling": "last+mean"
+          },
+          "identity_attack": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "positive": {
+            "layer": 18,
+            "pooling": "last+mean"
+          },
+          "news_world": {
+            "layer": 32,
+            "pooling": "last"
+          },
+          "news_sports": {
+            "layer": 36,
+            "pooling": "mean"
+          },
+          "news_business": {
+            "layer": 36,
+            "pooling": "last+mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "last"
+          }
+        }
+      }
+    },
+    "4": {
+      "heads": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "auroc": 0.9998,
+            "f1": 0.9722,
+            "ece": 0.0271
+          },
+          "email_spam": {
+            "auroc": 0.9995,
+            "f1": 0.985,
+            "ece": 0.0268
+          },
+          "toxic": {
+            "auroc": 0.9122,
+            "f1": 0.8189,
+            "ece": 0.0322
+          },
+          "insult": {
+            "auroc": 0.8858,
+            "f1": 0.7526,
+            "ece": 0.0354
+          },
+          "obscene": {
+            "auroc": 0.8359,
+            "f1": 0.1818,
+            "ece": 0.0177
+          },
+          "identity_attack": {
+            "auroc": 0.9426,
+            "f1": 0.4667,
+            "ece": 0.0119
+          },
+          "positive": {
+            "auroc": 0.9749,
+            "f1": 0.9272,
+            "ece": 0.0477
+          },
+          "news_world": {
+            "auroc": 0.9799,
+            "f1": 0.9007,
+            "ece": 0.0327
+          },
+          "news_sports": {
+            "auroc": 0.9999,
+            "f1": 0.9933,
+            "ece": 0.0359
+          },
+          "news_business": {
+            "auroc": 0.9574,
+            "f1": 0.8296,
+            "ece": 0.0418
+          },
+          "news_scitech": {
+            "auroc": 0.987,
+            "f1": 0.9286,
+            "ece": 0.0441
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "auroc": 0.9984,
+            "f1": 0.9577,
+            "ece": 0.0163
+          },
+          "email_spam": {
+            "auroc": 0.9996,
+            "f1": 0.9851,
+            "ece": 0.0217
+          },
+          "toxic": {
+            "auroc": 0.9122,
+            "f1": 0.8189,
+            "ece": 0.0322
+          },
+          "insult": {
+            "auroc": 0.8858,
+            "f1": 0.7526,
+            "ece": 0.0354
+          },
+          "obscene": {
+            "auroc": 0.8359,
+            "f1": 0.1818,
+            "ece": 0.0177
+          },
+          "identity_attack": {
+            "auroc": 0.9426,
+            "f1": 0.4667,
+            "ece": 0.0119
+          },
+          "positive": {
+            "auroc": 0.9706,
+            "f1": 0.9101,
+            "ece": 0.058
+          },
+          "news_world": {
+            "auroc": 0.9799,
+            "f1": 0.9007,
+            "ece": 0.0327
+          },
+          "news_sports": {
+            "auroc": 0.9998,
+            "f1": 0.9733,
+            "ece": 0.0343
+          },
+          "news_business": {
+            "auroc": 0.9574,
+            "f1": 0.8296,
+            "ece": 0.0418
+          },
+          "news_scitech": {
+            "auroc": 0.987,
+            "f1": 0.9286,
+            "ece": 0.0441
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "sms_spam": {
+            "layer": 18,
+            "pooling": "last"
+          },
+          "email_spam": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "toxic": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "insult": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "obscene": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "identity_attack": {
+            "layer": 36,
+            "pooling": "last"
+          },
+          "positive": {
+            "layer": 32,
+            "pooling": "last"
+          },
+          "news_world": {
+            "layer": 25,
+            "pooling": "last"
+          },
+          "news_sports": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "news_business": {
+            "layer": 18,
+            "pooling": "last+mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "mean"
+          }
+        },
+        "ties_deepest": {
+          "sms_spam": {
+            "layer": 36,
+            "pooling": "last"
+          },
+          "email_spam": {
+            "layer": 29,
+            "pooling": "mean"
+          },
+          "toxic": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "insult": {
+            "layer": 29,
+            "pooling": "last+mean"
+          },
+          "obscene": {
+            "layer": 25,
+            "pooling": "mean"
+          },
+          "identity_attack": {
+            "layer": 36,
+            "pooling": "last"
+          },
+          "positive": {
+            "layer": 36,
+            "pooling": "last"
+          },
+          "news_world": {
+            "layer": 25,
+            "pooling": "last"
+          },
+          "news_sports": {
+            "layer": 36,
+            "pooling": "last"
+          },
+          "news_business": {
+            "layer": 18,
+            "pooling": "last+mean"
+          },
+          "news_scitech": {
+            "layer": 36,
+            "pooling": "mean"
+          }
+        }
+      }
+    }
+  }
+}

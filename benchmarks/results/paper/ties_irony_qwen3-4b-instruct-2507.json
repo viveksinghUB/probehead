@@ -1,0 +1,169 @@
+{
+  "bundle": "irony_qwen3-4b-instruct-2507",
+  "library": {
+    "probehead": "0.3.2",
+    "commit": "6e2d215"
+  },
+  "folds": {
+    "0": {
+      "heads": {
+        "ties_shallowest": {
+          "irony": {
+            "auroc": 0.8601,
+            "f1": 0.7941,
+            "ece": 0.028
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "auroc": 0.8601,
+            "f1": 0.7941,
+            "ece": 0.028
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "irony": {
+            "layer": 18,
+            "pooling": "last+mean"
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "layer": 18,
+            "pooling": "last+mean"
+          }
+        }
+      }
+    },
+    "1": {
+      "heads": {
+        "ties_shallowest": {
+          "irony": {
+            "auroc": 0.8592,
+            "f1": 0.7683,
+            "ece": 0.0332
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "auroc": 0.8592,
+            "f1": 0.7683,
+            "ece": 0.0332
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "irony": {
+            "layer": 22,
+            "pooling": "last+mean"
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "layer": 22,
+            "pooling": "last+mean"
+          }
+        }
+      }
+    },
+    "2": {
+      "heads": {
+        "ties_shallowest": {
+          "irony": {
+            "auroc": 0.8429,
+            "f1": 0.7513,
+            "ece": 0.0352
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "auroc": 0.8429,
+            "f1": 0.7513,
+            "ece": 0.0352
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "irony": {
+            "layer": 22,
+            "pooling": "last+mean"
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "layer": 22,
+            "pooling": "last+mean"
+          }
+        }
+      }
+    },
+    "3": {
+      "heads": {
+        "ties_shallowest": {
+          "irony": {
+            "auroc": 0.8466,
+            "f1": 0.7269,
+            "ece": 0.0374
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "auroc": 0.8466,
+            "f1": 0.7269,
+            "ece": 0.0374
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "irony": {
+            "layer": 18,
+            "pooling": "last+mean"
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "layer": 18,
+            "pooling": "last+mean"
+          }
+        }
+      }
+    },
+    "4": {
+      "heads": {
+        "ties_shallowest": {
+          "irony": {
+            "auroc": 0.8576,
+            "f1": 0.7692,
+            "ece": 0.0365
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "auroc": 0.8576,
+            "f1": 0.7692,
+            "ece": 0.0365
+          }
+        }
+      },
+      "choices": {
+        "ties_shallowest": {
+          "irony": {
+            "layer": 18,
+            "pooling": "last+mean"
+          }
+        },
+        "ties_deepest": {
+          "irony": {
+            "layer": 18,
+            "pooling": "last+mean"
+          }
+        }
+      }
+    }
+  }
+}

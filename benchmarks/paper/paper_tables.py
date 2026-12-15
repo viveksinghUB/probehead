@@ -13,7 +13,8 @@ import sys
 
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "paper")
 NAMES = {"tfidf_tuned": "TF-IDF, tuned", "zero_shot": "Zero-shot", "embed": "bge-large",
-         "encoder_multitask": "ModernBERT, multi-task", "encoder_perlabel": "ModernBERT, per label"}
+         "encoder_multitask": "ModernBERT, multi-task", "encoder_perlabel": "ModernBERT, per label",
+         "encoder_single": "ModernBERT, shared"}
 SHORT = {"tfidf_tuned": "TF-IDF, tuned", "zero_shot": "Zero-shot", "embed": "bge-large", "encoder_multitask": "ModernBERT MT"}
 SRC = {"sms": "SMS Spam", "enron": "Enron", "civil": "Civil Comments", "sst2": "SST-2", "ag": "AG News"}
 
@@ -44,13 +45,14 @@ def robustness(v) -> str:
 
 
 def operational(v) -> str:
-    ds = [("text", "Main (11)", "encoder_multitask"), ("goemotions", "GoEmotions (18)", "encoder_multitask"),
-          ("ecthr", "ECtHR (8)", "encoder_multitask"), ("irony", "Irony (1)", "encoder_perlabel")]
+    ds = [("text", "Main (11)", ("encoder_perlabel", "encoder_multitask", "encoder_single")),
+          ("goemotions", "GoEmotions (18)", ("encoder_multitask",)), ("ecthr", "ECtHR (8)", ("encoder_multitask",)),
+          ("irony", "Irony (1)", ("encoder_perlabel",))]
     out = [r"\begin{tabular}{llccc}", r"\toprule", r"Dataset & Baseline & PR-AUC & F1 & Brier $\downarrow$ \\",
            r"\midrule"]
-    for d, label, enc in ds:
+    for d, label, encs in ds:
         pm = v[d]["paired_by_metric"]
-        for b in (enc, "embed"):
+        for b in (*encs, "embed"):
             # Brier: lower is better, so probe minus baseline > 0 favours the baseline; shown as is
             out.append(f"{label} & {NAMES[b]} & {flip(pm['pr_auc'][b])} & {flip(pm['f1'][b])} & "
                        f"{flip(pm['brier'][b])}" + r" \\")
@@ -117,12 +119,15 @@ def calibmaps(v) -> str:
     maps = [("none", "None"), ("platt", "Platt"), ("temperature", "Temperature"), ("isotonic", "Isotonic")]
     ds = [("text", "Main (11)"), ("goemotions", "GoEmotions (18)"), ("irony", "Irony (1)"), ("image", "CIFAR-10 (11)"),
           ("video", "UCF101 (10)")]
-    out = [r"\begin{tabular}{lccccc}", r"\toprule", "Dataset & " + " & ".join(n for _, n in maps)
-           + r" & Platt $-$ none \\", r"\midrule"]
+    out = [r"\begin{tabular}{lccccccccc}", r"\toprule",
+           r" & \multicolumn{5}{c}{ECE $\downarrow$} & \multicolumn{4}{c}{Log-loss $\downarrow$} \\",
+           "Dataset & " + " & ".join(n for _, n in maps) + r" & Platt $-$ none & "
+           + " & ".join(n for _, n in maps) + r" \\", r"\midrule"]
     for d, name in ds:
         c = v["ablation"][d]["calibration"]["full_lastmean"]
         out.append(f"{name} & " + " & ".join(f"{c[m]['ece']['mean']:.3f}" for m, _ in maps)
-                   + f" & {iv(c['platt_minus']['none']['ece'])}" + r" \\")
+                   + f" & {iv(c['platt_minus']['none']['ece'])} & "
+                   + " & ".join(f"{c[m]['log_loss']['mean']:.3f}" for m, _ in maps) + r" \\")
     out += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(out)
 
@@ -150,11 +155,47 @@ def addcost(v) -> str:
     return "\n".join(out)
 
 
+def qwen4(v) -> str:
+    """Two backbones on the same folds: means, and the Qwen4 probe chosen on val minus each reference."""
+    ds = [("text", "Main (11)"), ("goemotions", "GoEmotions (18)"), ("irony", "Irony (1)")]
+    enc = {"text": "encoder_single", "goemotions": "encoder_multitask", "irony": "encoder_perlabel"}
+    q = v["qwen4"]
+
+    def row(name, f):
+        return f"{name} & " + " & ".join(f(d, q[d]) for d, _ in ds) + r" \\"
+
+    def cell(m):
+        return lambda d, x: (lambda t: f"${t['auroc']['mean']:.3f} \\pm {t['auroc']['sd']:.3f}$ / {t['f1']['mean']:.3f} / "
+                             f"{t['ece']['mean']:.3f}")(x["table"][m if m != "encoder" else enc[d]])
+
+    def zs(m):
+        return lambda d, x: f"${x['zero_shot']['table'][m]['auroc']['mean']:.3f}$" + (
+            "" if len(x["zero_shot"]["tasks"]) == x["heads"] else r"\textsuperscript{a}")
+
+    def diff(base, k="auroc"):
+        return lambda d, x: iv(x[f"minus_{base if base != 'encoder' else enc[d]}"][k]["q4_probe_auto"])
+    return "\n".join([
+        r"\begin{tabular}{lccc}", r"\toprule", " & " + " & ".join(n for _, n in ds) + r" \\", r"\midrule",
+        r"\multicolumn{4}{l}{\emph{AUROC / F1 / ECE}} \\",
+        row("Qwen4 probe, chosen on val", cell("q4_probe_auto")), row("Qwen4 probe, fixed full depth", cell("q4_probe_full")),
+        row("Qwen3-4B probe, chosen on val", cell("probe_auto")), row("Qwen3-4B probe, fixed full depth", cell("probe_full")),
+        row("ModernBERT, best variant", cell("encoder")), r"\midrule",
+        r"\multicolumn{4}{l}{\emph{Zero-shot AUROC}} \\",
+        row("Qwen4", zs("q4_zero_shot")), row("Qwen3-4B", zs("zero_shot")), r"\midrule",
+        r"\multicolumn{4}{l}{\emph{Qwen4 probe, chosen on val, minus}} \\",
+        row("ModernBERT, AUROC\\textsuperscript{b}", diff("encoder")), row("Qwen3-4B probe, AUROC", diff("probe_auto")),
+        row("Qwen3-4B probe, F1", diff("probe_auto", "f1")), row("Qwen4 fixed probe, AUROC", diff("q4_probe_full")),
+        r"\bottomrule", r"\end{tabular}",
+        r"\\[2pt]\textsuperscript{a}\,Eight labels with zero-shot questions. \textsuperscript{b}\,The main-benchmark contrast was "
+        r"fixed before the run."])
+
+
 def main(out_dir):
     v = json.load(open(os.path.join(R, "paper_v2_numbers.json")))
     os.makedirs(out_dir, exist_ok=True)
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
-                     ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap), ("addcost", addcost)):
+                     ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
+                     ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:
             fh.write("% generated by benchmarks/paper/paper_tables.py from paper_v2_numbers.json; do not edit\n"
