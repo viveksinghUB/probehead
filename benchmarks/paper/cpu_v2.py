@@ -150,7 +150,7 @@ def evaluate_split(b, sp, tasks, feats, *, embed=None, clip=None, other_fpr=True
             fh = bank.heads[f"{key}/{t}"]
             p = P[f"{key}/{t}"]["p"][[pos[i] for i in te]]
             out[m][t] = scores_report(y, p, fh.threshold)
-            PLATT.setdefault(m, Counter())[fh.info.get("calibration_status", "ok")] += 1
+            PLATT.setdefault(m, Counter())[fh.info.get("calibration_status", "unknown")] += 1
             if other_fpr:
                 oth = [pos[i] for i in test_all if data.labels(t, [i])[0] < 0]
                 if oth:
@@ -191,7 +191,7 @@ def evaluate_split(b, sp, tasks, feats, *, embed=None, clip=None, other_fpr=True
         for t in tasks:
             te = ids_of(sp, b.ids, b.y[t], "test")
             out[name][t] = scores_report(data.labels(t, te), Pe[t]["p"][[pos[i] for i in te]], eb.heads[t].threshold)
-            PLATT[name][eb.heads[t].info.get("calibration_status", "ok")] += 1
+            PLATT[name][eb.heads[t].info.get("calibration_status", "unknown")] += 1
             oth = [pos[i] for i in test_all if yfull[t][i] < 0]
             if other_fpr and oth:
                 fpr[name][t] = round(float(Pe[t]["decision"][oth].mean()), 4)
@@ -229,7 +229,8 @@ def summarize(rows):
 def fingerprint(b, path, embed_path, **config):
     """What a result depends on. Resuming into a file with another fingerprint is refused."""
     return {"bundle_sha256": file_sha256(path), "embed_sha256": file_sha256(embed_path) if embed_path else None,
-            "groups": b.group_source, "probehead": ph.__version__, "tasks": list(b.tasks), **config}
+            "groups": b.group_source, "probehead": ph.__version__, "tasks": list(b.tasks),
+            "code_sha256": {n: file_sha256(os.path.join(HERE, n)) for n in ("cpu_v2.py", "common_paper.py")}, **config}
 
 
 def resume(out_path, fp, fresh):

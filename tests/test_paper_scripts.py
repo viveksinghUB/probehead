@@ -177,3 +177,32 @@ def test_encoder_recipes_check_the_first_epochs():
     assert e.eval_epochs(100, every=10)[:11] == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]
     assert e.eval_epochs(20, every=20) == list(range(1, 21))
     assert e.eval_epochs(4) == [1, 2, 3, 4]
+
+
+def test_identical_results_are_not_significant():
+    d = sv.nb_interval([0.0] * 5, 0.36)
+    assert (d["mean"], d["lo"], d["hi"], d["p"]) == (0, 0, 0, 1.0)
+    with pytest.raises(sv.SummaryError, match="constant"):
+        sv.nb_interval([0.25] * 5, 0.36)
+
+
+def test_strict_summary_refuses_partly_missing_metrics_and_wrong_subsets():
+    bad = _per()
+    del bad["3"]["y"]["f1"]
+    with pytest.raises(sv.SummaryError, match="f1 is missing"):
+        sv.check({"probe_auto": _per(), "m": bad}, "d")
+    labels = sorted(sv.SUBSETS[("goemotions", "zero_shot")])
+    ref = _per(tasks=(*labels, "joy"))
+    sv.check({"probe_auto": ref, "zero_shot": _per(tasks=labels)}, "goemotions")
+    with pytest.raises(sv.SummaryError, match="declared subset"):
+        sv.check({"probe_auto": ref, "zero_shot": _per(tasks=labels[1:])}, "goemotions")
+
+
+def test_qwen4_summary_refuses_other_splits():
+    import copy
+    x, q4 = sv.load("folds_text_qwen3-4b-instruct-2507.json"), sv.load("folds_text_qwen4-35b-a3b.json")
+    assert sv.qwen4_block(q4, x, "text")["tfidf_scores_identical"] == 110
+    bad = copy.deepcopy(q4)
+    bad["folds"]["2"]["split_digests"]["test"] = "0"
+    with pytest.raises(sv.SummaryError, match="different splits"):
+        sv.qwen4_block(bad, x, "text")

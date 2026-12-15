@@ -470,10 +470,12 @@ def _single_note(t) -> str:
     """One encoder for all sources, against both probe arms (paired differences, stated as they are)."""
     if "encoder_single" not in t["table"]:
         return ""
+    w = t["shared_encoder_weighting"]["encoder_single_minus_probe_auto"]
     return (f" One ModernBERT-base fine-tuned on all five datasets at once scored highest "
             f"({_f(t['table']['encoder_single']['auroc']['mean'])}): {_ci(t['paired_vs_probe_auto']['encoder_single'])} "
             f"against probehead and {_ci(t['paired_vs_probe_full']['auroc']['encoder_single'])} against probehead at "
-            "fixed full depth.")
+            f"fixed full depth. Most of that lead comes from one rare label (without `obscene`: {_ci(w['without_obscene'])} "
+            f"against probehead), and it is gone when each dataset counts equally ({_ci(w['equal_weight_per_source'])}).")
 
 
 V2_NAMES = [("probe_auto", "probehead (layer and pooling chosen on val)"),
@@ -486,6 +488,24 @@ V2_NAMES = [("probe_auto", "probehead (layer and pooling chosen on val)"),
             ("tfidf", "TF-IDF + LR"),
             ("zero_shot", "zero-shot, same model (calibrated)"),
             ("clip", "CLIP ViT-L/14 probe")]
+
+
+def _qwen4_lines(q) -> list[str]:
+    """A larger backbone with the same heads, folds and splits."""
+    out = ["| AUROC, larger backbone (exploratory) | probehead, `Qwen3-4B` | probehead, `Qwen4-35B-A3B` | Δ | best ModernBERT-base "
+           "| zero-shot, `Qwen3-4B` / `Qwen4` |", "|---|---|---|---|---|---|"]
+    for d, name in (("text", "Text, 11 heads"), ("goemotions", "GoEmotions (18 heads)"), ("irony", "TweetEval irony (1 head)")):
+        x = q[d]
+        m = {k: r["auroc"]["mean"] for k, r in x["table"].items()}
+        z = x["zero_shot"]
+        n = "" if len(z["tasks"]) == x["heads"] else f" ({len(z['tasks'])} labels)"
+        out.append(f"| {name} | {_f(m['probe_auto'])} | {_f(m['q4_probe_auto'])} | "
+                   f"{_ci(x['minus_probe_auto']['auroc']['q4_probe_auto'])} | "
+                   f"{_f(max(v for k, v in m.items() if k.startswith('encoder')))} | "
+                   f"{_f(z['table']['zero_shot']['auroc']['mean'])} / {_f(z['table']['q4_zero_shot']['auroc']['mean'])}{n} |")
+    d = q["text"]["minus_encoder_single"]["auroc"]["q4_probe_auto"]
+    return out + ["", f"On the 11-head text benchmark the Qwen4 probe did not beat the shared ModernBERT-base ({_ci(d)}). Qwen4 ran in "
+                  "bf16 on one 96 GB GPU; its speed, long documents and few-label performance were not measured.", ""]
 
 
 def folds_block() -> str:
@@ -522,6 +542,8 @@ def folds_block() -> str:
                 cells.append("–")
         if any(c != "–" for c in cells):
             out.append(f"| {name} | " + " | ".join(cells) + " |")
+    if v.get("qwen4"):
+        out += ["", *_qwen4_lines(v["qwen4"])[:-1]]
     vis = [("image", "CIFAR-10"), ("video", "UCF101 subset (10 actions)")]
     out += ["", "| `Qwen3-VL-2B-Instruct` | method | AUROC | F1 | top-1 |", "|---|---|---|---|---|"]
     for d, label in vis:

@@ -17,8 +17,8 @@ Holm-adjusted p-values. ``denominator_sensitivity`` repeats the main intervals w
 r = n_test / (n_train + n_val + n_calib).
 
 Strict mode fails (SummaryError) on a missing input, fold keys other than 0-4, a method whose
-task set differs between folds or from the reference method (except declared subsets), and
-non-finite metrics. The output is written with allow_nan=False.
+task set differs between folds or from the reference method (except declared subsets), a metric
+present for only some heads, and non-finite metrics. The output is written with allow_nan=False.
 """
 from __future__ import annotations
 
@@ -26,6 +26,7 @@ import argparse
 import json
 import math
 import os
+from collections import Counter
 
 import numpy as np
 from scipy import stats
@@ -36,7 +37,9 @@ SOURCES = {"sms": ["sms_spam"], "enron": ["email_spam"], "civil": ["toxic", "ins
 METRICS = ("auroc", "pr_auc", "f1", "ece", "brier", "log_loss")
 FOLDS = ["0", "1", "2", "3", "4"]
 PRIMARY = ("tfidf_tuned", "zero_shot", "embed", "encoder_multitask")    # main-benchmark AUROC family
-SUBSETS = {("goemotions", "zero_shot")}           # methods declared to cover a subset of the labels
+SUBSETS = {("goemotions", "zero_shot"): {"neutral", "admiration", "approval", "gratitude", "annoyance", "amusement",
+                                        "curiosity", "love"}}    # methods declared to cover exactly these labels
+QWEN4 = "qwen4-35b-a3b"                           # second backbone, run on three of the datasets
 BUDGET_SUBSET = ["positive", "toxic", "news_scitech", "sms_spam"]   # the encoder learning-curve labels
 EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b-instruct-2507.json",
             "folds_ecthr_qwen3-4b-instruct-2507.json", "folds_irony_qwen3-4b-instruct-2507.json",
@@ -52,7 +55,8 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "ablation_image_qwen3-vl-2b-instruct.json", "ablation_video_qwen3-vl-2b-instruct.json",
             "depthcap_text_qwen3-4b-instruct-2507.json",
             *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json",
-            "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json"]
+            "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
+            *[f"folds_{d}_qwen4-35b-a3b.json" for d in ("text", "goemotions", "irony")]]
 STRICT = True
 
 
@@ -89,7 +93,11 @@ def nb_interval(d, ratio):
     k = len(d)
     se = math.sqrt(d.var(ddof=1) * (1 / k + ratio))
     h = stats.t.ppf(0.975, k - 1) * se
-    p = float(2 * stats.t.sf(abs(d.mean()) / se, k - 1)) if se > 0 else 0.0
+    if se > 0:
+        p = float(2 * stats.t.sf(abs(d.mean()) / se, k - 1))
+    else:                                         # no variance: identical results are no evidence of a difference
+        need(not d.any(), f"paired differences are constant but not zero: {d}")
+        p = 1.0
     return {"mean": r6(d.mean()), "lo": r6(d.mean() - h), "hi": r6(d.mean() + h), "p": r6(p),
             "per_fold": [r6(x) for x in d]}
 
@@ -134,12 +142,16 @@ def check(per, dataset, ref="probe_auto"):
         tasks = [set(fh[f]) for f in FOLDS]
         need(all(t == tasks[0] for t in tasks), f"{dataset}/{m}: task set differs between folds")
         if (dataset, m) in SUBSETS:
-            need(tasks[0] < ref_tasks, f"{dataset}/{m}: declared subset is not a subset of {ref}")
+            need(tasks[0] == SUBSETS[(dataset, m)] and tasks[0] < ref_tasks,
+                 f"{dataset}/{m}: tasks {sorted(tasks[0])} are not the declared subset of {ref}")
         else:
             need(tasks[0] == ref_tasks, f"{dataset}/{m}: tasks {sorted(tasks[0] ^ ref_tasks)} differ from {ref}")
+        present = {k for f in FOLDS for h in fh[f].values() for k in METRICS if k in h}
+        need("auroc" in present, f"{dataset}/{m}: no AUROC")
         for f in FOLDS:
             for t, h in fh[f].items():
-                for k in ("auroc", "pr_auc", "f1", "ece", "brier"):
+                for k in METRICS:                 # a metric is there for every head or for none
+                    need((k in h) == (k in present), f"{dataset}/{m}/f{f}/{t}: {k} is missing")
                     if k in h:
                         need(h[k] is not None and math.isfinite(h[k]), f"{dataset}/{m}/f{f}/{t}: {k}={h[k]}")
 
@@ -181,6 +193,69 @@ def macro_by_source(per):
                    if any(t in heads for t in ts)]
             vals.append(np.mean(src))
         out[m] = ms(vals)
+    return out
+
+
+def group_diff(per, a, b, tasks):
+    """Per-fold mean AUROC difference a - b over ``tasks``."""
+    return np.array([np.mean([per[a][f][t]["auroc"] - per[b][f][t]["auroc"] for t in tasks]) for f in FOLDS])
+
+
+def weighting_block(per, ratio, method="encoder_single"):
+    """How the shared encoder's AUROC contrasts depend on the weighting of labels and sources."""
+    tasks = list(per["probe_auto"]["0"])
+    keep = [t for t in tasks if t != "obscene"]
+    return {f"{method}_minus_{b}": {
+        "equal_weight_per_source": nb_interval(np.mean([group_diff(per, method, b, ts) for ts in SOURCES.values()], 0), ratio),
+        "without_obscene": nb_interval(group_diff(per, method, b, keep), ratio)} for b in ("probe_auto", "probe_full")}
+
+
+def qwen4_block(q4, folds_json, dataset):
+    """Qwen4 probes against the Qwen3-4B probes and the encoders on the same folds.
+
+    The one contrast fixed before the run: main benchmark, AUROC, q4_probe_auto against encoder_single.
+    """
+    need(sorted(q4["folds"]) == FOLDS, f"qwen4 {dataset}: folds {sorted(q4['folds'])}")
+    per, new = fold_heads(folds_json), fold_heads(q4)
+    add_encoder(per, dataset)
+    compared = 0
+    for f in FOLDS:
+        a, b = q4["folds"][f], folds_json["folds"][f]
+        need(a["split_counts"] == b["split_counts"], f"qwen4 {dataset} f{f}: different split sizes")
+        if "split_digests" in b:                  # not stored by the oldest fold runs (irony)
+            need(a["split_digests"] == b["split_digests"], f"qwen4 {dataset} f{f}: different splits")
+        for m in ("tfidf", "tfidf_tuned"):        # refitted in the Qwen4 run; does not depend on the backbone
+            need(set(new[m][f]) == set(per[m][f]), f"qwen4 {dataset} f{f}: {m} tasks differ")
+            for t, row in new[m][f].items():
+                need(abs(row["auroc"] - per[m][f][t]["auroc"]) < 1e-9, f"qwen4 {dataset} f{f}: {m}/{t} differs")
+                compared += 1
+    for m in ("probe_auto", "probe_full", "zero_shot"):
+        per[f"q4_{m}"] = new[m]
+    check({m: v for m, v in per.items() if not m.endswith("zero_shot")}, dataset)
+    zt = sorted(per["zero_shot"]["0"])
+    for f in FOLDS:
+        need(sorted(per["q4_zero_shot"][f]) == zt == sorted(per["zero_shot"][f]), f"qwen4 {dataset} f{f}: zero-shot tasks")
+    r, _ = ratios(folds_json)
+    tasks = list(per["probe_auto"]["0"])
+    tab, _ = method_table(per, tasks, r)
+    keep = [m for m in tab if m.startswith(("q4_probe", "probe", "encoder"))]
+    out = {"heads": len(tasks), "tfidf_scores_identical": compared, "table": {m: tab[m] for m in keep}}
+    for base in ("probe_auto", "probe_full", *[m for m in keep if m.startswith("encoder")], "q4_probe_full"):
+        _, pd = method_table(per, tasks, r, base=base)
+        out[f"minus_{base}"] = {k: {m: pd[k][m] for m in ("q4_probe_auto", "q4_probe_full") if m != base}
+                                for k in ("auroc", "f1")}
+    zs, zd = method_table({m: per[m] for m in ("q4_zero_shot", "zero_shot", "q4_probe_auto", "probe_auto")}, zt, r,
+                          base="zero_shot")
+    out["zero_shot"] = {"tasks": zt, "table": zs, "q4_minus_4b": zd["auroc"]["q4_zero_shot"]}
+    gain = {p: np.array(per_fold_metric(per[f"{p}probe_auto"], "auroc", tasks))
+            - np.array(per_fold_metric(per[f"{p}probe_full"], "auroc", tasks)) for p in ("q4_", "")}
+    out["selection_gain_q4_minus_4b"] = nb_interval(gain["q4_"] - gain[""], r)
+    out["max_selected_layer"] = {f: max(c["layer"] for c in x["choices"].values()) for f, x in q4["folds"].items()}
+    if dataset == "text":
+        rest = [t for t in tasks if t not in SOURCES["civil"]]
+        out["minus_encoder_single_by_group"] = {
+            g: nb_interval(group_diff(per, "q4_probe_auto", "encoder_single", ts), r)
+            for g, ts in (("civil", SOURCES["civil"]), ("other_labels", rest))}
     return out
 
 
@@ -251,7 +326,7 @@ def ablation_block(ab, folds_json, name):
             return np.array([np.mean([ab["folds"][f]["calibration"][arm][t][mp][k] for t in tasks]) for f in FOLDS])
         out["calibration"][arm] = {mp: {k: ms(c(mp, k)) for k in ("ece", "brier", "log_loss")}
                                    for mp in by_task[tasks[0]]}
-        out["calibration"][arm]["platt_minus"] = {mp: {k: nb_interval(c("platt", k) - c(mp, k), r) for k in ("ece", "brier")}
+        out["calibration"][arm]["platt_minus"] = {mp: {k: nb_interval(c("platt", k) - c(mp, k), r) for k in ("ece", "brier", "log_loss")}
                                                   for mp in ("none", "temperature", "isotonic")}
     ties, chosen = [], {}
     for f in FOLDS:
@@ -264,6 +339,10 @@ def ablation_block(ab, folds_json, name):
     out["candidates_tied_at_best_val_auroc"] = {"median": float(np.median(ties)), "min": min(ties), "max": max(ties),
                                                 "heads_with_more_than_one": sum(x > 1 for x in ties), "heads": len(ties)}
     out["pooling_chosen_at_full_depth"] = chosen
+    deep = Counter(str(ab["folds"][f]["choices"]["argmax"][t]["layer"]) for f in FOLDS for t in tasks
+                   if "argmax" in ab["folds"][f]["choices"])
+    if deep:
+        out["argmax_layers"] = dict(sorted(deep.items()))
     return out
 
 
@@ -383,6 +462,8 @@ def main():
         res["text"] = out
         res["text"]["macro_by_source"] = macro_by_source(per)
         res["text"]["leave_one_source_out"] = leave_one_source_out(per, r)
+        if "encoder_single" in per:
+            res["text"]["shared_encoder_weighting"] = weighting_block(per, r)
         prim = {m: out["paired_vs_probe_auto"][m]["p"] for m in PRIMARY if m in out["paired_vs_probe_auto"]}
         need(len(prim) == len(PRIMARY) or not STRICT, f"primary family incomplete: {sorted(prim)}")
         res["text"]["primary_family"] = {"metric": "auroc", "contrasts": list(prim), "holm_p": holm(prim)}
@@ -420,6 +501,10 @@ def main():
             px = load("prefix_ecthr_qwen3-4b-instruct-2507.json") if d == "ecthr" else None
             if px:
                 res[d]["tfidf_on_model_prefix"] = prefix_block(px, x)
+    for d in ("text", "goemotions", "irony"):
+        q4, x = load(f"folds_{d}_{QWEN4}.json"), load(f"folds_{d}_qwen3-4b-instruct-2507.json")
+        if q4 and x:
+            res.setdefault("qwen4", {})[d] = qwen4_block(q4, x, d)
     for d in ("image_qwen3-vl-2b-instruct", "video_qwen3-vl-2b-instruct"):
         x = load(f"folds_{d}.json")
         if x:

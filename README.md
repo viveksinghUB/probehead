@@ -19,7 +19,7 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 ## Why probehead
 
 <!-- HIGHLIGHTS -->
-- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.945 ± 0.006 over 5 disjoint test folds, vs 0.903 for tuned TF-IDF and 0.884 for asking the same model zero-shot. A fine-tuned ModernBERT-base (0.950) and `bge-large` embeddings with the same heads (0.936) show no significant difference from probehead. One ModernBERT-base fine-tuned on all five datasets at once scored highest (0.955): +0.010 [-0.001, +0.020] against probehead and +0.010 [+0.008, +0.013] against probehead at fixed full depth.
+- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.945 ± 0.006 over 5 disjoint test folds, vs 0.903 for tuned TF-IDF and 0.884 for asking the same model zero-shot. A fine-tuned ModernBERT-base (0.950) and `bge-large` embeddings with the same heads (0.936) show no significant difference from probehead. One ModernBERT-base fine-tuned on all five datasets at once scored highest (0.955): +0.010 [-0.001, +0.020] against probehead and +0.010 [+0.008, +0.013] against probehead at fixed full depth. Most of that lead comes from one rare label (without `obscene`: +0.001 [-0.007, +0.009] against probehead), and it is gone when each dataset counts equally (-0.002 [-0.009, +0.006]).
 - **Largest gains over tuned TF-IDF:** `positive` 0.962 vs 0.725, `toxic` 0.886 vs 0.809, `insult` 0.862 vs 0.818 (mean test AUROC over the folds).
 - **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.031 on average (mean ECE). Calibration reflects the prevalence of the calibration sample, so use deployment-representative calibration data.
 - **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 folds): CIFAR-10 97.4% ± 0.4 top-1; UCF101 subset (10 actions) 94.8% ± 3.3 with the layer chosen on 42 to 55 validation clips, 98.8% ± 1.2 with the layer fixed at full depth.
@@ -212,7 +212,8 @@ bb = ph.Backbone("Qwen/Qwen4-35B-A3B", prompt, dtype="bf16", device="auto")
 
 Needs `transformers` ≥ 5.26. In the `transformers` Qwen4 implementation each layer outputs several residual
 streams; probehead reads all of them, so features are wider than the hidden size. CI covers Qwen4 text with a tiny
-random model; the released checkpoint is not benchmarked. Qwen4 image and video input is not tested.
+random model. The released checkpoint was benchmarked on three text datasets (see Benchmarks) in bf16 on one 96 GB GPU,
+with its 41 GB n-gram table kept in system RAM by [`benchmarks/paper/qwen4_place.py`](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/paper/qwen4_place.py). Qwen4 image and video input is not tested.
 
 ## Is probehead a good fit?
 
@@ -235,8 +236,8 @@ Numbers below are mean test AUROC over five folds with disjoint test sets, from
 
 **Consider something else**
 - A stable label set with plenty of labelled data and high volume. On the 11-label text benchmark one
-  ModernBERT-base fine-tuned on all five datasets scored 0.955 against 0.945 (not significant; significantly ahead of
-  the fixed full-depth probe, 0.944) and costs $0.52 per million texts on a T4, against $9.56 for the probe's
+  ModernBERT-base fine-tuned on all five datasets scored 0.955 against 0.945 (not significant, and mostly due to one
+  rare label: without `obscene` the difference is 0.001). It is about as accurate and costs $0.52 per million texts on a T4, against $9.56 for the probe's
   full-depth forward pass.
 - The cheapest option that is nearly as good: `bge-large` embeddings with the same heads scored 0.936 on that
   benchmark (difference not significant) at $1.37 per million texts.
@@ -281,6 +282,14 @@ Each dataset is split into five folds whose test sets are disjoint and cover the
 | TF-IDF, word + character n-grams (tuned) | 0.827 ± 0.010 | 0.935 ± 0.007 | 0.731 ± 0.016 |
 | TF-IDF + LR | 0.798 ± 0.010 | 0.935 ± 0.007 | 0.706 ± 0.020 |
 | zero-shot, same model (calibrated) | 0.807 (8 labels; probehead 0.902 on them) | – | 0.699 ± 0.013 |
+
+| AUROC, larger backbone (exploratory) | probehead, `Qwen3-4B` | probehead, `Qwen4-35B-A3B` | Δ | best ModernBERT-base | zero-shot, `Qwen3-4B` / `Qwen4` |
+|---|---|---|---|---|---|
+| Text, 11 heads | 0.945 | 0.950 | +0.005 [-0.008, +0.017] | 0.955 | 0.884 / 0.906 |
+| GoEmotions (18 heads) | 0.888 | 0.890 | +0.003 [-0.013, +0.018] | 0.885 | 0.807 / 0.806 (8 labels) |
+| TweetEval irony (1 head) | 0.853 | 0.870 | +0.017 [+0.001, +0.033] | 0.830 | 0.699 / 0.820 |
+
+On the 11-head text benchmark the Qwen4 probe did not beat the shared ModernBERT-base (-0.005 [-0.013, +0.003]). Qwen4 ran in bf16 on one 96 GB GPU; its speed, long documents and few-label performance were not measured.
 
 | `Qwen3-VL-2B-Instruct` | method | AUROC | F1 | top-1 |
 |---|---|---|---|---|
@@ -368,7 +377,7 @@ No. It needs hidden states, so it runs open-weight models on your own hardware.
 
 **Which models are supported?**
 Hugging Face chat models through `HFTextAdapter` and Qwen-style VLMs through `HFVisionAdapter`. CI runs tiny random
-Qwen3, Qwen4 (text) and Qwen2.5-VL models; the benchmarks use Qwen3-4B-Instruct-2507, Qwen3-8B, Qwen3-VL-2B-Instruct,
+Qwen3, Qwen4 (text) and Qwen2.5-VL models; the benchmarks use Qwen3-4B-Instruct-2507, Qwen3-8B, Qwen4-35B-A3B, Qwen3-VL-2B-Instruct,
 Qwen3-VL-8B-Instruct and IBM Granite 3.3 (2B and 8B Instruct). Other model families are not tested. Please report results with the "Model support" issue
 template.
 
@@ -394,7 +403,7 @@ CIFAR-10 `animal` head is an extra binary head, not one of the classes, and is n
 **How does it compare with fine-tuning?**
 Over five folds, a ModernBERT-base fine-tuned per label reached 0.948 mean AUROC and a multi-task one 0.950, against
 0.945 for probehead; neither difference is significant (per label: +0.004, interval −0.012 to 0.019). One encoder trained
-on all five datasets at once reached 0.955 (+0.010, interval −0.001 to 0.020) and scores every label in one pass, which
+on all five datasets at once reached 0.955 (+0.010, interval −0.001 to 0.020; +0.001 without the rare `obscene` label) and scores every label in one pass, which
 is much cheaper to serve ($0.52 vs $9.56 per 1M texts on a T4). To fine-tune the backbone itself,
 `ph.adapt` trains a LoRA adapter
 for binary text tasks (see "LoRA adaptation"); on the SST-2 pilot below, LoRA and probehead were within each other's
