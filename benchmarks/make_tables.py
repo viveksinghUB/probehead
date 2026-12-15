@@ -305,7 +305,8 @@ def highlights_block() -> str:
                f"folds, vs {_f(tab['tfidf_tuned']['auroc']['mean'])} for tuned TF-IDF and "
                f"{_f(tab['zero_shot']['auroc']['mean'])} for asking the same model zero-shot. A fine-tuned ModernBERT-base "
                f"({_f(tab['encoder_multitask']['auroc']['mean'])}) and `bge-large` embeddings with the same heads "
-               f"({_f(tab['embed']['auroc']['mean'])}) show no significant difference from probehead.")
+               f"({_f(tab['embed']['auroc']['mean'])}) show no significant difference from probehead."
+               + _single_note(t))
     pl = t["per_label_auroc"]
     gains = sorted(pl["probe_auto"], key=lambda x: pl["probe_auto"][x] - pl["tfidf_tuned"][x], reverse=True)[:3]
     out.append("- **Largest gains over tuned TF-IDF:** " + ", ".join(
@@ -465,10 +466,21 @@ def _ci(d, n=3):
     return f"{d['mean']:+.{n}f} [{d['lo']:+.{n}f}, {d['hi']:+.{n}f}]"
 
 
+def _single_note(t) -> str:
+    """One encoder for all sources, against both probe arms (paired differences, stated as they are)."""
+    if "encoder_single" not in t["table"]:
+        return ""
+    return (f" One ModernBERT-base fine-tuned on all five datasets at once scored highest "
+            f"({_f(t['table']['encoder_single']['auroc']['mean'])}): {_ci(t['paired_vs_probe_auto']['encoder_single'])} "
+            f"against probehead and {_ci(t['paired_vs_probe_full']['auroc']['encoder_single'])} against probehead at "
+            "fixed full depth.")
+
+
 V2_NAMES = [("probe_auto", "probehead (layer and pooling chosen on val)"),
             ("probe_full", "probehead, fixed full depth (token + mean-pool)"),
             ("encoder_multitask", "ModernBERT-base, fine-tuned, one multi-task model per dataset"),
             ("encoder_perlabel", "ModernBERT-base, fine-tuned per label"),
+            ("encoder_single", "ModernBERT-base, fine-tuned, one model for all five datasets"),
             ("embed", "bge-large-en-v1.5 embeddings + the same heads"),
             ("tfidf_tuned", "TF-IDF, word + character n-grams (tuned)"),
             ("tfidf", "TF-IDF + LR"),

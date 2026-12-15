@@ -19,7 +19,7 @@ sentiment, topic, object or action: every head reads the same forward pass, and 
 ## Why probehead
 
 <!-- HIGHLIGHTS -->
-- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.945 ± 0.006 over 5 disjoint test folds, vs 0.903 for tuned TF-IDF and 0.884 for asking the same model zero-shot. A fine-tuned ModernBERT-base (0.950) and `bge-large` embeddings with the same heads (0.936) show no significant difference from probehead.
+- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC 0.945 ± 0.006 over 5 disjoint test folds, vs 0.903 for tuned TF-IDF and 0.884 for asking the same model zero-shot. A fine-tuned ModernBERT-base (0.950) and `bge-large` embeddings with the same heads (0.936) show no significant difference from probehead. One ModernBERT-base fine-tuned on all five datasets at once scored highest (0.955): +0.010 [-0.001, +0.020] against probehead and +0.010 [+0.008, +0.013] against probehead at fixed full depth.
 - **Largest gains over tuned TF-IDF:** `positive` 0.962 vs 0.725, `toxic` 0.886 vs 0.809, `insult` 0.862 vs 0.818 (mean test AUROC over the folds).
 - **Calibrated probabilities:** on text, predicted probabilities differ from the observed frequencies by 0.031 on average (mean ECE). Calibration reflects the prevalence of the calibration sample, so use deployment-representative calibration data.
 - **Images and video too** (`Qwen3-VL-2B-Instruct`, 5 folds): CIFAR-10 97.4% ± 0.4 top-1; UCF101 subset (10 actions) 94.8% ± 3.3 with the layer chosen on 42 to 55 validation clips, 98.8% ± 1.2 with the layer fixed at full depth.
@@ -233,9 +233,10 @@ Numbers below are mean test AUROC over five folds with disjoint test sets, from
 - Text, image and video classifiers behind one API (text and vision use different open-weight models).
 
 **Consider something else**
-- A stable label set with plenty of labelled data and high volume. On the 11-label text benchmark a fine-tuned
-  multi-task ModernBERT-base scored 0.950 against 0.945 (difference not significant) and costs $0.52 per million
-  texts on a T4, against $9.56 for the probe's full-depth forward pass.
+- A stable label set with plenty of labelled data and high volume. On the 11-label text benchmark one
+  ModernBERT-base fine-tuned on all five datasets scored 0.955 against 0.945 (not significant; significantly ahead of
+  the fixed full-depth probe, 0.944) and costs $0.52 per million texts on a T4, against $9.56 for the probe's
+  full-depth forward pass.
 - The cheapest option that is nearly as good: `bge-large` embeddings with the same heads scored 0.936 on that
   benchmark (difference not significant) at $1.37 per million texts.
 - Long, keyword-heavy documents: on ECtHR legal cases tuned TF-IDF scored 0.935, against 0.924 for the probe with
@@ -262,6 +263,7 @@ Each dataset is split into five folds whose test sets are disjoint and cover the
 | probehead, fixed full depth (token + mean-pool) | 0.944 ± 0.006 | 0.794 | 0.031 | -0.001 [-0.012, +0.011] |
 | ModernBERT-base, fine-tuned, one multi-task model per dataset | 0.950 ± 0.008 | 0.810 | 0.034 | +0.005 [-0.007, +0.018] |
 | ModernBERT-base, fine-tuned per label | 0.948 ± 0.008 | 0.807 | 0.033 | +0.003 [-0.012, +0.019] |
+| ModernBERT-base, fine-tuned, one model for all five datasets | 0.955 ± 0.007 | 0.805 | 0.033 | +0.010 [-0.001, +0.020] |
 | bge-large-en-v1.5 embeddings + the same heads | 0.936 ± 0.006 | 0.771 | 0.034 | -0.009 [-0.024, +0.005] |
 | TF-IDF, word + character n-grams (tuned) | 0.903 ± 0.011 | 0.739 | 0.038 | -0.042 [-0.065, -0.020] |
 | TF-IDF + LR | 0.882 ± 0.011 | 0.716 | 0.040 | -0.063 [-0.085, -0.040] |
@@ -388,8 +390,9 @@ CIFAR-10 `animal` head is an extra binary head, not one of the classes, and is n
 
 **How does it compare with fine-tuning?**
 Over five folds, a ModernBERT-base fine-tuned per label reached 0.948 mean AUROC and a multi-task one 0.950, against
-0.945 for probehead; neither difference is significant (per label: +0.004, interval −0.012 to 0.019). The multi-task
-encoder is also much cheaper to serve ($0.52 vs $9.56 per 1M texts on a T4). To fine-tune the backbone itself,
+0.945 for probehead; neither difference is significant (per label: +0.004, interval −0.012 to 0.019). One encoder trained
+on all five datasets at once reached 0.955 (+0.010, interval −0.001 to 0.020) and scores every label in one pass, which
+is much cheaper to serve ($0.52 vs $9.56 per 1M texts on a T4). To fine-tune the backbone itself,
 `ph.adapt` trains a LoRA adapter
 for binary text tasks (see "LoRA adaptation"); on the SST-2 pilot below, LoRA and probehead were within each other's
 paired bootstrap interval.

@@ -44,7 +44,8 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "folds_text_granite-3.3-2b-instruct.json", "folds_text_granite-3.3-8b-instruct.json",
             "budget_text_qwen3-4b-instruct-2507.json", "icl_qwen3-4b-instruct-2507.json",
             "e1v2_text_curve_modernbert-base.json", "e1v2_text_perlabel_modernbert-base.json",
-            "e1v2_text_multitask_modernbert-base.json", "e1v2_goemotions_multitask_modernbert-base.json",
+            "e1v2_text_multitask_modernbert-base.json", "e1v2_text_single_modernbert-base.json",
+            "e1v2_goemotions_multitask_modernbert-base.json",
             "e1v2_ecthr_multitask_modernbert-base.json", "e1v2_irony_perlabel_modernbert-base.json",
             "speed_clean.json", "ablation_text_qwen3-4b-instruct-2507.json",
             "ablation_goemotions_qwen3-4b-instruct-2507.json", "ablation_irony_qwen3-4b-instruct-2507.json",
@@ -112,7 +113,7 @@ def fold_heads(folds_json):
 
 
 def add_encoder(per, data):
-    for mode in ("perlabel", "multitask"):
+    for mode in ("perlabel", "multitask", "single"):
         name = f"e1v2_{data}_{mode}_modernbert-base.json"
         expected = name in EXPECTED
         p = os.path.join(R, name)
