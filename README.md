@@ -240,7 +240,8 @@ Numbers below are mean test AUROC over five folds with disjoint test sets, from
 - The cheapest option that is nearly as good: `bge-large` embeddings with the same heads scored 0.936 on that
   benchmark (difference not significant) at $1.37 per million texts.
 - Long, keyword-heavy documents: on ECtHR legal cases tuned TF-IDF scored 0.935, against 0.924 for the probe with
-  its layer chosen on val and 0.931 with it fixed at full depth.
+  its layer chosen on val and 0.931 with it fixed at full depth (2,048-token limit). On the same
+  2,048 tokens TF-IDF scored 0.928, so part of its lead comes from reading the whole document.
 - You can only call models through an API: probehead needs hidden states. LoRA training (`ph.adapt`) supports
   Hugging Face text models only.
 

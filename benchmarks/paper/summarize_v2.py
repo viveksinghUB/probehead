@@ -51,7 +51,8 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "ablation_goemotions_qwen3-4b-instruct-2507.json", "ablation_irony_qwen3-4b-instruct-2507.json",
             "ablation_image_qwen3-vl-2b-instruct.json", "ablation_video_qwen3-vl-2b-instruct.json",
             "depthcap_text_qwen3-4b-instruct-2507.json",
-            *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json"]
+            *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json",
+            "prefix_ecthr_qwen3-4b-instruct-2507.json"]
 STRICT = True
 
 
@@ -318,6 +319,26 @@ def depthcap_block(dc, folds_json, speed):
             "mean_ms_at_chosen_cap": r6(np.mean([cost[k] for k in caps])), "ms_full": cost[layers[-1]]}
 
 
+def prefix_block(px, folds_json):
+    """TF-IDF on the token prefix the probed model reads; the whole-text arms must equal the stored fold results."""
+    need(sorted(px["folds"]) == FOLDS, f"prefix: folds {sorted(px['folds'])}")
+    per = fold_heads(folds_json)
+    for m in ("tfidf", "tfidf_tuned"):
+        for f in FOLDS:
+            for k, row in px["folds"][f]["heads"][f"{m}/whole"].items():
+                need(abs(row["auroc"] - per[m][f][k]["auroc"]) < 1e-9, f"prefix: {m}/{f}/{k} differs from the folds file")
+        per[f"{m}_prefix"] = {f: px["folds"][f]["heads"][f"{m}/first_{px['max_tokens']}"] for f in FOLDS}
+    check(per, "ecthr prefix")
+    r, _ = ratios(folds_json)
+    tasks = list(per["probe_auto"]["0"])
+    out = {"max_tokens": px["max_tokens"], "records": px["records"], "records_clipped": px["records_clipped"]}
+    for base in ("probe_auto", "probe_full", "tfidf", "tfidf_tuned"):
+        tab, pd = method_table(per, tasks, r, base=base)
+        out[f"minus_{base}"] = {q: {m: pd[q][m] for m in ("tfidf_prefix", "tfidf_tuned_prefix")} for q in ("auroc", "f1")}
+    out["table"] = {m: tab[m] for m in ("tfidf_prefix", "tfidf_tuned_prefix")}
+    return out
+
+
 def main():
     res = {}
     t = load("folds_text_qwen3-4b-instruct-2507.json")
@@ -362,6 +383,9 @@ def main():
             res[d], _, _ = dataset_block(x, per, d)
             res[d]["max_selected_layer"] = {f: max(c["layer"] for c in y["choices"].values())
                                             for f, y in x["folds"].items()}
+            px = load("prefix_ecthr_qwen3-4b-instruct-2507.json") if d == "ecthr" else None
+            if px:
+                res[d]["tfidf_on_model_prefix"] = prefix_block(px, x)
     for d in ("image_qwen3-vl-2b-instruct", "video_qwen3-vl-2b-instruct"):
         x = load(f"folds_{d}.json")
         if x:
