@@ -1,0 +1,346 @@
+{
+  "datasets": {
+    "text": {
+      "records": 8960,
+      "content_sha256": "949d700e9fc1a2dfd4c1fec923b3ee21ba4aee81d78f2efc084fd609452c304e",
+      "folds": {
+        "0": {
+          "split_digests": {
+            "train": "4bf63770c6dfa6db",
+            "val": "a16547faf9b6d0cc",
+            "calib": "a2b902bdedd0e872",
+            "test": "18de93e3943e7bab"
+          },
+          "rebuilt_matches_bundle": {
+            "folds_text_qwen3-4b-instruct-2507.json": true,
+            "ablation_text_qwen3-4b-instruct-2507.json": true,
+            "folds_text_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true,
+            "multitask": true,
+            "single": true
+          }
+        },
+        "1": {
+          "split_digests": {
+            "train": "136a14d5079c2757",
+            "val": "442c703a88d4102d",
+            "calib": "2701b242adfdd882",
+            "test": "4359edc1c3d42ff7"
+          },
+          "rebuilt_matches_bundle": {
+            "folds_text_qwen3-4b-instruct-2507.json": true,
+            "ablation_text_qwen3-4b-instruct-2507.json": true,
+            "folds_text_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true,
+            "multitask": true,
+            "single": true
+          }
+        },
+        "2": {
+          "split_digests": {
+            "train": "47e9a3655ec14965",
+            "val": "c04f2f1a7c100e01",
+            "calib": "d1a8edf3598662cd",
+            "test": "2094068617bf0e80"
+          },
+          "rebuilt_matches_bundle": {
+            "folds_text_qwen3-4b-instruct-2507.json": true,
+            "ablation_text_qwen3-4b-instruct-2507.json": true,
+            "folds_text_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true,
+            "multitask": true,
+            "single": true
+          }
+        },
+        "3": {
+          "split_digests": {
+            "train": "f91c4402d233ad93",
+            "val": "6e100eb3dbc789ec",
+            "calib": "c292ad3da34ceff6",
+            "test": "884002081ff60742"
+          },
+          "rebuilt_matches_bundle": {
+            "folds_text_qwen3-4b-instruct-2507.json": true,
+            "ablation_text_qwen3-4b-instruct-2507.json": true,
+            "folds_text_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true,
+            "multitask": true,
+            "single": true
+          }
+        },
+        "4": {
+          "split_digests": {
+            "train": "d58f98715052f726",
+            "val": "098dda7864cd0d93",
+            "calib": "a7e3bb46f4938158",
+            "test": "82f5f5bbba6618c7"
+          },
+          "rebuilt_matches_bundle": {
+            "folds_text_qwen3-4b-instruct-2507.json": true,
+            "ablation_text_qwen3-4b-instruct-2507.json": true,
+            "folds_text_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true,
+            "multitask": true,
+            "single": true
+          }
+        }
+      },
+      "verification": "rebuilt folds equal the probe bundle's role digests"
+    },
+    "goemotions": {
+      "records": 6000,
+      "content_sha256": "51b26c438e8fe63ddc9542a2f0f141bdaedfde9ddfc59862590123ff37491b03",
+      "folds": {
+        "0": {
+          "split_digests": {
+            "train": "cf024d0dc3784318",
+            "val": "7a13c8974c077823",
+            "calib": "6db0b6060083617a",
+            "test": "c5f4863e1309ad5e"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_goemotions_qwen3-4b-instruct-2507.json": true,
+            "folds_goemotions_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        },
+        "1": {
+          "split_digests": {
+            "train": "a411cfcd77c7cfd0",
+            "val": "2194af13235d2af6",
+            "calib": "cf0f2c79536c9b45",
+            "test": "17aa77cf0d34acc9"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_goemotions_qwen3-4b-instruct-2507.json": true,
+            "folds_goemotions_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        },
+        "2": {
+          "split_digests": {
+            "train": "7ee6741d760e1156",
+            "val": "706ebeb16841af2c",
+            "calib": "b3ab4cdcf42286a4",
+            "test": "2fc4c9b622697baf"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_goemotions_qwen3-4b-instruct-2507.json": true,
+            "folds_goemotions_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        },
+        "3": {
+          "split_digests": {
+            "train": "596d4883ff0559b7",
+            "val": "c5f56dd75117323e",
+            "calib": "a86c6ed957767211",
+            "test": "b69797ab60107e14"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_goemotions_qwen3-4b-instruct-2507.json": true,
+            "folds_goemotions_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        },
+        "4": {
+          "split_digests": {
+            "train": "e1a1e8212f60d97c",
+            "val": "e56e7b2d834a9b64",
+            "calib": "ecefc365cc7d4ae6",
+            "test": "0c9bada6c49315d7"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_goemotions_qwen3-4b-instruct-2507.json": true,
+            "folds_goemotions_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        }
+      },
+      "verification": "rebuilt folds equal the probe bundle's role digests"
+    },
+    "ecthr": {
+      "records": 3000,
+      "content_sha256": "e8ba9223e6aa5fefc5c77c4c76029b948d453affa6fe3cffd6b79b18f9eb175f",
+      "folds": {
+        "0": {
+          "split_digests": {
+            "train": "b85d7847677bee92",
+            "val": "7677a7989b7f89f3",
+            "calib": "8ce91980593dba8d",
+            "test": "a7b7f484fb2123d7"
+          },
+          "rebuilt_matches_bundle": {
+            "prefix_ecthr_qwen3-4b-instruct-2507.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        },
+        "1": {
+          "split_digests": {
+            "train": "764cedfac36cfbb3",
+            "val": "057e62f0332073f6",
+            "calib": "fabfafc2de311894",
+            "test": "d75b47ecff82c613"
+          },
+          "rebuilt_matches_bundle": {
+            "prefix_ecthr_qwen3-4b-instruct-2507.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        },
+        "2": {
+          "split_digests": {
+            "train": "2738ea787f9c1fde",
+            "val": "db7686d9c2e59022",
+            "calib": "6033ebf3d5ca2c1e",
+            "test": "4f0cc379dede960f"
+          },
+          "rebuilt_matches_bundle": {
+            "prefix_ecthr_qwen3-4b-instruct-2507.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        },
+        "3": {
+          "split_digests": {
+            "train": "d96418960831f435",
+            "val": "b0da90a1247e044b",
+            "calib": "eb313977f84bc49c",
+            "test": "ed8858e00d381de3"
+          },
+          "rebuilt_matches_bundle": {
+            "prefix_ecthr_qwen3-4b-instruct-2507.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        },
+        "4": {
+          "split_digests": {
+            "train": "a8363960d44c4dcc",
+            "val": "9339419f3dfb9064",
+            "calib": "5763b77e3edefda5",
+            "test": "b06f6e086a3057aa"
+          },
+          "rebuilt_matches_bundle": {
+            "prefix_ecthr_qwen3-4b-instruct-2507.json": true
+          },
+          "stored_scores_agree": {
+            "multitask": true
+          }
+        }
+      },
+      "verification": "rebuilt folds equal the probe bundle's role digests"
+    },
+    "irony": {
+      "records": 4601,
+      "content_sha256": "cf3c6d29d711fa19b0ed990b2b288fbfaed7edeab00d148ef153650aa9b4188c",
+      "folds": {
+        "0": {
+          "split_digests": {
+            "train": "59eccd5bf65e84f0",
+            "val": "54872727703bf460",
+            "calib": "3bc771f7066ca14c",
+            "test": "62f8c320cf11a715"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_irony_qwen3-4b-instruct-2507.json": true,
+            "folds_irony_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true
+          }
+        },
+        "1": {
+          "split_digests": {
+            "train": "e869df87ec9e9cef",
+            "val": "24cb7a6b57650503",
+            "calib": "af1d52d0419c5bd1",
+            "test": "ab3c0c8c53f2889b"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_irony_qwen3-4b-instruct-2507.json": true,
+            "folds_irony_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true
+          }
+        },
+        "2": {
+          "split_digests": {
+            "train": "d87e3f1fbff1b646",
+            "val": "79ef5c0f1588643a",
+            "calib": "c32739686f91db73",
+            "test": "b05754f8cf5b9bf7"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_irony_qwen3-4b-instruct-2507.json": true,
+            "folds_irony_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true
+          }
+        },
+        "3": {
+          "split_digests": {
+            "train": "77c66a0394135285",
+            "val": "711d72bf1dbbdd32",
+            "calib": "8f452519fe8aca8c",
+            "test": "ff9449d855c3a7f2"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_irony_qwen3-4b-instruct-2507.json": true,
+            "folds_irony_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true
+          }
+        },
+        "4": {
+          "split_digests": {
+            "train": "1b9c34627558b2e8",
+            "val": "a6ca747814c080bc",
+            "calib": "5af2dbd623e9fdc9",
+            "test": "fd69b6fe9d9892af"
+          },
+          "rebuilt_matches_bundle": {
+            "ablation_irony_qwen3-4b-instruct-2507.json": true,
+            "folds_irony_qwen4-35b-a3b.json": true
+          },
+          "stored_scores_agree": {
+            "perlabel": true
+          }
+        }
+      },
+      "verification": "rebuilt folds equal the probe bundle's role digests"
+    }
+  },
+  "small_budget_recipes": {
+    "draws": 90,
+    "equal_role_digests": 90
+  }
+}

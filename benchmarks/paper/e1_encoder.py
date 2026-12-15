@@ -14,13 +14,16 @@ single   : one ModernBERT-base for all sources, one sigmoid output per label; th
            times one with a single label), and one pass scores every label.
 curve    : per-label fine-tunes with 32/128/512 training labels on fold 0, at least
            ``MIN_STEPS`` optimizer steps however small the training set.
-budget   : per-label fine-tunes on the very records the probe's label-budget draws use (``budget_draw``), with
+budget   : per-label fine-tunes on the probe's label-budget draws, rebuilt from their seeds (``budget_draw``), with
            every label counted: train, val (best epoch) and calib all come out of the budget. Each rebuilt draw
            must match the stored probe run before anything is trained. Takes the first ``--draws`` valid draws.
            ``--recipe`` sets the schedule (see RECIPES); every recipe picks its epoch on val.
 
 Every model: epoch chosen on val (mean AUROC over its labels), Platt calibration and the
 F1 threshold on calib, test reported once; splits from ``common_paper.fold_splits``.
+
+Result files written before 16 December 2026 carry a top-level ``"min_steps": 200`` in every mode. It applied to the
+curve and to the original and early budget schedules only; full-supervision runs and the short schedule had no minimum.
 """
 from __future__ import annotations
 
@@ -222,7 +225,8 @@ def main():
     ids = list(data.ids)[: a.limit or None]
     tag = a.model.split("/")[-1].lower()
     path = os.path.join(a.out, f"e1v2_{a.data}_{a.mode}_{tag}.json")
-    res = {"model": a.model, "data": a.data, "mode": a.mode, "max_len": max_len, "min_steps": MIN_STEPS,
+    res = {"model": a.model, "data": a.data, "mode": a.mode, "max_len": max_len,
+           "min_steps": {"budget": RECIPES[a.recipe]["min_steps"], "curve": MIN_STEPS}.get(a.mode, 0),
            "device": torch.cuda.get_device_name(0) if device == "cuda" else "cpu", "folds": {}}
 
     def texts(xs):
@@ -277,7 +281,8 @@ def main():
                       + f" ({info['+'.join(unit)]['seconds']}s)", flush=True)
                 del model
                 torch.cuda.empty_cache()
-            res["folds"][str(f)] = {"heads": rows, "training": info}
+            res["folds"][str(f)] = {"heads": rows, "training": info, "split_digests": split_digests(
+                ids, fold_splits(ids, [groups[i] for i in ids], f))}
             save_json(res, path)
     else:
         sp = split_ids(data, ids, groups, 0)

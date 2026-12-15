@@ -258,3 +258,60 @@ def test_timing_sample_matches_the_benchmark_mix():
     n = {s: sum(src[i] == s for i in ids) for s in "abc"}
     assert len(set(ids)) == 512 and n == {"a": 256, "b": 128, "c": 128}
     assert ids != sorted(ids) and ids == speed.mixed_sample(src, 512, 0) != speed.mixed_sample(src, 512, 1)
+
+
+def test_fold_audit_flags_different_counts_and_digests():
+    import audit_encoders as ae
+    a = {"x": {"n": 5, "base_rate": 0.4}, "y": {"n": 5, "base_rate": 0.2}}
+    assert ae.scores_agree(a, json.loads(json.dumps(a)))
+    assert not ae.scores_agree(a, {**a, "y": {"n": 5, "base_rate": 0.3}})
+    assert not ae.scores_agree(a, {"x": a["x"]})
+
+    def run(d):
+        return {"curve": {"0": {"t": {"48": {"0": {"role_digests": d}}}}}}
+    assert ae.recipe_digests_agree(run({"val": "a"}), run({"val": "a"})) == (1, 1)
+    assert ae.recipe_digests_agree(run({"val": "a"}), run({"val": "b"})) == (0, 1)
+
+
+def test_stored_fold_audit_is_clean():
+    d = json.load(open(os.path.join(sv.R, "fold_audit.json")))
+    assert set(d["datasets"]) == {"text", "goemotions", "ecthr", "irony"}
+    for x in d["datasets"].values():
+        assert len(x["folds"]) == 5
+        for f in x["folds"].values():
+            assert f["rebuilt_matches_bundle"] and all(f["rebuilt_matches_bundle"].values())
+            assert all(f["stored_scores_agree"].values())
+    assert d["small_budget_recipes"] == {"draws": 90, "equal_role_digests": 90}
+
+
+def test_vision_class_heads_are_in_class_order():
+    import vision_multihead as vm
+    src = open(vm.__file__).read()
+    assert 'f"is_{n}": int(c == k) for k, n in enumerate(CIFAR)' in src
+    assert 'f"is_{n}": int(ci == k) for k, n in enumerate(classes)' in src
+
+
+def test_unused_and_test_labels_do_not_change_a_fitted_head():
+    import probehead as ph
+    rng = np.random.default_rng(0)
+    n = 200
+    X = rng.normal(size=(n, 6)).astype(np.float32)
+    y = (X[:, 0] + rng.normal(size=n) > 0).astype(int)
+    role = np.array((["train"] * 4 + ["val", "calib", "test", ""] * 1) * (n // 8) + [""] * (n % 8))[:n]
+
+    def fit(X, y):
+        recs = [{"id": str(i), "input": "x", "split": str(role[i]), "t": int(y[i])} for i in range(n)]
+        feats = ph.Features([str(i) for i in range(n)], {1: X, 2: X[:, ::-1].copy()}, "k", 2, pooling="last")
+        bank = ph.HeadBank(feats, ph.Dataset.from_records(recs, text_col=None))
+        bank.add("h", task="t", layer="auto")
+        bank.fit(select_n_boot=20)
+        h = bank.heads["h"]
+        return h.layer, h.threshold, h.proba(X[:5] if h.layer == 1 else X[:5, ::-1])
+    out = np.isin(role, ["test", ""])
+    X2, y2 = X.copy(), y.copy()
+    y2[out] = 1 - y2[out]
+    X2[out] = rng.normal(size=(out.sum(), 6))
+    a, b = fit(X, y), fit(X2, y2)
+    assert a[:2] == b[:2]
+    assert not out[:4].any()
+    np.testing.assert_allclose(a[2][:4], b[2][:4])

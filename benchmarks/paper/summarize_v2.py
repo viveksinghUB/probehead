@@ -37,6 +37,7 @@ SOURCES = {"sms": ["sms_spam"], "enron": ["email_spam"], "civil": ["toxic", "ins
 METRICS = ("auroc", "pr_auc", "f1", "ece", "brier", "log_loss")
 FOLDS = ["0", "1", "2", "3", "4"]
 PRIMARY = ("tfidf_tuned", "zero_shot", "embed", "encoder_multitask")    # main-benchmark AUROC family
+BUDGET_RECIPES = {"early": {"epochs": 4, "min_steps": 200, "every": 10}, "short": {"epochs": 20, "min_steps": 0, "every": 20}}
 SUBSETS = {("goemotions", "zero_shot"): {"neutral", "admiration", "approval", "gratitude", "annoyance", "amusement",
                                         "curiosity", "love"}}    # methods declared to cover exactly these labels
 QWEN4 = "qwen4-35b-a3b"                           # second backbone, run on three of the datasets
@@ -50,7 +51,8 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "e1v2_text_multitask_modernbert-base.json", "e1v2_text_single_modernbert-base.json",
             "e1v2_goemotions_multitask_modernbert-base.json",
             "e1v2_ecthr_multitask_modernbert-base.json", "e1v2_irony_perlabel_modernbert-base.json",
-            "speed_clean.json", "speed_mix.json", "ablation_text_qwen3-4b-instruct-2507.json",
+            "speed_clean.json", "speed_mix.json", "speed_clean_repeat.json", "fold_audit.json",
+            "ablation_text_qwen3-4b-instruct-2507.json",
             "ablation_goemotions_qwen3-4b-instruct-2507.json", "ablation_irony_qwen3-4b-instruct-2507.json",
             "ablation_image_qwen3-vl-2b-instruct.json", "ablation_video_qwen3-vl-2b-instruct.json",
             "depthcap_text_qwen3-4b-instruct-2507.json",
@@ -252,6 +254,10 @@ def qwen4_block(q4, folds_json, dataset):
     out["zero_shot"] = {"tasks": zt, "table": zs, "q4_minus_4b": zd["auroc"]["q4_zero_shot"]}
     gain = {p: np.array(per_fold_metric(per[f"{p}probe_auto"], "auroc", tasks))
             - np.array(per_fold_metric(per[f"{p}probe_full"], "auroc", tasks)) for p in ("q4_", "")}
+    # did prompting gain more than the probe? paired, on the labels that have zero-shot questions
+    z = {m: np.array(per_fold_metric(per[m], "auroc", zt)) for m in ("q4_zero_shot", "zero_shot", "q4_probe_auto", "probe_auto")}
+    out["zero_shot"]["gain_minus_probe_gain"] = nb_interval(
+        (z["q4_zero_shot"] - z["zero_shot"]) - (z["q4_probe_auto"] - z["probe_auto"]), r)
     out["selection_gain_q4_minus_4b"] = nb_interval(gain["q4_"] - gain[""], r)
     out["max_selected_layer"] = {f: max(c["layer"] for c in x["choices"].values()) for f, x in q4["folds"].items()}
     if dataset == "text":
@@ -387,6 +393,7 @@ def budget_ablation_block(ab, runs, labels):
     """Fixed or selected layer x pooling on the probe's label-budget draws, minus the fixed probe. No interval (see above)."""
     need(sorted(ab["folds"]) == FOLDS, "budget ablation: folds missing")
     arms = list(ab["arms"])
+    need(set(arms) == {"full_lastmean", "auto_lastmean", "full_auto", "auto_auto"}, f"budget ablation: arms {arms}")
     out = {"labels": labels, "by_budget": {}}
     for B in map(str, ab["budgets"]):
         cells = {a: np.zeros((len(runs), len(labels))) for a in arms}
@@ -412,6 +419,10 @@ def budget_ablation_block(ab, runs, labels):
 def ties_block(tb, folds_json):
     """Two best-val selectors that differ only in the depth preferred on ties."""
     need(sorted(tb["folds"]) == FOLDS, "ties: folds missing")
+    for f in FOLDS:
+        want = set(folds_json["folds"][f]["heads"]["probe_full"])
+        need(set(tb["folds"][f]["heads"]) == {"ties_shallowest", "ties_deepest"}
+             and all(set(h) == want for h in tb["folds"][f]["heads"].values()), f"ties f{f}: heads differ from the fold run")
     r, _ = ratios(folds_json)
     out = {}
     for k in ("auroc", "f1"):
@@ -427,7 +438,7 @@ def ties_block(tb, folds_json):
 
 
 def budget_encoder_block(enc, runs, labels):
-    """ModernBERT against the probe's methods on identical label-budget draws (the encoder's draws only).
+    """ModernBERT against the probe's methods on label-budget draws with the same seeds (the encoder's draws only).
 
     No interval, for the reason given in ``budget_folds_block``: per-fold differences and counts instead.
     """
@@ -465,7 +476,9 @@ def speed_block(mix, usd_per_hour=0.35):
     if not mix:
         return None
     runs = list(mix["samples"].values())
-    need(len(runs) == 3 and all(r["texts"] == 512 for r in runs), "speed: expected three samples of 512 texts")
+    mix_want = {"sms": 83, "enron": 86, "civil": 171, "sst2": 86, "ag": 86}
+    need(len(runs) == 3 and all(r["texts"] == 512 and r["sources"] == mix_want for r in runs),
+         "speed: expected three samples of 512 texts with the benchmark's source mix")
 
     def row(xs):
         v = [x["ms_per_item"] for x in xs]
@@ -655,6 +668,15 @@ def main():
         res["speed"] = sp
     if first:
         res["speed_first_512"] = first            # the earlier timing sample: SMS, Enron and Civil Comments only
+    again = load("speed_clean_repeat.json")
+    if again:
+        res["speed_first_512_repeat"] = again
+    audit = load("fold_audit.json")
+    if audit:
+        need(all(all(x["stored_scores_agree"].values()) and all(x["rebuilt_matches_bundle"].values())
+                 for d in audit["datasets"].values() for x in d["folds"].values()), "fold audit: a fold differs")
+        res["fold_audit"] = {**{d: x["verification"] for d, x in audit["datasets"].items()},
+                             "small_budget_recipes": audit["small_budget_recipes"]}
     runs = [bud] + [load(f"budget_text_qwen3-4b-instruct-2507_f{f}.json") for f in (1, 2, 3, 4)]
     if all(runs):
         res["budget_folds"] = budget_folds_block(runs)
@@ -665,6 +687,7 @@ def main():
             er = load(f"e1v2_text_budget-{recipe}_modernbert-base.json")
             if er:
                 need(er["recipe"] == recipe, f"budget encoder: file for {recipe} holds recipe {er['recipe']}")
+                need(er["recipe_config"] == BUDGET_RECIPES[recipe], f"budget encoder: {recipe} ran {er['recipe_config']}")
                 need({f: {t: {B: sorted(r) for B, r in c.items()} for t, c in x.items()} for f, x in er["curve"].items()}
                      == {f: {t: {B: sorted(c[B]) for B in map(str, er["budgets"])} for t, c in x.items()}
                          for f, x in eb["curve"].items()}, f"budget encoder: {recipe} uses other draws than the original run")

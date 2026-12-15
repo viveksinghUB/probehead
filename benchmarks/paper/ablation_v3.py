@@ -38,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 from common import scores_report  # noqa: E402
-from common_paper import LC_SEEDS, Bundle, budget_draw, save_json, split_digests  # noqa: E402
+from common_paper import LC_SEEDS, Bundle, budget_draw, file_sha256, save_json, split_digests  # noqa: E402
 from cpu_v2 import ids_of, library_info, tag_of, tfidf_fit  # noqa: E402
 
 import probehead as ph  # noqa: E402
@@ -195,9 +195,11 @@ def tie_choice(trace, deepest: bool):
 def cmd_ties(path, folds=FOLDS):
     b, tag = Bundle(path), tag_of(path)
     feats = b.features()
-    stored = json.load(open(os.path.join(HERE, "..", "results", "paper", f"ablation_{tag}.json")))
+    here = os.path.join(OUT, f"ablation_{tag}.json")        # this run's factorial if there is one, else the stored one
+    here = here if os.path.exists(here) else os.path.join(HERE, "..", "results", "paper", f"ablation_{tag}.json")
+    stored = json.load(open(here))
     out_path = os.path.join(OUT, f"ties_{tag}.json")
-    res = {"bundle": tag, "library": library_info(), "folds": {}}
+    res = {"bundle": tag, "library": library_info(), "factorial_sha256": file_sha256(here), "folds": {}}
     for f in folds:
         sp, old = b.fold(f), stored["folds"][str(f)]
         if split_digests(b.ids, sp) != old["split_digests"]:

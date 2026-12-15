@@ -94,7 +94,7 @@ def iv(d, n=3):
 
 
 ARMS = [("auto_lastmean", "chosen", "last+mean"), ("full_auto", "full", "chosen"), ("auto_auto", "chosen", "chosen"),
-        ("argmax", "best val", "best val"), ("full_last", "full", "last"), ("min_last", "shallowest", "last")]
+        ("ties_deepest", "best val", "best val"), ("full_last", "full", "last"), ("min_last", "shallowest", "last")]
 
 
 def ablation(v) -> str:
@@ -106,7 +106,8 @@ def ablation(v) -> str:
     for arm, layer, pool in ARMS:
         cells = []
         for d, k, _ in cols:
-            x = v["ablation"][d]["arms"][arm]["minus_fixed"][k]
+            x = (v["ties"][d][k]["ties_deepest_minus_fixed"] if arm == "ties_deepest"
+                 else v["ablation"][d]["arms"][arm]["minus_fixed"][k])
             cells.append("identical" if x["mean"] == x["lo"] == x["hi"] == 0 else iv(x))
         out.append(f"{layer} & {pool} & " + " & ".join(cells) + r" \\")
     out += [r"\midrule", r"\multicolumn{2}{l}{Fixed probe} & " + " & ".join(
@@ -179,7 +180,7 @@ def qwen4(v) -> str:
         r"\multicolumn{4}{l}{\emph{AUROC / F1 / ECE}} \\",
         row("Qwen4 probe, chosen on val", cell("q4_probe_auto")), row("Qwen4 probe, fixed full depth", cell("q4_probe_full")),
         row("Qwen3-4B probe, chosen on val", cell("probe_auto")), row("Qwen3-4B probe, fixed full depth", cell("probe_full")),
-        row("ModernBERT, best variant", cell("encoder")), r"\midrule",
+        row("ModernBERT (variant in caption)", cell("encoder")), r"\midrule",
         r"\multicolumn{4}{l}{\emph{Zero-shot AUROC}} \\",
         row("Qwen4", zs("q4_zero_shot")), row("Qwen3-4B", zs("zero_shot")), r"\midrule",
         r"\multicolumn{4}{l}{\emph{Qwen4 probe, chosen on val, minus}} \\",

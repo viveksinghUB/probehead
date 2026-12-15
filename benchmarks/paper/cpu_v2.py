@@ -16,7 +16,7 @@ folds : 5 disjoint test folds (near-duplicate groups kept together). Per fold: p
         into a file with a different fingerprint is refused (--fresh starts a new file).
 budget: label-efficiency with every label counted. A budget B of labelled records per head
         is split 60/20/20 into train/val/calib; layer and pooling are chosen on that val,
-        calibration on that calib; tested on fold 0's test set; 5 draws per budget. The
+        calibration on that calib; tested on the full test set of each ``--budget-folds`` fold; 5 draws per budget. The
         60/20/20 split is a target: whole groups are assigned in order, so roles can be off by
         a group; each draw's actual role counts and every rejected draw's reason are saved.
 """
