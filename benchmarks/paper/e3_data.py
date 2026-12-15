@@ -55,7 +55,8 @@ def near_dup_groups(texts, ids, threshold=0.8, shingle=5, max_words=2000):
         m = MinHash(num_perm=128, seed=1)
         for k in range(max(1, len(w) - shingle + 1)):
             m.update(" ".join(w[k:k + shingle]).encode())
-        for j in lsh.query(m):
+        # query returns a set, whose order depends on PYTHONHASHSEED; descending gives the published ECtHR folds
+        for j in sorted(lsh.query(m), key=int, reverse=True):
             parent[find(i)] = find(int(j))
         lsh.insert(str(i), m)
     return [ids[find(i)] for i in range(len(texts))]

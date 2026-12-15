@@ -3,6 +3,8 @@
     python benchmarks/paper/ablation_v3.py factorial BUNDLE [--out DIR]   # five folds
     python benchmarks/paper/ablation_v3.py depthcap  BUNDLE [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py addcost   BUNDLE --embed EMBED.npz [--out DIR]
+    python benchmarks/paper/ablation_v3.py budget    BUNDLE [--out DIR]   # five folds, text
+    python benchmarks/paper/ablation_v3.py ties      BUNDLE [--out DIR]   # five folds, after factorial
 
 factorial : per fold, heads with fixed or selected layer crossed with fixed or selected pooling
             (full/last+mean is the paper's fixed probe, auto/auto its selected probe), the
@@ -16,10 +18,15 @@ depthcap  : one depth cap for the whole bank: fixed last+mean heads at each extr
             full depth) and its test AUROC and measured forward-pass cost are reported.
 addcost   : wall time and peak memory to fit 1 and 10 new heads on cached features (fold 0):
             fixed probe, selected probe, bge-large + head, tuned TF-IDF; plus feature-cache sizes.
+budget    : the four fixed/selected layer x pooling arms on the label-budget draws of ``cpu_v2.py budget``.
+ties      : two selectors that differ only in the depth they prefer on ties: the highest val AUROC
+            (to 1e-4, from the stored factorial trace), then the shallowest or the deepest layer, then
+            the pooling in the order last, mean, last+mean.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import resource
 import sys
@@ -31,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 from common import scores_report  # noqa: E402
-from common_paper import Bundle, save_json, split_digests  # noqa: E402
+from common_paper import LC_SEEDS, Bundle, budget_draw, save_json, split_digests  # noqa: E402
 from cpu_v2 import ids_of, library_info, tag_of, tfidf_fit  # noqa: E402
 
 import probehead as ph  # noqa: E402
@@ -141,6 +148,83 @@ def cmd_factorial(path, folds=FOLDS):
         save_json(res, out_path)
 
 
+def cmd_budget(path, folds=FOLDS, budgets=(48, 96, 192), seeds=LC_SEEDS):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features()
+    L = max(feats.available_layers)
+    use = {a: x for a, x in arms(L, L).items() if a in ("full_lastmean", "full_auto", "auto_lastmean", "auto_auto")}
+    out_path = os.path.join(OUT, f"budgetablation_{tag}.json")
+    res = {"bundle": tag, "library": library_info(), "arms": use, "budgets": list(budgets), "seeds": list(seeds),
+           "select_n_boot": 200, "folds": {}}
+    for f in folds:
+        t0, base, curve = time.time(), b.fold(f), {}
+        for t in b.tasks:
+            for B in budgets:
+                for seed in seeds:
+                    role, rec = budget_draw(b.ids, b.group, base, b.y[t], B, seed)
+                    if "rejected" in rec:
+                        continue
+                    sp = [("test" if s == "test" else role.get(i, "")) for i, s in zip(b.ids, base)]
+                    data = b.dataset(splits=sp)
+                    bank = ph.HeadBank(feats, data)
+                    for arm, (layer, pooling) in use.items():
+                        bank.add(arm, task=t, layer=layer, pooling=pooling)
+                    bank.fit(select_n_boot=200)
+                    te = ids_of(sp, b.ids, b.y[t], "test")
+                    P = bank.predict(feats.subset(te, bank.layers))
+                    row = {}
+                    for arm, fh in bank.heads.items():
+                        r = scores_report(data.labels(t, te), P[arm]["p"], fh.threshold)
+                        row[arm] = {**{k: r[k] for k in ("auroc", "f1", "ece")}, "layer": fh.layer, "pooling": fh.pooling}
+                    curve.setdefault(t, {}).setdefault(str(B), {})[str(seed)] = row
+        res["folds"][str(f)] = curve
+        print(f"budget ablation {tag} f{f} ({time.time() - t0:.0f}s)", flush=True)
+        save_json(res, out_path)
+
+
+POOL_ORDER = ("last", "mean", "last+mean")
+
+
+def tie_choice(trace, deepest: bool):
+    """Highest val AUROC (stored to 1e-4), then the deepest or shallowest layer, then the pooling order."""
+    best = max((r["auroc"], r["layer"] if deepest else -r["layer"], -POOL_ORDER.index(p))
+               for p, rows in trace.items() for r in rows)
+    return abs(best[1]), POOL_ORDER[-best[2]]
+
+
+def cmd_ties(path, folds=FOLDS):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features()
+    stored = json.load(open(os.path.join(HERE, "..", "results", "paper", f"ablation_{tag}.json")))
+    out_path = os.path.join(OUT, f"ties_{tag}.json")
+    res = {"bundle": tag, "library": library_info(), "folds": {}}
+    for f in folds:
+        sp, old = b.fold(f), stored["folds"][str(f)]
+        if split_digests(b.ids, sp) != old["split_digests"]:
+            raise SystemExit(f"fold {f}: the splits differ from the stored factorial run")
+        data = b.dataset(splits=sp)
+        bank = ph.HeadBank(feats, data)
+        for arm, deepest in (("ties_shallowest", False), ("ties_deepest", True)):
+            for t in b.tasks:
+                layer, pooling = tie_choice(old["trace"][t], deepest)
+                bank.add(f"{arm}/{t}", task=t, layer=layer, pooling=pooling)
+        bank.fit()
+        test_all = [i for i, s in zip(b.ids, sp) if s == "test"]
+        pos = {i: n for n, i in enumerate(test_all)}
+        P = bank.predict(feats.subset(test_all, bank.layers))
+        rows, choices = {}, {}
+        for name, fh in bank.heads.items():
+            arm, t = name.split("/", 1)
+            te = ids_of(sp, b.ids, b.y[t], "test")
+            r = scores_report(data.labels(t, te), P[name]["p"][[pos[i] for i in te]], fh.threshold)
+            rows.setdefault(arm, {})[t] = {k: r[k] for k in ("auroc", "f1", "ece")}
+            choices.setdefault(arm, {})[t] = {"layer": fh.layer, "pooling": fh.pooling}
+        res["folds"][str(f)] = {"heads": rows, "choices": choices}
+        print(f"ties {tag} f{f}: " + "  ".join(f"{a} {np.mean([r['f1'] for r in h.values()]):.4f}" for a, h in rows.items()),
+              flush=True)
+        save_json(res, out_path)
+
+
 def cmd_depthcap(path, folds=FOLDS):
     b, tag = Bundle(path), tag_of(path)
     feats = b.features()
@@ -229,7 +313,7 @@ def cmd_addcost(path, embed_path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["factorial", "depthcap", "addcost"])
+    ap.add_argument("cmd", choices=["factorial", "depthcap", "addcost", "budget", "ties"])
     ap.add_argument("bundle")
     ap.add_argument("--embed", default=None)
     ap.add_argument("--out", default=None)
@@ -241,5 +325,9 @@ if __name__ == "__main__":
         cmd_factorial(a.bundle, a.folds)
     elif a.cmd == "depthcap":
         cmd_depthcap(a.bundle, a.folds)
+    elif a.cmd == "budget":
+        cmd_budget(a.bundle, a.folds)
+    elif a.cmd == "ties":
+        cmd_ties(a.bundle, a.folds)
     else:
         cmd_addcost(a.bundle, a.embed)

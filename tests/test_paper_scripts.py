@@ -140,6 +140,17 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
     ab.cmd_addcost(path, str(emb))
     a = json.load(open(tmp_path / "addcost_syn.json"))
     assert set(a["fit"]) == {"probe_full", "probe_auto", "bge", "tfidf_tuned"}
+    monkeypatch.setattr(cpu_v2, "OUT", str(tmp_path))      # the budget arms must repeat the probe's own run
+    cpu_v2.cmd_budget(path, budgets=(48,), seeds=(0, 1))
+    stored = json.load(open(tmp_path / "budget_syn.json"))["curve"]
+    ab.cmd_budget(path, folds=(0,), budgets=(48,), seeds=(0, 1))
+    new = json.load(open(tmp_path / "budgetablation_syn.json"))["folds"]["0"]
+    assert stored and set(new) == set(stored)
+    for t in stored:
+        assert set(new[t]["48"]) == set(stored[t]["48"])
+        for s, r in stored[t]["48"].items():
+            for arm, m in (("full_lastmean", "probe_full"), ("auto_auto", "probe_auto")):
+                assert new[t]["48"][s][arm]["auroc"] == r[m]["auroc"]
 
 
 def test_prefix_tfidf_clips_and_keeps_the_whole_text_arm(tmp_path):
@@ -206,3 +217,27 @@ def test_qwen4_summary_refuses_other_splits():
     bad["folds"]["2"]["split_digests"]["test"] = "0"
     with pytest.raises(sv.SummaryError, match="different splits"):
         sv.qwen4_block(bad, x, "text")
+
+
+def test_tie_rules_differ_only_in_depth():
+    import ablation_v3 as ab
+    row = lambda k, a: {"layer": k, "auroc": a}  # noqa: E731
+    both = [row(14, 1.0), row(28, 1.0)]
+    tied = {"last": both, "last+mean": both, "mean": [row(20, 0.9)]}
+    assert ab.tie_choice(tied, deepest=False) == (14, "last")
+    assert ab.tie_choice(tied, deepest=True) == (28, "last")
+    assert ab.tie_choice({"last": [row(14, 0.8)], "mean": [row(20, 0.9)]}, deepest=False) == (20, "mean")
+
+
+def test_near_dup_group_names_do_not_depend_on_query_order(monkeypatch):
+    datasketch = pytest.importorskip("datasketch")
+    pytest.importorskip("pandas")
+    import e3_data
+    base = [f"w{i}" for i in range(60)]
+    texts = [" ".join(base), " ".join(base[:30] + ["x"] + base[31:]), " ".join(base[:59] + ["y"]), "other"]
+    query, names = datasketch.MinHashLSH.query, []
+    for order in (False, True):
+        monkeypatch.setattr(datasketch.MinHashLSH, "query",
+                            lambda self, m, order=order: sorted(query(self, m), key=int, reverse=order))
+        names.append(e3_data.near_dup_groups(texts, ["a", "b", "c", "d"], threshold=0.5, shingle=3))
+    assert names[0] == names[1] and len(set(names[0][:3])) == 1
