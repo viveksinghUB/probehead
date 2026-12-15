@@ -2,11 +2,14 @@
 
     python benchmarks/paper/e1_encoder.py --data text --mode perlabel --folds 0 1 2 3 4
     python benchmarks/paper/e1_encoder.py --data text --mode multitask --folds 0 1 2 3 4
+    python benchmarks/paper/e1_encoder.py --data text --mode single --folds 0 1 2 3 4
     python benchmarks/paper/e1_encoder.py --data text --mode curve
 
 perlabel : one ModernBERT-base per label.
 multitask: one ModernBERT-base per source, one sigmoid output per label of that source
            (cheaper to serve: one encoder pass per source instead of one per label).
+single   : one ModernBERT-base for all sources, one sigmoid output per label; the loss is the mean
+           over the labels a record has (masked), and one pass scores every label.
 curve    : per-label fine-tunes with 32/128/512 training labels on fold 0, at least
            ``MIN_STEPS`` optimizer steps however small the training set.
 
@@ -148,7 +151,7 @@ def split_ids(data, ids, groups, f):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="text", choices=["text", "goemotions", "ecthr", "irony"])
-    ap.add_argument("--mode", default="perlabel", choices=["perlabel", "multitask", "curve"])
+    ap.add_argument("--mode", default="perlabel", choices=["perlabel", "multitask", "single", "curve"])
     ap.add_argument("--model", default="answerdotai/ModernBERT-base")
     ap.add_argument("--folds", type=int, nargs="*", default=[0, 1, 2, 3, 4])
     ap.add_argument("--tasks", nargs="*", default=None)
@@ -169,11 +172,11 @@ def main():
     def texts(xs):
         return [str(data.record(i)["input"]) for i in xs]
 
-    if a.mode in ("perlabel", "multitask"):
+    if a.mode != "curve":
         for f in a.folds:
             sp = split_ids(data, ids, groups, f)
             rows, info = {}, {}
-            units = ([[t] for t in tasks] if a.mode == "perlabel"
+            units = ([[t] for t in tasks] if a.mode == "perlabel" else [list(tasks)] if a.mode == "single"
                      else [[t for t in ts if t in tasks] for ts in sources.values()])
             for unit in [u for u in units if u]:
                 t0 = time.time()
