@@ -163,9 +163,9 @@ def test_budget_draw_keeps_groups_whole_and_rejects_one_class_roles():
     groups = [f"g{i // 2}" for i in range(400)]
     base = ["test" if i < 100 else "train" for i in range(400)]
     y = [(i // 2) % 2 for i in range(400)]
-    role, rec = cp.budget_draw(ids, groups, base, y, 48, 0)
-    assert len(role) == 48 and sum(rec["counts"].values()) == 48 and "rejected" not in rec
+    role, rec = cp.budget_draw(ids, groups, base, y, 192, 0)
+    assert len(role) == 192 and sum(rec["counts"].values()) == 192 and "rejected" not in rec
     assert all(int(i[1:]) >= 100 for i in role)                                   # nothing from the test fold
     assert all(role[f"r{int(i[1:]) ^ 1}"] == r for i, r in role.items())            # groups stay in one role
-    assert (role, rec) == cp.budget_draw(ids, groups, base, y, 48, 0)
+    assert (role, rec) == cp.budget_draw(ids, groups, base, y, 192, 0)
     assert cp.budget_draw(ids, groups, base, [0] * 400, 48, 0)[1]["rejected"] == "a role lacks one class"
