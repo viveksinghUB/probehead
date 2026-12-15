@@ -140,3 +140,19 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
     ab.cmd_addcost(path, str(emb))
     a = json.load(open(tmp_path / "addcost_syn.json"))
     assert set(a["fit"]) == {"probe_full", "probe_auto", "bge", "tfidf_tuned"}
+
+
+def test_prefix_tfidf_clips_and_keeps_the_whole_text_arm(tmp_path):
+    import prefix_tfidf as pt
+
+    class Tok:                                    # one token per word
+        def __call__(self, text, add_special_tokens=False):
+            return {"input_ids": text.split()}
+
+        def decode(self, ids):
+            return " ".join(ids)
+    assert pt.clip(["a b c", "a"], Tok(), 2) == (["a b", "a"], 1)
+    path = _bundle(tmp_path)
+    res = pt.run(path, 10_000, (0,), str(tmp_path), tok=Tok())     # nothing clipped: the two arms agree
+    h = res["folds"]["0"]["heads"]
+    assert res["records_clipped"] == 0 and h["tfidf_tuned/whole"] == h["tfidf_tuned/first_10000"]
