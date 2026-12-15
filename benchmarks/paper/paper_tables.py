@@ -14,6 +14,7 @@ import sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "paper")
 NAMES = {"tfidf_tuned": "TF-IDF, tuned", "zero_shot": "Zero-shot", "embed": "bge-large",
          "encoder_multitask": "ModernBERT, multi-task", "encoder_perlabel": "ModernBERT, per label"}
+SHORT = {"tfidf_tuned": "TF-IDF, tuned", "zero_shot": "Zero-shot", "embed": "bge-large", "encoder_multitask": "ModernBERT MT"}
 SRC = {"sms": "SMS Spam", "enron": "Enron", "civil": "Civil Comments", "sst2": "SST-2", "ag": "AG News"}
 
 
@@ -25,18 +26,20 @@ def flip(d, n=3):
 def robustness(v) -> str:
     t = v["text"]
     cols = ["tfidf_tuned", "zero_shot", "embed", "encoder_multitask"]
-    rows = [("All 11 labels", t["paired_vs_probe_auto"])]
-    rows += [(f"Without {SRC[k.removeprefix('without_')]} ({x['labels']} labels)", x["paired_vs_probe_auto"])
+    rows = [("All 11", t["paired_vs_probe_auto"])]
+    rows += [(f"No {SRC[k.removeprefix('without_')]} ({x['labels']})", x["paired_vs_probe_auto"])
              for k, x in t["leave_one_source_out"].items()]
     den = t["denominator_sensitivity"]
-    rows.append((f"All labels, ratio $n_{{\\text{{test}}}}/n_{{\\text{{dev}}}} = {den['test_over_development']:.3f}$",
+    rows.append((f"All 11, ratio {den['test_over_development']:.2f}\\textsuperscript{{a}}",
                  den["paired_vs_probe_auto"]))
     out = [r"\begin{tabular}{l" + "c" * len(cols) + "}", r"\toprule",
-           "Labels & " + " & ".join(NAMES[c] for c in cols) + r" \\", r"\midrule"]
+           "Labels & " + " & ".join(SHORT[c] for c in cols) + r" \\", r"\midrule"]
     out += [f"{name} & " + " & ".join(flip(d[c]) for c in cols) + r" \\" for name, d in rows]
     h = t["primary_family"]["holm_p"]
-    out += [r"\midrule", "Holm-adjusted $p$, all labels & " + " & ".join(f"{h[c]:.3f}" for c in cols) + r" \\",
-            r"\bottomrule", r"\end{tabular}"]
+    out += [r"\midrule", "Holm $p$, all 11 & " + " & ".join(f"{h[c]:.3f}" for c in cols) + r" \\",
+            r"\bottomrule", r"\end{tabular}",
+            r"\\[2pt]\textsuperscript{a}\,Interval ratio $n_{\text{test}}/n_{\text{train+val+calib}}$ instead of "
+            r"$n_{\text{test}}/n_{\text{train}}$."]
     return "\n".join(out)
 
 
