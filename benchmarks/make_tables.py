@@ -557,6 +557,12 @@ def folds_block() -> str:
         out.append(f"- **Few labels** (five folds, mean over the {len(b['labels'])} labels with a valid draw at every "
                    "budget; every label counted, split 60:20:20 into train, val and calib): fixed full-depth "
                    f"probehead / bge-large + head / calibrated zero-shot AUROC by labelled records per head: {cells}.")
+    e = v.get("budget_encoder")
+    if e:
+        cells = ", ".join(f"{B}: " + " / ".join(_f(x["methods"][m]["auroc"]["mean"]) for m in ("probe_full", "encoder"))
+                          for B, x in e["by_budget"].items())
+        out.append("- **Few labels, against a fine-tuned encoder** (the same labels and records, one draw per label and "
+                   f"fold): fixed full-depth probehead / ModernBERT-base fine-tuned per label: {cells}.")
     return "\n".join(out)
 
 

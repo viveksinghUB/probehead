@@ -52,7 +52,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "ablation_image_qwen3-vl-2b-instruct.json", "ablation_video_qwen3-vl-2b-instruct.json",
             "depthcap_text_qwen3-4b-instruct-2507.json",
             *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json",
-            "prefix_ecthr_qwen3-4b-instruct-2507.json"]
+            "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json"]
 STRICT = True
 
 
@@ -301,6 +301,40 @@ def budget_folds_block(runs):
     return out
 
 
+def budget_encoder_block(enc, runs, labels):
+    """ModernBERT against the probe's methods on identical label-budget draws (the encoder's draws only).
+
+    No interval, for the reason given in ``budget_folds_block``: per-fold differences and counts instead.
+    """
+    need(sorted(enc["curve"]) == FOLDS, "budget encoder: folds missing")
+    out = {"labels": labels, "draws_per_cell": enc["draws_per_cell"], "by_budget": {}}
+    for B in map(str, enc["budgets"]):
+        cells = {}                                    # method -> metric -> folds x labels
+        for r in runs:
+            for t in labels:
+                rows = enc["curve"][str(r["fold"])][t][B]
+                need(len(rows) == enc["draws_per_cell"], f"budget encoder: {r['fold']}/{t}/{B} has {len(rows)} draws")
+                stored = r["curve"][t][B]
+                need(set(rows) <= set(stored), f"budget encoder: {r['fold']}/{t}/{B} draw not in the probe run")
+                by = {"encoder": list(rows.values())}
+                for m in next(iter(stored.values())):
+                    by[m] = [stored[s][m] for s in rows]
+                for m, xs in by.items():
+                    for k in ("auroc", "f1", "ece"):
+                        v = float(np.mean([x[k] for x in xs]))
+                        need(np.isfinite(v), f"budget encoder: {m}/{k} not finite")
+                        cells.setdefault(m, {}).setdefault(k, []).append(v)
+        arr = {m: {k: np.array(v).reshape(len(runs), len(labels)) for k, v in x.items()} for m, x in cells.items()}
+        row = {"methods": {m: {k: ms(v.mean(1)) for k, v in x.items()} for m, x in arr.items()}, "minus_encoder": {}}
+        for m in ("probe_full", "probe_auto", "embed", "zero_shot"):
+            d = arr[m]["auroc"] - arr["encoder"]["auroc"]
+            row["minus_encoder"][m] = {**ms(d.mean(1)), "per_fold": [r6(x) for x in d.mean(1)],
+                                       "folds_ahead": int((d.mean(1) > 0).sum()),
+                                       "by_label": {t: r6(x) for t, x in zip(labels, d.mean(0))}}
+        out["by_budget"][B] = row
+    return out
+
+
 def depthcap_block(dc, folds_json, speed):
     """One shared layer for the whole bank, chosen on val: test AUROC against full depth, and measured cost."""
     need(sorted(dc["folds"]) == FOLDS, f"depthcap: folds {sorted(dc['folds'])}")
@@ -470,6 +504,9 @@ def main():
     runs = [bud] + [load(f"budget_text_qwen3-4b-instruct-2507_f{f}.json") for f in (1, 2, 3, 4)]
     if all(runs):
         res["budget_folds"] = budget_folds_block(runs)
+        eb = load("e1v2_text_budget_modernbert-base.json")
+        if eb:
+            res["budget_encoder"] = budget_encoder_block(eb, runs, res["budget_folds"]["labels"])
     res["ablation"] = {}
     for d in ("text", "goemotions", "irony", "image", "video"):
         bundle = f"{d}_{'qwen3-vl-2b-instruct' if d in ('image', 'video') else 'qwen3-4b-instruct-2507'}"

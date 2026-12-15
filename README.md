@@ -224,7 +224,8 @@ Numbers below are mean test AUROC over five folds with disjoint test sets, from
   logistic regression fitted on a CPU from cached features, with no GPU training.
 - Few labelled records. Counting every label a head uses (train, validation and calibration), a head fixed at full
   depth scored 0.937 mean AUROC with 96 labels per head against 0.918 for calibrated zero-shot prompting, ahead on
-  8 of 9 labels (one test fold). Eight or 32 in-context examples in the prompt stayed close to zero-shot.
+  8 of 9 labels (one test fold). With 48 labels per head it scored 0.921, against 0.817 for a ModernBERT-base
+  fine-tuned per label on the same records (five folds). Eight or 32 in-context examples in the prompt stayed close to zero-shot.
 - Labels that depend on meaning rather than keywords. Irony: 0.853, against 0.731 for tuned TF-IDF and 0.763 for
   `bge-large` embeddings with the same heads. GoEmotions (18 emotions): 0.888, against 0.827 and 0.867, and level
   with a fine-tuned multi-task ModernBERT-base (0.885).
@@ -295,6 +296,7 @@ Each dataset is split into five folds whose test sets are disjoint and cover the
 - **Another model family, two sizes:** IBM Granite 3.3 reaches 0.937 AUROC at 2B and 0.945 at 8B; the paired gain is +0.008 [+0.002, +0.014], and +0.004 [-0.004, +0.012] without the rarest label (`obscene`).
 - **Serving cost on one T4** (GPU forward pass only, batched): probehead's `Qwen3-4B` pass 98.3 ms per text at full depth ($9.56 per 1M) and 43.6 ms at layer 18 ($4.24); ModernBERT-base 5.4 ms per model ($0.52); bge-large 14.1 ms ($1.37).
 - **Few labels** (five folds, mean over the 9 labels with a valid draw at every budget; every label counted, split 60:20:20 into train, val and calib): fixed full-depth probehead / bge-large + head / calibrated zero-shot AUROC by labelled records per head: 48: 0.920 / 0.898 / 0.914, 96: 0.934 / 0.921 / 0.914, 192: 0.940 / 0.932 / 0.914, 384: 0.946 / 0.940 / 0.914, 768: 0.952 / 0.946 / 0.914.
+- **Few labels, against a fine-tuned encoder** (the same labels and records, one draw per label and fold): fixed full-depth probehead / ModernBERT-base fine-tuned per label: 48: 0.921 / 0.817, 192: 0.938 / 0.879, 768: 0.953 / 0.943.
 
 ### Earlier single-split run
 
