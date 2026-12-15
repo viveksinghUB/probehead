@@ -299,7 +299,7 @@ def highlights_block() -> str:
     if not v:
         return ""
     t, out = v["text"], []
-    tab, d = t["table"], t["paired_vs_probe_auto"]
+    tab = t["table"]
     out.append(f"- **11 classifiers from one forward pass.** On text (`Qwen3-4B-Instruct-2507`), mean test AUROC "
                f"{_f(tab['probe_auto']['auroc']['mean'])} ± {_f(tab['probe_auto']['auroc']['sd'])} over 5 disjoint test "
                f"folds, vs {_f(tab['tfidf_tuned']['auroc']['mean'])} for tuned TF-IDF and "

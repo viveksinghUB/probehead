@@ -44,8 +44,10 @@ def fold_splits(ids, groups, f: int, k: int = 5, labels=None) -> list[str]:
     both steps are stratified by class, so every split keeps every class.
     """
     rest = [(n, fr / 0.86) for n, fr in SPLITS[:3]]
-    gkey = {}
+    gkey, cls_of = {}, {}
     for g, lab in zip(groups, labels if labels is not None else [0] * len(groups)):
+        if cls_of.setdefault(g, lab) != lab:       # one assignment per group: a group may not span classes
+            raise ValueError(f"group {g!r} has records of class {cls_of[g]!r} and {lab!r}")
         gkey.setdefault(lab, set()).add(g)
     assign = {}
     for _, gs in sorted(gkey.items(), key=lambda kv: str(kv[0])):
@@ -59,6 +61,26 @@ def fold_splits(ids, groups, f: int, k: int = 5, labels=None) -> list[str]:
             assign[g] = "train" if n < cut1 else ("val" if n < cut2 else "calib")
         assign.update({g: "test" for g in test})
     return [assign[g] for g in groups]
+
+
+def split_digests(ids, sp) -> dict[str, str]:
+    """sha256 (first 16 hex) of the sorted record ids in each role: compares splits across methods."""
+    out = {}
+    for role in ("train", "val", "calib", "test"):
+        members = sorted(str(i) for i, s in zip(ids, sp) if s == role)
+        out[role] = hashlib.sha256(json.dumps(members).encode()).hexdigest()[:16]
+    return out
+
+
+def file_sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()[:16]
+
+
+GROUP_FILES_REQUIRED = {"text"}       # bundle kinds whose near-duplicate map lives in results/paper/groups_<kind>.json
 
 
 def export_bundle(path: str, feats: ph.Features, data: ph.Dataset, tasks: list[str], *, model: str,
@@ -94,7 +116,7 @@ def export_bundle(path: str, feats: ph.Features, data: ph.Dataset, tasks: list[s
 class Bundle:
     """A loaded bundle: ``features()``, ``dataset(resplit=r)``, labels, zero-shot logits."""
 
-    def __init__(self, path: str):
+    def __init__(self, path: str, strict: bool = True):
         z = np.load(path, allow_pickle=False)
         self.meta = json.loads(str(z["meta"]))
         self.tasks: list[str] = self.meta["tasks"]
@@ -111,10 +133,19 @@ class Bundle:
         self.num_layers = int(self.meta["num_layers"])
         gfile = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "paper",
                              f"groups_{self.meta.get('kind', '')}.json")
+        kind = self.meta.get("kind", "")
+        self.group_source = "bundle"
         if os.path.exists(gfile):              # near-duplicate groups computed after extraction
             gmap = json.load(open(gfile))
-            if all(i in gmap for i in self.ids):
+            missing = [i for i in self.ids if i not in gmap]
+            if missing and strict:
+                raise ValueError(f"{gfile} lacks {len(missing)} of {len(self.ids)} bundle ids "
+                                 f"(e.g. {missing[:3]}); refusing to fall back to the bundle's groups")
+            if not missing:
                 self.group = [gmap[i] for i in self.ids]
+                self.group_source = f"{os.path.basename(gfile)}:{file_sha256(gfile)}"
+        elif strict and kind in GROUP_FILES_REQUIRED:
+            raise FileNotFoundError(f"{gfile} is required for '{kind}' bundles (near-duplicate groups)")
 
     def fold(self, f: int, k: int = 5) -> list[str]:
         """Disjoint test folds: see ``fold_splits``."""

@@ -1,0 +1,121 @@
+"""The paper's analysis scripts fail closed: strict groups, resume fingerprints, strict summaries."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import numpy as np
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "benchmarks", "paper"))
+sys.path.insert(0, os.path.join(HERE, "..", "benchmarks"))
+
+pytest.importorskip("sklearn")
+pytest.importorskip("scipy")
+
+import common_paper as cp  # noqa: E402
+import cpu_v2  # noqa: E402
+import summarize_v2 as sv  # noqa: E402
+
+import probehead as ph  # noqa: E402
+
+WORDS = "alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi".split()
+
+
+def _bundle(tmp_path, kind="synthetic", n=400, name="bundle_syn.npz"):
+    rng = np.random.default_rng(0)
+    ids = [f"r{i}" for i in range(n)]
+    ya = rng.integers(0, 2, n)
+    yb = rng.integers(0, 2, n)
+    recs = []
+    for i in range(n):
+        words = list(rng.choice(WORDS, 6)) + (["good"] if ya[i] else ["bad"])
+        recs.append({"id": ids[i], "input": " ".join(words), "group": f"g{i // 2}", "source": "s",
+                     "split": "train", "a": int(ya[i]), "b": int(yb[i]) if i % 3 else None})
+    data = ph.Dataset.from_records(recs, text_col=None)
+    d = 8
+    sig = (ya * 2 - 1)[:, None]
+    layers = {k: (rng.normal(size=(n, 2 * d)) + sig * (0.3 * k)).astype(np.float32) for k in (2, 4)}
+    feats = ph.Features(ids, layers, "syn", 4, "last+mean")
+    zs = {"a": (ya * 1.5 + rng.normal(size=n)).astype(np.float32)}
+    path = str(tmp_path / name)
+    cp.export_bundle(path, feats, data, ["a", "b"], model="syn", zero_shot=zs, meta={"kind": kind})
+    return path
+
+
+def test_group_spanning_two_classes_is_refused():
+    with pytest.raises(ValueError, match="class"):
+        cp.fold_splits(["x", "y"], ["g", "g"], 0, labels=[0, 1])
+
+
+def test_split_digests_change_with_membership():
+    a = cp.split_digests(["1", "2", "3"], ["train", "test", "val"])
+    b = cp.split_digests(["1", "2", "3"], ["test", "train", "val"])
+    assert a["val"] == b["val"] and a["test"] != b["test"]
+
+
+def test_required_group_file_missing_or_incomplete(tmp_path):
+    path = _bundle(tmp_path, kind="text")       # results/paper/groups_text.json exists but lacks these ids
+    with pytest.raises((ValueError, FileNotFoundError)):
+        cp.Bundle(path)
+    b = cp.Bundle(path, strict=False)
+    assert b.group_source == "bundle"
+
+
+def test_folds_and_budget_record_provenance_and_refuse_mismatched_resume(tmp_path, monkeypatch):
+    path = _bundle(tmp_path)
+    monkeypatch.setattr(cpu_v2, "OUT", str(tmp_path))
+    cpu_v2.cmd_folds(path, folds=(0,))
+    res = json.load(open(tmp_path / "folds_syn.json"))
+    f0 = res["folds"]["0"]
+    assert "cross_source_firing_rate" in f0 and "cross_source_fpr" not in f0
+    assert set(f0["split_digests"]) == {"train", "val", "calib", "test"}
+    assert res["fingerprint"]["bundle_sha256"] and res["fingerprint"]["groups"] == "bundle"
+    assert set(f0["platt_status"]) >= {"probe_auto", "tfidf", "zero_shot"}
+    assert isinstance(f0["warnings"], dict)
+    assert all("trace" in c for c in f0["choices"].values())
+    cpu_v2.cmd_folds(path, folds=(0,))                       # same configuration: resumes
+    other = _bundle(tmp_path, n=402, name="bundle_syn2.npz")
+    os.replace(other, path)                                  # same name, different bytes
+    with pytest.raises(SystemExit, match="different configuration"):
+        cpu_v2.cmd_folds(path, folds=(0, 1))
+    cpu_v2.cmd_folds(path, folds=(0,), fresh=True)
+
+
+def test_budget_saves_role_counts_and_rejections(tmp_path, monkeypatch):
+    path = _bundle(tmp_path)
+    monkeypatch.setattr(cpu_v2, "OUT", str(tmp_path))
+    cpu_v2.cmd_budget(path, budgets=(48,), seeds=(0, 1, 2), tasks=["a"])
+    res = json.load(open(tmp_path / "budget_syn.json"))
+    draws = res["draws"]["a"]["48"]
+    assert len(draws) == 3
+    for seed, d in draws.items():
+        assert sum(d["counts"].values()) <= 48
+        if "rejected" not in d:
+            assert sum(d["counts"].values()) == 48 and seed in res["curve"]["a"]["48"]
+            row = res["curve"]["a"]["48"][seed]["probe_full"]
+            assert set(row) >= {"auroc", "ece", "f1", "brier", "log_loss"}
+
+
+def test_holm():
+    p = sv.holm({"a": 0.01, "b": 0.04, "c": 0.03})
+    assert p == {"a": 0.03, "c": 0.06, "b": 0.06}
+
+
+def _per(folds=sv.FOLDS, tasks=("x", "y")):
+    row = {"auroc": 0.9, "pr_auc": 0.8, "f1": 0.7, "ece": 0.02, "brier": 0.1}
+    return {f: {t: dict(row) for t in tasks} for f in folds}
+
+
+def test_strict_summary_refuses_missing_folds_tasks_and_nan():
+    sv.check({"probe_auto": _per(), "m": _per()}, "d")
+    with pytest.raises(sv.SummaryError, match="folds"):
+        sv.check({"probe_auto": _per(), "m": _per(folds=["0", "1", "2", "3"])}, "d")
+    with pytest.raises(sv.SummaryError, match="differ"):
+        sv.check({"probe_auto": _per(), "m": _per(tasks=("x",))}, "d")
+    bad = _per()
+    bad["2"]["x"]["auroc"] = float("nan")
+    with pytest.raises(sv.SummaryError, match="auroc"):
+        sv.check({"probe_auto": _per(), "m": bad}, "d")
