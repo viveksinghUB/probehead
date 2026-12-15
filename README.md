@@ -237,10 +237,10 @@ Numbers below are mean test AUROC over five folds with disjoint test sets, from
 **Consider something else**
 - A stable label set with plenty of labelled data and high volume. On the 11-label text benchmark one
   ModernBERT-base fine-tuned on all five datasets scored 0.955 against 0.945 (not significant, and mostly due to one
-  rare label: without `obscene` the difference is 0.001). It is about as accurate and costs $0.52 per million texts on a T4, against $9.56 for the probe's
+  rare label: without `obscene` the difference is 0.001). It is about as accurate and costs $0.66 per million texts on a T4, against $10.92 for the probe's
   full-depth forward pass.
 - The cheapest option that is nearly as good: `bge-large` embeddings with the same heads scored 0.936 on that
-  benchmark (difference not significant) at $1.37 per million texts.
+  benchmark (difference not significant) at $1.74 per million texts.
 - Long, keyword-heavy documents: on ECtHR legal cases tuned TF-IDF scored 0.935, against 0.924 for the probe with
   its layer chosen on val and 0.931 with it fixed at full depth (2,048-token limit). On the same
   2,048 tokens TF-IDF scored 0.928, so part of its lead comes from reading the whole document.
@@ -303,7 +303,7 @@ On the 11-head text benchmark the Qwen4 probe did not beat the shared ModernBERT
 | UCF101 subset (10 actions) | CLIP ViT-L/14 probe | 0.999 | 0.934 | – |
 
 - **Another model family, two sizes:** IBM Granite 3.3 reaches 0.937 AUROC at 2B and 0.945 at 8B; the paired gain is +0.008 [+0.002, +0.014], and +0.004 [-0.004, +0.012] without the rarest label (`obscene`).
-- **Serving cost on one T4** (GPU forward pass only, batched): probehead's `Qwen3-4B` pass 98.3 ms per text at full depth ($9.56 per 1M) and 43.6 ms at layer 18 ($4.24); ModernBERT-base 5.4 ms per model ($0.52); bge-large 14.1 ms ($1.37).
+- **Serving cost on one T4** (GPU forward pass only, batched): probehead's `Qwen3-4B` pass 112.3 ms per text at full depth ($10.92 per 1M) and 57.1 ms at layer 18 ($5.55); ModernBERT-base 6.7 ms per model ($0.66); bge-large 17.9 ms ($1.74).
 - **Few labels** (five folds, mean over the 9 labels with a valid draw at every budget; every label counted, split 60:20:20 into train, val and calib): fixed full-depth probehead / bge-large + head / calibrated zero-shot AUROC by labelled records per head: 48: 0.920 / 0.898 / 0.914, 96: 0.934 / 0.921 / 0.914, 192: 0.940 / 0.932 / 0.914, 384: 0.946 / 0.940 / 0.914, 768: 0.952 / 0.946 / 0.914.
 - **Few labels, against a fine-tuned encoder** (the same labels, probehead's draws rebuilt from their seeds, one draw per label and fold): fixed full-depth probehead / ModernBERT-base fine-tuned per label: 48: 0.921 / 0.817, 192: 0.938 / 0.879, 768: 0.953 / 0.943. Checking the encoder after each of its first 10 epochs, or training it for 20 epochs instead, did not help it (0.792 and 0.785 at 48 labels).
 
@@ -404,7 +404,7 @@ CIFAR-10 `animal` head is an extra binary head, not one of the classes, and is n
 Over five folds, a ModernBERT-base fine-tuned per label reached 0.948 mean AUROC and a multi-task one 0.950, against
 0.945 for probehead; neither difference is significant (per label: +0.004, interval −0.012 to 0.019). One encoder trained
 on all five datasets at once reached 0.955 (+0.010, interval −0.001 to 0.020; +0.001 without the rare `obscene` label) and scores every label in one pass, which
-is much cheaper to serve ($0.52 vs $9.56 per 1M texts on a T4). To fine-tune the backbone itself,
+is much cheaper to serve ($0.66 vs $10.92 per 1M texts on a T4). To fine-tune the backbone itself,
 `ph.adapt` trains a LoRA adapter
 for binary text tasks (see "LoRA adaptation"); on the SST-2 pilot below, LoRA and probehead were within each other's
 paired bootstrap interval.

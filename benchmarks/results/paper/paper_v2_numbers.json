@@ -11817,6 +11817,85 @@
   "512": 0.928158
  },
  "speed": {
+  "samples": 3,
+  "texts": 512,
+  "gpu": "Tesla T4",
+  "probe": {
+   "18": {
+    "layer": 18,
+    "ms_per_item": 57.13,
+    "ms_min": 56.86,
+    "ms_max": 57.56,
+    "usd_per_1M_items_T4": 5.55
+   },
+   "22": {
+    "layer": 22,
+    "ms_per_item": 68.74,
+    "ms_min": 67.45,
+    "ms_max": 69.55,
+    "usd_per_1M_items_T4": 6.68
+   },
+   "25": {
+    "layer": 25,
+    "ms_per_item": 77.61,
+    "ms_min": 75.31,
+    "ms_max": 79.03,
+    "usd_per_1M_items_T4": 7.55
+   },
+   "29": {
+    "layer": 29,
+    "ms_per_item": 90.77,
+    "ms_min": 89.69,
+    "ms_max": 91.69,
+    "usd_per_1M_items_T4": 8.83
+   },
+   "32": {
+    "layer": 32,
+    "ms_per_item": 99.53,
+    "ms_min": 97.42,
+    "ms_max": 100.83,
+    "usd_per_1M_items_T4": 9.68
+   },
+   "36": {
+    "layer": 36,
+    "ms_per_item": 112.33,
+    "ms_min": 110.62,
+    "ms_max": 113.27,
+    "usd_per_1M_items_T4": 10.92
+   }
+  },
+  "modernbert_base": {
+   "ms_per_item": 6.74,
+   "ms_min": 6.71,
+   "ms_max": 6.8,
+   "usd_per_1M_items_T4": 0.66
+  },
+  "bge_large": {
+   "ms_per_item": 17.85,
+   "ms_min": 17.26,
+   "ms_max": 18.25,
+   "usd_per_1M_items_T4": 1.74
+  },
+  "modernbert_base_bs16": {
+   "ms_per_item": 6.28,
+   "ms_min": 6.13,
+   "ms_max": 6.41,
+   "usd_per_1M_items_T4": 0.61
+  },
+  "bge_large_bs16": {
+   "ms_per_item": 14.91,
+   "ms_min": 14.7,
+   "ms_max": 15.04,
+   "usd_per_1M_items_T4": 1.45
+  },
+  "share_of_full_probe_pass": {
+   "modernbert_base": 0.060002,
+   "bge_large": 0.158907,
+   "modernbert_base_bs16": 0.055907,
+   "bge_large_bs16": 0.132734
+  }
+ },
+ "speed_first_512": {
   "texts": 512,
   "probe": {
    "18": {
@@ -18919,7 +18998,7 @@
      "sd": 0.005064,
      "n": 5
     },
-    "ms_per_item": 43.61,
+    "ms_per_item": 57.13,
     "minus_full": {
      "mean": -0.001412,
      "lo": -0.008817,
@@ -18940,7 +19019,7 @@
      "sd": 0.006488,
      "n": 5
     },
-    "ms_per_item": 58.85,
+    "ms_per_item": 68.74,
     "minus_full": {
      "mean": -0.001527,
      "lo": -0.013022,
@@ -18961,7 +19040,7 @@
      "sd": 0.006747,
      "n": 5
     },
-    "ms_per_item": 71.41,
+    "ms_per_item": 77.61,
     "minus_full": {
      "mean": 0.0034,
      "lo": -0.004903,
@@ -18982,7 +19061,7 @@
      "sd": 0.007321,
      "n": 5
     },
-    "ms_per_item": 77.64,
+    "ms_per_item": 90.77,
     "minus_full": {
      "mean": 0.003391,
      "lo": -0.004049,
@@ -19003,7 +19082,7 @@
      "sd": 0.006651,
      "n": 5
     },
-    "ms_per_item": 89.33,
+    "ms_per_item": 99.53,
     "minus_full": {
      "mean": 0.002807,
      "lo": -0.000938,
@@ -19024,7 +19103,7 @@
      "sd": 0.006497,
      "n": 5
     },
-    "ms_per_item": 98.35
+    "ms_per_item": 112.33
    }
   },
   "chosen_cap": [
@@ -19052,8 +19131,8 @@
     0.001035
    ]
   },
-  "mean_ms_at_chosen_cap": 46.658,
-  "ms_full": 98.35
+  "mean_ms_at_chosen_cap": 59.452,
+  "ms_full": 112.33
  },
  "addcost": {
   "bundle": "text_qwen3-4b-instruct-2507",

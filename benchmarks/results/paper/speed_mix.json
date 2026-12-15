@@ -1,0 +1,301 @@
+{
+  "samples": {
+    "0": {
+      "texts": 512,
+      "probe": {
+        "18": {
+          "layer": 18,
+          "items": 512,
+          "seconds": 29.47,
+          "items_per_s": 17.37,
+          "ms_per_item": 57.56,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 5.6
+        },
+        "22": {
+          "layer": 22,
+          "items": 512,
+          "seconds": 34.53,
+          "items_per_s": 14.83,
+          "ms_per_item": 67.45,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 6.56
+        },
+        "25": {
+          "layer": 25,
+          "items": 512,
+          "seconds": 38.56,
+          "items_per_s": 13.28,
+          "ms_per_item": 75.31,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 7.32
+        },
+        "29": {
+          "layer": 29,
+          "items": 512,
+          "seconds": 45.92,
+          "items_per_s": 11.15,
+          "ms_per_item": 89.69,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 8.72
+        },
+        "32": {
+          "layer": 32,
+          "items": 512,
+          "seconds": 49.88,
+          "items_per_s": 10.26,
+          "ms_per_item": 97.42,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 9.47
+        },
+        "36": {
+          "layer": 36,
+          "items": 512,
+          "seconds": 56.64,
+          "items_per_s": 9.04,
+          "ms_per_item": 110.62,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 10.75
+        }
+      },
+      "modernbert_base": {
+        "model": "answerdotai/ModernBERT-base",
+        "max_len": 256,
+        "batch_size": 32,
+        "items_per_s": 149.04,
+        "ms_per_item": 6.71,
+        "usd_per_1M_items_T4": 0.65
+      },
+      "bge_large": {
+        "model": "BAAI/bge-large-en-v1.5",
+        "max_len": 512,
+        "batch_size": 32,
+        "items_per_s": 57.93,
+        "ms_per_item": 17.26,
+        "usd_per_1M_items_T4": 1.68
+      },
+      "sources": {
+        "enron": 86,
+        "civil": 171,
+        "sst2": 86,
+        "ag": 86,
+        "sms": 83
+      },
+      "modernbert_base_bs16": {
+        "model": "answerdotai/ModernBERT-base",
+        "max_len": 256,
+        "batch_size": 16,
+        "items_per_s": 163.03,
+        "ms_per_item": 6.13,
+        "usd_per_1M_items_T4": 0.6
+      },
+      "bge_large_bs16": {
+        "model": "BAAI/bge-large-en-v1.5",
+        "max_len": 512,
+        "batch_size": 16,
+        "items_per_s": 68.03,
+        "ms_per_item": 14.7,
+        "usd_per_1M_items_T4": 1.43
+      }
+    },
+    "1": {
+      "texts": 512,
+      "probe": {
+        "18": {
+          "layer": 18,
+          "items": 512,
+          "seconds": 29.11,
+          "items_per_s": 17.59,
+          "ms_per_item": 56.86,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 5.53
+        },
+        "22": {
+          "layer": 22,
+          "items": 512,
+          "seconds": 35.43,
+          "items_per_s": 14.45,
+          "ms_per_item": 69.21,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 6.73
+        },
+        "25": {
+          "layer": 25,
+          "items": 512,
+          "seconds": 40.18,
+          "items_per_s": 12.74,
+          "ms_per_item": 78.48,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 7.63
+        },
+        "29": {
+          "layer": 29,
+          "items": 512,
+          "seconds": 46.56,
+          "items_per_s": 11.0,
+          "ms_per_item": 90.94,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 8.84
+        },
+        "32": {
+          "layer": 32,
+          "items": 512,
+          "seconds": 51.37,
+          "items_per_s": 9.97,
+          "ms_per_item": 100.33,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 9.75
+        },
+        "36": {
+          "layer": 36,
+          "items": 512,
+          "seconds": 57.99,
+          "items_per_s": 8.83,
+          "ms_per_item": 113.27,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 11.01
+        }
+      },
+      "modernbert_base": {
+        "model": "answerdotai/ModernBERT-base",
+        "max_len": 256,
+        "batch_size": 32,
+        "items_per_s": 148.99,
+        "ms_per_item": 6.71,
+        "usd_per_1M_items_T4": 0.65
+      },
+      "bge_large": {
+        "model": "BAAI/bge-large-en-v1.5",
+        "max_len": 512,
+        "batch_size": 32,
+        "items_per_s": 55.4,
+        "ms_per_item": 18.05,
+        "usd_per_1M_items_T4": 1.75
+      },
+      "sources": {
+        "enron": 86,
+        "sms": 83,
+        "civil": 171,
+        "ag": 86,
+        "sst2": 86
+      },
+      "modernbert_base_bs16": {
+        "model": "answerdotai/ModernBERT-base",
+        "max_len": 256,
+        "batch_size": 16,
+        "items_per_s": 156.07,
+        "ms_per_item": 6.41,
+        "usd_per_1M_items_T4": 0.62
+      },
+      "bge_large_bs16": {
+        "model": "BAAI/bge-large-en-v1.5",
+        "max_len": 512,
+        "batch_size": 16,
+        "items_per_s": 66.48,
+        "ms_per_item": 15.04,
+        "usd_per_1M_items_T4": 1.46
+      }
+    },
+    "2": {
+      "texts": 512,
+      "probe": {
+        "18": {
+          "layer": 18,
+          "items": 512,
+          "seconds": 29.17,
+          "items_per_s": 17.56,
+          "ms_per_item": 56.96,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 5.54
+        },
+        "22": {
+          "layer": 22,
+          "items": 512,
+          "seconds": 35.61,
+          "items_per_s": 14.38,
+          "ms_per_item": 69.55,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 6.76
+        },
+        "25": {
+          "layer": 25,
+          "items": 512,
+          "seconds": 40.46,
+          "items_per_s": 12.65,
+          "ms_per_item": 79.03,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 7.68
+        },
+        "29": {
+          "layer": 29,
+          "items": 512,
+          "seconds": 46.95,
+          "items_per_s": 10.91,
+          "ms_per_item": 91.69,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 8.91
+        },
+        "32": {
+          "layer": 32,
+          "items": 512,
+          "seconds": 51.63,
+          "items_per_s": 9.92,
+          "ms_per_item": 100.83,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 9.8
+        },
+        "36": {
+          "layer": 36,
+          "items": 512,
+          "seconds": 57.91,
+          "items_per_s": 8.84,
+          "ms_per_item": 113.1,
+          "gpus": 1,
+          "usd_per_1M_items_T4": 11.0
+        }
+      },
+      "modernbert_base": {
+        "model": "answerdotai/ModernBERT-base",
+        "max_len": 256,
+        "batch_size": 32,
+        "items_per_s": 147.05,
+        "ms_per_item": 6.8,
+        "usd_per_1M_items_T4": 0.66
+      },
+      "bge_large": {
+        "model": "BAAI/bge-large-en-v1.5",
+        "max_len": 512,
+        "batch_size": 32,
+        "items_per_s": 54.8,
+        "ms_per_item": 18.25,
+        "usd_per_1M_items_T4": 1.77
+      },
+      "sources": {
+        "enron": 86,
+        "sst2": 86,
+        "civil": 171,
+        "sms": 83,
+        "ag": 86
+      },
+      "modernbert_base_bs16": {
+        "model": "answerdotai/ModernBERT-base",
+        "max_len": 256,
+        "batch_size": 16,
+        "items_per_s": 158.54,
+        "ms_per_item": 6.31,
+        "usd_per_1M_items_T4": 0.61
+      },
+      "bge_large_bs16": {
+        "model": "BAAI/bge-large-en-v1.5",
+        "max_len": 512,
+        "batch_size": 16,
+        "items_per_s": 66.72,
+        "ms_per_item": 14.99,
+        "usd_per_1M_items_T4": 1.46
+      }
+    }
+  },
+  "gpu": "Tesla T4",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2"
+}

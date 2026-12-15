@@ -50,7 +50,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "e1v2_text_multitask_modernbert-base.json", "e1v2_text_single_modernbert-base.json",
             "e1v2_goemotions_multitask_modernbert-base.json",
             "e1v2_ecthr_multitask_modernbert-base.json", "e1v2_irony_perlabel_modernbert-base.json",
-            "speed_clean.json", "ablation_text_qwen3-4b-instruct-2507.json",
+            "speed_clean.json", "speed_mix.json", "ablation_text_qwen3-4b-instruct-2507.json",
             "ablation_goemotions_qwen3-4b-instruct-2507.json", "ablation_irony_qwen3-4b-instruct-2507.json",
             "ablation_image_qwen3-vl-2b-instruct.json", "ablation_video_qwen3-vl-2b-instruct.json",
             "depthcap_text_qwen3-4b-instruct-2507.json",
@@ -460,6 +460,27 @@ def budget_encoder_block(enc, runs, labels):
     return out
 
 
+def speed_block(mix, usd_per_hour=0.35):
+    """Mean time per text over three random samples with the benchmark's source mix."""
+    if not mix:
+        return None
+    runs = list(mix["samples"].values())
+    need(len(runs) == 3 and all(r["texts"] == 512 for r in runs), "speed: expected three samples of 512 texts")
+
+    def row(xs):
+        v = [x["ms_per_item"] for x in xs]
+        return {"ms_per_item": round(float(np.mean(v)), 2), "ms_min": min(v), "ms_max": max(v),
+                "usd_per_1M_items_T4": round(float(np.mean(v)) / 3.6 * usd_per_hour, 2)}
+    out = {"samples": len(runs), "texts": 512, "gpu": mix["gpu"],
+           "probe": {k: {"layer": int(k), **row([r["probe"][k] for r in runs])} for k in runs[0]["probe"]}}
+    for m in ("modernbert_base", "bge_large", "modernbert_base_bs16", "bge_large_bs16"):
+        out[m] = row([r[m] for r in runs])
+    full = out["probe"][max(out["probe"], key=int)]["ms_per_item"]
+    out["share_of_full_probe_pass"] = {m: r6(out[m]["ms_per_item"] / full) for m in
+                                       ("modernbert_base", "bge_large", "modernbert_base_bs16", "bge_large_bs16")}
+    return out
+
+
 def depthcap_block(dc, folds_json, speed):
     """One shared layer for the whole bank, chosen on val: test AUROC against full depth, and measured cost."""
     need(sorted(dc["folds"]) == FOLDS, f"depthcap: folds {sorted(dc['folds'])}")
@@ -629,9 +650,11 @@ def main():
         ns = sorted({n for c in cur["curve"].values() for n in c}, key=int)
         res["encoder_curve_mean"] = {n: r6(np.mean([res["encoder_curve"][t][n]["mean"] for t in cur["curve"]
                                                     if n in cur["curve"][t]])) for n in ns}
-    sp = load("speed_clean.json")
+    sp, first = speed_block(load("speed_mix.json")), load("speed_clean.json")
     if sp:
         res["speed"] = sp
+    if first:
+        res["speed_first_512"] = first            # the earlier timing sample: SMS, Enron and Civil Comments only
     runs = [bud] + [load(f"budget_text_qwen3-4b-instruct-2507_f{f}.json") for f in (1, 2, 3, 4)]
     if all(runs):
         res["budget_folds"] = budget_folds_block(runs)
