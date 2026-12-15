@@ -127,12 +127,12 @@ def val_size(out):
 
 
 def budget_curve(out):
-    """Fold-0 label budgets (train+val+calib counted), mean over the labels that have a draw at every budget."""
-    c = load("budget_text_qwen3-4b-instruct-2507.json")["curve"]
-    B = ["48", "96", "192", "384", "768"]
-    tasks = [t for t in c if all(b in c[t] for b in B)]
+    """Label budgets on five folds (train+val+calib counted), mean over labels with a draw at every budget and fold."""
+    by = load("paper_v2_numbers.json")["budget_folds"]["by_budget"]
+    B = list(by)
+
     def mean(m):
-        return [np.mean([np.mean([d[m]["auroc"] for d in c[t][b].values()]) for t in tasks]) for b in B]
+        return [by[b]["methods"][m]["auroc"]["mean"] for b in B]
     x = np.arange(len(B))
     fig, ax = plt.subplots(figsize=(4.6, 2.6))
     zs = mean("zero_shot")

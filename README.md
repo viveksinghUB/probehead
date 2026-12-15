@@ -291,7 +291,7 @@ Each dataset is split into five folds whose test sets are disjoint and cover the
 
 - **Another model family, two sizes:** IBM Granite 3.3 reaches 0.937 AUROC at 2B and 0.945 at 8B; the paired gain is +0.008 [+0.002, +0.014], and +0.004 [-0.004, +0.012] without the rarest label (`obscene`).
 - **Serving cost on one T4** (GPU forward pass only, batched): probehead's `Qwen3-4B` pass 98.3 ms per text at full depth ($9.56 per 1M) and 43.6 ms at layer 18 ($4.24); ModernBERT-base 5.4 ms per model ($0.52); bge-large 14.1 ms ($1.37).
-- **Few labels** (one fold, mean over the 9 labels with a valid draw at every budget; every label counted, split 60:20:20 into train, val and calib): fixed full-depth probehead vs calibrated zero-shot AUROC by labelled records per head: 48: 0.922 vs 0.918, 96: 0.937 vs 0.918, 192: 0.941 vs 0.918, 384: 0.946 vs 0.918, 768: 0.953 vs 0.918.
+- **Few labels** (five folds, mean over the 9 labels with a valid draw at every budget; every label counted, split 60:20:20 into train, val and calib): fixed full-depth probehead / bge-large + head / calibrated zero-shot AUROC by labelled records per head: 48: 0.920 / 0.898 / 0.914, 96: 0.934 / 0.921 / 0.914, 192: 0.940 / 0.932 / 0.914, 384: 0.946 / 0.940 / 0.914, 768: 0.952 / 0.946 / 0.914.
 
 ### Earlier single-split run
 

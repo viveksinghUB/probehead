@@ -538,13 +538,13 @@ def folds_block() -> str:
                    f"{lo['ms_per_item']:.1f} ms at layer {lo['layer']} (${lo['usd_per_1M_items_T4']:.2f}); ModernBERT-base "
                    f"{sp['modernbert_base']['ms_per_item']:.1f} ms per model (${sp['modernbert_base']['usd_per_1M_items_T4']:.2f}); "
                    f"bge-large {sp['bge_large']['ms_per_item']:.1f} ms (${sp['bge_large']['usd_per_1M_items_T4']:.2f}).")
-    b = v.get("budget")
-    if b and "labels" in b:
-        Bs = [k for k in b if k.isdigit()]
-        cells = ", ".join(f"{B}: {_f(b[B]['probe_full']['mean'])} vs {_f(b[B]['zero_shot']['mean'])}" for B in Bs)
-        out.append(f"- **Few labels** (one fold, mean over the {len(b['labels'])} labels with a valid draw at every "
+    b = v.get("budget_folds")
+    if b:
+        cells = ", ".join(f"{B}: " + " / ".join(_f(x["methods"][m]["auroc"]["mean"]) for m in
+                                                ("probe_full", "embed", "zero_shot")) for B, x in b["by_budget"].items())
+        out.append(f"- **Few labels** (five folds, mean over the {len(b['labels'])} labels with a valid draw at every "
                    "budget; every label counted, split 60:20:20 into train, val and calib): fixed full-depth "
-                   f"probehead vs calibrated zero-shot AUROC by labelled records per head: {cells}.")
+                   f"probehead / bge-large + head / calibrated zero-shot AUROC by labelled records per head: {cells}.")
     return "\n".join(out)
 
 

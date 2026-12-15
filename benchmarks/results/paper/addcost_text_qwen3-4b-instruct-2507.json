@@ -1,0 +1,64 @@
+{
+  "bundle": "text_qwen3-4b-instruct-2507",
+  "library": {
+    "probehead": "0.3.2",
+    "commit": "bb5759b"
+  },
+  "cpu_count": 4,
+  "cache_bytes": {
+    "probe_all_layers_fp16": 550502400,
+    "probe_one_layer_fp16": 91750400,
+    "bge_fp32": 36700160
+  },
+  "records": 8960,
+  "fit": {
+    "probe_full": {
+      "1": {
+        "wall_s": 1.12,
+        "cpu_s": 1.08,
+        "peak_rss_mb_so_far": 2001.2
+      },
+      "10": {
+        "wall_s": 23.31,
+        "cpu_s": 23.29,
+        "peak_rss_mb_so_far": 2597.6
+      }
+    },
+    "probe_auto": {
+      "1": {
+        "wall_s": 22.95,
+        "cpu_s": 22.94,
+        "peak_rss_mb_so_far": 2254.3
+      },
+      "10": {
+        "wall_s": 380.22,
+        "cpu_s": 379.98,
+        "peak_rss_mb_so_far": 2812.7
+      }
+    },
+    "bge": {
+      "1": {
+        "wall_s": 0.17,
+        "cpu_s": 0.17,
+        "peak_rss_mb_so_far": 2254.3
+      },
+      "10": {
+        "wall_s": 2.94,
+        "cpu_s": 2.94,
+        "peak_rss_mb_so_far": 2812.7
+      }
+    },
+    "tfidf_tuned": {
+      "1": {
+        "wall_s": 0.69,
+        "cpu_s": 0.66,
+        "peak_rss_mb_so_far": 2260.0
+      },
+      "10": {
+        "wall_s": 27.42,
+        "cpu_s": 27.4,
+        "peak_rss_mb_so_far": 2812.7
+      }
+    }
+  }
+}

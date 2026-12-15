@@ -46,7 +46,11 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "e1v2_text_curve_modernbert-base.json", "e1v2_text_perlabel_modernbert-base.json",
             "e1v2_text_multitask_modernbert-base.json", "e1v2_goemotions_multitask_modernbert-base.json",
             "e1v2_ecthr_multitask_modernbert-base.json", "e1v2_irony_perlabel_modernbert-base.json",
-            "speed_clean.json"]
+            "speed_clean.json", "ablation_text_qwen3-4b-instruct-2507.json",
+            "ablation_goemotions_qwen3-4b-instruct-2507.json", "ablation_irony_qwen3-4b-instruct-2507.json",
+            "ablation_image_qwen3-vl-2b-instruct.json", "ablation_video_qwen3-vl-2b-instruct.json",
+            "depthcap_text_qwen3-4b-instruct-2507.json",
+            *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json"]
 STRICT = True
 
 
@@ -221,6 +225,98 @@ def dataset_block(x, per, name):
     return out, r, r_dev
 
 
+def ablation_block(ab, folds_json, name):
+    """Layer x pooling arms against the fixed probe, calibration maps, and near-ties in the selector's candidates."""
+    need(sorted(ab["folds"]) == FOLDS, f"ablation {name}: folds {sorted(ab['folds'])}")
+    r, _ = ratios(folds_json)
+    tasks = sorted(ab["folds"]["0"]["heads"]["full_lastmean"])
+    for f in FOLDS:            # the two arms that the fold runs also have must agree with them exactly
+        for arm, m in (("auto_auto", "probe_auto"), ("full_lastmean", "probe_full")):
+            for t in tasks:
+                a, b = ab["folds"][f]["heads"][arm][t], folds_json["folds"][f]["heads"][m][t]
+                need(all(a[k] == b[k] for k in ("auroc", "f1", "ece")), f"ablation {name} f{f} {arm}/{t} != {m}")
+
+    def v(arm, k):
+        return np.array([np.mean([ab["folds"][f]["heads"][arm][t][k] for t in tasks]) for f in FOLDS])
+    out = {"heads": len(tasks), "test_over_train": r6(r), "arms": {}, "calibration": {}}
+    for arm in ab["folds"]["0"]["heads"]:
+        out["arms"][arm] = {k: ms(v(arm, k)) for k in ("auroc", "f1", "ece")}
+        if arm != "full_lastmean":
+            out["arms"][arm]["minus_fixed"] = {k: nb_interval(v(arm, k) - v("full_lastmean", k), r)
+                                               for k in ("auroc", "f1")}
+    for arm, by_task in ab["folds"]["0"]["calibration"].items():
+        def c(mp, k, arm=arm):
+            return np.array([np.mean([ab["folds"][f]["calibration"][arm][t][mp][k] for t in tasks]) for f in FOLDS])
+        out["calibration"][arm] = {mp: {k: ms(c(mp, k)) for k in ("ece", "brier", "log_loss")}
+                                   for mp in by_task[tasks[0]]}
+        out["calibration"][arm]["platt_minus"] = {mp: {k: nb_interval(c("platt", k) - c(mp, k), r) for k in ("ece", "brier")}
+                                                  for mp in ("none", "temperature", "isotonic")}
+    ties, chosen = [], {}
+    for f in FOLDS:
+        for t in tasks:
+            rows = [x["auroc"] for rs in ab["folds"][f]["trace"][t].values() for x in rs]
+            ties.append(sum(x >= max(rows) - 5e-5 for x in rows))
+            ch = ab["folds"][f]["choices"]["full_auto"][t]["pooling"]
+            chosen[ch] = chosen.get(ch, 0) + 1
+    out["candidates_per_head"] = len(rows)
+    out["candidates_tied_at_best_val_auroc"] = {"median": float(np.median(ties)), "min": min(ties), "max": max(ties),
+                                                "heads_with_more_than_one": sum(x > 1 for x in ties), "heads": len(ties)}
+    out["pooling_chosen_at_full_depth"] = chosen
+    return out
+
+
+def budget_folds_block(runs):
+    """Label budgets on all five folds: labels valid in every fold and budget; mean over labels per fold.
+
+    No interval: the draws of different folds come from overlapping pools and the Nadeau-Bengio ratio has no
+    sensible value when a budget's training set is far smaller than the test set. SD over folds and counts instead.
+    """
+    need([str(r["fold"]) for r in runs] == FOLDS, "budget: folds missing")
+    fps = [{k: v for k, v in r["fingerprint"].items() if k != "fold"} for r in runs]
+    need(all(f == fps[0] for f in fps), "budget: the folds were run with different setups")
+    B_all = list(map(str, runs[0]["budgets"]))
+    tasks = list(runs[0]["curve"])
+    common = [t for t in tasks if all(B in r["curve"].get(t, {}) for r in runs for B in B_all)]
+    out = {"labels": common, "folds": len(runs), "by_budget": {}}
+    for B in B_all:
+        def cell(r, t, m, k, B=B):
+            return float(np.mean([d[m][k] for d in r["curve"][t][B].values()]))
+        methods = sorted(next(iter(runs[0]["curve"][common[0]][B].values())))
+        row = {"methods": {}, "probe_full_minus": {}}
+        for m in methods:
+            row["methods"][m] = {k: ms([np.mean([cell(r, t, m, k) for t in common]) for r in runs])
+                                 for k in ("auroc", "ece", "f1")}
+            if m != "probe_full":
+                d = np.array([[cell(r, t, "probe_full", "auroc") - cell(r, t, m, "auroc") for t in common] for r in runs])
+                row["probe_full_minus"][m] = {**ms(d.mean(1)), "per_fold": [r6(x) for x in d.mean(1)],
+                                              "folds_ahead": int((d.mean(1) > 0).sum()),
+                                              "labels_ahead": int((d.mean(0) > 0).sum())}
+        dr = [x for r in runs for t in r["draws"] for x in r["draws"][t].get(B, {}).values()]
+        row["draws"] = {"attempted": len(dr), "valid": sum("rejected" not in x for x in dr),
+                        "counts_seen": sorted({tuple(x["counts"].values()) for x in dr if "rejected" not in x})}
+        row["valid_draws_by_label"] = {t: sum(len(r["curve"][t].get(B, {})) for r in runs) for t in tasks}
+        out["by_budget"][B] = row
+    return out
+
+
+def depthcap_block(dc, folds_json, speed):
+    """One shared layer for the whole bank, chosen on val: test AUROC against full depth, and measured cost."""
+    need(sorted(dc["folds"]) == FOLDS, f"depthcap: folds {sorted(dc['folds'])}")
+    r, _ = ratios(folds_json)
+    layers = [str(k) for k in dc["layers"]]
+    te = {k: np.array([dc["folds"][f]["by_cap"][k]["test_auroc"] for f in FOLDS]) for k in layers}
+    caps = [str(dc["folds"][f]["chosen_cap"]) for f in FOLDS]
+    at_cap = np.array([te[k][i] for i, k in enumerate(caps)])
+    cost = {k: speed["probe"][k]["ms_per_item"] for k in layers}
+    return {"rule": dc["rule"], "by_layer": {k: {"test_auroc": ms(te[k]), "ms_per_item": cost[k],
+                                                 "minus_full": nb_interval(te[k] - te[layers[-1]], r)}
+                                             for k in layers[:-1]} | {
+                layers[-1]: {"test_auroc": ms(te[layers[-1]]), "ms_per_item": cost[layers[-1]]}},
+            "chosen_cap": caps, "at_chosen_cap": ms(at_cap),
+            "chosen_minus_full": nb_interval(at_cap - te[layers[-1]], r),
+            "mean_ms_at_chosen_cap": r6(np.mean([cost[k] for k in caps])), "ms_full": cost[layers[-1]]}
+
+
 def main():
     res = {}
     t = load("folds_text_qwen3-4b-instruct-2507.json")
@@ -346,6 +442,21 @@ def main():
     sp = load("speed_clean.json")
     if sp:
         res["speed"] = sp
+    runs = [bud] + [load(f"budget_text_qwen3-4b-instruct-2507_f{f}.json") for f in (1, 2, 3, 4)]
+    if all(runs):
+        res["budget_folds"] = budget_folds_block(runs)
+    res["ablation"] = {}
+    for d in ("text", "goemotions", "irony", "image", "video"):
+        bundle = f"{d}_{'qwen3-vl-2b-instruct' if d in ('image', 'video') else 'qwen3-4b-instruct-2507'}"
+        ab, x = load(f"ablation_{bundle}.json"), load(f"folds_{bundle}.json")
+        if ab and x:
+            res["ablation"][d] = ablation_block(ab, x, d)
+    dc = load("depthcap_text_qwen3-4b-instruct-2507.json")
+    if dc and t and sp:
+        res["depthcap"] = depthcap_block(dc, t, sp)
+    ac = load("addcost_text_qwen3-4b-instruct-2507.json")
+    if ac:
+        res["addcost"] = ac
     with open(os.path.join(R, "paper_v2_numbers.json"), "w") as fh:
         json.dump(res, fh, indent=1, allow_nan=False)
     for k, v in res.items():
