@@ -169,3 +169,11 @@ def test_budget_draw_keeps_groups_whole_and_rejects_one_class_roles():
     assert all(role[f"r{int(i[1:]) ^ 1}"] == r for i, r in role.items())            # groups stay in one role
     assert (role, rec) == cp.budget_draw(ids, groups, base, y, 192, 0)
     assert cp.budget_draw(ids, groups, base, [0] * 400, 48, 0)[1]["rejected"] == "a role lacks one class"
+
+
+def test_encoder_recipes_check_the_first_epochs():
+    import e1_encoder as e
+    assert e.eval_epochs(100) == [12, 25, 38, 50, 62, 75, 88, 100]  # original, 48 labels
+    assert e.eval_epochs(100, every=10)[:11] == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12]
+    assert e.eval_epochs(20, every=20) == list(range(1, 21))
+    assert e.eval_epochs(4) == [1, 2, 3, 4]

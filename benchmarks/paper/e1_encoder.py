@@ -10,12 +10,14 @@ perlabel : one ModernBERT-base per label.
 multitask: one ModernBERT-base per source, one sigmoid output per label of that source
            (cheaper to serve: one encoder pass per source instead of one per label).
 single   : one ModernBERT-base for all sources, one sigmoid output per label; the loss is the mean
-           over the labels a record has (masked), and one pass scores every label.
+           over the observed record-label pairs of a batch (so a record with four labels weighs four
+           times one with a single label), and one pass scores every label.
 curve    : per-label fine-tunes with 32/128/512 training labels on fold 0, at least
            ``MIN_STEPS`` optimizer steps however small the training set.
 budget   : per-label fine-tunes on the very records the probe's label-budget draws use (``budget_draw``), with
            every label counted: train, val (best epoch) and calib all come out of the budget. Each rebuilt draw
            must match the stored probe run before anything is trained. Takes the first ``--draws`` valid draws.
+           ``--recipe`` sets the schedule (see RECIPES); every recipe picks its epoch on val.
 
 Every model: epoch chosen on val (mean AUROC over its labels), Platt calibration and the
 F1 threshold on calib, test reported once; splits from ``common_paper.fold_splits``.
@@ -44,6 +46,12 @@ from probehead.metrics import auroc  # noqa: E402
 CURVE_TASKS = ("positive", "toxic", "news_scitech", "sms_spam")
 CURVE_SIZES = (32, 128, 512)
 MIN_STEPS = 200
+# Budget-mode schedules. "original": at least MIN_STEPS steps, eight evaluated epochs (at 48 labels the first is
+# epoch 12). "early": the same schedule, also evaluated after each of the first 10 epochs. "short": 20 epochs,
+# evaluated after each one.
+RECIPES = {"original": {"epochs": 4, "min_steps": MIN_STEPS, "every": 0},
+           "early": {"epochs": 4, "min_steps": MIN_STEPS, "every": 10},
+           "short": {"epochs": 20, "min_steps": 0, "every": 20}}
 SOURCES = {"sms": ["sms_spam"], "enron": ["email_spam"], "civil": ["toxic", "insult", "obscene", "identity_attack"],
            "sst2": ["positive"], "ag": ["news_world", "news_sports", "news_business", "news_scitech"]}
 
@@ -74,9 +82,15 @@ def predict(model, tok, texts, device, max_len, bs=32):
     return np.concatenate(out) if out else np.zeros((0, model.config.num_labels))
 
 
+def eval_epochs(epochs, every=0):
+    return sorted({max(1, round(epochs * k / 8)) for k in range(1, 9)} | set(range(1, min(every, epochs) + 1)))
+
+
 def train(name, texts, Y, val_texts, Yv, device, *, max_len, epochs=4, lr=5e-5, bs=16, seed=0,
-          min_steps=0, max_epochs=100):
-    """Multi-label BCE fine-tune (Y: n x L in {0,1,-1}; -1 = no label). Best epoch by mean val AUROC."""
+          min_steps=0, max_epochs=100, every=0):
+    """Multi-label BCE fine-tune (Y: n x L in {0,1,-1}; -1 = no label). Best epoch by mean val AUROC.
+
+    Evaluates eight epochs spread over the run, plus each of the first ``every`` epochs."""
     import torch
     from transformers import (
         AutoModelForSequenceClassification,
@@ -89,7 +103,7 @@ def train(name, texts, Y, val_texts, Yv, device, *, max_len, epochs=4, lr=5e-5, 
     model = AutoModelForSequenceClassification.from_pretrained(name, num_labels=L, ignore_mismatched_sizes=True).to(device)
     per_epoch = math.ceil(len(texts) / bs)
     epochs = min(max(epochs, math.ceil(min_steps / per_epoch)), max_epochs)
-    evals = sorted({max(1, round(epochs * k / 8)) for k in range(1, 9)})
+    evals = eval_epochs(epochs, every)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
     sch = get_linear_schedule_with_warmup(opt, int(0.1 * epochs * per_epoch), epochs * per_epoch)
     scaler = torch.amp.GradScaler("cuda", enabled=device == "cuda")
@@ -196,6 +210,7 @@ def main():
     ap.add_argument("--bs", type=int, default=16)
     ap.add_argument("--budgets", type=int, nargs="*", default=[48, 192, 768])
     ap.add_argument("--draws", type=int, default=1, help="budget: valid draws per label, budget and fold")
+    ap.add_argument("--recipe", default="original", choices=sorted(RECIPES), help="budget: training schedule")
     ap.add_argument("--dry-run", action="store_true", help="budget: only check the draws against the probe's")
     ap.add_argument("--out", default="paper_out")
     ap.add_argument("--limit", type=int, default=0, help="smoke test: cap records")
@@ -219,7 +234,10 @@ def main():
         plan = budget_plan(data, ids, tasks, groups, a.folds, a.budgets, a.draws)
         if a.dry_run:
             return
-        res.update(budgets=a.budgets, draws_per_cell=a.draws, curve={})
+        res.update(budgets=a.budgets, draws_per_cell=a.draws, recipe=a.recipe, recipe_config=RECIPES[a.recipe],
+                   batch_size=a.bs, curve={})
+        if a.recipe != "original":
+            path = path.replace("_budget_", f"_budget-{a.recipe}_")
         del res["folds"]
         for n, (B, f, t, seed, role) in enumerate(plan):
             t0 = time.time()
@@ -227,8 +245,10 @@ def main():
             by["test"] = [i for i in split_ids(data, ids, groups, f)["test"] if data.labels(t, [i])[0] >= 0]
             model, tok, inf = train(a.model, texts(by["train"]), matrix(data, by["train"], [t]), texts(by["val"]),
                                     matrix(data, by["val"], [t]), device, max_len=max_len, bs=a.bs, seed=seed,
-                                    min_steps=MIN_STEPS)
+                                    **RECIPES[a.recipe])
+            roles = [(i, x) for x, xs in by.items() for i in xs]
             row = {**evaluate(model, tok, data, [t], by, device, max_len)[t], **inf,
+                   "role_digests": split_digests([i for i, _ in roles], [x for _, x in roles]),
                    "seconds": round(time.time() - t0, 1)}
             res["curve"].setdefault(str(f), {}).setdefault(t, {}).setdefault(str(B), {})[str(seed)] = row
             save_json(res, path)
