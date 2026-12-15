@@ -156,3 +156,16 @@ def test_prefix_tfidf_clips_and_keeps_the_whole_text_arm(tmp_path):
     res = pt.run(path, 10_000, (0,), str(tmp_path), tok=Tok())     # nothing clipped: the two arms agree
     h = res["folds"]["0"]["heads"]
     assert res["records_clipped"] == 0 and h["tfidf_tuned/whole"] == h["tfidf_tuned/first_10000"]
+
+
+def test_budget_draw_keeps_groups_whole_and_rejects_one_class_roles():
+    ids = [f"r{i}" for i in range(400)]
+    groups = [f"g{i // 2}" for i in range(400)]
+    base = ["test" if i < 100 else "train" for i in range(400)]
+    y = [(i // 2) % 2 for i in range(400)]
+    role, rec = cp.budget_draw(ids, groups, base, y, 48, 0)
+    assert len(role) == 48 and sum(rec["counts"].values()) == 48 and "rejected" not in rec
+    assert all(int(i[1:]) >= 100 for i in role)                                   # nothing from the test fold
+    assert all(role[f"r{int(i[1:]) ^ 1}"] == r for i, r in role.items())            # groups stay in one role
+    assert (role, rec) == cp.budget_draw(ids, groups, base, y, 48, 0)
+    assert cp.budget_draw(ids, groups, base, [0] * 400, 48, 0)[1]["rejected"] == "a role lacks one class"

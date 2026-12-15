@@ -113,6 +113,39 @@ def export_bundle(path: str, feats: ph.Features, data: ph.Dataset, tasks: list[s
     print("bundle", path, f"{os.path.getsize(path) / 1e6:.0f} MB")
 
 
+def budget_draw(ids, groups, base, y, B: int, seed: int) -> tuple[dict[str, str], dict]:
+    """One draw of ``B`` labelled records outside the test fold: ({id: role}, record of the draw).
+
+    Whole near-duplicate groups in random order, about 60/20/20 train/val/calib by record count. ``y`` holds one
+    label per id (-1 = none). The record has "rejected" when the draw cannot be used.
+    """
+    members: dict[str, list[str]] = {}                # near-duplicate groups stay in one role
+    lab = {}
+    for i, g, s, v in zip(ids, groups, base, y):
+        if s != "test" and v >= 0:
+            members.setdefault(g, []).append(i)
+            lab[i] = v
+    rng = np.random.default_rng(1000 * seed + B)
+    gkeys, n_tr, n_va = list(members), round(0.6 * B), round(0.2 * B)
+    role: dict[str, str] = {}
+    for gi in rng.permutation(len(gkeys)):            # whole groups, in random order
+        g = members[gkeys[gi]]
+        if len(role) + len(g) > B:
+            continue
+        r = "train" if len(role) < n_tr else "val" if len(role) < n_tr + n_va else "calib"
+        role.update(dict.fromkeys(g, r))
+        if len(role) == B:
+            break
+    roles = ("train", "val", "calib")
+    rec = {"counts": {r: sum(x == r for x in role.values()) for r in roles},
+           "positives": {r: sum(lab[i] == 1 for i, x in role.items() if x == r) for r in roles}}
+    if len(role) != B:
+        rec["rejected"] = f"only {len(role)} records fit in whole groups"
+    elif not all(len({lab[i] for i, x in role.items() if x == r}) == 2 for r in roles):
+        rec["rejected"] = "a role lacks one class"
+    return role, rec
+
+
 class Bundle:
     """A loaded bundle: ``features()``, ``dataset(resplit=r)``, labels, zero-shot logits."""
 

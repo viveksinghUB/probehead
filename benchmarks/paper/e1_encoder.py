@@ -4,6 +4,7 @@
     python benchmarks/paper/e1_encoder.py --data text --mode multitask --folds 0 1 2 3 4
     python benchmarks/paper/e1_encoder.py --data text --mode single --folds 0 1 2 3 4
     python benchmarks/paper/e1_encoder.py --data text --mode curve
+    python benchmarks/paper/e1_encoder.py --data text --mode budget --budgets 48 192 768 --draws 1
 
 perlabel : one ModernBERT-base per label.
 multitask: one ModernBERT-base per source, one sigmoid output per label of that source
@@ -12,6 +13,9 @@ single   : one ModernBERT-base for all sources, one sigmoid output per label; th
            over the labels a record has (masked), and one pass scores every label.
 curve    : per-label fine-tunes with 32/128/512 training labels on fold 0, at least
            ``MIN_STEPS`` optimizer steps however small the training set.
+budget   : per-label fine-tunes on the very records the probe's label-budget draws use (``budget_draw``), with
+           every label counted: train, val (best epoch) and calib all come out of the budget. Each rebuilt draw
+           must match the stored probe run before anything is trained. Takes the first ``--draws`` valid draws.
 
 Every model: epoch chosen on val (mean AUROC over its labels), Platt calibration and the
 F1 threshold on calib, test reported once; splits from ``common_paper.fold_splits``.
@@ -32,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 from common import scores_report  # noqa: E402
-from common_paper import LC_SEEDS, fold_splits, save_json, subsample  # noqa: E402
+from common_paper import LC_SEEDS, budget_draw, fold_splits, save_json, split_digests, subsample  # noqa: E402
 
 from probehead.calibrate import Platt, choose_threshold  # noqa: E402
 from probehead.metrics import auroc  # noqa: E402
@@ -148,14 +152,51 @@ def split_ids(data, ids, groups, f):
     return {s: [i for i, x in zip(ids, sp) if x == s] for s in ("train", "val", "calib", "test")}
 
 
+def stored_budget(f):
+    name = "budget_text_qwen3-4b-instruct-2507" + (f"_f{f}" if f else "") + ".json"
+    return json.load(open(os.path.join(HERE, "..", "results", "paper", name)))
+
+
+def budget_plan(data, ids, tasks, groups, folds, budgets, n_draws):
+    """[(budget, fold, task, seed, {id: role})], after checking every draw against the stored probe run."""
+    runs = {f: stored_budget(f) for f in range(5)}
+    g = [groups[i] for i in ids]
+    every = [str(B) for B in runs[0]["budgets"]]
+    tasks = [t for t in tasks if all(B in r["curve"].get(t, {}) for r in runs.values() for B in every)]
+    plan, checked = [], 0
+    for f in folds:
+        base = fold_splits(ids, g, f)
+        if split_digests(ids, base)["test"] != runs[f]["test_digest"]:
+            raise SystemExit(f"fold {f}: the test set differs from the probe's")
+        for t in tasks:
+            y = [int(v) for v in data.labels(t, ids)]
+            for B in budgets:
+                used = 0
+                for seed in LC_SEEDS:
+                    role, rec = budget_draw(ids, g, base, y, B, seed)
+                    old = runs[f]["draws"][t][str(B)][str(seed)]
+                    if any(rec.get(k) != old.get(k) for k in ("counts", "positives", "rejected")):
+                        raise SystemExit(f"fold {f} {t} B={B} seed={seed}: draw differs from the probe's: {rec} {old}")
+                    checked += 1
+                    if "rejected" not in rec and used < n_draws:
+                        used += 1
+                        plan.append((B, f, t, seed, role))
+    print(f"{checked} draws match the probe's; {len(plan)} fine-tunes on {len(tasks)} labels", flush=True)
+    order = {B: n for n, B in enumerate(budgets)}
+    return sorted(plan, key=lambda p: (order[p[0]], p[1]))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="text", choices=["text", "goemotions", "ecthr", "irony"])
-    ap.add_argument("--mode", default="perlabel", choices=["perlabel", "multitask", "single", "curve"])
+    ap.add_argument("--mode", default="perlabel", choices=["perlabel", "multitask", "single", "curve", "budget"])
     ap.add_argument("--model", default="answerdotai/ModernBERT-base")
     ap.add_argument("--folds", type=int, nargs="*", default=[0, 1, 2, 3, 4])
     ap.add_argument("--tasks", nargs="*", default=None)
     ap.add_argument("--bs", type=int, default=16)
+    ap.add_argument("--budgets", type=int, nargs="*", default=[48, 192, 768])
+    ap.add_argument("--draws", type=int, default=1, help="budget: valid draws per label, budget and fold")
+    ap.add_argument("--dry-run", action="store_true", help="budget: only check the draws against the probe's")
     ap.add_argument("--out", default="paper_out")
     ap.add_argument("--limit", type=int, default=0, help="smoke test: cap records")
     a = ap.parse_args()
@@ -172,7 +213,30 @@ def main():
     def texts(xs):
         return [str(data.record(i)["input"]) for i in xs]
 
-    if a.mode != "curve":
+    if a.mode == "budget":
+        if a.data != "text" or a.limit:
+            raise SystemExit("--mode budget needs the full main text benchmark")
+        plan = budget_plan(data, ids, tasks, groups, a.folds, a.budgets, a.draws)
+        if a.dry_run:
+            return
+        res.update(budgets=a.budgets, draws_per_cell=a.draws, curve={})
+        del res["folds"]
+        for n, (B, f, t, seed, role) in enumerate(plan):
+            t0 = time.time()
+            by = {r: [i for i in ids if role.get(i) == r] for r in ("train", "val", "calib")}
+            by["test"] = [i for i in split_ids(data, ids, groups, f)["test"] if data.labels(t, [i])[0] >= 0]
+            model, tok, inf = train(a.model, texts(by["train"]), matrix(data, by["train"], [t]), texts(by["val"]),
+                                    matrix(data, by["val"], [t]), device, max_len=max_len, bs=a.bs, seed=seed,
+                                    min_steps=MIN_STEPS)
+            row = {**evaluate(model, tok, data, [t], by, device, max_len)[t], **inf,
+                   "seconds": round(time.time() - t0, 1)}
+            res["curve"].setdefault(str(f), {}).setdefault(t, {}).setdefault(str(B), {})[str(seed)] = row
+            save_json(res, path)
+            print(f"budget {n + 1}/{len(plan)} B={B} f{f} {t} seed={seed}: AUROC {row['auroc']:.3f} "
+                  f"({inf['steps']} steps, {row['seconds']}s)", flush=True)
+            del model
+            torch.cuda.empty_cache()
+    elif a.mode != "curve":
         for f in a.folds:
             sp = split_ids(data, ids, groups, f)
             rows, info = {}, {}

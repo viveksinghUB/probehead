@@ -37,7 +37,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, HERE)
 from common import scores_report  # noqa: E402
-from common_paper import LC_SEEDS, Bundle, file_sha256, save_json, split_digests  # noqa: E402
+from common_paper import LC_SEEDS, Bundle, budget_draw, file_sha256, save_json, split_digests  # noqa: E402
 
 import probehead as ph  # noqa: E402
 from probehead.calibrate import Platt, choose_threshold  # noqa: E402
@@ -296,8 +296,6 @@ def cmd_budget(path, embed_path=None, budgets=BUDGETS, seeds=LC_SEEDS, tasks=Non
     res = {"bundle": tag, "model": b.meta["model"], "library": library_info(), "fingerprint": fp,
            "budgets": list(budgets), "fold": fold, "split": split, "test_digest": split_digests(b.ids, base)["test"],
            "curve": {}, "draws": {}}
-    rng_all = {}
-    gof = dict(zip(b.ids, b.group))
     old = resume(out_path, fp, fresh)
     if old:                                           # resume: keep labels already computed
         res["curve"], res["draws"] = old["curve"], old.get("draws", {})
@@ -305,38 +303,14 @@ def cmd_budget(path, embed_path=None, budgets=BUDGETS, seeds=LC_SEEDS, tasks=Non
         if t in res["curve"]:
             continue
         pool = [i for i, s, v in zip(b.ids, base, b.y[t]) if s != "test" and v >= 0]
-        y = dict(zip(b.ids, b.y[t]))
-        members = {}                                  # near-duplicate groups stay in one role
-        for i in pool:
-            members.setdefault(gof[i], []).append(i)
-        gkeys = list(members)
         for B in budgets:
             if B > len(pool):
                 continue
             for seed in seeds:
-                rng = rng_all.setdefault((t, B, seed), np.random.default_rng(1000 * seed + B))
-                n_tr, n_va = round(0.6 * B), round(0.2 * B)
-                pick, role = [], {}
-                for gi in rng.permutation(len(gkeys)):        # whole groups, in random order
-                    g = members[gkeys[gi]]
-                    if len(pick) + len(g) > B:
-                        continue
-                    r = "train" if len(pick) < n_tr else "val" if len(pick) < n_tr + n_va else "calib"
-                    for i in g:
-                        role[i] = r
-                    pick += g
-                    if len(pick) == B:
-                        break
-                counts = {r: sum(role[i] == r for i in pick) for r in ("train", "val", "calib")}
+                role, rec = budget_draw(b.ids, b.group, base, b.y[t], B, seed)
                 draw = res["draws"].setdefault(t, {}).setdefault(str(B), {})
-                draw[str(seed)] = {"counts": counts, "positives": {r: sum(y[i] == 1 for i in pick if role[i] == r)
-                                                                   for r in ("train", "val", "calib")}}
-                if len(pick) != B:
-                    draw[str(seed)]["rejected"] = f"only {len(pick)} records fit in whole groups"
-                    continue
-                ok = all(len({y[i] for i in pick if role[i] == r}) == 2 for r in ("train", "val", "calib"))
-                if not ok:
-                    draw[str(seed)]["rejected"] = "a role lacks one class"
+                draw[str(seed)] = rec
+                if "rejected" in rec:
                     continue
                 sp = [("test" if s == "test" else role.get(i, "")) for i, s in zip(b.ids, base)]
                 take_warnings(), take_platt()
