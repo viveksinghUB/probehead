@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- The SST-2 pilot compares ten Qwen3-4B exit layers and reports per-example predictions,
+  validation-based layer selection and single-review inference latency.
+
 ## 0.3.2 — 2026-12-14
 
 ### Fixed

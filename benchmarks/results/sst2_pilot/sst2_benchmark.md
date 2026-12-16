@@ -35,6 +35,31 @@ The probehead used training labels to fit the logistic head, validation labels t
 
 PEFT LoRA used rank 8, alpha 16, dropout 0.05, two epochs, batch size 4 with accumulation 2, and learning rate 0.0001. The best epoch was 1, selected by validation binary cross-entropy. The 872-item test set was evaluated once after selection. Adapter saved at `outputs/qwen3-4b-sst2-lora`.
 
+## Early exit layer comparison
+
+**Layer 21** was the earliest tested layer to pass the validation rule. It skips 15 of 36 decoder layers and reduced median latency by 38.5% relative to layer 36. It classified 813 of 872 held-out reviews correctly, one fewer than the full-depth probe. The accuracy difference was −0.11 percentage points (paired 95% bootstrap interval −1.26 to +1.03 points).
+
+| Layer | Validation AUROC | Held-out accuracy | Macro F1 | Correct / 872 | Median ms | Speedup |
+|---:|---:|---:|---:|---:|---:|---:|
+| 6 | 0.8771 | 77.75% | 0.7772 | 678 | 62.3 | 5.36× |
+| 12 | 0.9841 | 82.45% | 0.8211 | 719 | 120.1 | 2.78× |
+| 15 | 0.9925 | 89.33% | 0.8933 | 779 | 151.9 | 2.20× |
+| 18 | 0.9943 | 91.28% | 0.9128 | 796 | 173.6 | 1.92× |
+| **21** | 0.9956 | 93.23% | 0.9323 | 813 | 205.4 | 1.63× |
+| 24 | 0.9953 | 94.15% | 0.9415 | 821 | 235.0 | 1.42× |
+| 27 | 0.9944 | 94.04% | 0.9404 | 820 | 266.8 | 1.25× |
+| 30 | 0.9953 | 94.04% | 0.9404 | 820 | 303.8 | 1.10× |
+| 33 | 0.9950 | 94.04% | 0.9404 | 820 | 309.7 | 1.08× |
+| 36 | 0.9955 | 93.35% | 0.9335 | 814 | 334.1 | 1.00× |
+
+Layer 24 had the highest observed held-out accuracy, seven more correct answers than layer 36. This is an exploratory finding across ten depths. Its paired 95% accuracy difference interval (−0.69 to +2.18 points) includes zero. Confirm any accuracy gain on fresh data.
+
+Each probe used the original split, model, prompt, last-token pooling and calibration procedure. Layer 36 reproduced all 872 original decisions. Probehead selected the earliest layer whose paired 95% lower bound on validation AUROC relative to layer 36 was at least −0.005. Selection used 200 validation examples and 2,000 bootstrap resamples with seed 42. The held-out accuracy intervals are pointwise.
+
+Timings are from a separate Apple M3 run on MPS in BF16. Each depth used three warm-ups and the same 20 timed reviews at batch size one, rotating the layer order. The timer covered tokenization through the calibrated decision with an uncached early exit. Speedup divides the layer 36 median by each layer's median in this run.
+
+[Reproduce the sweep](../../sst2_pilot/README.md#compare-early-exits) · [Metrics and raw times](layer_sweep.json) · [Predictions](layer_predictions.csv)
+
 ## Inference speed profile
 
 A warmed profile sampled 128 held-out texts with seed 42, used 16 examples per arm for warmup, then timed the remaining 112 in batches of 8 on Apple Silicon MPS (BF16). Model loading was excluded. Probehead's full-depth hidden-state forward took 79.831s (1.40 examples/s; 5.70s per batch); LoRA YES/NO scoring took 99.902s (1.12 examples/s; 7.14s per batch). In this run, LoRA inference took 25.1% longer; probehead throughput was 25.0% higher. The timing includes the transformer forward and hidden-state readout for probehead, and next-token logits plus YES/NO scoring for LoRA; training is excluded. The probehead's calibrated linear head is a small post-processing step and is not timed separately. See `inference_profile.json` and `benchmarks/sst2_pilot/README.md` for the command and methodology.

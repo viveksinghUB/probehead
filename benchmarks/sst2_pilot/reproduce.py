@@ -29,7 +29,7 @@ def rows(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
-def main() -> None:
+def load_splits():
     train_file = hf_hub_download(DATASET, "data/train-00000-of-00001.parquet",
                                  repo_type="dataset", revision=REVISION)
     test_file = hf_hub_download(DATASET, "data/validation-00000-of-00001.parquet",
@@ -41,6 +41,11 @@ def main() -> None:
     sampled = train.groupby("label", group_keys=False).sample(n=N_PER_CLASS, random_state=SEED).reset_index(drop=True)
     fit, held = train_test_split(sampled, test_size=0.20, random_state=SEED, stratify=sampled["label"])
     val, calib = train_test_split(held, test_size=0.50, random_state=SEED, stratify=held["label"])
+    return fit, val, calib, test
+
+
+def main() -> None:
+    fit, val, calib, test = load_splits()
     expected = [{"id": f"sst2-official-val:{int(row.idx)}", "text": str(row.sentence),
                  "gold_positive": int(row.label)} for row in test.itertuples(index=False)]
     names = ("sst2_qwen3_4b_predictions.csv", "sst2_finetune_predictions.csv",
