@@ -1,6 +1,6 @@
 # Reproducing the SST-2 pilot
 
-Install the benchmark dependencies with `pip install -e ".[hf,lora]"`. The run configuration,
+Install the benchmark dependencies with `pip install -e ".[hf,lora]" pandas pyarrow`. The run configuration,
 model revisions, prompts, split sizes, and original aggregate results are in
 `../results/sst2_pilot/sst2_benchmark.json`.
 
@@ -15,6 +15,33 @@ and calibration split, excludes train/test sentence duplicates, verifies that ea
 prediction CSV matches the same 872 held-out examples in the same order, and regenerates accuracy,
 macro-F1, and paired bootstrap intervals in `reproduced_analysis.json`. It does not spend API
 credits or rerun model inference; the prediction records used for the reported results are included.
+
+## Compare early exits
+
+```bash
+python benchmarks/sst2_pilot/layer_sweep.py --device mps
+```
+
+The script reuses the pilot split and pinned Qwen3-4B checkpoint. One forward pass per batch
+collects last-token features at ten depths. The feature cache defaults to `feats/sst2_layers`.
+The recorded sweep used Probehead at commit `7c4214a`. The JSON records the library versions.
+Each layer gets its own logistic probe, with regularization chosen on the 200 validation
+examples and Platt calibration and an F1 threshold fitted on the 200 calibration examples.
+
+Before scoring the 872 held-out examples, `probehead.select_layer` chooses the earliest
+candidate whose paired 95% lower bound for the validation AUROC difference from layer 36
+is at least −0.005 (2,000 bootstrap samples, seed 42). The held-out comparison across all
+depths is exploratory. The selection criterion applies to validation AUROC only.
+
+For latency, each request reads a single layer and stops there. Each layer sees three warm-up
+reviews and the same 20 timed reviews at batch size one, with the order of layers rotated
+between reviews. The timer includes tokenization, the uncached forward pass, CPU readout and
+calibrated prediction. Model loading and training are excluded. Compare these timings within
+this sweep because the separate LoRA profile uses batches of eight.
+
+See the [results](../results/sst2_pilot/sst2_benchmark.md#early-exit-layer-comparison),
+[metrics and timings](../results/sst2_pilot/layer_sweep.json) and
+[per-example predictions](../results/sst2_pilot/layer_predictions.csv).
 
 ## Profile local inference
 
