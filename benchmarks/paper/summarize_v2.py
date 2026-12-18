@@ -136,6 +136,12 @@ def add_encoder(per, data):
             continue
         e = json.load(open(p))
         per[f"encoder_{mode}"] = {f: v["heads"] for f, v in e["folds"].items()}
+    name = f"e4_lora_{data}_qwen3-4b-instruct-2507.json"      # LoRA on the probed model, one pass for all labels
+    p = os.path.join(R, name)
+    if os.path.exists(p):
+        per["lora_single"] = {f: v["heads"] for f, v in json.load(open(p))["folds"].items()}
+    else:
+        need(not (STRICT and name in EXPECTED), f"missing input {name}")
 
 
 def check(per, dataset, ref="probe_auto"):
@@ -544,6 +550,8 @@ def main():
         res["text"]["leave_one_source_out"] = leave_one_source_out(per, r)
         if "encoder_single" in per:
             res["text"]["shared_encoder_weighting"] = weighting_block(per, r)
+        if "lora_single" in per:
+            res["text"]["lora_weighting"] = weighting_block(per, r, "lora_single")
         prim = {m: out["paired_vs_probe_auto"][m]["p"] for m in PRIMARY if m in out["paired_vs_probe_auto"]}
         need(len(prim) == len(PRIMARY) or not STRICT, f"primary family incomplete: {sorted(prim)}")
         res["text"]["primary_family"] = {"metric": "auroc", "contrasts": list(prim), "holm_p": holm(prim)}

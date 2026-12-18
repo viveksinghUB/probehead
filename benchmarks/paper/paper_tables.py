@@ -3,7 +3,7 @@
     python benchmarks/paper/paper_tables.py OUT_DIR      # writes OUT_DIR/tab_*.tex
 
 No number in these tables is typed by hand. Differences are probe minus baseline (positive
-favours the probe chosen on val), Nadeau-Bengio corrected 95% intervals, as in the paper.
+favours the Chosen probe), Nadeau-Bengio corrected 95% intervals, as in the paper.
 """
 from __future__ import annotations
 
@@ -14,8 +14,12 @@ import sys
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "paper")
 NAMES = {"tfidf_tuned": "TF-IDF, tuned", "zero_shot": "Zero-shot", "embed": "bge-large",
          "encoder_multitask": "ModernBERT, multi-task", "encoder_perlabel": "ModernBERT, per label",
-         "encoder_single": "ModernBERT, shared"}
-SHORT = {"tfidf_tuned": "TF-IDF, tuned", "zero_shot": "Zero-shot", "embed": "bge-large", "encoder_multitask": "ModernBERT MT"}
+         "encoder_single": "ModernBERT, shared", "lora_single": "Qwen3-4B + LoRA"}
+SHORT = {"tfidf_tuned": "TF-IDF, tuned", "zero_shot": "Zero-shot", "embed": "bge-large",
+         "encoder_multitask": "ModernBERT, per source"}
+# the main benchmark trains its encoders per label (11 models), per source (5) or jointly (1);
+# GoEmotions and ECtHR have one source, so their multi-task encoder keeps the name in NAMES
+MAIN_NAMES = {**NAMES, "encoder_multitask": "ModernBERT, per source", "encoder_single": "ModernBERT, joint"}
 SRC = {"sms": "SMS Spam", "enron": "Enron", "civil": "Civil Comments", "sst2": "SST-2", "ag": "AG News"}
 
 
@@ -54,7 +58,8 @@ def operational(v) -> str:
         pm = v[d]["paired_by_metric"]
         for b in (*encs, "embed"):
             # Brier: lower is better, so probe minus baseline > 0 favours the baseline; shown as is
-            out.append(f"{label} & {NAMES[b]} & {flip(pm['pr_auc'][b])} & {flip(pm['f1'][b])} & "
+            names = MAIN_NAMES if d == "text" else NAMES
+            out.append(f"{label} & {names[b]} & {flip(pm['pr_auc'][b])} & {flip(pm['f1'][b])} & "
                        f"{flip(pm['brier'][b])}" + r" \\")
             label = ""
     out += [r"\bottomrule", r"\end{tabular}"]
@@ -64,7 +69,7 @@ def operational(v) -> str:
 def budget(v) -> str:
     b = v["budget_folds"]["by_budget"]
     Bs = list(b)
-    ms = [("probe_full", "Probe, fixed"), ("probe_auto", "Probe, chosen on val"), ("embed", "bge-large"),
+    ms = [("probe_full", "Probe, Fixed"), ("probe_auto", "Probe, Chosen"), ("embed", "bge-large"),
           ("zero_shot", "Zero-shot"), ("tfidf_tuned", "TF-IDF, tuned")]
     out = [r"\begin{tabular}{ll" + "c" * len(Bs) + "}", r"\toprule",
            "Metric & Method & " + " & ".join(Bs) + r" \\", r"\midrule"]
@@ -141,7 +146,7 @@ def depthcap(v) -> str:
         out.append(f"{k} & ${x['test_auroc']['mean']:.3f} \\pm {x['test_auroc']['sd']:.3f}$ & "
                    f"{iv(x['minus_full']) if 'minus_full' in x else '--'} & {x['ms_per_item']:.2f}" + r" \\")
     a = d["at_chosen_cap"]
-    out += [r"\midrule", f"Chosen on val per fold & ${a['mean']:.3f} \\pm {a['sd']:.3f}$ & {iv(d['chosen_minus_full'])} & "
+    out += [r"\midrule", f"Shared layer (per fold) & ${a['mean']:.3f} \\pm {a['sd']:.3f}$ & {iv(d['chosen_minus_full'])} & "
             f"{d['mean_ms_at_chosen_cap']:.2f}" + r" \\", r"\bottomrule", r"\end{tabular}"]
     return "\n".join(out)
 
@@ -149,15 +154,15 @@ def depthcap(v) -> str:
 def addcost(v) -> str:
     f = v["addcost"]["fit"]
     out = [r"\begin{tabular}{lcc}", r"\toprule", r"Method & 1 new head (s) & 10 new heads (s) \\", r"\midrule"]
-    for m, name in (("bge", "bge-large + head"), ("tfidf_tuned", "TF-IDF, tuned"), ("probe_full", "Probe, fixed"),
-                    ("probe_auto", "Probe, chosen on val")):
+    for m, name in (("bge", "bge-large + head"), ("tfidf_tuned", "TF-IDF, tuned"), ("probe_full", "Probe, Fixed"),
+                    ("probe_auto", "Probe, Chosen")):
         out.append(f"{name} & {f[m]['1']['wall_s']:.1f} & {f[m]['10']['wall_s']:.1f}" + r" \\")
     out += [r"\bottomrule", r"\end{tabular}"]
     return "\n".join(out)
 
 
 def qwen4(v) -> str:
-    """Two backbones on the same folds: means, and the Qwen4 probe chosen on val minus each reference."""
+    """Two backbones on the same folds: means, and the Chosen Qwen4 probe minus each reference."""
     ds = [("text", "Main (11)"), ("goemotions", "GoEmotions (18)"), ("irony", "Irony (1)")]
     enc = {"text": "encoder_single", "goemotions": "encoder_multitask", "irony": "encoder_perlabel"}
     q = v["qwen4"]
@@ -178,14 +183,14 @@ def qwen4(v) -> str:
     return "\n".join([
         r"\begin{tabular}{lccc}", r"\toprule", " & " + " & ".join(n for _, n in ds) + r" \\", r"\midrule",
         r"\multicolumn{4}{l}{\emph{AUROC / F1 / ECE}} \\",
-        row("Qwen4 probe, chosen on val", cell("q4_probe_auto")), row("Qwen4 probe, fixed full depth", cell("q4_probe_full")),
-        row("Qwen3-4B probe, chosen on val", cell("probe_auto")), row("Qwen3-4B probe, fixed full depth", cell("probe_full")),
+        row("Qwen4 probe, Chosen", cell("q4_probe_auto")), row("Qwen4 probe, Fixed", cell("q4_probe_full")),
+        row("Qwen3-4B probe, Chosen", cell("probe_auto")), row("Qwen3-4B probe, Fixed", cell("probe_full")),
         row("ModernBERT (variant in caption)", cell("encoder")), r"\midrule",
         r"\multicolumn{4}{l}{\emph{Zero-shot AUROC}} \\",
         row("Qwen4", zs("q4_zero_shot")), row("Qwen3-4B", zs("zero_shot")), r"\midrule",
-        r"\multicolumn{4}{l}{\emph{Qwen4 probe, chosen on val, minus}} \\",
-        row("ModernBERT, AUROC\\textsuperscript{b}", diff("encoder")), row("Qwen3-4B probe, AUROC", diff("probe_auto")),
-        row("Qwen3-4B probe, F1", diff("probe_auto", "f1")), row("Qwen4 fixed probe, AUROC", diff("q4_probe_full")),
+        r"\multicolumn{4}{l}{\emph{Qwen4 probe, Chosen, minus}} \\",
+        row("ModernBERT, AUROC\\textsuperscript{b}", diff("encoder")), row("Qwen3-4B probe, Chosen, AUROC", diff("probe_auto")),
+        row("Qwen3-4B probe, Chosen, F1", diff("probe_auto", "f1")), row("Qwen4 probe, Fixed, AUROC", diff("q4_probe_full")),
         r"\bottomrule", r"\end{tabular}",
         r"\\[2pt]\textsuperscript{a}\,Eight labels with zero-shot questions. \textsuperscript{b}\,The main-benchmark contrast was "
         r"fixed before the run."])

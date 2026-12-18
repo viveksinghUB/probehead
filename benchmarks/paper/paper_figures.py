@@ -127,29 +127,54 @@ def val_size(out):
 
 
 def budget_curve(out):
-    """Label budgets on five folds (train+val+calib counted), mean over labels with a draw at every budget and fold."""
-    by = load("paper_v2_numbers.json")["budget_folds"]["by_budget"]
-    B = list(by)
+    """Label budgets (train+val+calib counted), mean test AUROC over labels.
 
-    def mean(m):
-        return [by[b]["methods"][m]["auroc"]["mean"] for b in B]
-    x = np.arange(len(B))
-    fig, ax = plt.subplots(figsize=(4.6, 2.6))
-    zs = mean("zero_shot")
-    ax.plot(x, zs, color=GREY, lw=1.0, ls=(0, (4, 3)), label="calibrated zero-shot")
-    ax.plot(x, mean("tfidf_tuned"), "-o", color=GREY, lw=1.4, ms=4, mec="white", mew=1, label="tuned TF-IDF")
-    ax.plot(x, mean("embed"), "-o", color=ORANGE, lw=1.4, ms=4, mec="white", mew=1, label="bge-large + head")
-    ax.plot(x, mean("probe_full"), "-o", color=AQUA, lw=1.6, ms=4, mec="white", mew=1, label="probe, fixed full depth")
-    ax.plot(x, mean("probe_auto"), "-o", color=ACCENT, lw=1.8, ms=5, mec="white", mew=1, label="probe, chosen on val")
-    ax.set_xticks(x)
-    ax.set_xticklabels(B)
-    ax.set_ylim(0.65, 1.0)
-    ax.set_xlabel("labelled records per head (train + val + calib)")
-    ax.set_ylabel("mean test AUROC")
-    ax.grid(axis="y", color=LIGHT, lw=0.6)
-    ax.tick_params(length=0)
-    ax.legend(frameon=False, fontsize=7, loc="lower right")
-    fig.tight_layout()
+    (a) budget_folds: up to five valid draws per label, budget and fold.
+    (b) budget_encoder: first valid draw only, adding per-label fine-tuned ModernBERT.
+    """
+    d = load("paper_v2_numbers.json")
+    series = [  # key, label, colour, marker, line width, marker size
+        ("zero_shot", "calibrated zero-shot", GREY, None, 1.0, 0),
+        ("tfidf_tuned", "tuned TF-IDF", GREY, "s", 1.4, 3.6),
+        ("encoder", "fine-tuned ModernBERT", INK, "v", 1.4, 4.4),
+        ("embed", "bge-large + head", ORANGE, "^", 1.4, 4.4),
+        ("probe_full", "probe, Fixed", AQUA, "D", 1.6, 3.6),
+        ("probe_auto", "probe, Chosen", ACCENT, "o", 1.8, 4.4),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(6.5, 3.0), sharey=True)
+    panels = [("budget_folds", "(a) Up to five valid draws"),
+              ("budget_encoder", "(b) First valid draw, with fine-tuned encoder")]
+    handles = {}
+    for ax, (key, title) in zip(axes, panels):
+        by = d[key]["by_budget"]
+        B = sorted(by, key=int)
+        x = [int(b) for b in B]
+        for m, lab, c, mk, lw, ms in series:
+            if m not in by[B[0]]["methods"]:
+                continue
+            y = [by[b]["methods"][m]["auroc"]["mean"] for b in B]
+            if mk is None:
+                h, = ax.plot(x, y, color=c, lw=lw, ls=(0, (4, 3)))
+            else:
+                h, = ax.plot(x, y, "-", marker=mk, color=c, lw=lw, ms=ms, mec="white", mew=0.8)
+            handles[lab] = h
+        ax.set_xscale("log", base=2)
+        ax.set_xticks(x)
+        ax.set_xticklabels(B)
+        ax.minorticks_off()
+        ax.set_xlim(x[0] / 1.25, x[-1] * 1.25)
+        ax.set_ylim(0.65, 0.97)
+        ax.set_title(title, fontsize=9, color=INK, loc="left")
+        ax.grid(axis="y", color=LIGHT, lw=0.6)
+        ax.tick_params(length=0)
+    axes[0].set_ylabel("mean test AUROC")
+    left, right = 0.085, 0.995
+    fig.subplots_adjust(left=left, right=right, top=0.92, bottom=0.31, wspace=0.06)
+    fig.text((left + right) / 2, 0.175, "labelled records per head (train + val + calib), log scale",
+             ha="center", va="bottom", fontsize=9, color=INK2)
+    order = [s[1] for s in series]
+    fig.legend([handles[k] for k in order], order, frameon=False, fontsize=8, loc="lower center", ncol=3,
+               handlelength=2.4, columnspacing=1.8, bbox_to_anchor=((left + right) / 2, 0.0))
     fig.savefig(os.path.join(out, "budget_curve.pdf"))
     plt.close(fig)
 
