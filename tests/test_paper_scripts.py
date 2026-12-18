@@ -315,3 +315,58 @@ def test_unused_and_test_labels_do_not_change_a_fitted_head():
     assert a[:2] == b[:2]
     assert not out[:4].any()
     np.testing.assert_allclose(a[2][:4], b[2][:4])
+
+
+def test_lora_timing_matches_the_probe_timing():
+    """speed.py --lora: the probe's token ids, the probe timing's fields, adapters gone after merging."""
+    pytest.importorskip("torch")
+    pytest.importorskip("peft")
+    pytest.importorskip("transformers")
+    sys.path.insert(0, HERE)
+    import speed
+    import tiny_models
+    from common import throughput
+    path = tiny_models.qwen3_text()
+    texts = [" ".join(WORDS[: 3 + i]) * (1 + 40 * (i == 0)) for i in range(5)]     # the first is clipped
+    recs = [{"id": f"r{i}", "input": t, "y": i % 2} for i, t in enumerate(texts)]
+    data = ph.Dataset.from_records(recs, text_col=None)
+    ids = list(data.ids)
+    enc = speed.lora_encoder(path, data, ids, max_tokens=16)   # raises if the ids differ from the probe's
+    clf = speed.LoRAClassifier(path, 11, "cpu")
+    assert clf.lora_layers() == 7 * clf.num_layers
+    unmerged = speed.lora_throughput(clf, enc, data, ids, batch_size=2)
+    clf.merge()
+    assert clf.lora_layers() == 0
+    merged = speed.lora_throughput(clf, enc, data, ids, batch_size=2)
+    bb = ph.Backbone(path, ph.Prompt(question=speed.QUESTION, answer_opener=speed.OPENER), dtype="fp32",
+                     device="cpu", pooling="last+mean", adapter_options={"max_input_tokens": 16})
+    probe = throughput(bb, data, bb.num_layers, ids, 2)
+    assert set(unmerged) == set(merged) == set(probe)
+    assert unmerged["layer"] == merged["layer"] == probe["layer"] == 6 and merged["items"] == 5
+
+
+def test_lora_budget_schedule_follows_the_encoder_minimum_steps():
+    pytest.importorskip("torch")
+    import e4_lora_budget as lb
+    assert lb.schedule(29, 8) == (50, 4, 200, [25, 50, 75, 100, 125, 150, 175, 200])   # 48 labels
+    assert lb.schedule(115, 8)[:3] == (14, 15, 210)                                      # 192 labels
+    assert lb.schedule(5000, 8)[:3] == (2, 625, 1250)              # full supervision: e4_lora's two epochs
+    assert len(lb.schedule(5000, 8)[3]) == 8
+
+
+def test_lora_budget_merge_refuses_overlaps_and_other_setups(tmp_path):
+    pytest.importorskip("torch")
+    import e4_lora_budget as lb
+    row = {"auroc": 0.9}
+    base = {"model": "Qwen/Qwen3-4B-Instruct-2507", "config": {"bs": 8}, "device": "Tesla T4"}
+    a = {**base, "budgets": [48], "curve": {"1": {"x": {"48": {"0": row}}}}}
+    b = {**base, "budgets": [192], "curve": {"0": {"x": {"192": {"0": row}}}}}
+    for n, x in (("a", a), ("b", b), ("c", {**b, "config": {"bs": 16}}), ("d", a)):
+        (tmp_path / f"{n}.json").write_text(json.dumps(x))
+    lb.merge([str(tmp_path / "a.json"), str(tmp_path / "b.json")], str(tmp_path))
+    m = json.loads((tmp_path / "e4_lora_text_budget_qwen3-4b-instruct-2507.json").read_text())
+    assert m["budgets"] == [48, 192] and list(m["curve"]) == ["0", "1"]
+    with pytest.raises(SystemExit, match="different"):
+        lb.merge([str(tmp_path / "a.json"), str(tmp_path / "c.json")], str(tmp_path))
+    with pytest.raises(SystemExit, match="two files"):
+        lb.merge([str(tmp_path / "a.json"), str(tmp_path / "d.json")], str(tmp_path))
