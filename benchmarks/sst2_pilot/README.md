@@ -1,10 +1,14 @@
 # Reproducing the SST-2 pilot
 
+**Expected result.** The [layer sweep](#compare-early-exits) selected layer 21 of 36 on validation.
+It scored 93.23% accuracy (813/872) and 0.9323 macro F1. On an Apple M3, the median time per review
+fell from 334.1 ms at layer 36 to 205.4 ms at layer 21 (1.63× speedup). Hardware and runtime affect timing.
+
 Install the benchmark dependencies with `pip install -e ".[hf,lora]" pandas pyarrow`. The run configuration,
 model revisions, prompts, split sizes, and original aggregate results are in
 `../results/sst2_pilot/sst2_benchmark.json`.
 
-## Rebuild the split and analysis
+## Rebuild the original full-depth analysis
 
 ```bash
 python benchmarks/sst2_pilot/reproduce.py
@@ -43,7 +47,10 @@ See the [results](../results/sst2_pilot/sst2_benchmark.md#early-exit-layer-compa
 [metrics and timings](../results/sst2_pilot/layer_sweep.json) and
 [per-example predictions](../results/sst2_pilot/layer_predictions.csv).
 
-## Profile local inference
+## Profile full-depth inference
+
+This historical profile measures layer 36. For layer 21, use the sweep above. See the
+[LoRA training caveat](../results/sst2_pilot/sst2_benchmark.md#lora-fine-tuning) before interpreting the original scores.
 
 The benchmark machine's LoRA adapter is not included because it contains model weights. After
 retraining it locally, compare warmed inference with:

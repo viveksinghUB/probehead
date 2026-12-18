@@ -405,13 +405,13 @@ Over five folds, a ModernBERT-base fine-tuned per label reached 0.948 mean AUROC
 0.945 for probehead; neither difference is significant (per label: +0.004, interval −0.012 to 0.019). One encoder trained
 on all five datasets at once reached 0.955 (+0.010, interval −0.001 to 0.020; +0.001 without the rare `obscene` label) and scores every label in one pass, which
 is much cheaper to serve ($0.66 vs $10.92 per 1M texts on a T4). To fine-tune the backbone itself,
-`ph.adapt` trains a LoRA adapter
-for binary text tasks (see "LoRA adaptation"); on the SST-2 pilot below, LoRA and probehead were within each other's
-paired bootstrap interval.
+`ph.adapt` trains a LoRA adapter for binary text tasks (see "LoRA adaptation"). In the
+[SST-2 pilot](#sst-2-sentiment-pilot-local-qwen-vs-hosted-gpt), the probe at layer 21 of frozen Qwen3-4B
+classified 813 of 872 reviews correctly and skipped the last 15 decoder layers.
 
 **What hardware do I need?**
 Enough to run the model's forward pass. The benchmarks ran on one NVIDIA T4 (16 GB) in fp16 for the 4B and 2B models,
-and on two T4s for the 8B models. Heads train on a CPU. Apple `mps` is not tested.
+and on two T4s for the 8B models. Heads train on a CPU. The SST-2 pilot ran in BF16 on Apple Silicon with `mps`.
 
 **Can I add a head later without re-running the model?**
 Yes. With `extract(..., cache=...)`, new heads, new labels or a new threshold rule refit from the cached features. A
@@ -590,24 +590,46 @@ Public datasets, deterministic splits, every choice (pooling, layer, C, calibrat
 
 ### SST-2 sentiment pilot: local Qwen vs. hosted GPT
 
-This pilot compares zero-shot classification, a supervised probehead, supervised LoRA fine-tuning, and a hosted GPT baseline. It uses [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2) at dataset revision `8d51e7e4887a4caaa95b3fbebbf53c0490b58bbb`. A balanced sample of 2,000 examples was drawn from the official training partition with seed 42 and split into 1,600 train, 200 validation, and 200 calibration examples. Exact sentence duplicates with the test partition were excluded. The 872 labeled examples in the official validation partition were held out as test and evaluated once; the hidden-label test partition was not used.
+**Probehead selected layer 21 of 36 on validation.** It classified **813 of 872** held-out reviews correctly
+(**93.23% accuracy**, **0.9323 macro F1**), one fewer than layer 36. Skipping the last 15 layers cut median
+latency from **334.1 ms to 205.4 ms** per review (**38.5% lower**, **1.63× speedup**) on an Apple M3.
 
-The task prompt was *“Is the sentiment of this sentence positive?”* Local Qwen zero-shot scores use `P(YES | YES, NO)` at the answer token with a 0.5 cutoff. The probehead is a logistic linear head over the full-depth hidden state: regularization was selected on validation, then Platt calibration and an F1 threshold were fit on calibration data. The Qwen backbone stayed frozen. The LoRA arm used PEFT with rank 8, alpha 16, dropout 0.05, two epochs, and validation loss to select the checkpoint. GPT-6 Luna received the same question plus *“Answer YES or NO only”* and returned hard labels.
-
-| Method | Accuracy | Macro-F1 | AUROC | PR-AUC | ECE |
+| Method | Accuracy | Macro F1 | AUROC | PR-AUC | ECE |
 |---|---:|---:|---:|---:|---:|
-| Qwen3-4B zero-shot | 0.896 | 0.895 | 0.965 | 0.971 | 0.092 |
-| Qwen3-4B probehead | **0.934** | **0.934** | 0.979 | 0.974 | 0.015 |
-| Qwen3-4B LoRA fine-tuned | 0.928 | 0.928 | 0.988 | 0.988 | 0.091 |
-| GPT-6 Luna | 0.913 | 0.913 | — | — | — |
+| **Qwen3-4B probehead, layer 21 (validation choice)** | **93.23%** | **0.9323** | 0.9837 | 0.9831 | 0.0209 |
+| Qwen3-4B probehead, layer 36 (full depth) | 93.35% | 0.9335 | 0.9789 | 0.9735 | 0.0145 |
+| Qwen3-4B zero-shot | 89.56% | 0.8952 | 0.9646 | 0.9705 | 0.0918 |
+| GPT-6 Luna zero-shot | 91.28% | 0.9126 | — | — | — |
+| Qwen3-4B LoRA (historical, see caveat below) | 92.78% | 0.9277 | 0.9875 | 0.9883 | 0.0907 |
 
-GPT returned hard labels, so probability metrics are unavailable for that arm. Probehead and LoRA are supervised methods trained with labeled examples; the zero-shot arms are not, so the table is descriptive rather than a comparison under equal supervision. Paired bootstrap intervals for the LoRA comparisons with Qwen3-4B probehead and GPT-6 Luna include zero. The benchmark reproduction work is tracked in [issue #5](https://github.com/viveksinghUB/probehead/issues/5).
+**How the layer was chosen.** Of ten tested depths, layer 21 was the earliest whose paired 95% lower bound
+for validation AUROC relative to layer 36 was at least −0.005. The held-out accuracy difference was
+−0.11 percentage points (95% paired interval −1.26 to +1.03). Layer 24 reached the highest observed
+accuracy (94.15%) in the exploratory sweep. Test scores did not determine the selected depth.
 
-Full run artifacts: [report](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_benchmark.md), [metrics and run configuration](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_benchmark.json), and full per-example CSVs for [GPT-6 Luna predictions with text and labels](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_chatgpt_full_predictions.csv), [Qwen3-4B](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_qwen3_4b_predictions.csv), [GPT-6 Luna raw responses](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_chatgpt_predictions.csv), and [Qwen3-4B LoRA](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/sst2_finetune_predictions.csv).
+**Data and scoring.** The [SST-2](https://huggingface.co/datasets/stanfordnlp/sst2) pilot sampled 2,000 balanced
+training examples (seed 42), excluding exact duplicates of the 872 labeled validation reviews used as test.
+The frozen Qwen3-4B probes used 1,600 examples for fitting, 200 for validation and 200 for Platt calibration
+and the F1 threshold. The prompt asked *“Is the sentiment of this sentence positive?”* Zero-shot Qwen used
+a 0.5 cutoff on the relative YES/NO score. GPT received the additional instruction *“Answer YES or NO only”*
+and returned hard labels. The supervised probes had access to labeled examples.
 
-To reconstruct the pinned splits and recompute metrics and paired bootstrap intervals from these predictions, see the [reproduction instructions](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/sst2_pilot/README.md). A warmed local inference speed comparison between the LoRA and probehead paths is recorded in [the profile](https://github.com/viveksinghUB/probehead/blob/v0.3.0/benchmarks/results/sst2_pilot/inference_profile.json).
+**LoRA caveat.** The original training script used class IDs as vocabulary targets and reversed the YES/NO
+order in validation loss. The historical predictions are retained for transparency. A corrected run is needed
+to assess fine-tuning quality.
 
-The local warmed profile measured 112 examples after 16 warmups per arm, batch size 8: probehead processed 1.40 examples/s (79.8s) and LoRA scoring 1.12 examples/s (99.9s). For context, the separate GPT-6 Luna run completed all 872 API requests in 276.0s at four concurrent requests (3.16 examples/s); sampled per-request latency was 1.06s at p50 and 2.63s at p95. The GPT figure includes network/provider latency and used different concurrency and batching, so it is an end-to-end service reference, not a hardware-only or strictly apples-to-apples comparison.
+**Timing.** Each depth processed the same 20 reviews individually after three warm-ups, with rotating order
+and uncached inference through the calibrated decision. The [original batch profile](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/results/sst2_pilot/inference_profile.json)
+measured layer 36 at 1.40 examples/s and LoRA at 1.12 examples/s in batches of eight. The separate GPT API
+run averaged 3.16 requests/s at concurrency four, including network and provider latency. These measurements
+use different workloads.
+
+[Full report](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/results/sst2_pilot/sst2_benchmark.md) ·
+[Reproduce the sweep](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/sst2_pilot/README.md#compare-early-exits) ·
+[Layer metrics and timings](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/results/sst2_pilot/layer_sweep.json) ·
+[Per-layer predictions](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/results/sst2_pilot/layer_predictions.csv) ·
+[Original pilot files](https://github.com/viveksinghUB/probehead/tree/main/benchmarks/results/sst2_pilot) ·
+[Issue #5](https://github.com/viveksinghUB/probehead/issues/5)
 
 ## Contributing & citation
 

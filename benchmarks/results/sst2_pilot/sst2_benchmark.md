@@ -1,6 +1,8 @@
 # SST-2 benchmark run log: Qwen3-4B comparison vs GPT-6 Luna
 
-**Status:** All reported benchmark arms complete.
+**Validation selected layer 21 of 36.** The probe classified 813/872 reviews correctly (93.23% accuracy,
+0.9323 macro F1) and took 205.4 ms per review at the median, down from 334.1 ms at layer 36.
+See the [ten-layer comparison](#early-exit-layer-comparison) for the 1.63× speedup measurement.
 
 ## Setup
 
@@ -15,13 +17,14 @@
 | Method | Accuracy | Macro F1 | AUROC | PR-AUC | ECE | Runtime |
 |---|---:|---:|---:|---:|---:|---:|
 | Qwen3-4B zero-shot, YES/NO answer-token score | 0.896 | 0.895 | 0.965 | 0.971 | 0.092 | 229.0s |
-| Qwen3-4B probehead, supervised linear head | **0.934** | **0.934** | **0.979** | **0.974** | **0.015** | 616.2s feature extraction |
-| Qwen3-4B LoRA fine-tuned, supervised | 0.928 | 0.928 | 0.988 | 0.988 | 0.091 | 2657.6s training + evaluation |
+| **Qwen3-4B probehead, layer 21 (validation choice)** | 0.9323 | 0.9323 | 0.9837 | 0.9831 | 0.0209 | [See sweep](#early-exit-layer-comparison) |
+| Qwen3-4B probehead, layer 36 | 0.9335 | 0.9335 | 0.9789 | 0.9735 | 0.0145 | 616.2s feature extraction |
+| Qwen3-4B LoRA ([historical](#lora-fine-tuning)) | 0.928 | 0.928 | 0.988 | 0.988 | 0.091 | 2657.6s training + evaluation |
 | ChatGPT (`gpt-6-luna`) | 0.913 | 0.913 | — | — | — | 276.0s (4 concurrent requests) |
 
 The probehead used training labels to fit the logistic head, validation labels to select regularization, and calibration labels for Platt calibration and the F1 threshold. These supervised results should be interpreted separately from zero-shot results.
 
-## Paired comparison (95% bootstrap intervals)
+## Original full-depth comparisons (95% bootstrap intervals)
 
 - ChatGPT minus Qwen3-4B zero-shot: accuracy +1.7 points (CI +0.1 to +3.4); macro-F1 +1.7 points (CI +0.1 to +3.5).
 - Qwen3-4B probehead minus ChatGPT: accuracy +2.1 points (CI +0.2 to +4.0); macro-F1 +2.1 points (CI +0.3 to +4.0). This compares a supervised probehead with zero-shot ChatGPT.
@@ -29,11 +32,15 @@ The probehead used training labels to fit the logistic head, validation labels t
 
 ## LoRA fine-tuning
 
+**Historical results only.** The original local script passed class IDs 0 and 1 directly to the vocabulary loss
+instead of the token IDs for NO and YES. Its validation loss used the opposite label order. These comparisons
+refer to the original layer 36 probe. Rerun with corrected targets before drawing conclusions about LoRA.
+
 - Fine-tuned minus Qwen3-4B zero-shot: accuracy +0.032 (95% paired bootstrap CI +0.016 to +0.049); macro-F1 +0.033 (CI +0.016 to +0.050).
 - Fine-tuned minus Qwen3-4B probehead: accuracy -0.006 (95% paired bootstrap CI -0.018 to +0.007); macro-F1 -0.006 (CI -0.018 to +0.007).
 - Fine-tuned minus GPT-6 Luna: accuracy +0.015 (95% paired bootstrap CI -0.003 to +0.032); macro-F1 +0.015 (CI -0.003 to +0.033).
 
-PEFT LoRA used rank 8, alpha 16, dropout 0.05, two epochs, batch size 4 with accumulation 2, and learning rate 0.0001. The best epoch was 1, selected by validation binary cross-entropy. The 872-item test set was evaluated once after selection. Adapter saved at `outputs/qwen3-4b-sst2-lora`.
+PEFT LoRA used rank 8, alpha 16, dropout 0.05, two epochs, batch size 4 with accumulation 2, and learning rate 0.0001. The original validation loss selected epoch 1. The 872-item test set was evaluated once after selection. Adapter saved at `outputs/qwen3-4b-sst2-lora`.
 
 ## Early exit layer comparison
 
@@ -60,7 +67,7 @@ Timings are from a separate Apple M3 run on MPS in BF16. Each depth used three w
 
 [Reproduce the sweep](../../sst2_pilot/README.md#compare-early-exits) · [Metrics and raw times](layer_sweep.json) · [Predictions](layer_predictions.csv)
 
-## Inference speed profile
+## Original full-depth inference speed profile
 
 A warmed profile sampled 128 held-out texts with seed 42, used 16 examples per arm for warmup, then timed the remaining 112 in batches of 8 on Apple Silicon MPS (BF16). Model loading was excluded. Probehead's full-depth hidden-state forward took 79.831s (1.40 examples/s; 5.70s per batch); LoRA YES/NO scoring took 99.902s (1.12 examples/s; 7.14s per batch). In this run, LoRA inference took 25.1% longer; probehead throughput was 25.0% higher. The timing includes the transformer forward and hidden-state readout for probehead, and next-token logits plus YES/NO scoring for LoRA; training is excluded. The probehead's calibrated linear head is a small post-processing step and is not timed separately. See `inference_profile.json` and `benchmarks/sst2_pilot/README.md` for the command and methodology.
 
