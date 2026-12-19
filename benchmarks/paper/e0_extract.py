@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import time
+from dataclasses import asdict
 
 import numpy as np
 
@@ -57,19 +58,29 @@ def main():
     ap.add_argument("--ucf-root", default="/kaggle/tmp/ucf")
     ap.add_argument("--no-zero-shot", action="store_true")
     ap.add_argument("--speed", action="store_true", help="also time extraction at every candidate layer")
+    ap.add_argument("--prompt-arm", default=None,
+                    help="text kinds: another shared prompt from prompt_arms.py; also added to the output name")
     a = ap.parse_args()
+    arm = None
+    if a.prompt_arm is not None:
+        from prompt_arms import ARMS
+        if a.kind in ("image", "video"):
+            ap.error("--prompt-arm is for the text kinds")
+        if a.prompt_arm not in ARMS:
+            ap.error(f"--prompt-arm must be one of {sorted(ARMS)}")
+        arm = ARMS[a.prompt_arm]
     t0 = time.time()
     frames, modality, extra = 8, None, {}
 
     if a.kind in ("goemotions", "ecthr", "irony"):
         import e3_data
         data, tasks, questions, pq, max_tok = e3_data.BUILDERS[a.kind]()
-        bb = ph.Backbone(a.model, ph.Prompt(question=pq, answer_opener='{"label": "'), dtype=a.dtype,
+        bb = ph.Backbone(a.model, arm or ph.Prompt(question=pq, answer_opener='{"label": "'), dtype=a.dtype,
                          device=a.device, pooling="last+mean", adapter_options={"max_input_tokens": max_tok})
     elif a.kind == "text":
         import text_multihead as tm
         data, tasks, questions = tm.build_dataset(1500), tm.TASKS, tm.ZS
-        prompt = ph.Prompt(question="Read the following text and classify it.", answer_opener='{"label": "')
+        prompt = arm or ph.Prompt(question="Read the following text and classify it.", answer_opener='{"label": "')
         bb = ph.Backbone(a.model, prompt, dtype=a.dtype, device=a.device, pooling="last+mean",
                          adapter_options={"max_input_tokens": 256})
     else:
@@ -113,11 +124,12 @@ def main():
         speed = {str(k): throughput(bb, data, k, ids, a.batch_size) for k in feats.available_layers}
         print("speed", {k: v["ms_per_item"] for k, v in speed.items()}, flush=True)
 
-    tag = a.model.split("/")[-1].lower()
+    tag = a.model.split("/")[-1].lower() + (f"_{a.prompt_arm}" if a.prompt_arm else "")
     export_bundle(os.path.join(a.out, f"bundle_{a.kind}_{tag}.npz"), feats, data, tasks, model=a.model,
                   zero_shot=zs, extra=extra,
                   meta={"kind": a.kind, "extract_seconds": extract_s, "questions": questions, "speed": speed,
-                        "wall_seconds": round(time.time() - t0, 1)})
+                        "wall_seconds": round(time.time() - t0, 1),
+                        **({"prompt_arm": a.prompt_arm, "prompt": asdict(arm)} if arm else {})})
     with open(os.path.join(a.out, f"done_{a.kind}_{tag}.json"), "w") as f:
         json.dump({"wall_seconds": round(time.time() - t0, 1)}, f)
 
