@@ -1,0 +1,259 @@
+{
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "data": "text",
+  "method": "LoRA + linear layer, one model for all labels",
+  "max_len": 256,
+  "targets": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "gate_proj",
+    "up_proj",
+    "down_proj"
+  ],
+  "config": {
+    "epochs": 2,
+    "bs": 8,
+    "lr": 0.0001,
+    "head_lr": 0.001,
+    "r": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "evals_per_epoch": 4,
+    "limit": 0,
+    "max_steps": 0,
+    "seed": 0,
+    "init_seed": "1000 * seed + fold"
+  },
+  "checkpointing": true,
+  "device": "NVIDIA GeForce RTX 3090",
+  "folds": {
+    "2": {
+      "heads": {
+        "sms_spam": {
+          "n": 304,
+          "base_rate": 0.1447,
+          "auroc": 0.9861,
+          "auroc_ci": [
+            0.9606,
+            1.0
+          ],
+          "pr_auc": 0.9642,
+          "ece": 0.0147,
+          "brier": 0.0159,
+          "log_loss": 0.0693,
+          "threshold": 0.1607,
+          "precision": 0.9767,
+          "recall": 0.9545,
+          "f1": 0.9655,
+          "test_items_per_s": 56.1
+        },
+        "email_spam": {
+          "n": 294,
+          "base_rate": 0.5306,
+          "auroc": 0.9998,
+          "auroc_ci": [
+            0.9992,
+            1.0
+          ],
+          "pr_auc": 0.9998,
+          "ece": 0.0268,
+          "brier": 0.0064,
+          "log_loss": 0.0381,
+          "threshold": 0.5008,
+          "precision": 1.0,
+          "recall": 0.9872,
+          "f1": 0.9935,
+          "test_items_per_s": 56.1
+        },
+        "toxic": {
+          "n": 565,
+          "base_rate": 0.5133,
+          "auroc": 0.9531,
+          "auroc_ci": [
+            0.9378,
+            0.9671
+          ],
+          "pr_auc": 0.9573,
+          "ece": 0.0356,
+          "brier": 0.0861,
+          "log_loss": 0.2772,
+          "threshold": 0.2639,
+          "precision": 0.8354,
+          "recall": 0.9276,
+          "f1": 0.8791,
+          "test_items_per_s": 56.1
+        },
+        "insult": {
+          "n": 565,
+          "base_rate": 0.3681,
+          "auroc": 0.9344,
+          "auroc_ci": [
+            0.9143,
+            0.9528
+          ],
+          "pr_auc": 0.8896,
+          "ece": 0.0251,
+          "brier": 0.0997,
+          "log_loss": 0.3153,
+          "threshold": 0.3942,
+          "precision": 0.7812,
+          "recall": 0.8413,
+          "f1": 0.8102,
+          "test_items_per_s": 56.1
+        },
+        "obscene": {
+          "n": 565,
+          "base_rate": 0.0389,
+          "auroc": 0.9501,
+          "auroc_ci": [
+            0.8617,
+            0.9944
+          ],
+          "pr_auc": 0.7555,
+          "ece": 0.0127,
+          "brier": 0.0177,
+          "log_loss": 0.0694,
+          "threshold": 0.2011,
+          "precision": 0.64,
+          "recall": 0.7273,
+          "f1": 0.6809,
+          "test_items_per_s": 56.1
+        },
+        "identity_attack": {
+          "n": 565,
+          "base_rate": 0.0442,
+          "auroc": 0.9267,
+          "auroc_ci": [
+            0.8469,
+            0.9806
+          ],
+          "pr_auc": 0.6795,
+          "ece": 0.016,
+          "brier": 0.0229,
+          "log_loss": 0.0903,
+          "threshold": 0.4541,
+          "precision": 0.7368,
+          "recall": 0.56,
+          "f1": 0.6364,
+          "test_items_per_s": 56.1
+        },
+        "positive": {
+          "n": 308,
+          "base_rate": 0.5422,
+          "auroc": 0.9767,
+          "auroc_ci": [
+            0.9619,
+            0.9881
+          ],
+          "pr_auc": 0.9808,
+          "ece": 0.0401,
+          "brier": 0.0601,
+          "log_loss": 0.202,
+          "threshold": 0.2029,
+          "precision": 0.8785,
+          "recall": 0.9521,
+          "f1": 0.9138,
+          "test_items_per_s": 56.1
+        }
+      },
+      "training": {
+        "best_step": 912,
+        "steps": 1042,
+        "steps_per_epoch": 521,
+        "val_auroc_log": [
+          [
+            130,
+            0.9096,
+            0.454,
+            178
+          ],
+          [
+            260,
+            0.9423,
+            0.4338,
+            369
+          ],
+          [
+            391,
+            0.9423,
+            0.5814,
+            569
+          ],
+          [
+            521,
+            0.9551,
+            0.4537,
+            748
+          ],
+          [
+            651,
+            0.962,
+            0.0204,
+            944
+          ],
+          [
+            782,
+            0.9622,
+            0.0551,
+            1139
+          ],
+          [
+            912,
+            0.9654,
+            0.1026,
+            1328
+          ],
+          [
+            1042,
+            0.965,
+            0.02,
+            1521
+          ]
+        ],
+        "train_seconds": 1521.0,
+        "train_n": 4163,
+        "seconds": 1604.7,
+        "allocated_mb_at_start": 0.0
+      },
+      "split_digests": {
+        "train": "47e9a3655ec14965",
+        "val": "c04f2f1a7c100e01",
+        "calib": "d1a8edf3598662cd",
+        "test": "2094068617bf0e80"
+      },
+      "features": {
+        "file": "e4_lora_feats_text_qwen3-4b-instruct-2507_excl-ag_f2.npz",
+        "n": 1500,
+        "dim": 5120,
+        "split_counts": {
+          "train": 839,
+          "val": 177,
+          "calib": 159,
+          "test": 325
+        },
+        "seconds": 22.6
+      }
+    }
+  },
+  "exclude_source": {
+    "source": "ag",
+    "held_out_tasks": [
+      "news_world",
+      "news_sports",
+      "news_business",
+      "news_scitech"
+    ],
+    "trained_tasks": [
+      "sms_spam",
+      "email_spam",
+      "toxic",
+      "insult",
+      "obscene",
+      "identity_attack",
+      "positive"
+    ],
+    "features": "last decoder layer, last+mean over the prompt tokens, float16"
+  }
+}

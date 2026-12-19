@@ -1,0 +1,540 @@
+{
+  "method": "Fixed probe (last layer, last+mean, C on val, Platt + F1 threshold on calib) on LoRA-adapted states of a source excluded from LoRA training, vs the same probe on the frozen model",
+  "frozen_file": "folds_text_qwen3-4b-instruct-2507.json",
+  "probehead": "0.3.2",
+  "nb_ratio": 0.358288,
+  "seed": 0,
+  "sources": {
+    "enron": {
+      "tasks": [
+        "email_spam"
+      ],
+      "folds": {
+        "0": {
+          "file": "e4_lora_feats_text_qwen3-4b-instruct-2507_excl-enron_f0.npz",
+          "splits_match_frozen": true,
+          "best_step": 1044,
+          "split_counts": {
+            "train": 827,
+            "val": 204,
+            "calib": 170,
+            "test": 298
+          },
+          "heads": {
+            "email_spam": {
+              "adapted": {
+                "n": 298,
+                "base_rate": 0.5,
+                "auroc": 0.9984,
+                "auroc_ci": [
+                  0.9964,
+                  0.9997
+                ],
+                "pr_auc": 0.9984,
+                "ece": 0.0307,
+                "brier": 0.0212,
+                "log_loss": 0.0723,
+                "threshold": 0.5761,
+                "precision": 0.9487,
+                "recall": 0.9933,
+                "f1": 0.9705
+              },
+              "adapted_head": {
+                "C": 0.1,
+                "n_train": 827,
+                "n_val": 204,
+                "n_calib": 170,
+                "calibration_status": "ok"
+              },
+              "frozen": {
+                "n": 298,
+                "base_rate": 0.5,
+                "auroc": 0.9991,
+                "auroc_ci": [
+                  0.9976,
+                  1.0
+                ],
+                "pr_auc": 0.9991,
+                "ece": 0.0301,
+                "brier": 0.0163,
+                "log_loss": 0.0595,
+                "threshold": 0.5876,
+                "precision": 0.9735,
+                "recall": 0.9866,
+                "f1": 0.98
+              },
+              "diff": {
+                "auroc": -0.0007,
+                "pr_auc": -0.0007,
+                "f1": -0.0095,
+                "ece": 0.0006,
+                "brier": 0.0049,
+                "log_loss": 0.0128
+              }
+            }
+          }
+        },
+        "1": {
+          "file": "e4_lora_feats_text_qwen3-4b-instruct-2507_excl-enron_f1.npz",
+          "splits_match_frozen": true,
+          "best_step": 915,
+          "split_counts": {
+            "train": 819,
+            "val": 177,
+            "calib": 190,
+            "test": 313
+          },
+          "heads": {
+            "email_spam": {
+              "adapted": {
+                "n": 313,
+                "base_rate": 0.4696,
+                "auroc": 0.9995,
+                "auroc_ci": [
+                  0.9985,
+                  1.0
+                ],
+                "pr_auc": 0.9994,
+                "ece": 0.0328,
+                "brier": 0.0129,
+                "log_loss": 0.055,
+                "threshold": 0.3243,
+                "precision": 0.9671,
+                "recall": 1.0,
+                "f1": 0.9833
+              },
+              "adapted_head": {
+                "C": 0.001,
+                "n_train": 819,
+                "n_val": 177,
+                "n_calib": 190,
+                "calibration_status": "ok"
+              },
+              "frozen": {
+                "n": 313,
+                "base_rate": 0.4696,
+                "auroc": 0.9982,
+                "auroc_ci": [
+                  0.9951,
+                  1.0
+                ],
+                "pr_auc": 0.9979,
+                "ece": 0.0382,
+                "brier": 0.0152,
+                "log_loss": 0.0649,
+                "threshold": 0.263,
+                "precision": 0.9419,
+                "recall": 0.9932,
+                "f1": 0.9669
+              },
+              "diff": {
+                "auroc": 0.0013,
+                "pr_auc": 0.0015,
+                "f1": 0.0164,
+                "ece": -0.0054,
+                "brier": -0.0023,
+                "log_loss": -0.0099
+              }
+            }
+          }
+        },
+        "2": {
+          "file": "e4_lora_feats_text_qwen3-4b-instruct-2507_excl-enron_f2.npz",
+          "splits_match_frozen": true,
+          "best_step": 646,
+          "split_counts": {
+            "train": 873,
+            "val": 160,
+            "calib": 172,
+            "test": 294
+          },
+          "heads": {
+            "email_spam": {
+              "adapted": {
+                "n": 294,
+                "base_rate": 0.5306,
+                "auroc": 1.0,
+                "auroc_ci": [
+                  1.0,
+                  1.0
+                ],
+                "pr_auc": 1.0,
+                "ece": 0.0389,
+                "brier": 0.0077,
+                "log_loss": 0.0443,
+                "threshold": 0.4747,
+                "precision": 1.0,
+                "recall": 0.9872,
+                "f1": 0.9935
+              },
+              "adapted_head": {
+                "C": 0.01,
+                "n_train": 873,
+                "n_val": 160,
+                "n_calib": 172,
+                "calibration_status": "ok"
+              },
+              "frozen": {
+                "n": 294,
+                "base_rate": 0.5306,
+                "auroc": 1.0,
+                "auroc_ci": [
+                  0.9997,
+                  1.0
+                ],
+                "pr_auc": 1.0,
+                "ece": 0.0308,
+                "brier": 0.007,
+                "log_loss": 0.0378,
+                "threshold": 0.4782,
+                "precision": 1.0,
+                "recall": 0.9872,
+                "f1": 0.9935
+              },
+              "diff": {
+                "auroc": 0.0,
+                "pr_auc": 0.0,
+                "f1": 0.0,
+                "ece": 0.0081,
+                "brier": 0.0007,
+                "log_loss": 0.0065
+              }
+            }
+          }
+        },
+        "3": {
+          "file": "e4_lora_feats_text_qwen3-4b-instruct-2507_excl-enron_f3.npz",
+          "splits_match_frozen": true,
+          "best_step": 780,
+          "split_counts": {
+            "train": 858,
+            "val": 188,
+            "calib": 168,
+            "test": 285
+          },
+          "heads": {
+            "email_spam": {
+              "adapted": {
+                "n": 285,
+                "base_rate": 0.5158,
+                "auroc": 0.9976,
+                "auroc_ci": [
+                  0.9924,
+                  1.0
+                ],
+                "pr_auc": 0.9974,
+                "ece": 0.0175,
+                "brier": 0.0117,
+                "log_loss": 0.053,
+                "threshold": 0.543,
+                "precision": 0.98,
+                "recall": 1.0,
+                "f1": 0.9899
+              },
+              "adapted_head": {
+                "C": 0.01,
+                "n_train": 858,
+                "n_val": 188,
+                "n_calib": 168,
+                "calibration_status": "ok"
+              },
+              "frozen": {
+                "n": 285,
+                "base_rate": 0.5158,
+                "auroc": 0.9998,
+                "auroc_ci": [
+                  0.9991,
+                  1.0
+                ],
+                "pr_auc": 0.9998,
+                "ece": 0.0263,
+                "brier": 0.0108,
+                "log_loss": 0.0461,
+                "threshold": 0.3715,
+                "precision": 0.9608,
+                "recall": 1.0,
+                "f1": 0.98
+              },
+              "diff": {
+                "auroc": -0.0022,
+                "pr_auc": -0.0024,
+                "f1": 0.0099,
+                "ece": -0.0088,
+                "brier": 0.0009,
+                "log_loss": 0.0069
+              }
+            }
+          }
+        },
+        "4": {
+          "file": "e4_lora_feats_text_qwen3-4b-instruct-2507_excl-enron_f4.npz",
+          "splits_match_frozen": true,
+          "best_step": 1040,
+          "split_counts": {
+            "train": 831,
+            "val": 173,
+            "calib": 186,
+            "test": 309
+          },
+          "heads": {
+            "email_spam": {
+              "adapted": {
+                "n": 309,
+                "base_rate": 0.5437,
+                "auroc": 0.9993,
+                "auroc_ci": [
+                  0.9979,
+                  1.0
+                ],
+                "pr_auc": 0.9994,
+                "ece": 0.0221,
+                "brier": 0.0102,
+                "log_loss": 0.0427,
+                "threshold": 0.4882,
+                "precision": 0.994,
+                "recall": 0.9881,
+                "f1": 0.991
+              },
+              "adapted_head": {
+                "C": 0.01,
+                "n_train": 831,
+                "n_val": 173,
+                "n_calib": 186,
+                "calibration_status": "ok"
+              },
+              "frozen": {
+                "n": 309,
+                "base_rate": 0.5437,
+                "auroc": 0.9989,
+                "auroc_ci": [
+                  0.9972,
+                  0.9999
+                ],
+                "pr_auc": 0.9991,
+                "ece": 0.0219,
+                "brier": 0.0155,
+                "log_loss": 0.0549,
+                "threshold": 0.4272,
+                "precision": 0.988,
+                "recall": 0.9762,
+                "f1": 0.982
+              },
+              "diff": {
+                "auroc": 0.0004,
+                "pr_auc": 0.0003,
+                "f1": 0.009,
+                "ece": 0.0002,
+                "brier": -0.0053,
+                "log_loss": -0.0122
+              }
+            }
+          }
+        }
+      },
+      "per_task": {
+        "email_spam": {
+          "adapted": {
+            "auroc": 0.99896,
+            "pr_auc": 0.99892,
+            "f1": 0.98564,
+            "ece": 0.0284,
+            "brier": 0.01274,
+            "log_loss": 0.05346
+          },
+          "frozen": {
+            "auroc": 0.9992,
+            "pr_auc": 0.99918,
+            "f1": 0.98048,
+            "ece": 0.02946,
+            "brier": 0.01296,
+            "log_loss": 0.05264
+          },
+          "paired": {
+            "auroc": {
+              "mean": -0.00024,
+              "lo": -0.002963,
+              "hi": 0.002483,
+              "p": 0.818727,
+              "per_fold": [
+                -0.0007,
+                0.0013,
+                0.0,
+                -0.0022,
+                0.0004
+              ]
+            },
+            "pr_auc": {
+              "mean": -0.00026,
+              "lo": -0.00324,
+              "hi": 0.00272,
+              "p": 0.820488,
+              "per_fold": [
+                -0.0007,
+                0.0015,
+                0.0,
+                -0.0024,
+                0.0003
+              ]
+            },
+            "f1": {
+              "mean": 0.00516,
+              "lo": -0.015717,
+              "hi": 0.026037,
+              "p": 0.530274,
+              "per_fold": [
+                -0.0095,
+                0.0164,
+                0.0,
+                0.0099,
+                0.009
+              ]
+            },
+            "ece": {
+              "mean": -0.00106,
+              "lo": -0.014464,
+              "hi": 0.012344,
+              "p": 0.836961,
+              "per_fold": [
+                0.0006,
+                -0.0054,
+                0.0081,
+                -0.0088,
+                0.0002
+              ]
+            },
+            "brier": {
+              "mean": -0.00022,
+              "lo": -0.00815,
+              "hi": 0.00771,
+              "p": 0.942302,
+              "per_fold": [
+                0.0049,
+                -0.0023,
+                0.0007,
+                0.0009,
+                -0.0053
+              ]
+            },
+            "log_loss": {
+              "mean": 0.00082,
+              "lo": -0.022309,
+              "hi": 0.023949,
+              "p": 0.926322,
+              "per_fold": [
+                0.0128,
+                -0.0099,
+                0.0065,
+                0.0069,
+                -0.0122
+              ]
+            }
+          }
+        }
+      },
+      "paired_source_mean": {
+        "auroc": {
+          "mean": -0.00024,
+          "lo": -0.002963,
+          "hi": 0.002483,
+          "p": 0.818727,
+          "per_fold": [
+            -0.0007,
+            0.0013,
+            0.0,
+            -0.0022,
+            0.0004
+          ]
+        },
+        "pr_auc": {
+          "mean": -0.00026,
+          "lo": -0.00324,
+          "hi": 0.00272,
+          "p": 0.820488,
+          "per_fold": [
+            -0.0007,
+            0.0015,
+            0.0,
+            -0.0024,
+            0.0003
+          ]
+        },
+        "f1": {
+          "mean": 0.00516,
+          "lo": -0.015717,
+          "hi": 0.026037,
+          "p": 0.530274,
+          "per_fold": [
+            -0.0095,
+            0.0164,
+            0.0,
+            0.0099,
+            0.009
+          ]
+        },
+        "ece": {
+          "mean": -0.00106,
+          "lo": -0.014464,
+          "hi": 0.012344,
+          "p": 0.836961,
+          "per_fold": [
+            0.0006,
+            -0.0054,
+            0.0081,
+            -0.0088,
+            0.0002
+          ]
+        },
+        "brier": {
+          "mean": -0.00022,
+          "lo": -0.00815,
+          "hi": 0.00771,
+          "p": 0.942302,
+          "per_fold": [
+            0.0049,
+            -0.0023,
+            0.0007,
+            0.0009,
+            -0.0053
+          ]
+        },
+        "log_loss": {
+          "mean": 0.00082,
+          "lo": -0.022309,
+          "hi": 0.023949,
+          "p": 0.926322,
+          "per_fold": [
+            0.0128,
+            -0.0099,
+            0.0065,
+            0.0069,
+            -0.0122
+          ]
+        }
+      }
+    }
+  },
+  "summary": {
+    "enron": {
+      "folds": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "auroc_diff": {
+        "mean": -0.00024,
+        "lo": -0.002963,
+        "hi": 0.002483,
+        "p": 0.818727,
+        "per_fold": [
+          -0.0007,
+          0.0013,
+          0.0,
+          -0.0022,
+          0.0004
+        ]
+      }
+    }
+  }
+}
