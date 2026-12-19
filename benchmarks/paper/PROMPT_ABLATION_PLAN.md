@@ -43,3 +43,28 @@ per-label differences, and extraction time per text.
 Stage 1: the four single-pass arms, about 1.2 T4-hours, stopped at 55 minutes of wall time on two GPUs. Stage 2, only
 after the sanity check passes and the owner agrees to the extra time: the three meta prompts (about 0.9 T4-hours), then
 GoEmotions and irony. Not in this round: letting the model generate a description, images, video, Hindi.
+
+## Addendum (19 December 2026), written before any score of any arm was seen
+
+Added after an outside review of this plan. The four running arms, `meta-avg`, the sanity check and the primary decision
+rule above are unchanged. Everything here is secondary. The three passes run only if the owner agrees to the extra time
+and the sanity check passes.
+
+| Arm | User message (then the text, opener `{"label": "`) | Passes |
+|---|---|---|
+| `describe-generic` | Read the following text and describe it. | 1 |
+| `classify-attr` | Read the following text and classify it by its topic, tone, sentiment and intent. | 1 |
+| `meta-joint` | Read the following text and identify its topic, sentiment and intent. | 1 |
+
+1. **Verb or attributes?** With `classify` and `describe` the first two arms form a 2 x 2 design. Fixed probe, mean AUROC
+   over the 11 labels: the attribute effect is the mean of (`classify-attr` - `classify`) and (`describe` -
+   `describe-generic`); the verb effect is the mean of (`describe-generic` - `classify`) and (`describe` -
+   `classify-attr`). Both get the corrected interval, Holm-adjusted as a family of two.
+2. **Is averaging worth three passes?** `meta-avg` against `meta-joint` (one pass) and against each of its three parts.
+3. **Equal weight per source.** The comparisons are repeated with each of the five sources weighted equally, since eight of
+   the 11 labels come from two sources.
+4. **Practical equivalence.** A difference is called practically nil only if its 95% interval lies inside +/-0.005.
+5. **Few labels.** The Fixed probe is refitted with 48, 192 and 768 training labels per head (val, calib and test unchanged,
+   five draws per fold), for every arm. This varies training size only; it is not a total-label budget.
+
+One wording per arm cannot support a claim about describing or classifying prompts in general.

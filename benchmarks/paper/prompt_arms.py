@@ -1,4 +1,4 @@
-"""Shared-prompt wordings for the prompt ablation (fixed in PROMPT_ABLATION_PLAN.md before any run)."""
+"""Shared-prompt wordings for the prompt ablation (fixed in PROMPT_ABLATION_PLAN.md)."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -26,5 +26,11 @@ ARMS = {
     "meta-topic": ph.Prompt(question="Read the following text and identify its topic.", answer_opener=LABEL_OPENER),
     "meta-sentiment": ph.Prompt(question="Read the following text and identify its sentiment.", answer_opener=LABEL_OPENER),
     "meta-intent": ph.Prompt(question="Read the following text and identify its intent.", answer_opener=LABEL_OPENER),
+    # added in the plan's addendum, before any score was seen
+    "describe-generic": ph.Prompt(question="Read the following text and describe it.", answer_opener=LABEL_OPENER),
+    "classify-attr": ph.Prompt(question="Read the following text and classify it by its topic, tone, sentiment and intent.",
+                               answer_opener=LABEL_OPENER),
+    "meta-joint": ph.Prompt(question="Read the following text and identify its topic, sentiment and intent.",
+                            answer_opener=LABEL_OPENER),
 }
 META = ("meta-topic", "meta-sentiment", "meta-intent")      # averaged into the arm "meta-avg"
