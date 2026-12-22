@@ -47,7 +47,7 @@ def zero_shot_logits(model, impl, L, data, questions, ids, *, modality=None, dty
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["text", "image", "video", "goemotions", "ecthr", "irony"])
+    ap.add_argument("kind", choices=["text", "image", "video", "goemotions", "ecthr", "irony", "beavertails", "toxicchat"])
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", default="paper_out")
     ap.add_argument("--device", default="cuda")
@@ -61,7 +61,7 @@ def main():
     t0 = time.time()
     frames, modality, extra = 8, None, {}
 
-    if a.kind in ("goemotions", "ecthr", "irony"):
+    if a.kind in ("goemotions", "ecthr", "irony", "beavertails", "toxicchat"):
         import e3_data
         data, tasks, questions, pq, max_tok = e3_data.BUILDERS[a.kind]()
         bb = ph.Backbone(a.model, ph.Prompt(question=pq, answer_opener='{"label": "'), dtype=a.dtype,
@@ -109,7 +109,7 @@ def main():
     speed = None
     if a.speed:
         from common import throughput
-        ids = data.ids[:512 if a.kind in ("text", "goemotions", "irony") else 128]
+        ids = data.ids[:512 if a.kind in ("text", "goemotions", "irony", "toxicchat") else 128]
         speed = {str(k): throughput(bb, data, k, ids, a.batch_size) for k in feats.available_layers}
         print("speed", {k: v["ms_per_item"] for k, v in speed.items()}, flush=True)
 

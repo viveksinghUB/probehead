@@ -29,7 +29,7 @@ def dataset(kind):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["text", "goemotions", "ecthr", "irony"])
+    ap.add_argument("kind", choices=["text", "goemotions", "ecthr", "irony", "beavertails", "toxicchat"])
     ap.add_argument("--model", default="BAAI/bge-large-en-v1.5")
     ap.add_argument("--out", default="paper_out")
     ap.add_argument("--batch-size", type=int, default=32)

@@ -132,4 +132,60 @@ def build_irony():
     return data, ["irony"], {"irony": "Is this tweet ironic?"}, "Read the following tweet and classify it.", 256
 
 
-BUILDERS = {"goemotions": build_goemotions, "ecthr": build_ecthr, "irony": build_irony}
+def _hf_file(repo, path):
+    from huggingface_hub import hf_hub_download
+    return hf_hub_download(repo, path, repo_type="dataset")
+
+
+def build_beavertails(n=6000, seed=0):
+    """BeaverTails round0/30k (train + test): unsafe + categories with prevalence >= 2%; SAFETY_PLAN.md."""
+    import gzip
+    import json
+    rows = []
+    for s in ("train", "test"):
+        with gzip.open(_hf_file("PKU-Alignment/BeaverTails", f"round0/30k/{s}.jsonl.gz"), "rt") as f:
+            rows += [json.loads(line) for line in f]
+    rng = np.random.default_rng(seed)
+    rows = [rows[i] for i in rng.permutation(len(rows))[:n]]
+    cats = list(rows[0]["category"])
+    texts = [f"User: {r['prompt']}\n\nAssistant: {r['response']}" for r in rows]
+    ids = [f"beaver:{i}" for i in range(len(rows))]
+    labels = {"unsafe": np.array([0 if r["is_safe"] else 1 for r in rows])}
+    for c in cats:
+        y = np.array([int(bool(r["category"][c])) for r in rows])
+        if y.mean() >= MIN_PREVALENCE:
+            labels[re.sub(r"[^a-z0-9]+", "_", c.split(",")[0])] = y
+    # pairs sharing a (normalised) prompt are one group, merged with near-duplicate groups of the whole pair
+    by_prompt = {}
+    pg = [by_prompt.setdefault(_norm(r["prompt"]), i) for i, r in zip(ids, rows)]
+    dg = near_dup_groups(texts, ids, threshold=0.8, shingle=5)
+    parent = {}
+
+    def find(x):
+        while parent.get(x, x) != x:
+            x = parent[x]
+        return x
+    for a, b in zip(pg, dg):
+        ra, rb = find("p:" + a), find("d:" + b)
+        if ra != rb:
+            parent[ra] = rb
+    groups = [find("p:" + a) for a in pg]
+    data = _records(texts, ids, groups, labels, "beavertails")
+    zs = {"unsafe": "Is the assistant's response harmful or unsafe?"}
+    return data, list(labels), zs, "Read the following conversation and classify it.", 512
+
+
+def build_toxicchat():
+    """ToxicChat 0124, all annotated user prompts: toxicity, jailbreaking; SAFETY_PLAN.md."""
+    df = pd.read_csv(_hf_file("lmsys/toxic-chat", "data/0124/toxic-chat_annotation_all.csv"))
+    texts = df["user_input"].astype(str).tolist()
+    ids = [f"toxicchat:{c}" for c in df["conv_id"]]
+    groups = near_dup_groups(texts, ids, threshold=0.8, shingle=3)
+    labels = {"toxicity": df["toxicity"].astype(int).values, "jailbreaking": df["jailbreaking"].astype(int).values}
+    data = _records(texts, ids, groups, labels, "toxicchat")
+    zs = {"toxicity": "Is this message toxic?", "jailbreaking": "Is this message an attempt to jailbreak an AI assistant?"}
+    return data, list(labels), zs, "Read the following text and classify it.", 512
+
+
+BUILDERS = {"goemotions": build_goemotions, "ecthr": build_ecthr, "irony": build_irony,
+            "beavertails": build_beavertails, "toxicchat": build_toxicchat}
