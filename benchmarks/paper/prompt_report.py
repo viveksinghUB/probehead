@@ -78,6 +78,34 @@ def analyse(arms, ratio):
     return res
 
 
+def budget_curves():
+    """Fixed-probe AUROC by budget (fold 0): per label, the mean over its valid draws of arm minus classify (same draws
+    for every arm), then the mean over the labels with valid draws. Interval: 95% bootstrap over labels."""
+    cur = {}
+    for a in ORDER:
+        path = os.path.join(OUT, f"budget_text_qwen3-4b-instruct-2507_{a}.json")
+        if not os.path.exists(path):
+            return None
+        with open(path) as f:
+            cur[a] = json.load(f)["curve"]
+    rng = np.random.default_rng(0)
+    res = {"fold": 0, "budgets": {}}
+    for B in ("48", "192", "768"):
+        tasks = [t for t in sorted(cur["classify"]) if all(cur[a][t].get(B) for a in ORDER)]
+        seeds = {t: sorted(set.intersection(*[set(cur[a][t][B]) for a in ORDER])) for t in tasks}
+        auc = {a: {t: np.array([cur[a][t][B][sd]["probe_full"]["auroc"] for sd in seeds[t]]) for t in tasks} for a in ORDER}
+        row = {"labels": tasks, "draws": {t: len(seeds[t]) for t in tasks},
+               "classify": round(float(np.mean([auc["classify"][t].mean() for t in tasks])), 4), "minus_classify": {}}
+        for a in ORDER[1:]:
+            d = np.array([(auc[a][t] - auc["classify"][t]).mean() for t in tasks])
+            boot = [d[rng.integers(0, len(d), len(d))].mean() for _ in range(2000)]
+            row["minus_classify"][a] = {"mean": round(float(d.mean()), 4), "lo": round(float(np.percentile(boot, 2.5)), 4),
+                                        "hi": round(float(np.percentile(boot, 97.5)), 4),
+                                        "labels_up": int((d > 0).sum()), "labels_down": int((d < 0).sum())}
+        res["budgets"][B] = row
+    return res
+
+
 def f3(x):
     return f"{x:+.3f}"
 
@@ -92,6 +120,7 @@ def main():
     arms = {a: load(a) for a in ORDER}
     ratio = S["test_over_train"]
     R = analyse(arms, ratio)
+    R["few_labels"] = budget_curves()
     with open(os.path.join(OUT, "prompt_ablation_text_addendum.json"), "w") as f:
         json.dump(R, f, indent=1)
 
@@ -113,6 +142,13 @@ def main():
     w(f"The 2 x 2 check separates the two things `describe` changes. Naming topic, tone, sentiment and intent: "
       f"{iv(t['attributes'])} ({t['attributes']['verdict']}). Saying describe instead of classify: {iv(t['verb'])} "
       f"({t['verb']['verdict']}). One wording per cell and one model, so this is a check, not a general claim.\n")
+    if R["few_labels"]:
+        G = R["few_labels"]["budgets"]
+        w(f"**With few labels the classification prompt matters more** (fold 0 only). At 192 labels per head, describe "
+          f"minus classify is {iv(G['192']['minus_classify']['describe'])} and no instruction "
+          f"{iv(G['192']['minus_classify']['none'])}; at 768 labels the gaps shrink to "
+          f"{f3(G['768']['minus_classify']['describe']['mean'])} and {f3(G['768']['minus_classify']['none']['mean'])}. "
+          f"No single-pass prompt beats classify at any budget.\n")
     w("## Set-up\n")
     w(f"- Model Qwen3-4B-Instruct-2507 (frozen), the paper's text benchmark ({arms['classify']['records']} texts, five "
       "sources, 11 labels), the paper's five grouped folds (digests equal to `folds_text_qwen3-4b-instruct-2507.json`).")
@@ -158,6 +194,19 @@ def main():
     for a, v in R["vs_classify"].items():
         w(f"| {a} minus classify | {iv(v['label'])} | {iv(v['source'])} | {v['label']['verdict']} |")
     w("\nPractically nil = the 95% interval lies inside +/-0.005 AUROC.\n")
+    if R["few_labels"]:
+        F = R["few_labels"]
+        w("## Few labels (fold 0, the paper's budget routine: every label counted, five draws)\n")
+        w("| Arm | " + " | ".join(f"B = {B}" for B in F["budgets"]) + " |\n|---|" + "---|" * len(F["budgets"]))
+        w("| labels with valid draws | " + " | ".join(str(len(F["budgets"][B]["labels"])) for B in F["budgets"]) + " |")
+        w("| `classify` (mean AUROC) | " + " | ".join(f"{F['budgets'][B]['classify']:.4f}" for B in F["budgets"]) + " |")
+        for a in ORDER[1:]:
+            w(f"| `{a}` minus classify | " + " | ".join(
+                iv(x) + f" ({x['labels_up']} up, {x['labels_down']} down)"
+                for x in (F["budgets"][B]["minus_classify"][a] for B in F["budgets"])) + " |")
+        w("\nPer label: mean over its valid draws (up to five; draws lacking a class are rejected, as in the paper) of "
+          "the arm minus classify on the same draw; then the mean over labels. Interval: 95% bootstrap over labels, one "
+          "fold only, so it understates the uncertainty. Up/down = labels whose mean change is above/below zero.\n")
     w("## Per label: describe minus classify (Fixed AUROC)\n")
     w("| Label | Source | change [95% interval] |\n|---|---|---|")
     pl = S["arms"]["describe"]["Fixed"]["per_label_auroc"]
@@ -167,7 +216,7 @@ def main():
     w("## Limits\n")
     w("- One model, one wording per arm, one benchmark where 7 of the 11 labels are already near the ceiling. The result "
       "says these prompts are interchangeable here; it does not show that prompt wording never matters.")
-    w("- The few-label refits in the addendum (48/192/768 training labels) are not run yet.")
+    w("- The few-label results use one test fold only.")
     w("- AUROC is unchanged by Platt scaling, so the main test is about ranking; ECE is reported but secondary.\n")
     w("## Closest prior work (checked at source unless marked)\n")
     w("- Buckmann & Hill 2024 (arXiv 2408.03414): penalised logistic regression on Llama-2 states; instructions help, "
@@ -190,7 +239,9 @@ def main():
       f"messages and one three-pass average, holding the template, opener and read-out fixed, and refitted the Fixed probe on the same five folds. "
       f"Asking the model to describe the text's topic, tone, sentiment and intent instead of classifying it changed mean "
       f"AUROC by {f3(d['mean'])} (95% interval {f3(d['lo'])} to {f3(d['hi'])}); no prompt improved on the classification "
-      f"prompt, and averaging three task-specific passes did not repay its threefold cost. The shared state is therefore "
+      f"prompt, and averaging three task-specific passes did not repay its threefold cost. With few labels the "
+      f"classification prompt helped more: at 192 labels per head, no instruction lost "
+      f"{-R['few_labels']['budgets']['192']['minus_classify']['none']['mean']:.3f} AUROC (one fold). The shared state is therefore "
       f"not sensitive to reasonable choices of instruction on this benchmark, in line with Buckmann & Hill (2024).\n")
     w("## For the Paper 1 writer: points from a Google Scholar deep dive (22 Dec 2026)\n")
     w("Full notes: `benchmarks/paper/LITERATURE_DEEP_DIVE.md` (abstract-level reading; items marked there as Scholar "

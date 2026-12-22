@@ -503,5 +503,309 @@
     ]
    }
   }
+ },
+ "few_labels": {
+  "fold": 0,
+  "budgets": {
+   "48": {
+    "labels": [
+     "email_spam",
+     "insult",
+     "news_business",
+     "news_scitech",
+     "news_sports",
+     "news_world",
+     "positive",
+     "sms_spam",
+     "toxic"
+    ],
+    "draws": {
+     "email_spam": 5,
+     "insult": 5,
+     "news_business": 5,
+     "news_scitech": 4,
+     "news_sports": 3,
+     "news_world": 5,
+     "positive": 5,
+     "sms_spam": 2,
+     "toxic": 5
+    },
+    "classify": 0.9218,
+    "minus_classify": {
+     "describe": {
+      "mean": -0.006,
+      "lo": -0.0115,
+      "hi": -0.0016,
+      "labels_up": 1,
+      "labels_down": 8
+     },
+     "none": {
+      "mean": -0.0192,
+      "lo": -0.033,
+      "hi": -0.0072,
+      "labels_up": 1,
+      "labels_down": 8
+     },
+     "oneword": {
+      "mean": -0.0096,
+      "lo": -0.0242,
+      "hi": 0.0063,
+      "labels_up": 2,
+      "labels_down": 7
+     },
+     "describe-generic": {
+      "mean": -0.0064,
+      "lo": -0.0109,
+      "hi": -0.002,
+      "labels_up": 1,
+      "labels_down": 8
+     },
+     "classify-attr": {
+      "mean": -0.0021,
+      "lo": -0.0072,
+      "hi": 0.0021,
+      "labels_up": 4,
+      "labels_down": 5
+     },
+     "meta-topic": {
+      "mean": -0.0127,
+      "lo": -0.026,
+      "hi": -0.001,
+      "labels_up": 2,
+      "labels_down": 7
+     },
+     "meta-sentiment": {
+      "mean": -0.0206,
+      "lo": -0.0511,
+      "hi": 0.0096,
+      "labels_up": 3,
+      "labels_down": 6
+     },
+     "meta-intent": {
+      "mean": -0.0158,
+      "lo": -0.0265,
+      "hi": -0.0044,
+      "labels_up": 2,
+      "labels_down": 7
+     },
+     "meta-avg": {
+      "mean": 0.0026,
+      "lo": -0.0051,
+      "hi": 0.0149,
+      "labels_up": 2,
+      "labels_down": 7
+     },
+     "meta-joint": {
+      "mean": 0.0006,
+      "lo": -0.0033,
+      "hi": 0.0051,
+      "labels_up": 4,
+      "labels_down": 5
+     }
+    }
+   },
+   "192": {
+    "labels": [
+     "email_spam",
+     "identity_attack",
+     "insult",
+     "news_business",
+     "news_scitech",
+     "news_sports",
+     "news_world",
+     "obscene",
+     "positive",
+     "sms_spam",
+     "toxic"
+    ],
+    "draws": {
+     "email_spam": 5,
+     "identity_attack": 3,
+     "insult": 5,
+     "news_business": 5,
+     "news_scitech": 5,
+     "news_sports": 5,
+     "news_world": 5,
+     "obscene": 5,
+     "positive": 5,
+     "sms_spam": 5,
+     "toxic": 5
+    },
+    "classify": 0.9205,
+    "minus_classify": {
+     "describe": {
+      "mean": -0.0061,
+      "lo": -0.0105,
+      "hi": -0.0024,
+      "labels_up": 1,
+      "labels_down": 10
+     },
+     "none": {
+      "mean": -0.0146,
+      "lo": -0.0246,
+      "hi": -0.0058,
+      "labels_up": 2,
+      "labels_down": 9
+     },
+     "oneword": {
+      "mean": -0.0085,
+      "lo": -0.0257,
+      "hi": 0.0054,
+      "labels_up": 4,
+      "labels_down": 7
+     },
+     "describe-generic": {
+      "mean": -0.0031,
+      "lo": -0.0111,
+      "hi": 0.007,
+      "labels_up": 3,
+      "labels_down": 8
+     },
+     "classify-attr": {
+      "mean": -0.0012,
+      "lo": -0.0066,
+      "hi": 0.004,
+      "labels_up": 4,
+      "labels_down": 7
+     },
+     "meta-topic": {
+      "mean": -0.0031,
+      "lo": -0.0113,
+      "hi": 0.0056,
+      "labels_up": 4,
+      "labels_down": 7
+     },
+     "meta-sentiment": {
+      "mean": -0.0041,
+      "lo": -0.0087,
+      "hi": 0.0014,
+      "labels_up": 2,
+      "labels_down": 9
+     },
+     "meta-intent": {
+      "mean": -0.0133,
+      "lo": -0.0292,
+      "hi": -0.0033,
+      "labels_up": 2,
+      "labels_down": 9
+     },
+     "meta-avg": {
+      "mean": 0.0017,
+      "lo": -0.0033,
+      "hi": 0.0071,
+      "labels_up": 6,
+      "labels_down": 5
+     },
+     "meta-joint": {
+      "mean": 0.0015,
+      "lo": -0.005,
+      "hi": 0.0099,
+      "labels_up": 6,
+      "labels_down": 5
+     }
+    }
+   },
+   "768": {
+    "labels": [
+     "email_spam",
+     "identity_attack",
+     "insult",
+     "news_business",
+     "news_scitech",
+     "news_sports",
+     "news_world",
+     "obscene",
+     "positive",
+     "sms_spam",
+     "toxic"
+    ],
+    "draws": {
+     "email_spam": 5,
+     "identity_attack": 5,
+     "insult": 5,
+     "news_business": 5,
+     "news_scitech": 5,
+     "news_sports": 5,
+     "news_world": 5,
+     "obscene": 5,
+     "positive": 5,
+     "sms_spam": 5,
+     "toxic": 5
+    },
+    "classify": 0.9395,
+    "minus_classify": {
+     "describe": {
+      "mean": -0.0012,
+      "lo": -0.0024,
+      "hi": 0.0002,
+      "labels_up": 2,
+      "labels_down": 8
+     },
+     "none": {
+      "mean": -0.0087,
+      "lo": -0.0136,
+      "hi": -0.0039,
+      "labels_up": 1,
+      "labels_down": 10
+     },
+     "oneword": {
+      "mean": -0.0077,
+      "lo": -0.0194,
+      "hi": 0.001,
+      "labels_up": 3,
+      "labels_down": 8
+     },
+     "describe-generic": {
+      "mean": -0.0017,
+      "lo": -0.0102,
+      "hi": 0.0073,
+      "labels_up": 3,
+      "labels_down": 8
+     },
+     "classify-attr": {
+      "mean": -0.0003,
+      "lo": -0.0032,
+      "hi": 0.0024,
+      "labels_up": 7,
+      "labels_down": 4
+     },
+     "meta-topic": {
+      "mean": -0.0044,
+      "lo": -0.0129,
+      "hi": 0.0009,
+      "labels_up": 4,
+      "labels_down": 7
+     },
+     "meta-sentiment": {
+      "mean": 0.0007,
+      "lo": -0.0049,
+      "hi": 0.0064,
+      "labels_up": 6,
+      "labels_down": 5
+     },
+     "meta-intent": {
+      "mean": -0.0068,
+      "lo": -0.0124,
+      "hi": -0.0031,
+      "labels_up": 1,
+      "labels_down": 10
+     },
+     "meta-avg": {
+      "mean": 0.0001,
+      "lo": -0.0034,
+      "hi": 0.0034,
+      "labels_up": 5,
+      "labels_down": 6
+     },
+     "meta-joint": {
+      "mean": -0.001,
+      "lo": -0.006,
+      "hi": 0.0034,
+      "labels_up": 6,
+      "labels_down": 5
+     }
+    }
+   }
+  }
  }
 }
