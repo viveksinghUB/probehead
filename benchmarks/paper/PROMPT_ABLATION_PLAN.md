@@ -68,3 +68,11 @@ and the sanity check passes.
    five draws per fold), for every arm. This varies training size only; it is not a total-label budget.
 
 One wording per arm cannot support a claim about describing or classifying prompts in general.
+
+### Deviation (22 December 2026), decided before any few-label score was seen
+
+Item 5 uses the paper's own label-budget routine (`cpu_v2.cmd_budget`) instead of a training-size-only refit: every
+label counts (a budget B is split about 60/20/20 into train/val/calib inside the draw), five draws per budget, budgets
+48, 192 and 768, test fold 0 only (the fold of the paper's main label curve; all five folds would take about 14 CPU
+hours). Re-running it on the re-extracted `classify` features reproduced the stored `budget_text_qwen3-4b-instruct-2507.json`
+values exactly for `toxic`. Fixed probe, mean AUROC over the 11 labels, each arm minus classify per draw.
