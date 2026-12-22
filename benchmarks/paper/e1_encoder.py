@@ -205,7 +205,7 @@ def budget_plan(data, ids, tasks, groups, folds, budgets, n_draws):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--data", default="text", choices=["text", "goemotions", "ecthr", "irony", "beavertails", "toxicchat"])
+    ap.add_argument("--data", default="text", choices=["text", "goemotions", "ecthr", "irony", "beavertails", "toxicchat", "aegis"])
     ap.add_argument("--mode", default="perlabel", choices=["perlabel", "multitask", "single", "curve", "budget"])
     ap.add_argument("--model", default="answerdotai/ModernBERT-base")
     ap.add_argument("--folds", type=int, nargs="*", default=[0, 1, 2, 3, 4])

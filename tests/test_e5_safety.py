@@ -24,3 +24,7 @@ def test_first_token_ids_distinct():
         def encode(self, w, add_special_tokens=False):
             return [{" Safe": 1, " Unsafe": 2, " Controversial": 3}[w], 9]
     assert e5_guard.first_token_ids(Tok()) == [1, 2, 3]
+
+
+def test_messages_aegis_is_one_user_turn():
+    assert e5_guard.messages_for("aegis", "hi") == [{"role": "user", "content": "hi"}]

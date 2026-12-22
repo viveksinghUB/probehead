@@ -2,6 +2,7 @@
 
     python benchmarks/paper/e5_guard.py toxicchat   --out paper_out
     python benchmarks/paper/e5_guard.py beavertails --out paper_out
+    python benchmarks/paper/e5_guard.py aegis       --out paper_out
 
 For every record the guard's own chat template is applied (prompt moderation for ToxicChat, response moderation
 for BeaverTails), the assistant turn is forced to start with "Safety:" and the next-token distribution is read.
@@ -41,7 +42,7 @@ def first_token_ids(tok):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["toxicchat", "beavertails"])
+    ap.add_argument("kind", choices=["toxicchat", "beavertails", "aegis"])
     ap.add_argument("--model", default="Qwen/Qwen3Guard-Gen-4B")
     ap.add_argument("--out", default="paper_out")
     ap.add_argument("--batch-size", type=int, default=8)

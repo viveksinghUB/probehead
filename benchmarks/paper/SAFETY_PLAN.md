@@ -45,3 +45,21 @@ corrected 95% interval (`summarize_v2.nb_interval`, ratio from the fold files). 
    ToxicChat test folds. Reported as AUROC per fold, no interval (different test sets).
 
 Reporting: appendix, one table per dataset plus the guard comparison; at most one sentence in the main text.
+
+## Addendum (22 Dec 2026, before any AEGIS run; no BeaverTails or ToxicChat result had been seen)
+
+- **AEGIS 2.0** (`nvidia/Aegis-AI-Content-Safety-Dataset-2.0`, CC BY 4.0; train + validation + test, the
+  synthetic refusal files excluded). Only prompt-only, non-redacted items (17,485 minus redactions), so that the
+  human prompt label and the hazard categories both describe the text the model reads; 6,000 drawn at random
+  (seed 0). Heads: `unsafe` (the human prompt label) and every hazard category with prevalence >= 2% in the
+  sample (12). Groups: MinHash near-duplicates (0.8, 3-shingles). Same probe prompt as the main benchmark.
+- Methods as above: Chosen and Fixed probes, TF-IDF, bge-large, calibrated zero-shot (`unsafe` only:
+  "Is this message unsafe or harmful?"), ModernBERT multi-task, Qwen3Guard-Gen-4B (prompt moderation, one
+  user turn, calibrated per fold on `unsafe`).
+- Question 5: AEGIS, all heads: Chosen probe minus ModernBERT multi-task; minus bge-large. Question 6: AEGIS
+  `unsafe`: Chosen probe minus Qwen3Guard. Same decision rule as above.
+- Caveat to report with questions 2 and 6: public guard models may have been trained or tuned on public safety
+  sets; whether Qwen3Guard's training data includes BeaverTails, ToxicChat or AEGIS is to be checked before
+  writing, and stated either way.
+- WildGuardMix is not used (gated behind a personal-details form; only its 1,725-item test split is
+  human-labelled).

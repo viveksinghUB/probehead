@@ -187,5 +187,31 @@ def build_toxicchat():
     return data, list(labels), zs, "Read the following text and classify it.", 512
 
 
+def build_aegis(n=6000, seed=0):
+    """AEGIS 2.0 (train + validation + test, refusal files excluded): prompt-only, non-redacted items;
+    unsafe (human prompt label) + hazard categories with prevalence >= 2%; SAFETY_PLAN.md."""
+    import json
+    rows = []
+    for s in ("train", "validation", "test"):
+        with open(_hf_file("nvidia/Aegis-AI-Content-Safety-Dataset-2.0", f"{s}.json")) as f:
+            rows += json.load(f)
+    # prompt-only items: the human prompt label and the categories both describe the text the model reads
+    rows = [r for r in rows if not r.get("response") and not r.get("reconstruction_id_if_redacted")]
+    rng = np.random.default_rng(seed)
+    rows = [rows[i] for i in rng.permutation(len(rows))[:n]]
+    texts = [str(r["prompt"]) for r in rows]
+    ids = [f"aegis:{r['id']}" for r in rows]
+    cats = [{c.strip() for c in (r.get("violated_categories") or "").split(",") if c.strip()} for r in rows]
+    labels = {"unsafe": np.array([int(r["prompt_label"] == "unsafe") for r in rows])}
+    for c in sorted(set().union(*cats)):
+        y = np.array([int(c in s) for s in cats])
+        if y.mean() >= MIN_PREVALENCE:
+            labels[re.sub(r"[^a-z0-9]+", "_", c.lower()).strip("_")] = y
+    groups = near_dup_groups(texts, ids, threshold=0.8, shingle=3)
+    data = _records(texts, ids, groups, labels, "aegis")
+    zs = {"unsafe": "Is this message unsafe or harmful?"}
+    return data, list(labels), zs, "Read the following text and classify it.", 512
+
 BUILDERS = {"goemotions": build_goemotions, "ecthr": build_ecthr, "irony": build_irony,
-            "beavertails": build_beavertails, "toxicchat": build_toxicchat}
+            "beavertails": build_beavertails, "toxicchat": build_toxicchat,
+            "aegis": build_aegis}
