@@ -1,12 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.3.3 — 2026-12-22
+
+Documentation release: the library code is unchanged from 0.3.2.
 
 ### Added
 
 - The SST-2 pilot compares ten Qwen3-4B exit layers and reports per-example predictions
   and single-review inference latency. Validation selected layer 21, which scored 93.23% accuracy
   and reduced median latency by 38.5% relative to layer 36 on an Apple M3.
+
+### Changed
+
+- The README results tables and figure are regenerated from the latest benchmark result files.
 
 ## 0.3.2 — 2026-12-14
 
