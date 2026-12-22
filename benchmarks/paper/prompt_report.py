@@ -148,7 +148,7 @@ def main():
           f"minus classify is {iv(G['192']['minus_classify']['describe'])} and no instruction "
           f"{iv(G['192']['minus_classify']['none'])}; at 768 labels the gaps shrink to "
           f"{f3(G['768']['minus_classify']['describe']['mean'])} and {f3(G['768']['minus_classify']['none']['mean'])}. "
-          f"No single-pass prompt beats classify at any budget.\n")
+          f"No single-pass prompt is clearly better than classify at any budget.\n")
     w("## Set-up\n")
     w(f"- Model Qwen3-4B-Instruct-2507 (frozen), the paper's text benchmark ({arms['classify']['records']} texts, five "
       "sources, 11 labels), the paper's five grouped folds (digests equal to `folds_text_qwen3-4b-instruct-2507.json`).")
