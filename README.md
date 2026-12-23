@@ -71,7 +71,7 @@ print(out["eligible"]["p"][:3], out["eligible"]["decision"][:3])   # calibrated 
 This runs in about 8 seconds on a 2-core CPU. `layer=feats.num_layers` reads the deepest layer, which every model has; the
 toy model has 8 layers. With a real model, change the model name, the prompt and the data, and choose layers as in the
 next sections (`layers="auto"` extracts several, and `layer="auto"` picks one per head on the validation split). Real
-models need the `hf` extra and a GPU with enough memory for the weights (see "What hardware do I need?").
+models need the `hf` extra and enough memory for the weights, in practice a GPU or Apple Silicon (see "What hardware do I need?").
 
 ## Install
 
@@ -125,7 +125,7 @@ What each split is for: **train** fits the heads, **val** picks settings (layer,
 **calib** calibrates probabilities and sets thresholds, **test** reports the result. Every head needs both classes
 in train, val and calib (`fit` raises otherwise). The default threshold maximises F1 on calib. To target a precision
 or recall instead, pass `threshold={"precision": 0.9}` (or `{"recall": ...}`) to `add`; if no threshold reaches the
-target on calib, `fit` raises `ValueError`, and because `fit` is all-or-nothing, none of the heads is fitted. A `HeadBank` warns when its test split is evaluated more than
+target on calib, `fit` raises `ValueError`, and because `fit` is all-or-nothing, none of the requested heads is updated. A `HeadBank` warns when its test split is evaluated more than
 once; the count is per `HeadBank` object, so a new bank starts again at zero.
 
 Calibration and thresholds reflect the class prevalence, the inputs and the label definitions of the calib sample. If you
@@ -162,7 +162,7 @@ out = bundle.predict(bb.extract(new_data, layers=bundle.layers))
 out["spam"]["p"], out["spam"]["decision"]             # calibrated probability and thresholded decision
 ```
 
-A bundle exported without `backbone=` holds only the heads; `backbone_kwargs()` raises, and you must build a
+A backbone built with your own `model_adapter` object must be rebuilt by hand. A bundle exported without `backbone=` holds only the heads; `backbone_kwargs()` raises, and you must build a
 matching backbone yourself (`predict` still checks it). The same recipe works for the built-in toy model. A bundle
 exported from a backbone with a LoRA adapter stores only the adapter's hash; distribute the adapter directory with
 the bundle and pass the loaded adapter to `backbone_kwargs`, which checks it against the recorded hash:
@@ -181,7 +181,7 @@ The model's forward pass is the slow step. In the text benchmark, scoring 11 hea
 against 40–80 ms per text for the Qwen3-4B forward pass on one T4 (batched throughput). Your timings will vary with hardware and batch size.
 
 `predict` takes `Features` (or one layer's `FeatureView`), so it can check that the backbone, layer and pooling
-match what the heads were trained on. A plain array needs `unsafe=True`.
+match what the heads were trained on. A plain array needs `unsafe=True`, and every head must read the same layer and pooling.
 
 Bundles carry a version hash that detects corrupted or edited files. It is a checksum, not a signature; to sign a
 bundle, pass a secret: `bank.export("bundle/", backbone=bb, key=secret)` and `ph.Bundle.load("bundle/", key=secret)`
@@ -393,10 +393,10 @@ against full depth when you expect a shift. The two runs used different input li
 |---|---|
 | Four splits with one job each (train / val / calib / test); a warning when one bank evaluates test again | tuning on the numbers you report |
 | `group_col` leakage check | the same group (e.g. reposts) on both sides of a split. `evaluate`'s bootstrap intervals still resample records, not groups, so they ignore within-group dependence |
-| Platt calibration with smoothed targets; the threshold sits in the middle of a tied gap | saturated probabilities on easy tasks |
+| Platt calibration with smoothed targets; F1 and balanced-accuracy thresholds sit in the middle of a tied gap | saturated probabilities on easy tasks |
 | Backbone key (model, revision, prompt, frames, dtype, pooling, adapter options such as `max_input_tokens`, LoRA hash) on caches, heads and bundles | heads running on a different model, prompt or settings. Also pin `revision=`: a changed chat template on the Hub is not visible otherwise |
 | Append-only feature cache with atomic writes and checkpoints | lost or corrupted features when a long GPU job is interrupted |
-| Cache rows keyed by content (input + side text), not just id | stale features after you edit a record or change `text_col` |
+| Cache rows keyed by content (input + side text; files by path, size and modification time), not just id | stale features after you edit a record or change `text_col` |
 | Bundles verified against their version hash (optional HMAC key); pickled custom heads need `allow_pickle=True` | loading corrupted or edited bundles; running code from untrusted files |
 | Error on non-finite features | fp16 overflow turning into meaningless scores |
 
@@ -423,7 +423,7 @@ in total, and each head uses the records from its own source, so per-head counts
 counting train, validation and calibration together, a head fixed at full depth scored 0.920 mean AUROC with 48 labels
 per head and 0.934 with 96 (five folds, nine labels), and small validation splits cause the problem described under
 Limitations. Run `evaluate` on your
-own data; the confidence intervals show how precise the estimates are.
+own data; its confidence intervals cover the sampling of test records, not group dependence, retraining or model selection.
 
 **Multi-class or multi-label?**
 Heads are binary. Multi-label: one head per label. Multi-class: one head per class, then take the argmax of the
@@ -441,7 +441,7 @@ classified 813 of 872 reviews correctly and skipped the last 15 decoder layers.
 
 **What hardware do I need?**
 Enough to run the model's forward pass. The benchmarks ran on one NVIDIA T4 (16 GB) in fp16 for the 4B and 2B models,
-and on two T4s for the 8B models. Heads train on a CPU. The SST-2 pilot ran in BF16 on Apple Silicon with `mps`.
+and on two T4s for the 8B models; Qwen4-35B-A3B ran in bf16 on one 96 GB GPU. Heads train on a CPU. The SST-2 pilot ran in BF16 on Apple Silicon with `mps`.
 
 **Can I add a head later without re-running the model?**
 Yes. With `extract(..., cache=...)`, new heads, new labels or a new threshold rule refit from the cached features.
