@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-23
 
-Fixes from an audit of the whole library, and a shorter README (details moved to `docs/`).
+Correctness fixes across the library, stricter input checks, and a shorter README (details moved to `docs/`). Some
+invalid inputs that were silently accepted now raise.
 
 ### Fixed
 
