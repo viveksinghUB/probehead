@@ -10,7 +10,9 @@ from __future__ import annotations
 import copy
 import functools
 import operator
+import os
 import threading
+import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -20,6 +22,7 @@ import numpy as np
 from .data import Dataset
 from .features import FeatureCache, Features, check_layer
 from .ids import BackboneID, short_hash
+from .metrics import check_count
 from .prompt import Prompt
 
 
@@ -49,18 +52,44 @@ class ModelAdapter(ABC):
 
 
 _REGISTRY: list[tuple[Callable[[str, str | None], bool], Callable[..., ModelAdapter]]] = []
+_FACTORY_NAMES: dict[int, tuple[Callable, str]] = {}       # id(factory) -> (factory, explicit name)
 
 
 def register_adapter(matches: Callable[[str, str | None], bool],
-                     factory: Callable[..., ModelAdapter]) -> None:
-    """Register an adapter for ``matches(model_id, modality)``. Later registrations win."""
+                     factory: Callable[..., ModelAdapter], *, name: str | None = None) -> None:
+    """Register an adapter for ``matches(model_id, modality)``. Later registrations win.
+
+    Register before building the ``Backbone``: the factory is looked up then, and ``name`` is part of
+    the backbone key (default: the factory's module and qualified name). Give two lambdas different
+    names, and change the name when you change what the adapter computes, so old caches and heads are
+    not reused."""
+    if name is not None:
+        if not isinstance(name, str) or not name:
+            raise ValueError(f"name must be a non-empty string; got {name!r}.")
+        _FACTORY_NAMES[id(factory)] = (factory, name)
     _REGISTRY.insert(0, (matches, factory))
 
 
+def _find_factory(model_id: str, modality: str | None):
+    return next((factory for matches, factory in _REGISTRY if matches(model_id, modality)), None)
+
+
+def _factory_name(factory) -> str:
+    """How a registered factory enters the backbone key; "" for the built-in ones."""
+    known = _FACTORY_NAMES.get(id(factory))
+    if known is not None and known[0] is factory:
+        return known[1]
+    f = factory.func if isinstance(factory, functools.partial) else factory
+    module = getattr(f, "__module__", "") or ""
+    if module.startswith("probehead."):
+        return ""
+    return f"{module}.{getattr(f, '__qualname__', type(f).__qualname__)}"
+
+
 def resolve_adapter(model_id: str, modality: str | None = None, **options) -> ModelAdapter:
-    for matches, factory in _REGISTRY:
-        if matches(model_id, modality):
-            return factory(**options)
+    factory = _find_factory(model_id, modality)
+    if factory is not None:
+        return factory(**options)
     raise ValueError(f"No model adapter for '{model_id}' (modality={modality!r}). "
                      f"Pass model_adapter=... or register one with probehead.register_adapter().")
 
@@ -88,13 +117,21 @@ def _ctor_settings(adapter) -> dict:
             if hasattr(adapter, p.name) and isinstance(getattr(adapter, p.name), _SIMPLE)}
 
 
-def _options_fingerprint(model_adapter, options: dict) -> str:
+def _unreadable_settings(adapter) -> list[str]:
+    """Constructor settings ``_ctor_settings`` can't see, so they can't be part of the key."""
+    import inspect
+    seen = _ctor_settings(adapter)
+    return [n for n, p in inspect.signature(type(adapter).__init__).parameters.items()
+            if n != "self" and p.kind not in (p.VAR_POSITIONAL, p.VAR_KEYWORD) and n not in seen]
+
+
+def _options_fingerprint(model_adapter, options: dict, factory: str = "") -> str:
     """Everything that changes features but isn't the model id or prompt."""
     if model_adapter is not None:   # a ready-made adapter: its class + constructor settings
         opts = {"adapter": f"{type(model_adapter).__module__}.{type(model_adapter).__qualname__}",
                 **_ctor_settings(model_adapter)}
     else:
-        opts = options
+        opts = {"registered_adapter": factory, "options": options} if factory else options
     return short_hash(opts) if opts else ""
 
 
@@ -155,8 +192,8 @@ def _exclusive(fn):
 class Backbone:
     """A frozen model + prompt.
 
-    modality: "text", "vision" or None (auto: names containing "VL", "vision" or
-    "omni" use the vision adapter, others the text adapter). Multimodal families
+    modality: "text", "vision" or None (auto: names containing "-vl", "_vl", "vl-", "vision" or
+    "omni", in any case, use the vision adapter, others the text adapter). Multimodal families
     such as Qwen4 serve both: pass modality="vision" for images and video.
     """
 
@@ -169,6 +206,8 @@ class Backbone:
             raise ValueError("modality must be 'text', 'vision' or None")
         if pooling not in ("last", "mean", "last+mean"):
             raise ValueError("pooling must be 'last', 'mean' or 'last+mean'")
+        model = os.fspath(model)
+        frames = check_count(frames, "frames")
         # identity-bearing settings are read-only: the backbone key is computed from them once
         self._pooling = pooling
         self._model, self._prompt, self._modality = model, prompt, modality
@@ -177,10 +216,21 @@ class Backbone:
         self._impl = model_adapter
         self._custom_adapter = model_adapter is not None
         self._adapter_options = copy.deepcopy(dict(adapter_options or {}))
+        self._factory = None if self._custom_adapter else _find_factory(model, modality)
+        if self._custom_adapter:
+            hidden = _unreadable_settings(model_adapter)
+            if hidden:
+                warnings.warn(f"{type(model_adapter).__name__}: constructor settings {hidden} are not "
+                              f"readable as same-named simple attributes, so the backbone key ignores "
+                              f"them. Two adapters differing only in those would share caches and heads.",
+                              stacklevel=2)
         self._id = BackboneID(model=model, prompt_hash=prompt.hash, frames=frames, dtype=dtype,
                              revision=revision, adapter_hash=adapter.hash if adapter else None,
                              modality=modality or "auto", pooling=pooling,
-                             options_hash=_options_fingerprint(model_adapter, self.adapter_options))
+                             options_hash=_options_fingerprint(
+                                 model_adapter, self.adapter_options,
+                                 _factory_name(self._factory) if self._factory is not None else ""))
+        self._settings = _options_fingerprint(model_adapter, {}) if self._custom_adapter else None
         self._lock_ = None            # lifecycle lock, created on first use (kept out of pickles)
         self._loaded = False
         self._invalid: str | None = None
@@ -227,23 +277,44 @@ class Backbone:
     def __getstate__(self):
         state = self.__dict__.copy()
         state["_lock_"] = None
+        if not self._loaded:                     # registered factories may be lambdas: look it up again
+            state["_factory"] = None
+            state["_refind"] = True
         return state
+
+    def __setstate__(self, state):
+        refind = state.pop("_refind", False)
+        self.__dict__.update(state)
+        if refind and not self._custom_adapter:
+            self._factory = _find_factory(self._model, self._modality)
 
     def __repr__(self) -> str:
         cut = f" · serving layers 1–{self.truncated_at}" if self.truncated_at else ""
         return f"Backbone({self.id.describe()}{cut})"
 
     def _ensure_loaded(self) -> ModelAdapter:
+        self._check_settings()
         if self._loaded and not self._invalid and self._impl is not None:
             return self._impl
         with self._lifecycle:
             return self._ensure_loaded_locked()
 
+    def _check_settings(self) -> None:
+        """A custom adapter's settings are part of the key, so they must not change afterwards."""
+        if self._custom_adapter and _options_fingerprint(self._impl, {}) != self._settings:
+            raise RuntimeError(f"The settings of this {type(self._impl).__name__} changed after the Backbone "
+                               f"was built, so its key no longer describes it; construct a new Backbone.")
+
     def _ensure_loaded_locked(self) -> ModelAdapter:
         if self._invalid:
             raise RuntimeError(self._invalid)
         if self._impl is None:
-            self._impl = resolve_adapter(self.model, self.modality, **self.adapter_options)
+            if self._factory is None:
+                if _find_factory(self.model, self.modality) is not None:
+                    raise RuntimeError("The adapter for this model was registered after the Backbone was "
+                                       "built; construct the Backbone again so its key includes the adapter.")
+                resolve_adapter(self.model, self.modality)       # raises: no adapter for this model
+            self._impl = self._factory(**self.adapter_options)
         if not self._loaded:
             if self.adapter is not None:
                 from .adapt import hash_adapter_dir
@@ -254,6 +325,8 @@ class Backbone:
                                      f"load_adapter() so features are keyed by what is actually loaded.")
             self._impl.load(self.model, dtype=self.dtype, device=self.device, revision=self.revision,
                             adapter_path=self.adapter.path if self.adapter else None)
+            if self._custom_adapter:             # load() may fill in settings (e.g. the real depth)
+                self._settings = _options_fingerprint(self._impl, {})
             self._loaded = True
             self.full_layers = self._impl.num_layers
         return self._impl
@@ -290,7 +363,7 @@ class Backbone:
 
         The backbone key is unchanged: a truncated model produces the same layer-k
         features as the full model, so heads fit on cached layer-k features apply.
-        Generation-based checks are unavailable afterwards.
+        Generation-based checks are unavailable afterwards if any layer was removed.
         """
         layer = check_layer(layer)
         with self._lifecycle:
@@ -301,6 +374,8 @@ class Backbone:
                 raise ValueError(f"Already truncated at {self.truncated_at}; reload to go deeper.")
             impl.truncate(layer)
             self.truncated_at = layer
+            if self._custom_adapter:
+                self._settings = _options_fingerprint(impl, {})
             return self
 
     # ------------------------------------------------------------ checks
@@ -313,6 +388,8 @@ class Backbone:
         if self.truncated_at is not None and self.truncated_at < (self.full_layers or 0):
             raise RuntimeError("This backbone is truncated; generation checks need the full model.")
         yes_id, no_id = impl.token_id(yes), impl.token_id(no)
+        if yes_id == no_id:
+            raise ValueError(f"yes={yes!r} and no={no!r} are the same token; pick two different answers.")
         parts = []
         for b in range(0, len(ids), batch_size):
             recs = [data.record(i) for i in ids[b:b + batch_size]]
@@ -385,7 +462,9 @@ class Backbone:
         if len(set(want_ids)) != len(want_ids):
             raise ValueError("ids contains duplicates")
 
-        store = FeatureCache(cache, self.key, total, self.pooling) if cache else None
+        data.validate()
+        store = (FeatureCache(cache, self.key, total, self.pooling, getattr(impl, "resolved_revision", None))
+                 if cache else None)
         if store:                                 # cache hits must be what this backbone would compute
             hidden = getattr(impl, "hidden_size", None)
             store.check(want_layers, hidden if isinstance(hidden, int) and hidden > 0 else None)
@@ -407,7 +486,8 @@ class Backbone:
             batch = [data.record(i) for i in todo[b:b + batch_size]]
             res = impl.readout(batch, self.prompt, frames=self.frames, layers=want_layers,
                                input_col=data.input_col, text_col=data.text_col, pooling=self.pooling)
-            arrs = {k: np.asarray(res[k], dtype=np.float32) for k in want_layers}
+            # copied: an adapter may reuse its output buffer for the next batch
+            arrs = {k: np.array(res[k], dtype=np.float32) for k in want_layers}
             for k, arr in arrs.items():           # validate the whole batch before keeping any of it
                 width = widths.get(k)
                 if (arr.ndim != 2 or arr.shape[0] != len(batch) or arr.shape[1] == 0

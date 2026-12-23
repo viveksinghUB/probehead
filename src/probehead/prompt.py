@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
+from .data import _is_missing
 from .ids import short_hash
 
 
@@ -25,8 +26,6 @@ class Prompt:
 
     def render(self, text: str | None = None) -> str:
         """The user message: the question, then the record's text if any."""
-        if isinstance(text, float) and text != text:   # NaN from pandas
-            text = None
-        if self.include_text and text:
+        if self.include_text and not _is_missing(text):    # None, NaN, NA and blank text add nothing
             return f"{self.question}\n\n{self.text_label}:\n{text}"
         return self.question

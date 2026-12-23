@@ -1,6 +1,7 @@
 """Turn benchmarks/results/*.json into markdown tables (benchmarks/RESULTS.md).
 
-Every number in the README comes from these JSON files via this script.
+The numbers in the marked blocks of README.md and docs/benchmarks.md come from these JSON files via
+this script.
 """
 from __future__ import annotations
 
@@ -294,7 +295,7 @@ DATASET = {"image_multihead": "CIFAR-10", "video_multihead": "UCF101 subset (10 
 
 
 def highlights_block() -> str:
-    """Top-of-README highlights, from the five-fold results (no hand-typed numbers)."""
+    """Highlights of docs/benchmarks.md, from the five-fold results (no hand-typed numbers)."""
     v = _v2()
     if not v:
         return ""
@@ -595,7 +596,7 @@ def folds_block() -> str:
 
 
 def glance_block() -> str:
-    """The README headline table, generated from the results JSON (no hand-typed numbers)."""
+    """The headline tables of docs/benchmarks.md, generated from the results JSON (no hand-typed numbers)."""
     by = _primary_runs()
     lines = ["## Benchmarks", ""]
     fb = folds_block()
@@ -700,16 +701,31 @@ def _replace(s: str, tag: str, body: str) -> str:
     return s[:a] + f"<!-- {tag} -->\n" + body + "\n" + s[b:]
 
 
-def update_readme() -> None:
-    path = os.path.join(HERE, "..", "README.md")
-    s = open(path).read()
-    if "<!-- HIGHLIGHTS -->" in s:
-        s = _replace(s, "HIGHLIGHTS", highlights_block())
-    s = _replace(s, "GLANCE", glance_block())
-    s = _replace(s, "RESULTS", readme_block())
-    open(path, "w").write(s)
+def summary_block() -> str:
+    """The README's one small results table, from the five-fold results."""
+    tab = _v2()["text"]["table"]
+    rows = [("**probehead**, `Qwen3-4B-Instruct-2507`", "probe_auto"),
+            ("ModernBERT-base, fine-tuned, one model for all five datasets", "encoder_single"),
+            ("ModernBERT-base, fine-tuned, one model per dataset", "encoder_multitask"),
+            ("`bge-large` embeddings + the same heads", "embed"),
+            ("TF-IDF (tuned)", "tfidf_tuned"), ("Zero-shot prompt, same Qwen model", "zero_shot")]
+    return "\n".join(["| 11 text labels, 5 test folds | Mean AUROC |", "|---|---|"]
+                     + [f"| {n} | {_f(tab[k]['auroc']['mean'])} |" for n, k in rows])
+
+
+def update_docs() -> None:
+    blocks = {os.path.join(HERE, "..", "README.md"): {"SUMMARY": summary_block},
+              os.path.join(HERE, "..", "docs", "benchmarks.md"): {
+                  "HIGHLIGHTS": highlights_block, "GLANCE": glance_block, "RESULTS": readme_block}}
+    for path, tags in blocks.items():
+        with open(path) as f:
+            s = f.read()
+        for tag, make in tags.items():
+            s = _replace(s, tag, make())
+        with open(path, "w") as f:
+            f.write(s)
 
 
 if __name__ == "__main__":
     main()
-    update_readme()
+    update_docs()

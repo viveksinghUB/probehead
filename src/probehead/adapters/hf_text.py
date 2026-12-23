@@ -1,12 +1,15 @@
-"""Text adapter: any Hugging Face causal LM with a chat template (Qwen3, Qwen4, Llama, ...).
+"""Text adapter: Hugging Face causal LMs with a chat template, a decoder with a ``.layers`` list and
+rotary positions (Qwen3, Qwen4, Llama, Granite, ...). Models with absolute positions taken from the padded
+sequence would read a record differently depending on its batch.
 
 Records give the text in ``input_col``. The prompt question is asked about it,
 the chat turn is closed, and the answer opener is appended, so the last token is
 where the model is about to answer.
 
 Options (``Backbone(..., adapter_options={...})``):
-- ``max_input_tokens``: clip each text to this many tokens (default 512)
-- ``trust_remote_code``: run the model repo's own tokenizer code (default False)
+- ``max_input_tokens``: clip each record's text to this many tokens (default 512); the
+  question, system message and chat formatting come on top
+- ``trust_remote_code``: run the model repo's own model and tokenizer code (default False)
 - ``tokenizer_subfolder``: e.g. "tokenizer-compat" (Qwen4). If loading the
   tokenizer fails and the repo has ``tokenizer-compat/``, it is used automatically.
 - ``chat_template_kwargs``: extra template arguments (default: thinking off)
@@ -16,6 +19,8 @@ from __future__ import annotations
 import warnings
 
 from ..backbone import ModelAdapter
+from ..data import _is_missing
+from ..metrics import check_count
 from ..prompt import Prompt
 from . import hf_common as hc
 
@@ -72,7 +77,7 @@ def left_pad(seqs: list[list[int]], pad_id: int):
 class HFTextAdapter(ModelAdapter):
     def __init__(self, max_input_tokens: int = 512, trust_remote_code: bool = False,
                  tokenizer_subfolder: str | None = None, chat_template_kwargs: dict | None = None):
-        self.max_input_tokens = max_input_tokens
+        self.max_input_tokens = check_count(max_input_tokens, "max_input_tokens")
         self.trust_remote_code = trust_remote_code
         self.tokenizer_subfolder = tokenizer_subfolder
         self.chat_template_kwargs = {"enable_thinking": False, **(chat_template_kwargs or {})}
@@ -83,15 +88,18 @@ class HFTextAdapter(ModelAdapter):
         from transformers import AutoModelForCausalLM
 
         self.torch = torch
-        self.tokenizer = load_tokenizer(model_id, revision, self.trust_remote_code, self.tokenizer_subfolder)
         model = AutoModelForCausalLM.from_pretrained(model_id, revision=revision,
                                                      trust_remote_code=self.trust_remote_code,
                                                      **hc.load_kwargs(dtype, device))
+        hc.decoder_of(model)                      # fail now, not at the first extraction
+        self.resolved_revision = getattr(model.config, "_commit_hash", None)   # exact Hub commit used
+        # the tokenizer from the same commit, even if the branch moves between the two downloads
+        self.tokenizer = load_tokenizer(model_id, self.resolved_revision or revision, self.trust_remote_code,
+                                        self.tokenizer_subfolder)
         if adapter_path:
             from peft import PeftModel
             model = PeftModel.from_pretrained(model, adapter_path)
         self.model = model.eval()
-        self.resolved_revision = getattr(model.config, "_commit_hash", None)   # exact Hub commit used
         cfg = hc.text_config(model)
         self.num_layers = cfg.num_hidden_layers
         self.hidden_size = cfg.hidden_size * (getattr(cfg, "hc_count", None) or 1)  # Qwen4: all streams
@@ -100,14 +108,17 @@ class HFTextAdapter(ModelAdapter):
 
     # ------------------------------------------------------------------ inputs
     def _clip(self, text) -> str:
-        if text is None or (isinstance(text, float) and text != text):   # None / NaN -> empty
+        if _is_missing(text):                                 # None / NaN / NA -> empty
             return ""
         ids = self.tokenizer.encode(str(text), add_special_tokens=False)
         if len(ids) <= self.max_input_tokens:
             return str(text)
-        return self.tokenizer.decode(ids[: self.max_input_tokens])
+        text, clipped = str(text), self.tokenizer.decode(ids[: self.max_input_tokens])
+        if clipped.endswith("\ufffd") and not text.startswith(clipped):
+            clipped = clipped.rstrip("\ufffd")     # the cut fell inside a multi-token character
+        return clipped
 
-    def encode(self, prompt: Prompt, text: str) -> list[int]:
+    def encode(self, prompt: Prompt, text) -> list[int]:
         msgs = []
         if prompt.system:
             msgs.append({"role": "system", "content": prompt.system})
@@ -135,8 +146,7 @@ class HFTextAdapter(ModelAdapter):
 
     def answer_scores(self, records, prompt, *, frames, input_col, text_col, yes_id, no_id):
         enc = self._inputs(records, prompt, input_col)
-        with self.torch.inference_mode():
-            out = self.model(**enc, output_hidden_states=True, use_cache=False)
+        out = hc.generation_forward(self.model, enc)
         return hc.answer_scores_from(out.logits, out.hidden_states[-1][:, -1, :], self.model, yes_id, no_id)
 
     def truncate(self, k: int) -> None:

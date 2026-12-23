@@ -308,6 +308,10 @@ def test_fast_threshold_matches_the_old_implementation():
         if trial % 2:                                    # heavy ties
             p = np.round(p * rng.integers(1, 6)) / 5
         for rule in rules:
+            if not y.any() or (y.all() and rule == "balanced_accuracy"):    # undefined, so it raises
+                with pytest.raises(ValueError):
+                    ph.choose_threshold(p, y, rule)
+                continue
             try:
                 want = _old_choose_threshold(p, y, rule)
             except ValueError:

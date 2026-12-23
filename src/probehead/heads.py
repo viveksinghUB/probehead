@@ -1,8 +1,9 @@
 """Heads: small models on top of a frozen feature vector.
 
 Any head works if it implements ``fit`` and ``logit`` (a raw score where larger
-means more positive). The bank then calibrates, thresholds and evaluates every
-head the same way, so built-in and custom heads are compared on equal terms.
+means more positive); ``info`` is optional, and ``fit`` may return the head or None. The bank
+then calibrates, thresholds and evaluates every head the same way, so built-in and custom heads
+are compared on equal terms.
 """
 from __future__ import annotations
 
@@ -74,6 +75,9 @@ class LogisticHead(Head):
                                  f"(same layer and pooling).")
             if y_val.ndim != 1 or len(y_val) != len(X_val) or not np.isin(y_val, (0, 1)).all():
                 raise ValueError("y_val must be 1-D binary labels in {0, 1}, one per row of X_val.")
+        if X_val is not None and len(self.Cs) > 1 and len(np.unique(y_val)) < 2:
+            raise ValueError("LogisticHead chooses C by validation AUROC, which needs both classes in y_val. "
+                             "Use a larger val split, or a single C: LogisticHead(Cs=(0.01,)).")
         if not np.isfinite(X).all():
             raise ValueError("LogisticHead.fit: X contains NaN or infinite values.")
         # Scale each column by its largest magnitude first, so mean and std cannot overflow for huge
@@ -112,13 +116,15 @@ class LogisticHead(Head):
         return np.asarray(X, np.float64) @ self.w + self.b
 
     def info(self):
-        best_at_edge = self.C in (min(self.Cs), max(self.Cs)) and len(self.Cs) > 1
+        # At an edge only if a wider grid could help: not when every C scores the same.
+        best_at_edge = (len(self.Cs) > 1 and self.C in (min(self.Cs), max(self.Cs))
+                        and len(set(self.val_auroc.values())) > 1)
         return {"C": self.C, "C_at_grid_edge": best_at_edge,
                 "val_auroc_by_C": {str(k): round(v, 4) for k, v in self.val_auroc.items()}}
 
 
 class SklearnHead(Head):
-    """Wrap any scikit-learn classifier (MLP, gradient boosting, ...) as a head."""
+    """Wrap a binary scikit-learn classifier with ``decision_function`` or ``predict_proba`` as a head."""
     name = "sklearn"
 
     def __init__(self, estimator):
@@ -126,11 +132,15 @@ class SklearnHead(Head):
 
     def fit(self, X, y, X_val=None, y_val=None):
         self.est.fit(X, y)
+        if not (hasattr(self.est, "decision_function") or hasattr(self.est, "predict_proba")):
+            raise TypeError(f"{type(self.est).__name__} has neither decision_function nor predict_proba, so "
+                            f"it gives no continuous score to calibrate.")
         return self
 
     def logit(self, X):
         if hasattr(self.est, "decision_function"):
-            return np.asarray(self.est.decision_function(X), float)
+            z = np.asarray(self.est.decision_function(X), float)
+            return z[:, 0] if z.ndim == 2 and z.shape[1] == 1 else z
         p = np.clip(self.est.predict_proba(X)[:, 1], 1e-7, 1 - 1e-7)
         return np.log(p / (1 - p))
 

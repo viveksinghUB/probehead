@@ -35,13 +35,14 @@ class ToyAdapter(ModelAdapter):
         self.model = None
 
     def load(self, model_id, *, dtype, device, revision, adapter_path):
-        torch.manual_seed(self.seed)
-        self.model = _TinyCausal(self.d_in, self.hidden_size, self.num_layers, 4).eval()
+        with torch.random.fork_rng(devices=[]):          # leave the caller's random state alone
+            torch.default_generator.manual_seed(int(self.seed))
+            self.model = _TinyCausal(self.d_in, self.hidden_size, self.num_layers, 4).eval()
         if adapter_path:
             raise NotImplementedError("The toy model has no LoRA support.")
 
     def _prompt_ids(self, prompt: Prompt) -> torch.Tensor:
-        h = int(short_hash(prompt.question + prompt.answer_opener), 16)
+        h = int(short_hash((prompt.system or "") + prompt.question + prompt.answer_opener), 16)
         return torch.tensor([(h >> (12 * i)) % 4096 for i in range(4)])
 
     def _last_states(self, records, prompt, frames, input_col, upto, keep_all=False):
@@ -69,6 +70,8 @@ class ToyAdapter(ModelAdapter):
         return {k: pool(st[k], None, pooling).numpy() for k in layers}
 
     def truncate(self, k: int) -> None:
+        if not 1 <= k <= self.num_layers:
+            raise ValueError(f"k must be in 1..{self.num_layers}")
         self.model.layers = self.model.layers[:k]
         self.num_layers = k
 
