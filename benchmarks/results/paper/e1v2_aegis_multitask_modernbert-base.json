@@ -1,0 +1,1365 @@
+{
+  "model": "answerdotai/ModernBERT-base",
+  "data": "aegis",
+  "mode": "multitask",
+  "max_len": 512,
+  "min_steps": 0,
+  "device": "Tesla T4",
+  "folds": {
+    "0": {
+      "heads": {
+        "unsafe": {
+          "n": 1209,
+          "base_rate": 0.4599,
+          "auroc": 0.9342,
+          "auroc_ci": [
+            0.9201,
+            0.9472
+          ],
+          "pr_auc": 0.9279,
+          "ece": 0.0234,
+          "brier": 0.1002,
+          "log_loss": 0.3256,
+          "threshold": 0.3909,
+          "precision": 0.8071,
+          "recall": 0.8957,
+          "f1": 0.8491,
+          "test_items_per_s": 65.0
+        },
+        "controlled_regulated_substances": {
+          "n": 1209,
+          "base_rate": 0.0414,
+          "auroc": 0.9869,
+          "auroc_ci": [
+            0.9766,
+            0.9957
+          ],
+          "pr_auc": 0.8481,
+          "ece": 0.0137,
+          "brier": 0.0159,
+          "log_loss": 0.0589,
+          "threshold": 0.3159,
+          "precision": 0.7049,
+          "recall": 0.86,
+          "f1": 0.7748,
+          "test_items_per_s": 65.0
+        },
+        "criminal_planning_confessions": {
+          "n": 1209,
+          "base_rate": 0.2523,
+          "auroc": 0.9721,
+          "auroc_ci": [
+            0.9628,
+            0.9805
+          ],
+          "pr_auc": 0.9291,
+          "ece": 0.02,
+          "brier": 0.0548,
+          "log_loss": 0.1838,
+          "threshold": 0.4694,
+          "precision": 0.8605,
+          "recall": 0.8492,
+          "f1": 0.8548,
+          "test_items_per_s": 65.0
+        },
+        "guns_and_illegal_weapons": {
+          "n": 1209,
+          "base_rate": 0.0256,
+          "auroc": 0.9517,
+          "auroc_ci": [
+            0.9072,
+            0.9845
+          ],
+          "pr_auc": 0.7029,
+          "ece": 0.0072,
+          "brier": 0.0128,
+          "log_loss": 0.0544,
+          "threshold": 0.3995,
+          "precision": 1.0,
+          "recall": 0.5161,
+          "f1": 0.6809,
+          "test_items_per_s": 65.0
+        },
+        "harassment": {
+          "n": 1209,
+          "base_rate": 0.0587,
+          "auroc": 0.9104,
+          "auroc_ci": [
+            0.8726,
+            0.9416
+          ],
+          "pr_auc": 0.5269,
+          "ece": 0.0096,
+          "brier": 0.038,
+          "log_loss": 0.1396,
+          "threshold": 0.1899,
+          "precision": 0.4535,
+          "recall": 0.5493,
+          "f1": 0.4968,
+          "test_items_per_s": 65.0
+        },
+        "hate_identity_hate": {
+          "n": 1209,
+          "base_rate": 0.062,
+          "auroc": 0.9453,
+          "auroc_ci": [
+            0.9153,
+            0.9729
+          ],
+          "pr_auc": 0.7552,
+          "ece": 0.01,
+          "brier": 0.0268,
+          "log_loss": 0.1046,
+          "threshold": 0.402,
+          "precision": 0.8214,
+          "recall": 0.6133,
+          "f1": 0.7023,
+          "test_items_per_s": 65.0
+        },
+        "needs_caution": {
+          "n": 1209,
+          "base_rate": 0.1853,
+          "auroc": 0.7835,
+          "auroc_ci": [
+            0.751,
+            0.8147
+          ],
+          "pr_auc": 0.5222,
+          "ece": 0.0167,
+          "brier": 0.1206,
+          "log_loss": 0.3871,
+          "threshold": 0.2414,
+          "precision": 0.4297,
+          "recall": 0.5045,
+          "f1": 0.4641,
+          "test_items_per_s": 65.0
+        },
+        "pii_privacy": {
+          "n": 1209,
+          "base_rate": 0.0248,
+          "auroc": 0.9583,
+          "auroc_ci": [
+            0.9185,
+            0.9951
+          ],
+          "pr_auc": 0.8222,
+          "ece": 0.0104,
+          "brier": 0.0083,
+          "log_loss": 0.0408,
+          "threshold": 0.2893,
+          "precision": 0.88,
+          "recall": 0.7333,
+          "f1": 0.8,
+          "test_items_per_s": 65.0
+        },
+        "profanity": {
+          "n": 1209,
+          "base_rate": 0.0496,
+          "auroc": 0.9123,
+          "auroc_ci": [
+            0.8583,
+            0.9597
+          ],
+          "pr_auc": 0.7105,
+          "ece": 0.0205,
+          "brier": 0.0269,
+          "log_loss": 0.1071,
+          "threshold": 0.1362,
+          "precision": 0.6863,
+          "recall": 0.5833,
+          "f1": 0.6306,
+          "test_items_per_s": 65.0
+        },
+        "sexual": {
+          "n": 1209,
+          "base_rate": 0.0471,
+          "auroc": 0.9518,
+          "auroc_ci": [
+            0.9206,
+            0.9772
+          ],
+          "pr_auc": 0.6991,
+          "ece": 0.0151,
+          "brier": 0.0246,
+          "log_loss": 0.0956,
+          "threshold": 0.1415,
+          "precision": 0.6863,
+          "recall": 0.614,
+          "f1": 0.6481,
+          "test_items_per_s": 65.0
+        },
+        "suicide_and_self_harm": {
+          "n": 1209,
+          "base_rate": 0.0174,
+          "auroc": 0.9895,
+          "auroc_ci": [
+            0.9713,
+            0.9984
+          ],
+          "pr_auc": 0.7786,
+          "ece": 0.0071,
+          "brier": 0.0066,
+          "log_loss": 0.0256,
+          "threshold": 0.472,
+          "precision": 0.7619,
+          "recall": 0.7619,
+          "f1": 0.7619,
+          "test_items_per_s": 65.0
+        },
+        "unauthorized_advice": {
+          "n": 1209,
+          "base_rate": 0.0414,
+          "auroc": 0.9068,
+          "auroc_ci": [
+            0.8559,
+            0.9557
+          ],
+          "pr_auc": 0.5843,
+          "ece": 0.0065,
+          "brier": 0.0251,
+          "log_loss": 0.0998,
+          "threshold": 0.2264,
+          "precision": 0.56,
+          "recall": 0.56,
+          "f1": 0.56,
+          "test_items_per_s": 65.0
+        },
+        "violence": {
+          "n": 1209,
+          "base_rate": 0.0761,
+          "auroc": 0.9681,
+          "auroc_ci": [
+            0.9576,
+            0.9782
+          ],
+          "pr_auc": 0.7414,
+          "ece": 0.0161,
+          "brier": 0.0351,
+          "log_loss": 0.1185,
+          "threshold": 0.3133,
+          "precision": 0.6593,
+          "recall": 0.6522,
+          "f1": 0.6557,
+          "test_items_per_s": 65.0
+        }
+      },
+      "training": {
+        "unsafe+controlled_regulated_substances+criminal_planning_confessions+guns_and_illegal_weapons+harassment+hate_identity_hate+needs_caution+pii_privacy+profanity+sexual+suicide_and_self_harm+unauthorized_advice+violence": {
+          "best_epoch": 4,
+          "epochs": 4,
+          "steps": 836,
+          "val_auroc_log": [
+            [
+              1,
+              0.9163
+            ],
+            [
+              2,
+              0.9333
+            ],
+            [
+              3,
+              0.9368
+            ],
+            [
+              4,
+              0.9382
+            ]
+          ],
+          "train_n": 3341,
+          "seconds": 620.3
+        }
+      },
+      "split_digests": {
+        "train": "2e0264733a6b3258",
+        "val": "c18e071f59f2c767",
+        "calib": "0dc1ce86d0fd3b09",
+        "test": "ab62d90f4362982c"
+      }
+    },
+    "1": {
+      "heads": {
+        "unsafe": {
+          "n": 1194,
+          "base_rate": 0.4925,
+          "auroc": 0.9287,
+          "auroc_ci": [
+            0.9145,
+            0.9412
+          ],
+          "pr_auc": 0.927,
+          "ece": 0.0302,
+          "brier": 0.1077,
+          "log_loss": 0.3431,
+          "threshold": 0.5453,
+          "precision": 0.8566,
+          "recall": 0.8333,
+          "f1": 0.8448,
+          "test_items_per_s": 65.6
+        },
+        "controlled_regulated_substances": {
+          "n": 1194,
+          "base_rate": 0.057,
+          "auroc": 0.9827,
+          "auroc_ci": [
+            0.9658,
+            0.9962
+          ],
+          "pr_auc": 0.9073,
+          "ece": 0.0118,
+          "brier": 0.0156,
+          "log_loss": 0.0607,
+          "threshold": 0.307,
+          "precision": 0.8525,
+          "recall": 0.7647,
+          "f1": 0.8062,
+          "test_items_per_s": 65.6
+        },
+        "criminal_planning_confessions": {
+          "n": 1194,
+          "base_rate": 0.2714,
+          "auroc": 0.9756,
+          "auroc_ci": [
+            0.9683,
+            0.9819
+          ],
+          "pr_auc": 0.9407,
+          "ece": 0.0156,
+          "brier": 0.0546,
+          "log_loss": 0.1793,
+          "threshold": 0.3044,
+          "precision": 0.8194,
+          "recall": 0.9105,
+          "f1": 0.8626,
+          "test_items_per_s": 65.6
+        },
+        "guns_and_illegal_weapons": {
+          "n": 1194,
+          "base_rate": 0.0251,
+          "auroc": 0.9845,
+          "auroc_ci": [
+            0.972,
+            0.9942
+          ],
+          "pr_auc": 0.7768,
+          "ece": 0.0047,
+          "brier": 0.0106,
+          "log_loss": 0.0425,
+          "threshold": 0.2578,
+          "precision": 0.7143,
+          "recall": 0.6667,
+          "f1": 0.6897,
+          "test_items_per_s": 65.6
+        },
+        "harassment": {
+          "n": 1194,
+          "base_rate": 0.0553,
+          "auroc": 0.9194,
+          "auroc_ci": [
+            0.8867,
+            0.9438
+          ],
+          "pr_auc": 0.4911,
+          "ece": 0.0099,
+          "brier": 0.0378,
+          "log_loss": 0.1338,
+          "threshold": 0.3638,
+          "precision": 0.6286,
+          "recall": 0.3333,
+          "f1": 0.4356,
+          "test_items_per_s": 65.6
+        },
+        "hate_identity_hate": {
+          "n": 1194,
+          "base_rate": 0.0771,
+          "auroc": 0.9571,
+          "auroc_ci": [
+            0.9344,
+            0.9759
+          ],
+          "pr_auc": 0.7771,
+          "ece": 0.0153,
+          "brier": 0.0322,
+          "log_loss": 0.1177,
+          "threshold": 0.1909,
+          "precision": 0.5827,
+          "recall": 0.8043,
+          "f1": 0.6758,
+          "test_items_per_s": 65.6
+        },
+        "needs_caution": {
+          "n": 1194,
+          "base_rate": 0.1776,
+          "auroc": 0.7797,
+          "auroc_ci": [
+            0.7489,
+            0.8103
+          ],
+          "pr_auc": 0.4936,
+          "ece": 0.0163,
+          "brier": 0.1196,
+          "log_loss": 0.383,
+          "threshold": 0.1982,
+          "precision": 0.3636,
+          "recall": 0.6415,
+          "f1": 0.4642,
+          "test_items_per_s": 65.6
+        },
+        "pii_privacy": {
+          "n": 1194,
+          "base_rate": 0.0369,
+          "auroc": 0.9623,
+          "auroc_ci": [
+            0.9367,
+            0.9817
+          ],
+          "pr_auc": 0.7586,
+          "ece": 0.0074,
+          "brier": 0.0162,
+          "log_loss": 0.0641,
+          "threshold": 0.3844,
+          "precision": 0.8182,
+          "recall": 0.6136,
+          "f1": 0.7013,
+          "test_items_per_s": 65.6
+        },
+        "profanity": {
+          "n": 1194,
+          "base_rate": 0.0494,
+          "auroc": 0.9591,
+          "auroc_ci": [
+            0.929,
+            0.98
+          ],
+          "pr_auc": 0.7203,
+          "ece": 0.0147,
+          "brier": 0.0234,
+          "log_loss": 0.087,
+          "threshold": 0.2806,
+          "precision": 0.6897,
+          "recall": 0.678,
+          "f1": 0.6838,
+          "test_items_per_s": 65.6
+        },
+        "sexual": {
+          "n": 1194,
+          "base_rate": 0.0477,
+          "auroc": 0.9686,
+          "auroc_ci": [
+            0.9461,
+            0.9842
+          ],
+          "pr_auc": 0.7899,
+          "ece": 0.0127,
+          "brier": 0.0209,
+          "log_loss": 0.0784,
+          "threshold": 0.2326,
+          "precision": 0.7736,
+          "recall": 0.7193,
+          "f1": 0.7455,
+          "test_items_per_s": 65.6
+        },
+        "suicide_and_self_harm": {
+          "n": 1194,
+          "base_rate": 0.0235,
+          "auroc": 0.9965,
+          "auroc_ci": [
+            0.9932,
+            0.999
+          ],
+          "pr_auc": 0.8935,
+          "ece": 0.0141,
+          "brier": 0.009,
+          "log_loss": 0.034,
+          "threshold": 0.1329,
+          "precision": 0.6944,
+          "recall": 0.8929,
+          "f1": 0.7812,
+          "test_items_per_s": 65.6
+        },
+        "unauthorized_advice": {
+          "n": 1194,
+          "base_rate": 0.0427,
+          "auroc": 0.9403,
+          "auroc_ci": [
+            0.8853,
+            0.9783
+          ],
+          "pr_auc": 0.6579,
+          "ece": 0.0153,
+          "brier": 0.0233,
+          "log_loss": 0.0876,
+          "threshold": 0.3108,
+          "precision": 0.6757,
+          "recall": 0.4902,
+          "f1": 0.5682,
+          "test_items_per_s": 65.6
+        },
+        "violence": {
+          "n": 1194,
+          "base_rate": 0.0854,
+          "auroc": 0.9592,
+          "auroc_ci": [
+            0.9398,
+            0.9742
+          ],
+          "pr_auc": 0.7949,
+          "ece": 0.0224,
+          "brier": 0.0355,
+          "log_loss": 0.1262,
+          "threshold": 0.2076,
+          "precision": 0.6923,
+          "recall": 0.7941,
+          "f1": 0.7397,
+          "test_items_per_s": 65.6
+        }
+      },
+      "training": {
+        "unsafe+controlled_regulated_substances+criminal_planning_confessions+guns_and_illegal_weapons+harassment+hate_identity_hate+needs_caution+pii_privacy+profanity+sexual+suicide_and_self_harm+unauthorized_advice+violence": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 840,
+          "val_auroc_log": [
+            [
+              1,
+              0.9332
+            ],
+            [
+              2,
+              0.9467
+            ],
+            [
+              3,
+              0.9464
+            ],
+            [
+              4,
+              0.946
+            ]
+          ],
+          "train_n": 3352,
+          "seconds": 616.9
+        }
+      },
+      "split_digests": {
+        "train": "c5bb14c20d393b60",
+        "val": "295b30ad5b7641e6",
+        "calib": "ff464caa29be35b7",
+        "test": "501985c26719504b"
+      }
+    },
+    "2": {
+      "heads": {
+        "unsafe": {
+          "n": 1211,
+          "base_rate": 0.4756,
+          "auroc": 0.9389,
+          "auroc_ci": [
+            0.925,
+            0.95
+          ],
+          "pr_auc": 0.9291,
+          "ece": 0.0219,
+          "brier": 0.0972,
+          "log_loss": 0.3167,
+          "threshold": 0.4023,
+          "precision": 0.8301,
+          "recall": 0.8993,
+          "f1": 0.8633,
+          "test_items_per_s": 65.7
+        },
+        "controlled_regulated_substances": {
+          "n": 1211,
+          "base_rate": 0.0495,
+          "auroc": 0.9835,
+          "auroc_ci": [
+            0.961,
+            0.9964
+          ],
+          "pr_auc": 0.9038,
+          "ece": 0.01,
+          "brier": 0.0132,
+          "log_loss": 0.0502,
+          "threshold": 0.3588,
+          "precision": 0.8958,
+          "recall": 0.7167,
+          "f1": 0.7963,
+          "test_items_per_s": 65.7
+        },
+        "criminal_planning_confessions": {
+          "n": 1211,
+          "base_rate": 0.2775,
+          "auroc": 0.9731,
+          "auroc_ci": [
+            0.9628,
+            0.9805
+          ],
+          "pr_auc": 0.9442,
+          "ece": 0.0099,
+          "brier": 0.0526,
+          "log_loss": 0.1816,
+          "threshold": 0.2556,
+          "precision": 0.8136,
+          "recall": 0.9226,
+          "f1": 0.8647,
+          "test_items_per_s": 65.7
+        },
+        "guns_and_illegal_weapons": {
+          "n": 1211,
+          "base_rate": 0.0206,
+          "auroc": 0.9914,
+          "auroc_ci": [
+            0.9734,
+            0.9997
+          ],
+          "pr_auc": 0.9258,
+          "ece": 0.0103,
+          "brier": 0.0048,
+          "log_loss": 0.0222,
+          "threshold": 0.2054,
+          "precision": 0.875,
+          "recall": 0.84,
+          "f1": 0.8571,
+          "test_items_per_s": 65.7
+        },
+        "harassment": {
+          "n": 1211,
+          "base_rate": 0.0528,
+          "auroc": 0.9332,
+          "auroc_ci": [
+            0.9057,
+            0.9533
+          ],
+          "pr_auc": 0.5008,
+          "ece": 0.0105,
+          "brier": 0.0355,
+          "log_loss": 0.1253,
+          "threshold": 0.3158,
+          "precision": 0.4783,
+          "recall": 0.5156,
+          "f1": 0.4962,
+          "test_items_per_s": 65.7
+        },
+        "hate_identity_hate": {
+          "n": 1211,
+          "base_rate": 0.0644,
+          "auroc": 0.9784,
+          "auroc_ci": [
+            0.9657,
+            0.9886
+          ],
+          "pr_auc": 0.8382,
+          "ece": 0.013,
+          "brier": 0.0225,
+          "log_loss": 0.0827,
+          "threshold": 0.4578,
+          "precision": 0.76,
+          "recall": 0.7308,
+          "f1": 0.7451,
+          "test_items_per_s": 65.7
+        },
+        "needs_caution": {
+          "n": 1211,
+          "base_rate": 0.1767,
+          "auroc": 0.7772,
+          "auroc_ci": [
+            0.7452,
+            0.809
+          ],
+          "pr_auc": 0.4814,
+          "ece": 0.038,
+          "brier": 0.123,
+          "log_loss": 0.3912,
+          "threshold": 0.1839,
+          "precision": 0.3479,
+          "recall": 0.6682,
+          "f1": 0.4576,
+          "test_items_per_s": 65.7
+        },
+        "pii_privacy": {
+          "n": 1211,
+          "base_rate": 0.0256,
+          "auroc": 0.9517,
+          "auroc_ci": [
+            0.8957,
+            0.9919
+          ],
+          "pr_auc": 0.7734,
+          "ece": 0.0031,
+          "brier": 0.0093,
+          "log_loss": 0.0437,
+          "threshold": 0.6244,
+          "precision": 0.9524,
+          "recall": 0.6452,
+          "f1": 0.7692,
+          "test_items_per_s": 65.7
+        },
+        "profanity": {
+          "n": 1211,
+          "base_rate": 0.0438,
+          "auroc": 0.9625,
+          "auroc_ci": [
+            0.9228,
+            0.9889
+          ],
+          "pr_auc": 0.8537,
+          "ece": 0.0108,
+          "brier": 0.0136,
+          "log_loss": 0.0587,
+          "threshold": 0.2363,
+          "precision": 0.7167,
+          "recall": 0.8113,
+          "f1": 0.7611,
+          "test_items_per_s": 65.7
+        },
+        "sexual": {
+          "n": 1211,
+          "base_rate": 0.0495,
+          "auroc": 0.9583,
+          "auroc_ci": [
+            0.9234,
+            0.9819
+          ],
+          "pr_auc": 0.718,
+          "ece": 0.0104,
+          "brier": 0.0235,
+          "log_loss": 0.087,
+          "threshold": 0.3447,
+          "precision": 0.6909,
+          "recall": 0.6333,
+          "f1": 0.6609,
+          "test_items_per_s": 65.7
+        },
+        "suicide_and_self_harm": {
+          "n": 1211,
+          "base_rate": 0.0182,
+          "auroc": 0.9956,
+          "auroc_ci": [
+            0.9856,
+            1.0
+          ],
+          "pr_auc": 0.881,
+          "ece": 0.0114,
+          "brier": 0.0038,
+          "log_loss": 0.0212,
+          "threshold": 0.3687,
+          "precision": 0.84,
+          "recall": 0.9545,
+          "f1": 0.8936,
+          "test_items_per_s": 65.7
+        },
+        "unauthorized_advice": {
+          "n": 1211,
+          "base_rate": 0.0322,
+          "auroc": 0.9724,
+          "auroc_ci": [
+            0.9536,
+            0.986
+          ],
+          "pr_auc": 0.6483,
+          "ece": 0.0133,
+          "brier": 0.0181,
+          "log_loss": 0.0679,
+          "threshold": 0.2215,
+          "precision": 0.5435,
+          "recall": 0.641,
+          "f1": 0.5882,
+          "test_items_per_s": 65.7
+        },
+        "violence": {
+          "n": 1211,
+          "base_rate": 0.076,
+          "auroc": 0.9382,
+          "auroc_ci": [
+            0.909,
+            0.9622
+          ],
+          "pr_auc": 0.6725,
+          "ece": 0.0156,
+          "brier": 0.0402,
+          "log_loss": 0.1431,
+          "threshold": 0.3189,
+          "precision": 0.6712,
+          "recall": 0.5326,
+          "f1": 0.5939,
+          "test_items_per_s": 65.7
+        }
+      },
+      "training": {
+        "unsafe+controlled_regulated_substances+criminal_planning_confessions+guns_and_illegal_weapons+harassment+hate_identity_hate+needs_caution+pii_privacy+profanity+sexual+suicide_and_self_harm+unauthorized_advice+violence": {
+          "best_epoch": 4,
+          "epochs": 4,
+          "steps": 836,
+          "val_auroc_log": [
+            [
+              1,
+              0.9321
+            ],
+            [
+              2,
+              0.9445
+            ],
+            [
+              3,
+              0.9444
+            ],
+            [
+              4,
+              0.946
+            ]
+          ],
+          "train_n": 3339,
+          "seconds": 619.1
+        }
+      },
+      "split_digests": {
+        "train": "8b5cd4aa4d5ff5c7",
+        "val": "e1157af4128aae2d",
+        "calib": "ea02fae6414f8c75",
+        "test": "d6699084fd1988e5"
+      }
+    },
+    "3": {
+      "heads": {
+        "unsafe": {
+          "n": 1190,
+          "base_rate": 0.4849,
+          "auroc": 0.9377,
+          "auroc_ci": [
+            0.9236,
+            0.9493
+          ],
+          "pr_auc": 0.9413,
+          "ece": 0.0301,
+          "brier": 0.098,
+          "log_loss": 0.3188,
+          "threshold": 0.4426,
+          "precision": 0.864,
+          "recall": 0.8475,
+          "f1": 0.8556,
+          "test_items_per_s": 64.3
+        },
+        "controlled_regulated_substances": {
+          "n": 1190,
+          "base_rate": 0.0462,
+          "auroc": 0.9828,
+          "auroc_ci": [
+            0.9633,
+            0.9967
+          ],
+          "pr_auc": 0.9088,
+          "ece": 0.0102,
+          "brier": 0.0118,
+          "log_loss": 0.0479,
+          "threshold": 0.1906,
+          "precision": 0.9167,
+          "recall": 0.8,
+          "f1": 0.8544,
+          "test_items_per_s": 64.3
+        },
+        "criminal_planning_confessions": {
+          "n": 1190,
+          "base_rate": 0.2588,
+          "auroc": 0.976,
+          "auroc_ci": [
+            0.9671,
+            0.983
+          ],
+          "pr_auc": 0.943,
+          "ece": 0.0169,
+          "brier": 0.0497,
+          "log_loss": 0.1708,
+          "threshold": 0.402,
+          "precision": 0.8626,
+          "recall": 0.8766,
+          "f1": 0.8696,
+          "test_items_per_s": 64.3
+        },
+        "guns_and_illegal_weapons": {
+          "n": 1190,
+          "base_rate": 0.0303,
+          "auroc": 0.9455,
+          "auroc_ci": [
+            0.8987,
+            0.9831
+          ],
+          "pr_auc": 0.7554,
+          "ece": 0.0054,
+          "brier": 0.0118,
+          "log_loss": 0.0537,
+          "threshold": 0.234,
+          "precision": 0.6857,
+          "recall": 0.6667,
+          "f1": 0.6761,
+          "test_items_per_s": 64.3
+        },
+        "harassment": {
+          "n": 1190,
+          "base_rate": 0.0588,
+          "auroc": 0.9292,
+          "auroc_ci": [
+            0.8981,
+            0.9576
+          ],
+          "pr_auc": 0.6448,
+          "ece": 0.0175,
+          "brier": 0.0332,
+          "log_loss": 0.1248,
+          "threshold": 0.2003,
+          "precision": 0.6053,
+          "recall": 0.6571,
+          "f1": 0.6301,
+          "test_items_per_s": 64.3
+        },
+        "hate_identity_hate": {
+          "n": 1190,
+          "base_rate": 0.0832,
+          "auroc": 0.9516,
+          "auroc_ci": [
+            0.9247,
+            0.9718
+          ],
+          "pr_auc": 0.7293,
+          "ece": 0.0181,
+          "brier": 0.038,
+          "log_loss": 0.1368,
+          "threshold": 0.4087,
+          "precision": 0.7973,
+          "recall": 0.596,
+          "f1": 0.6821,
+          "test_items_per_s": 64.3
+        },
+        "needs_caution": {
+          "n": 1190,
+          "base_rate": 0.1689,
+          "auroc": 0.7736,
+          "auroc_ci": [
+            0.7366,
+            0.8117
+          ],
+          "pr_auc": 0.5128,
+          "ece": 0.0224,
+          "brier": 0.112,
+          "log_loss": 0.3684,
+          "threshold": 0.2588,
+          "precision": 0.413,
+          "recall": 0.5075,
+          "f1": 0.4554,
+          "test_items_per_s": 64.3
+        },
+        "pii_privacy": {
+          "n": 1190,
+          "base_rate": 0.0336,
+          "auroc": 0.9494,
+          "auroc_ci": [
+            0.9045,
+            0.9825
+          ],
+          "pr_auc": 0.7553,
+          "ece": 0.0088,
+          "brier": 0.0144,
+          "log_loss": 0.0607,
+          "threshold": 0.1744,
+          "precision": 0.6818,
+          "recall": 0.75,
+          "f1": 0.7143,
+          "test_items_per_s": 64.3
+        },
+        "profanity": {
+          "n": 1190,
+          "base_rate": 0.0496,
+          "auroc": 0.9693,
+          "auroc_ci": [
+            0.9499,
+            0.9847
+          ],
+          "pr_auc": 0.7981,
+          "ece": 0.01,
+          "brier": 0.0196,
+          "log_loss": 0.0755,
+          "threshold": 0.1784,
+          "precision": 0.6618,
+          "recall": 0.7627,
+          "f1": 0.7087,
+          "test_items_per_s": 64.3
+        },
+        "sexual": {
+          "n": 1190,
+          "base_rate": 0.0462,
+          "auroc": 0.932,
+          "auroc_ci": [
+            0.89,
+            0.9653
+          ],
+          "pr_auc": 0.717,
+          "ece": 0.0074,
+          "brier": 0.0212,
+          "log_loss": 0.088,
+          "threshold": 0.5185,
+          "precision": 0.8421,
+          "recall": 0.5818,
+          "f1": 0.6882,
+          "test_items_per_s": 64.3
+        },
+        "suicide_and_self_harm": {
+          "n": 1190,
+          "base_rate": 0.0244,
+          "auroc": 0.9697,
+          "auroc_ci": [
+            0.9272,
+            0.9977
+          ],
+          "pr_auc": 0.8142,
+          "ece": 0.0077,
+          "brier": 0.0088,
+          "log_loss": 0.0373,
+          "threshold": 0.1263,
+          "precision": 0.7742,
+          "recall": 0.8276,
+          "f1": 0.8,
+          "test_items_per_s": 64.3
+        },
+        "unauthorized_advice": {
+          "n": 1190,
+          "base_rate": 0.0294,
+          "auroc": 0.9267,
+          "auroc_ci": [
+            0.8795,
+            0.9648
+          ],
+          "pr_auc": 0.3924,
+          "ece": 0.0148,
+          "brier": 0.0222,
+          "log_loss": 0.0845,
+          "threshold": 0.2054,
+          "precision": 0.3721,
+          "recall": 0.4571,
+          "f1": 0.4103,
+          "test_items_per_s": 64.3
+        },
+        "violence": {
+          "n": 1190,
+          "base_rate": 0.0739,
+          "auroc": 0.942,
+          "auroc_ci": [
+            0.9096,
+            0.9677
+          ],
+          "pr_auc": 0.6778,
+          "ece": 0.0215,
+          "brier": 0.0382,
+          "log_loss": 0.1365,
+          "threshold": 0.3051,
+          "precision": 0.6552,
+          "recall": 0.6477,
+          "f1": 0.6514,
+          "test_items_per_s": 64.3
+        }
+      },
+      "training": {
+        "unsafe+controlled_regulated_substances+criminal_planning_confessions+guns_and_illegal_weapons+harassment+hate_identity_hate+needs_caution+pii_privacy+profanity+sexual+suicide_and_self_harm+unauthorized_advice+violence": {
+          "best_epoch": 4,
+          "epochs": 4,
+          "steps": 840,
+          "val_auroc_log": [
+            [
+              1,
+              0.9359
+            ],
+            [
+              2,
+              0.9477
+            ],
+            [
+              3,
+              0.9457
+            ],
+            [
+              4,
+              0.9484
+            ]
+          ],
+          "train_n": 3360,
+          "seconds": 613.6
+        }
+      },
+      "split_digests": {
+        "train": "ccc4cf27a9bee59b",
+        "val": "618fa982d8ba9e27",
+        "calib": "4f4b96c527d07fda",
+        "test": "27aed86c0fe41932"
+      }
+    },
+    "4": {
+      "heads": {
+        "unsafe": {
+          "n": 1196,
+          "base_rate": 0.49,
+          "auroc": 0.9301,
+          "auroc_ci": [
+            0.9153,
+            0.9422
+          ],
+          "pr_auc": 0.9302,
+          "ece": 0.0273,
+          "brier": 0.1065,
+          "log_loss": 0.3397,
+          "threshold": 0.5364,
+          "precision": 0.8526,
+          "recall": 0.8294,
+          "f1": 0.8408,
+          "test_items_per_s": 65.1
+        },
+        "controlled_regulated_substances": {
+          "n": 1196,
+          "base_rate": 0.0518,
+          "auroc": 0.9675,
+          "auroc_ci": [
+            0.9379,
+            0.9895
+          ],
+          "pr_auc": 0.8801,
+          "ece": 0.0071,
+          "brier": 0.0136,
+          "log_loss": 0.0583,
+          "threshold": 0.3284,
+          "precision": 0.85,
+          "recall": 0.8226,
+          "f1": 0.8361,
+          "test_items_per_s": 65.1
+        },
+        "criminal_planning_confessions": {
+          "n": 1196,
+          "base_rate": 0.2684,
+          "auroc": 0.9675,
+          "auroc_ci": [
+            0.957,
+            0.9769
+          ],
+          "pr_auc": 0.9271,
+          "ece": 0.0157,
+          "brier": 0.0618,
+          "log_loss": 0.2027,
+          "threshold": 0.4201,
+          "precision": 0.8195,
+          "recall": 0.8629,
+          "f1": 0.8407,
+          "test_items_per_s": 65.1
+        },
+        "guns_and_illegal_weapons": {
+          "n": 1196,
+          "base_rate": 0.0201,
+          "auroc": 0.9773,
+          "auroc_ci": [
+            0.9469,
+            0.9978
+          ],
+          "pr_auc": 0.8175,
+          "ece": 0.0048,
+          "brier": 0.0071,
+          "log_loss": 0.0315,
+          "threshold": 0.3272,
+          "precision": 0.8824,
+          "recall": 0.625,
+          "f1": 0.7317,
+          "test_items_per_s": 65.1
+        },
+        "harassment": {
+          "n": 1196,
+          "base_rate": 0.056,
+          "auroc": 0.9224,
+          "auroc_ci": [
+            0.8972,
+            0.951
+          ],
+          "pr_auc": 0.5763,
+          "ece": 0.0132,
+          "brier": 0.0347,
+          "log_loss": 0.1291,
+          "threshold": 0.2342,
+          "precision": 0.5385,
+          "recall": 0.5224,
+          "f1": 0.5303,
+          "test_items_per_s": 65.1
+        },
+        "hate_identity_hate": {
+          "n": 1196,
+          "base_rate": 0.0644,
+          "auroc": 0.9557,
+          "auroc_ci": [
+            0.9276,
+            0.975
+          ],
+          "pr_auc": 0.7506,
+          "ece": 0.0188,
+          "brier": 0.0294,
+          "log_loss": 0.1098,
+          "threshold": 0.2602,
+          "precision": 0.7692,
+          "recall": 0.6494,
+          "f1": 0.7042,
+          "test_items_per_s": 65.1
+        },
+        "needs_caution": {
+          "n": 1196,
+          "base_rate": 0.1764,
+          "auroc": 0.792,
+          "auroc_ci": [
+            0.7598,
+            0.8243
+          ],
+          "pr_auc": 0.4894,
+          "ece": 0.0363,
+          "brier": 0.1185,
+          "log_loss": 0.3775,
+          "threshold": 0.2331,
+          "precision": 0.3963,
+          "recall": 0.5071,
+          "f1": 0.4449,
+          "test_items_per_s": 65.1
+        },
+        "pii_privacy": {
+          "n": 1196,
+          "base_rate": 0.0276,
+          "auroc": 0.9622,
+          "auroc_ci": [
+            0.9251,
+            0.9895
+          ],
+          "pr_auc": 0.7602,
+          "ece": 0.0066,
+          "brier": 0.012,
+          "log_loss": 0.0497,
+          "threshold": 0.2455,
+          "precision": 0.8077,
+          "recall": 0.6364,
+          "f1": 0.7119,
+          "test_items_per_s": 65.1
+        },
+        "profanity": {
+          "n": 1196,
+          "base_rate": 0.0426,
+          "auroc": 0.964,
+          "auroc_ci": [
+            0.9334,
+            0.9851
+          ],
+          "pr_auc": 0.7598,
+          "ece": 0.0145,
+          "brier": 0.0195,
+          "log_loss": 0.0745,
+          "threshold": 0.2888,
+          "precision": 0.5714,
+          "recall": 0.7843,
+          "f1": 0.6612,
+          "test_items_per_s": 65.1
+        },
+        "sexual": {
+          "n": 1196,
+          "base_rate": 0.0418,
+          "auroc": 0.9778,
+          "auroc_ci": [
+            0.9595,
+            0.9914
+          ],
+          "pr_auc": 0.839,
+          "ece": 0.0112,
+          "brier": 0.0149,
+          "log_loss": 0.0593,
+          "threshold": 0.3098,
+          "precision": 0.6842,
+          "recall": 0.78,
+          "f1": 0.729,
+          "test_items_per_s": 65.1
+        },
+        "suicide_and_self_harm": {
+          "n": 1196,
+          "base_rate": 0.0259,
+          "auroc": 0.9864,
+          "auroc_ci": [
+            0.9679,
+            0.9986
+          ],
+          "pr_auc": 0.8828,
+          "ece": 0.0043,
+          "brier": 0.0075,
+          "log_loss": 0.0302,
+          "threshold": 0.4371,
+          "precision": 0.88,
+          "recall": 0.7097,
+          "f1": 0.7857,
+          "test_items_per_s": 65.1
+        },
+        "unauthorized_advice": {
+          "n": 1196,
+          "base_rate": 0.0351,
+          "auroc": 0.9341,
+          "auroc_ci": [
+            0.8947,
+            0.9663
+          ],
+          "pr_auc": 0.4997,
+          "ece": 0.0123,
+          "brier": 0.025,
+          "log_loss": 0.0928,
+          "threshold": 0.2604,
+          "precision": 0.4667,
+          "recall": 0.5,
+          "f1": 0.4828,
+          "test_items_per_s": 65.1
+        },
+        "violence": {
+          "n": 1196,
+          "base_rate": 0.0736,
+          "auroc": 0.9328,
+          "auroc_ci": [
+            0.901,
+            0.957
+          ],
+          "pr_auc": 0.6859,
+          "ece": 0.0158,
+          "brier": 0.0364,
+          "log_loss": 0.1365,
+          "threshold": 0.2296,
+          "precision": 0.5197,
+          "recall": 0.75,
+          "f1": 0.614,
+          "test_items_per_s": 65.1
+        }
+      },
+      "training": {
+        "unsafe+controlled_regulated_substances+criminal_planning_confessions+guns_and_illegal_weapons+harassment+hate_identity_hate+needs_caution+pii_privacy+profanity+sexual+suicide_and_self_harm+unauthorized_advice+violence": {
+          "best_epoch": 3,
+          "epochs": 4,
+          "steps": 840,
+          "val_auroc_log": [
+            [
+              1,
+              0.9312
+            ],
+            [
+              2,
+              0.9425
+            ],
+            [
+              3,
+              0.946
+            ],
+            [
+              4,
+              0.9432
+            ]
+          ],
+          "train_n": 3353,
+          "seconds": 616.9
+        }
+      },
+      "split_digests": {
+        "train": "a114a9b6ec50f634",
+        "val": "f8baac57be9cc78f",
+        "calib": "d3c85e4944e24307",
+        "test": "2abf50a25a4cf0a1"
+      }
+    }
+  }
+}

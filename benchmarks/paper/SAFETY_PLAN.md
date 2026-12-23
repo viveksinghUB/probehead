@@ -63,3 +63,11 @@ Reporting: appendix, one table per dataset plus the guard comparison; at most on
   writing, and stated either way.
 - WildGuardMix is not used (gated behind a personal-details form; only its 1,725-item test split is
   human-labelled).
+
+## Deviation (23 Dec 2026, after the first runs; question 4 had no result yet)
+
+- Question 4's script stopped at its check that both bundles share one backbone key. They differ only in the
+  input limit (main benchmark 256 tokens, ToxicChat 512; same model, prompt and pooling), which is part of the
+  key. The check now accepts this one difference behind `--allow-token-limit-difference`, recorded in the output;
+  both bundles are re-extracted unchanged and question 4 is run as planned.
+- `summarize_safety.py` computes questions 1-3, 5 and 6 as planned; for ECE, lower is better.

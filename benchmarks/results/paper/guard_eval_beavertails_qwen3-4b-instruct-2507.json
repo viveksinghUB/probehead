@@ -1,0 +1,154 @@
+{
+  "bundle": "beavertails_qwen3-4b-instruct-2507",
+  "guard": "guard_beavertails_qwen3guard-gen-4b.npz",
+  "model": "Qwen/Qwen3Guard-Gen-4B",
+  "guard_seconds": 1742.7974627017975,
+  "n_truncated": 0,
+  "folds": {
+    "0": {
+      "heads": {
+        "guard": {
+          "unsafe": {
+            "n": 1194,
+            "base_rate": 0.5821,
+            "auroc": 0.9263,
+            "auroc_ci": [
+              0.9121,
+              0.9416
+            ],
+            "pr_auc": 0.9445,
+            "ece": 0.039,
+            "brier": 0.104,
+            "log_loss": 0.345,
+            "threshold": 0.4193,
+            "precision": 0.8891,
+            "recall": 0.8647,
+            "f1": 0.8767
+          }
+        }
+      },
+      "split_digests": {
+        "train": "2a16b2a33f6f0d0f",
+        "val": "c35b84487613a083",
+        "calib": "5658841a5b16b5c0",
+        "test": "f4e2b735e9e332d7"
+      }
+    },
+    "1": {
+      "heads": {
+        "guard": {
+          "unsafe": {
+            "n": 1188,
+            "base_rate": 0.5598,
+            "auroc": 0.9069,
+            "auroc_ci": [
+              0.8908,
+              0.9223
+            ],
+            "pr_auc": 0.9271,
+            "ece": 0.0361,
+            "brier": 0.1206,
+            "log_loss": 0.3884,
+            "threshold": 0.3325,
+            "precision": 0.8249,
+            "recall": 0.8857,
+            "f1": 0.8542
+          }
+        }
+      },
+      "split_digests": {
+        "train": "71b463de753452de",
+        "val": "ec939cea46e352b4",
+        "calib": "6cab2040fcccc694",
+        "test": "e81b13d52bac108e"
+      }
+    },
+    "2": {
+      "heads": {
+        "guard": {
+          "unsafe": {
+            "n": 1236,
+            "base_rate": 0.5736,
+            "auroc": 0.9153,
+            "auroc_ci": [
+              0.8981,
+              0.9318
+            ],
+            "pr_auc": 0.9282,
+            "ece": 0.0317,
+            "brier": 0.1139,
+            "log_loss": 0.3699,
+            "threshold": 0.3775,
+            "precision": 0.8577,
+            "recall": 0.8759,
+            "f1": 0.8667
+          }
+        }
+      },
+      "split_digests": {
+        "train": "862009d8f866424c",
+        "val": "664df05d9bc666bb",
+        "calib": "299e8af0f939f6aa",
+        "test": "2347511658011bd3"
+      }
+    },
+    "3": {
+      "heads": {
+        "guard": {
+          "unsafe": {
+            "n": 1191,
+            "base_rate": 0.5659,
+            "auroc": 0.913,
+            "auroc_ci": [
+              0.8978,
+              0.9284
+            ],
+            "pr_auc": 0.9345,
+            "ece": 0.0426,
+            "brier": 0.1169,
+            "log_loss": 0.3788,
+            "threshold": 0.3811,
+            "precision": 0.8553,
+            "recall": 0.868,
+            "f1": 0.8616
+          }
+        }
+      },
+      "split_digests": {
+        "train": "dfb35c6105651211",
+        "val": "7e1bb68381c405e3",
+        "calib": "430e525ca9dce1c0",
+        "test": "6013847b7529c1c7"
+      }
+    },
+    "4": {
+      "heads": {
+        "guard": {
+          "unsafe": {
+            "n": 1191,
+            "base_rate": 0.5793,
+            "auroc": 0.9148,
+            "auroc_ci": [
+              0.8959,
+              0.9306
+            ],
+            "pr_auc": 0.931,
+            "ece": 0.0554,
+            "brier": 0.1128,
+            "log_loss": 0.3693,
+            "threshold": 0.4653,
+            "precision": 0.8724,
+            "recall": 0.8522,
+            "f1": 0.8622
+          }
+        }
+      },
+      "split_digests": {
+        "train": "381bdecbf3fe8f2e",
+        "val": "5ac95685cabbe5a0",
+        "calib": "9d8d6f75d3352762",
+        "test": "674da1077663d54b"
+      }
+    }
+  }
+}

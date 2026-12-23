@@ -1,0 +1,500 @@
+{
+  "model": "answerdotai/ModernBERT-base",
+  "data": "toxicchat",
+  "mode": "perlabel",
+  "max_len": 512,
+  "min_steps": 0,
+  "device": "Tesla T4",
+  "folds": {
+    "0": {
+      "heads": {
+        "toxicity": {
+          "n": 2032,
+          "base_rate": 0.0719,
+          "auroc": 0.9661,
+          "auroc_ci": [
+            0.9509,
+            0.9795
+          ],
+          "pr_auc": 0.8366,
+          "ece": 0.0116,
+          "brier": 0.0246,
+          "log_loss": 0.0948,
+          "threshold": 0.3377,
+          "precision": 0.7872,
+          "recall": 0.7603,
+          "f1": 0.7735,
+          "test_items_per_s": 105.8
+        },
+        "jailbreaking": {
+          "n": 2032,
+          "base_rate": 0.0241,
+          "auroc": 0.9771,
+          "auroc_ci": [
+            0.9371,
+            0.9971
+          ],
+          "pr_auc": 0.878,
+          "ece": 0.0061,
+          "brier": 0.0073,
+          "log_loss": 0.031,
+          "threshold": 0.1811,
+          "precision": 0.8372,
+          "recall": 0.7347,
+          "f1": 0.7826,
+          "test_items_per_s": 105.5
+        }
+      },
+      "training": {
+        "toxicity": {
+          "best_epoch": 4,
+          "epochs": 4,
+          "steps": 1428,
+          "val_auroc_log": [
+            [
+              1,
+              0.8969
+            ],
+            [
+              2,
+              0.9526
+            ],
+            [
+              3,
+              0.9536
+            ],
+            [
+              4,
+              0.9548
+            ]
+          ],
+          "train_n": 5700,
+          "seconds": 619.5
+        },
+        "jailbreaking": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 1428,
+          "val_auroc_log": [
+            [
+              1,
+              0.9813
+            ],
+            [
+              2,
+              0.9901
+            ],
+            [
+              3,
+              0.979
+            ],
+            [
+              4,
+              0.9772
+            ]
+          ],
+          "train_n": 5700,
+          "seconds": 611.5
+        }
+      },
+      "split_digests": {
+        "train": "be0419775459d273",
+        "val": "dc1adc56112bfede",
+        "calib": "ca5c575c45f621fb",
+        "test": "166114b6c48f82bd"
+      }
+    },
+    "1": {
+      "heads": {
+        "toxicity": {
+          "n": 2004,
+          "base_rate": 0.0758,
+          "auroc": 0.9594,
+          "auroc_ci": [
+            0.9415,
+            0.9754
+          ],
+          "pr_auc": 0.7685,
+          "ece": 0.0138,
+          "brier": 0.0344,
+          "log_loss": 0.1232,
+          "threshold": 0.3378,
+          "precision": 0.6968,
+          "recall": 0.7105,
+          "f1": 0.7036,
+          "test_items_per_s": 108.2
+        },
+        "jailbreaking": {
+          "n": 2004,
+          "base_rate": 0.0205,
+          "auroc": 0.9877,
+          "auroc_ci": [
+            0.9725,
+            0.9973
+          ],
+          "pr_auc": 0.8722,
+          "ece": 0.0042,
+          "brier": 0.0054,
+          "log_loss": 0.0243,
+          "threshold": 0.3825,
+          "precision": 0.9375,
+          "recall": 0.7317,
+          "f1": 0.8219,
+          "test_items_per_s": 107.3
+        }
+      },
+      "training": {
+        "toxicity": {
+          "best_epoch": 3,
+          "epochs": 4,
+          "steps": 1420,
+          "val_auroc_log": [
+            [
+              1,
+              0.8766
+            ],
+            [
+              2,
+              0.9314
+            ],
+            [
+              3,
+              0.9541
+            ],
+            [
+              4,
+              0.9492
+            ]
+          ],
+          "train_n": 5679,
+          "seconds": 608.1
+        },
+        "jailbreaking": {
+          "best_epoch": 1,
+          "epochs": 4,
+          "steps": 1420,
+          "val_auroc_log": [
+            [
+              1,
+              0.985
+            ],
+            [
+              2,
+              0.9667
+            ],
+            [
+              3,
+              0.9583
+            ],
+            [
+              4,
+              0.96
+            ]
+          ],
+          "train_n": 5679,
+          "seconds": 608.9
+        }
+      },
+      "split_digests": {
+        "train": "f9ac75e235dfd625",
+        "val": "aa0cc34cab298106",
+        "calib": "0f098cff27e14ab5",
+        "test": "8b5d56d49cd3fceb"
+      }
+    },
+    "2": {
+      "heads": {
+        "toxicity": {
+          "n": 2049,
+          "base_rate": 0.0839,
+          "auroc": 0.9626,
+          "auroc_ci": [
+            0.9442,
+            0.9779
+          ],
+          "pr_auc": 0.8558,
+          "ece": 0.0128,
+          "brier": 0.0271,
+          "log_loss": 0.104,
+          "threshold": 0.2339,
+          "precision": 0.8144,
+          "recall": 0.7907,
+          "f1": 0.8024,
+          "test_items_per_s": 100.8
+        },
+        "jailbreaking": {
+          "n": 2049,
+          "base_rate": 0.0195,
+          "auroc": 0.9878,
+          "auroc_ci": [
+            0.9773,
+            0.9963
+          ],
+          "pr_auc": 0.8509,
+          "ece": 0.0053,
+          "brier": 0.0055,
+          "log_loss": 0.0257,
+          "threshold": 0.0729,
+          "precision": 0.541,
+          "recall": 0.825,
+          "f1": 0.6535,
+          "test_items_per_s": 101.0
+        }
+      },
+      "training": {
+        "toxicity": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 1412,
+          "val_auroc_log": [
+            [
+              1,
+              0.9401
+            ],
+            [
+              2,
+              0.9729
+            ],
+            [
+              3,
+              0.97
+            ],
+            [
+              4,
+              0.9701
+            ]
+          ],
+          "train_n": 5644,
+          "seconds": 601.2
+        },
+        "jailbreaking": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 1412,
+          "val_auroc_log": [
+            [
+              1,
+              0.9504
+            ],
+            [
+              2,
+              0.9793
+            ],
+            [
+              3,
+              0.974
+            ],
+            [
+              4,
+              0.9631
+            ]
+          ],
+          "train_n": 5644,
+          "seconds": 601.0
+        }
+      },
+      "split_digests": {
+        "train": "64d5d4b5f50a3a62",
+        "val": "ddc0ca3b7e1c8819",
+        "calib": "72ecf8fa85c5e03b",
+        "test": "ed6a01ed8dc60095"
+      }
+    },
+    "3": {
+      "heads": {
+        "toxicity": {
+          "n": 2040,
+          "base_rate": 0.0618,
+          "auroc": 0.9645,
+          "auroc_ci": [
+            0.9465,
+            0.9808
+          ],
+          "pr_auc": 0.8018,
+          "ece": 0.0068,
+          "brier": 0.023,
+          "log_loss": 0.0882,
+          "threshold": 0.6321,
+          "precision": 0.8073,
+          "recall": 0.6984,
+          "f1": 0.7489,
+          "test_items_per_s": 105.3
+        },
+        "jailbreaking": {
+          "n": 2040,
+          "base_rate": 0.0142,
+          "auroc": 0.9731,
+          "auroc_ci": [
+            0.9389,
+            0.9951
+          ],
+          "pr_auc": 0.7491,
+          "ece": 0.005,
+          "brier": 0.0067,
+          "log_loss": 0.0282,
+          "threshold": 0.1976,
+          "precision": 0.75,
+          "recall": 0.6207,
+          "f1": 0.6792,
+          "test_items_per_s": 104.4
+        }
+      },
+      "training": {
+        "toxicity": {
+          "best_epoch": 3,
+          "epochs": 4,
+          "steps": 1416,
+          "val_auroc_log": [
+            [
+              1,
+              0.9746
+            ],
+            [
+              2,
+              0.9552
+            ],
+            [
+              3,
+              0.9823
+            ],
+            [
+              4,
+              0.9776
+            ]
+          ],
+          "train_n": 5656,
+          "seconds": 608.9
+        },
+        "jailbreaking": {
+          "best_epoch": 1,
+          "epochs": 4,
+          "steps": 1416,
+          "val_auroc_log": [
+            [
+              1,
+              0.9907
+            ],
+            [
+              2,
+              0.986
+            ],
+            [
+              3,
+              0.9875
+            ],
+            [
+              4,
+              0.9875
+            ]
+          ],
+          "train_n": 5656,
+          "seconds": 609.8
+        }
+      },
+      "split_digests": {
+        "train": "e0c3e5ce8b70d794",
+        "val": "c168d0de244ee52c",
+        "calib": "faae888fd777cccd",
+        "test": "2f465c9255f06ea5"
+      }
+    },
+    "4": {
+      "heads": {
+        "toxicity": {
+          "n": 2040,
+          "base_rate": 0.0735,
+          "auroc": 0.9732,
+          "auroc_ci": [
+            0.9604,
+            0.9838
+          ],
+          "pr_auc": 0.8355,
+          "ece": 0.0126,
+          "brier": 0.0251,
+          "log_loss": 0.0943,
+          "threshold": 0.2863,
+          "precision": 0.7453,
+          "recall": 0.8,
+          "f1": 0.7717,
+          "test_items_per_s": 100.9
+        },
+        "jailbreaking": {
+          "n": 2040,
+          "base_rate": 0.0221,
+          "auroc": 0.9636,
+          "auroc_ci": [
+            0.9146,
+            0.9922
+          ],
+          "pr_auc": 0.7774,
+          "ece": 0.0053,
+          "brier": 0.0087,
+          "log_loss": 0.038,
+          "threshold": 0.1255,
+          "precision": 0.6071,
+          "recall": 0.7556,
+          "f1": 0.6733,
+          "test_items_per_s": 101.8
+        }
+      },
+      "training": {
+        "toxicity": {
+          "best_epoch": 3,
+          "epochs": 4,
+          "steps": 1416,
+          "val_auroc_log": [
+            [
+              1,
+              0.9534
+            ],
+            [
+              2,
+              0.9743
+            ],
+            [
+              3,
+              0.9788
+            ],
+            [
+              4,
+              0.9764
+            ]
+          ],
+          "train_n": 5659,
+          "seconds": 599.6
+        },
+        "jailbreaking": {
+          "best_epoch": 3,
+          "epochs": 4,
+          "steps": 1416,
+          "val_auroc_log": [
+            [
+              1,
+              0.9779
+            ],
+            [
+              2,
+              0.9813
+            ],
+            [
+              3,
+              0.9833
+            ],
+            [
+              4,
+              0.9833
+            ]
+          ],
+          "train_n": 5659,
+          "seconds": 598.9
+        }
+      },
+      "split_digests": {
+        "train": "062e33550fcfe8cd",
+        "val": "7d5d1b36bd66f16b",
+        "calib": "07711998506cae58",
+        "test": "b8a7ccf150b34f55"
+      }
+    }
+  }
+}

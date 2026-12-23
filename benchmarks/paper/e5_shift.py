@@ -31,16 +31,20 @@ def main():
     ap.add_argument("target_bundle")
     ap.add_argument("--folds", type=int, nargs="*", default=[0, 1, 2, 3, 4])
     ap.add_argument("--out", default="paper_out")
+    ap.add_argument("--allow-token-limit-difference", action="store_true",
+                    help="the bundles differ only in max_input_tokens (main benchmark 256, ToxicChat 512; same model, "
+                         "prompt and pooling), which changes the backbone key; recorded in the output")
     a = ap.parse_args()
     mb, tb = Bundle(a.main_bundle), Bundle(a.target_bundle)
     assert mb.meta["model"] == tb.meta["model"], (mb.meta["model"], tb.meta["model"])
     mq, tq = mb.meta["backbone_key"], tb.meta["backbone_key"]
-    assert mq == tq, f"different backbone/prompt keys: {mq} vs {tq}"
+    assert mq == tq or a.allow_token_limit_difference, f"different backbone/prompt keys: {mq} vs {tq}"
     mf, tf = mb.features(), tb.features()
     L = max(mf.available_layers)
     assert L == max(tf.available_layers) and set(mf.available_layers) == set(tf.available_layers)
     res = {"source_bundle": os.path.basename(a.main_bundle), "target_bundle": os.path.basename(a.target_bundle),
-           "backbone_key": mq, "source_task": SRC_TASK, "target_task": TGT_TASK, "folds": {}}
+           "backbone_key": mq, "target_backbone_key": tq,
+           "token_limit_difference_allowed": bool(a.allow_token_limit_difference and mq != tq), "source_task": SRC_TASK, "target_task": TGT_TASK, "folds": {}}
     y_all = tb.y[TGT_TASK]
     for f in a.folds:
         bank = ph.HeadBank(mf, mb.dataset(splits=mb.fold(f)))

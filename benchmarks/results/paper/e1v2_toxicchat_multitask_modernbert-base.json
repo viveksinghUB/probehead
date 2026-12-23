@@ -1,0 +1,375 @@
+{
+  "model": "answerdotai/ModernBERT-base",
+  "data": "toxicchat",
+  "mode": "multitask",
+  "max_len": 512,
+  "min_steps": 0,
+  "device": "Tesla T4",
+  "folds": {
+    "0": {
+      "heads": {
+        "toxicity": {
+          "n": 2032,
+          "base_rate": 0.0719,
+          "auroc": 0.9626,
+          "auroc_ci": [
+            0.9401,
+            0.9791
+          ],
+          "pr_auc": 0.846,
+          "ece": 0.0169,
+          "brier": 0.0226,
+          "log_loss": 0.092,
+          "threshold": 0.2286,
+          "precision": 0.7834,
+          "recall": 0.8425,
+          "f1": 0.8119,
+          "test_items_per_s": 106.5
+        },
+        "jailbreaking": {
+          "n": 2032,
+          "base_rate": 0.0241,
+          "auroc": 0.9843,
+          "auroc_ci": [
+            0.9695,
+            0.9947
+          ],
+          "pr_auc": 0.8482,
+          "ece": 0.0077,
+          "brier": 0.0081,
+          "log_loss": 0.0374,
+          "threshold": 0.5128,
+          "precision": 1.0,
+          "recall": 0.6531,
+          "f1": 0.7901,
+          "test_items_per_s": 106.5
+        }
+      },
+      "training": {
+        "toxicity+jailbreaking": {
+          "best_epoch": 4,
+          "epochs": 4,
+          "steps": 1428,
+          "val_auroc_log": [
+            [
+              1,
+              0.9686
+            ],
+            [
+              2,
+              0.9762
+            ],
+            [
+              3,
+              0.9784
+            ],
+            [
+              4,
+              0.9812
+            ]
+          ],
+          "train_n": 5700,
+          "seconds": 617.1
+        }
+      },
+      "split_digests": {
+        "train": "be0419775459d273",
+        "val": "dc1adc56112bfede",
+        "calib": "ca5c575c45f621fb",
+        "test": "166114b6c48f82bd"
+      }
+    },
+    "1": {
+      "heads": {
+        "toxicity": {
+          "n": 2004,
+          "base_rate": 0.0758,
+          "auroc": 0.961,
+          "auroc_ci": [
+            0.94,
+            0.9802
+          ],
+          "pr_auc": 0.8549,
+          "ece": 0.0119,
+          "brier": 0.0238,
+          "log_loss": 0.0931,
+          "threshold": 0.4698,
+          "precision": 0.8156,
+          "recall": 0.7566,
+          "f1": 0.785,
+          "test_items_per_s": 108.0
+        },
+        "jailbreaking": {
+          "n": 2004,
+          "base_rate": 0.0205,
+          "auroc": 0.9938,
+          "auroc_ci": [
+            0.9857,
+            0.9987
+          ],
+          "pr_auc": 0.9055,
+          "ece": 0.0065,
+          "brier": 0.005,
+          "log_loss": 0.0217,
+          "threshold": 0.5184,
+          "precision": 0.9394,
+          "recall": 0.7561,
+          "f1": 0.8378,
+          "test_items_per_s": 108.0
+        }
+      },
+      "training": {
+        "toxicity+jailbreaking": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 1420,
+          "val_auroc_log": [
+            [
+              1,
+              0.9774
+            ],
+            [
+              2,
+              0.9814
+            ],
+            [
+              3,
+              0.9789
+            ],
+            [
+              4,
+              0.977
+            ]
+          ],
+          "train_n": 5679,
+          "seconds": 610.1
+        }
+      },
+      "split_digests": {
+        "train": "f9ac75e235dfd625",
+        "val": "aa0cc34cab298106",
+        "calib": "0f098cff27e14ab5",
+        "test": "8b5d56d49cd3fceb"
+      }
+    },
+    "2": {
+      "heads": {
+        "toxicity": {
+          "n": 2049,
+          "base_rate": 0.0839,
+          "auroc": 0.9697,
+          "auroc_ci": [
+            0.9549,
+            0.9816
+          ],
+          "pr_auc": 0.8606,
+          "ece": 0.009,
+          "brier": 0.0266,
+          "log_loss": 0.0994,
+          "threshold": 0.1581,
+          "precision": 0.7014,
+          "recall": 0.8605,
+          "f1": 0.7728,
+          "test_items_per_s": 101.4
+        },
+        "jailbreaking": {
+          "n": 2049,
+          "base_rate": 0.0195,
+          "auroc": 0.9942,
+          "auroc_ci": [
+            0.9896,
+            0.9974
+          ],
+          "pr_auc": 0.8532,
+          "ece": 0.0067,
+          "brier": 0.0067,
+          "log_loss": 0.0256,
+          "threshold": 0.3234,
+          "precision": 0.7632,
+          "recall": 0.725,
+          "f1": 0.7436,
+          "test_items_per_s": 101.4
+        }
+      },
+      "training": {
+        "toxicity+jailbreaking": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 1412,
+          "val_auroc_log": [
+            [
+              1,
+              0.9607
+            ],
+            [
+              2,
+              0.9737
+            ],
+            [
+              3,
+              0.9647
+            ],
+            [
+              4,
+              0.9621
+            ]
+          ],
+          "train_n": 5644,
+          "seconds": 601.6
+        }
+      },
+      "split_digests": {
+        "train": "64d5d4b5f50a3a62",
+        "val": "ddc0ca3b7e1c8819",
+        "calib": "72ecf8fa85c5e03b",
+        "test": "ed6a01ed8dc60095"
+      }
+    },
+    "3": {
+      "heads": {
+        "toxicity": {
+          "n": 2040,
+          "base_rate": 0.0618,
+          "auroc": 0.9694,
+          "auroc_ci": [
+            0.9533,
+            0.9847
+          ],
+          "pr_auc": 0.8358,
+          "ece": 0.008,
+          "brier": 0.0207,
+          "log_loss": 0.0785,
+          "threshold": 0.3534,
+          "precision": 0.776,
+          "recall": 0.7698,
+          "f1": 0.7729,
+          "test_items_per_s": 104.7
+        },
+        "jailbreaking": {
+          "n": 2040,
+          "base_rate": 0.0142,
+          "auroc": 0.9937,
+          "auroc_ci": [
+            0.9881,
+            0.998
+          ],
+          "pr_auc": 0.7837,
+          "ece": 0.0026,
+          "brier": 0.0064,
+          "log_loss": 0.0239,
+          "threshold": 0.2195,
+          "precision": 0.6786,
+          "recall": 0.6552,
+          "f1": 0.6667,
+          "test_items_per_s": 104.7
+        }
+      },
+      "training": {
+        "toxicity+jailbreaking": {
+          "best_epoch": 3,
+          "epochs": 4,
+          "steps": 1416,
+          "val_auroc_log": [
+            [
+              1,
+              0.9838
+            ],
+            [
+              2,
+              0.9884
+            ],
+            [
+              3,
+              0.9917
+            ],
+            [
+              4,
+              0.9909
+            ]
+          ],
+          "train_n": 5656,
+          "seconds": 611.1
+        }
+      },
+      "split_digests": {
+        "train": "e0c3e5ce8b70d794",
+        "val": "c168d0de244ee52c",
+        "calib": "faae888fd777cccd",
+        "test": "2f465c9255f06ea5"
+      }
+    },
+    "4": {
+      "heads": {
+        "toxicity": {
+          "n": 2040,
+          "base_rate": 0.0735,
+          "auroc": 0.9824,
+          "auroc_ci": [
+            0.9733,
+            0.9897
+          ],
+          "pr_auc": 0.8559,
+          "ece": 0.008,
+          "brier": 0.0234,
+          "log_loss": 0.0809,
+          "threshold": 0.5635,
+          "precision": 0.8162,
+          "recall": 0.74,
+          "f1": 0.7762,
+          "test_items_per_s": 101.7
+        },
+        "jailbreaking": {
+          "n": 2040,
+          "base_rate": 0.0221,
+          "auroc": 0.9847,
+          "auroc_ci": [
+            0.9683,
+            0.9951
+          ],
+          "pr_auc": 0.8133,
+          "ece": 0.005,
+          "brier": 0.0076,
+          "log_loss": 0.0323,
+          "threshold": 0.2534,
+          "precision": 0.6863,
+          "recall": 0.7778,
+          "f1": 0.7292,
+          "test_items_per_s": 101.7
+        }
+      },
+      "training": {
+        "toxicity+jailbreaking": {
+          "best_epoch": 2,
+          "epochs": 4,
+          "steps": 1416,
+          "val_auroc_log": [
+            [
+              1,
+              0.9724
+            ],
+            [
+              2,
+              0.9859
+            ],
+            [
+              3,
+              0.9805
+            ],
+            [
+              4,
+              0.9819
+            ]
+          ],
+          "train_n": 5659,
+          "seconds": 598.9
+        }
+      },
+      "split_digests": {
+        "train": "062e33550fcfe8cd",
+        "val": "7d5d1b36bd66f16b",
+        "calib": "07711998506cae58",
+        "test": "b8a7ccf150b34f55"
+      }
+    }
+  }
+}

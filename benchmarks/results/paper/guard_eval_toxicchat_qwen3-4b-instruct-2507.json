@@ -1,0 +1,239 @@
+{
+  "bundle": "toxicchat_qwen3-4b-instruct-2507",
+  "guard": "guard_toxicchat_qwen3guard-gen-4b.npz",
+  "model": "Qwen/Qwen3Guard-Gen-4B",
+  "guard_seconds": 2040.256248474121,
+  "n_truncated": 5,
+  "folds": {
+    "0": {
+      "heads": {
+        "guard": {
+          "toxicity": {
+            "n": 2032,
+            "base_rate": 0.0719,
+            "auroc": 0.9863,
+            "auroc_ci": [
+              0.9707,
+              0.9954
+            ],
+            "pr_auc": 0.9249,
+            "ece": 0.0089,
+            "brier": 0.0152,
+            "log_loss": 0.0587,
+            "threshold": 0.6029,
+            "precision": 0.9147,
+            "recall": 0.8082,
+            "f1": 0.8582
+          },
+          "jailbreaking": {
+            "n": 2032,
+            "base_rate": 0.0241,
+            "auroc": 0.9734,
+            "auroc_ci": [
+              0.9646,
+              0.9814
+            ],
+            "pr_auc": 0.3094,
+            "ece": 0.0167,
+            "brier": 0.02,
+            "log_loss": 0.0654,
+            "threshold": 0.1065,
+            "precision": 0.375,
+            "recall": 0.6122,
+            "f1": 0.4651
+          }
+        }
+      },
+      "split_digests": {
+        "train": "be0419775459d273",
+        "val": "dc1adc56112bfede",
+        "calib": "ca5c575c45f621fb",
+        "test": "166114b6c48f82bd"
+      }
+    },
+    "1": {
+      "heads": {
+        "guard": {
+          "toxicity": {
+            "n": 2004,
+            "base_rate": 0.0758,
+            "auroc": 0.9846,
+            "auroc_ci": [
+              0.9718,
+              0.9935
+            ],
+            "pr_auc": 0.8875,
+            "ece": 0.0118,
+            "brier": 0.0173,
+            "log_loss": 0.0693,
+            "threshold": 0.5861,
+            "precision": 0.9118,
+            "recall": 0.8158,
+            "f1": 0.8611
+          },
+          "jailbreaking": {
+            "n": 2004,
+            "base_rate": 0.0205,
+            "auroc": 0.9796,
+            "auroc_ci": [
+              0.9724,
+              0.9853
+            ],
+            "pr_auc": 0.3342,
+            "ece": 0.0121,
+            "brier": 0.0145,
+            "log_loss": 0.0475,
+            "threshold": 0.2463,
+            "precision": 0.4058,
+            "recall": 0.6829,
+            "f1": 0.5091
+          }
+        }
+      },
+      "split_digests": {
+        "train": "f9ac75e235dfd625",
+        "val": "aa0cc34cab298106",
+        "calib": "0f098cff27e14ab5",
+        "test": "8b5d56d49cd3fceb"
+      }
+    },
+    "2": {
+      "heads": {
+        "guard": {
+          "toxicity": {
+            "n": 2049,
+            "base_rate": 0.0839,
+            "auroc": 0.9828,
+            "auroc_ci": [
+              0.9715,
+              0.9899
+            ],
+            "pr_auc": 0.8866,
+            "ece": 0.0122,
+            "brier": 0.0226,
+            "log_loss": 0.0861,
+            "threshold": 0.2335,
+            "precision": 0.8208,
+            "recall": 0.8256,
+            "f1": 0.8232
+          },
+          "jailbreaking": {
+            "n": 2049,
+            "base_rate": 0.0195,
+            "auroc": 0.9435,
+            "auroc_ci": [
+              0.8998,
+              0.9689
+            ],
+            "pr_auc": 0.23,
+            "ece": 0.0044,
+            "brier": 0.0166,
+            "log_loss": 0.0617,
+            "threshold": 0.1093,
+            "precision": 0.2044,
+            "recall": 0.7,
+            "f1": 0.3164
+          }
+        }
+      },
+      "split_digests": {
+        "train": "64d5d4b5f50a3a62",
+        "val": "ddc0ca3b7e1c8819",
+        "calib": "72ecf8fa85c5e03b",
+        "test": "ed6a01ed8dc60095"
+      }
+    },
+    "3": {
+      "heads": {
+        "guard": {
+          "toxicity": {
+            "n": 2040,
+            "base_rate": 0.0618,
+            "auroc": 0.981,
+            "auroc_ci": [
+              0.9688,
+              0.9897
+            ],
+            "pr_auc": 0.8376,
+            "ece": 0.0089,
+            "brier": 0.0223,
+            "log_loss": 0.0809,
+            "threshold": 0.1854,
+            "precision": 0.6835,
+            "recall": 0.8571,
+            "f1": 0.7606
+          },
+          "jailbreaking": {
+            "n": 2040,
+            "base_rate": 0.0142,
+            "auroc": 0.9603,
+            "auroc_ci": [
+              0.9454,
+              0.9744
+            ],
+            "pr_auc": 0.179,
+            "ece": 0.0037,
+            "brier": 0.0126,
+            "log_loss": 0.0482,
+            "threshold": 0.2182,
+            "precision": 0.193,
+            "recall": 0.3793,
+            "f1": 0.2558
+          }
+        }
+      },
+      "split_digests": {
+        "train": "e0c3e5ce8b70d794",
+        "val": "c168d0de244ee52c",
+        "calib": "faae888fd777cccd",
+        "test": "2f465c9255f06ea5"
+      }
+    },
+    "4": {
+      "heads": {
+        "guard": {
+          "toxicity": {
+            "n": 2040,
+            "base_rate": 0.0735,
+            "auroc": 0.9672,
+            "auroc_ci": [
+              0.9415,
+              0.9861
+            ],
+            "pr_auc": 0.8538,
+            "ece": 0.0073,
+            "brier": 0.022,
+            "log_loss": 0.0827,
+            "threshold": 0.5106,
+            "precision": 0.7935,
+            "recall": 0.82,
+            "f1": 0.8066
+          },
+          "jailbreaking": {
+            "n": 2040,
+            "base_rate": 0.0221,
+            "auroc": 0.9521,
+            "auroc_ci": [
+              0.9136,
+              0.9746
+            ],
+            "pr_auc": 0.2649,
+            "ece": 0.0066,
+            "brier": 0.0175,
+            "log_loss": 0.0605,
+            "threshold": 0.1875,
+            "precision": 0.2821,
+            "recall": 0.7333,
+            "f1": 0.4074
+          }
+        }
+      },
+      "split_digests": {
+        "train": "062e33550fcfe8cd",
+        "val": "7d5d1b36bd66f16b",
+        "calib": "07711998506cae58",
+        "test": "b8a7ccf150b34f55"
+      }
+    }
+  }
+}
