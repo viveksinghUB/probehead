@@ -596,7 +596,8 @@ latency from **334.1 ms to 205.4 ms** per review (**38.5% lower**, **1.63× spee
 
 | Method | Accuracy | Macro F1 | AUROC | PR-AUC | ECE |
 |---|---:|---:|---:|---:|---:|
-| **Qwen3-4B probehead, layer 21 (validation choice)** | **93.23%** | **0.9323** | 0.9837 | 0.9831 | 0.0209 |
+| **Qwen3-4B probehead, layer 21 (validation choice)** | 93.23% | 0.9323 | 0.9837 | 0.9831 | 0.0209 |
+| **Qwen3-4B probehead, layer 24 (highest observed accuracy)** | **94.15%** | 0.9415 | 0.9845 | 0.9828 | 0.0184 |
 | Qwen3-4B probehead, layer 36 (full depth) | 93.35% | 0.9335 | 0.9789 | 0.9735 | 0.0145 |
 | Qwen3-4B zero-shot | 89.56% | 0.8952 | 0.9646 | 0.9705 | 0.0918 |
 | GPT-6 Luna zero-shot | 91.28% | 0.9126 | — | — | — |

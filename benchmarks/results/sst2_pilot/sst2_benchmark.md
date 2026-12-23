@@ -18,6 +18,7 @@ See the [ten-layer comparison](#early-exit-layer-comparison) for the 1.63× spee
 |---|---:|---:|---:|---:|---:|---:|
 | Qwen3-4B zero-shot, YES/NO answer-token score | 0.896 | 0.895 | 0.965 | 0.971 | 0.092 | 229.0s |
 | **Qwen3-4B probehead, layer 21 (validation choice)** | 0.9323 | 0.9323 | 0.9837 | 0.9831 | 0.0209 | [See sweep](#early-exit-layer-comparison) |
+| **Qwen3-4B probehead, layer 24 (highest observed accuracy)** | **0.9415** | 0.9415 | 0.9845 | 0.9828 | 0.0184 | [See sweep](#early-exit-layer-comparison) |
 | Qwen3-4B probehead, layer 36 | 0.9335 | 0.9335 | 0.9789 | 0.9735 | 0.0145 | 616.2s feature extraction |
 | Qwen3-4B LoRA ([historical](#lora-fine-tuning)) | 0.928 | 0.928 | 0.988 | 0.988 | 0.091 | 2657.6s training + evaluation |
 | ChatGPT (`gpt-6-luna`) | 0.913 | 0.913 | — | — | — | 276.0s (4 concurrent requests) |
@@ -53,7 +54,7 @@ PEFT LoRA used rank 8, alpha 16, dropout 0.05, two epochs, batch size 4 with acc
 | 15 | 0.9925 | 89.33% | 0.8933 | 779 | 151.9 | 2.20× |
 | 18 | 0.9943 | 91.28% | 0.9128 | 796 | 173.6 | 1.92× |
 | **21** | 0.9956 | 93.23% | 0.9323 | 813 | 205.4 | 1.63× |
-| 24 | 0.9953 | 94.15% | 0.9415 | 821 | 235.0 | 1.42× |
+| **24** | 0.9953 | **94.15%** | 0.9415 | **821** | 235.0 | 1.42× |
 | 27 | 0.9944 | 94.04% | 0.9404 | 820 | 266.8 | 1.25× |
 | 30 | 0.9953 | 94.04% | 0.9404 | 820 | 303.8 | 1.10× |
 | 33 | 0.9950 | 94.04% | 0.9404 | 820 | 309.7 | 1.08× |
