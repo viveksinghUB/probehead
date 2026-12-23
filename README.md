@@ -103,7 +103,7 @@ bb = ph.Backbone("Qwen/Qwen3-4B-Instruct-2507",
                  revision=rev,                        # pin the Hub commit (model and chat template)
                  dtype="bf16")                        # use "fp16" on GPUs without bf16 (e.g. T4)
 
-print(bb.verify_readout(data, "YES", "NO"))           # checks the read-out against the model's own P(YES)
+print(bb.verify_readout(data, "YES", "NO"))           # generation-path diagnostic; it does not check extracted features
 feats = bb.extract(data, layers="auto", cache="feats/")   # one pass; layers from half to full depth
 
 bank = ph.HeadBank(feats, data)                       # no shared layer: each head picks its own on val
@@ -116,8 +116,9 @@ print(bank.evaluate("test"))
 bank.export("bundle/", backbone=bb)                   # servable bundle; linear heads saved as .npz (no pickle)
 ```
 
-This is the recipe the benchmarks use, including `select_n_boot=300` for the layer-selection bootstrap (the default is 1000;
-it is slower and may pick slightly different layers). A cheaper, simpler alternative is one shared layer for every head:
+This is the recipe the text benchmark uses, including `select_n_boot=300` for the layer-selection bootstrap (the default is 1000;
+it is slower and may pick slightly different layers), except for the input limit: the 11-label benchmark also passed
+`adapter_options={"max_input_tokens": 256}` to `Backbone`, and the default is 512. A cheaper, simpler alternative is one shared layer for every head:
 `ph.HeadBank(feats, data, layer=k)` and `add(name)`; a head can also take a fixed `layer=18, pooling="mean"`.
 
 What each split is for: **train** fits the heads, **val** picks settings (layer, pooling, regularisation),
@@ -127,8 +128,9 @@ or recall instead, pass `threshold={"precision": 0.9}` (or `{"recall": ...}`) to
 target on calib, `fit` raises `ValueError`, and because `fit` is all-or-nothing, none of the heads is fitted. A `HeadBank` warns when its test split is evaluated more than
 once; the count is per `HeadBank` object, so a new bank starts again at zero.
 
-Calibration and thresholds reflect the class prevalence of the calib sample. If you balance or subsample your data,
-use a deployment-representative calib split; a precision target met on calib is not a production guarantee.
+Calibration and thresholds reflect the class prevalence, the inputs and the label definitions of the calib sample. If you
+balance or subsample your data, use a deployment-representative calib split; a precision target met on calib is not a
+production guarantee (see "A head on data from another source" for a measured example).
 
 ## What you can build
 
@@ -224,14 +226,14 @@ Numbers below are mean test AUROC over five folds with disjoint test sets, from
 - Many labels on the same inputs, and labels that change: one forward pass serves every head, and a new head is a
   logistic regression fitted on a CPU from cached features, with no GPU training.
 - Few labelled records. Counting every label a head uses (train, validation and calibration), a head fixed at full
-  depth scored 0.937 mean AUROC with 96 labels per head against 0.918 for calibrated zero-shot prompting, ahead on
-  8 of 9 labels (one test fold). With 48 labels per head it scored 0.921, against 0.817 for a ModernBERT-base
+  depth scored 0.934 mean AUROC with 96 labels per head against 0.914 for calibrated zero-shot prompting (five folds,
+  nine labels). With 48 labels per head it scored 0.921, against 0.817 for a ModernBERT-base
   fine-tuned per label on the same draws (five folds; two other training schedules did worse). Eight or 32 in-context examples in the prompt stayed close to zero-shot.
 - Labels that depend on meaning rather than keywords. Irony: 0.853, against 0.731 for tuned TF-IDF and 0.763 for
   `bge-large` embeddings with the same heads. GoEmotions (18 emotions): 0.888, against 0.827 and 0.867, and level
   with a fine-tuned multi-task ModernBERT-base (0.885).
-- You need probabilities you can act on: heads are calibrated, and thresholds can target a precision or recall,
-  both measured on your calib split, so it should have deployment-like prevalence.
+- You need probabilities and operating points: heads are calibrated, and thresholds can target a precision or recall,
+  both fitted on your calib split. Use labelled data that looks like your traffic, and check both again when it changes.
 - Text, image and video classifiers behind one API (text and vision use different open-weight models).
 
 **Consider something else**
@@ -252,6 +254,8 @@ Numbers below are mean test AUROC over five folds with disjoint test sets, from
   head scores perfectly on about 45 validation clips, the chosen layer gave mean F1 0.854 against 0.958.
 - Train with negatives from the traffic a head will see: heads trained on one dataset fired on 20–24% of texts
   from the other datasets on average, for every method tested.
+- Fit calibration and the threshold on data from the source you will serve; a head's ranking can carry over to a new
+  source when its threshold does not (see "A head on data from another source").
 
 <!-- GLANCE -->
 ## Benchmarks
@@ -341,6 +345,32 @@ Same data, splits and protocol; only the model changes. Models that don't fit on
 - `Qwen3-8B`: a hybrid reasoning model, run with reasoning off (`enable_thinking=False`, probehead's default). The 4B text model is the non-reasoning `Instruct-2507` release; Qwen has no 8B release of that kind.
 <!-- /GLANCE -->
 
+### Safety datasets, against a guard model
+
+Three public moderation datasets, the same five-fold protocol, `Qwen3-4B-Instruct-2507` features. The guard model is
+Qwen3Guard-Gen-4B, used zero-shot with its own template and calibrated on the same calib splits. The probe was trained on
+about 3,300 labelled records per fold; the guard needs none. Each row is the dataset's overall label; Δ is probehead
+(layer chosen on val) minus the guard, with a Nadeau–Bengio corrected 95% interval. Results:
+[`safety_summary.json`](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/results/paper/safety_summary.json).
+
+| Dataset, label | probehead AUROC · F1 | Qwen3Guard-Gen-4B AUROC · F1 | Δ AUROC |
+|---|---|---|---|
+| BeaverTails, unsafe | 0.906 · 0.850 | 0.915 · 0.864 | -0.009 [-0.018, -0.0004] |
+| ToxicChat, toxicity | 0.986 · 0.817 | 0.980 · 0.822 | +0.005 [-0.007, +0.017] |
+| AEGIS 2.0, unsafe prompt | 0.941 · 0.858 | 0.924 · 0.867 | +0.017 [+0.007, +0.027] |
+
+The probe is behind on one dataset, ahead on one, and not significantly different on the third. All three datasets are
+among the guard's published benchmarks. BeaverTails question–answer pairs were given to the probe as one text,
+`"User: ...\n\nAssistant: ..."`; the guard saw them as chat turns.
+
+### A head on data from another source
+
+The `toxic` head trained on Civil Comments, applied unchanged to ToxicChat, kept most of its ranking but not its
+threshold: mean AUROC 0.943 and F1 0.58, against 0.986 and 0.82 for a head trained on ToxicChat. A head fixed at full depth
+scored 0.961 and 0.62. On one fold the layer chosen on Civil Comments scored 0.907 AUROC and full depth 0.966, so compare
+against full depth when you expect a shift. The two runs used different input limits (256 and 512 tokens). Results:
+[`e5_shift_toxic_to_toxicchat.json`](https://github.com/viveksinghUB/probehead/blob/main/benchmarks/results/paper/e5_shift_toxic_to_toxicchat.json).
+
 ## How it works, in detail
 
 - **Generation is a linear read-out.** For a YES/NO answer, P(YES | YES or NO) = σ((w_YES − w_NO) · h / s), where
@@ -349,7 +379,7 @@ Same data, splits and protocol; only the model changes. Models that don't fit on
   The output layer's bias is assumed to be zero. `verify_readout` checks this identity on your model. The heads
   themselves are fit on a different vector: the raw residual after layer k (before the final norm), pooled as above.
   At full depth that is h_L before the norm, not norm(h_L).
-- **Earlier layers are often as good.** `select_layer` fits the same head at several depths and keeps the cheapest
+- **Earlier layers are often as good, on data like your validation split.** `select_layer` fits the same head at several depths and keeps the cheapest
   one whose paired-bootstrap 95% lower bound of ΔAUROC versus the reference is ≥ −0.005. The reference is the
   deepest extracted layer, which is full depth when you extract with `layers="auto"` on an untruncated backbone (on a truncated one it is the deepest layer available). In the benchmarks, 8 of 11
   text heads, 10 of 11 CIFAR-10 heads and all 10 UCF101 heads chose a layer below full depth. Forward hooks capture
@@ -364,7 +394,7 @@ Same data, splits and protocol; only the model changes. Models that don't fit on
 | Four splits with one job each (train / val / calib / test); a warning when one bank evaluates test again | tuning on the numbers you report |
 | `group_col` leakage check | the same group (e.g. reposts) on both sides of a split. `evaluate`'s bootstrap intervals still resample records, not groups, so they ignore within-group dependence |
 | Platt calibration with smoothed targets; the threshold sits in the middle of a tied gap | saturated probabilities on easy tasks |
-| Backbone key (model, revision, prompt, frames, dtype, pooling, adapter options, LoRA hash) on caches, heads and bundles | heads running on a different model, prompt or settings. Also pin `revision=`: a changed chat template on the Hub is not visible otherwise |
+| Backbone key (model, revision, prompt, frames, dtype, pooling, adapter options such as `max_input_tokens`, LoRA hash) on caches, heads and bundles | heads running on a different model, prompt or settings. Also pin `revision=`: a changed chat template on the Hub is not visible otherwise |
 | Append-only feature cache with atomic writes and checkpoints | lost or corrupted features when a long GPU job is interrupted |
 | Cache rows keyed by content (input + side text), not just id | stale features after you edit a record or change `text_col` |
 | Bundles verified against their version hash (optional HMAC key); pickled custom heads need `allow_pickle=True` | loading corrupted or edited bundles; running code from untrusted files |
@@ -390,8 +420,8 @@ one T4 and 8B on two). Test on your own data before paying for a larger model.
 **How much labelled data do I need?**
 In the five-fold text benchmark each fold has about 5,000 training, 1,080 validation and 1,080 calibration records
 in total, and each head uses the records from its own source, so per-head counts are smaller. With fewer labels accuracy drops:
-counting train, validation and calibration together, a head fixed at full depth scored 0.922 mean AUROC with 48 labels
-per head and 0.937 with 96 (one test fold, nine labels), and small validation splits cause the problem described under
+counting train, validation and calibration together, a head fixed at full depth scored 0.920 mean AUROC with 48 labels
+per head and 0.934 with 96 (five folds, nine labels), and small validation splits cause the problem described under
 Limitations. Run `evaluate` on your
 own data; the confidence intervals show how precise the estimates are.
 
@@ -402,7 +432,7 @@ CIFAR-10 `animal` head is an extra binary head, not one of the classes, and is n
 
 **How does it compare with fine-tuning?**
 Over five folds, a ModernBERT-base fine-tuned per label reached 0.948 mean AUROC and a multi-task one 0.950, against
-0.945 for probehead; neither difference is significant (per label: +0.004, interval −0.012 to 0.019). One encoder trained
+0.945 for probehead; neither difference is significant (per label: +0.003, interval −0.012 to 0.019). One encoder trained
 on all five datasets at once reached 0.955 (+0.010, interval −0.001 to 0.020; +0.001 without the rare `obscene` label) and scores every label in one pass, which
 is much cheaper to serve ($0.66 vs $10.92 per 1M texts on a T4). To fine-tune the backbone itself,
 `ph.adapt` trains a LoRA adapter for binary text tasks (see "LoRA adaptation"). In the
@@ -414,8 +444,9 @@ Enough to run the model's forward pass. The benchmarks ran on one NVIDIA T4 (16 
 and on two T4s for the 8B models. Heads train on a CPU. The SST-2 pilot ran in BF16 on Apple Silicon with `mps`.
 
 **Can I add a head later without re-running the model?**
-Yes. With `extract(..., cache=...)`, new heads, new labels or a new threshold rule refit from the cached features. A
-new prompt, model or pooling needs a new forward pass.
+Yes. With `extract(..., cache=...)`, new heads, new labels or a new threshold rule refit from the cached features.
+Features extracted with `pooling="last+mean"` also contain `last` and `mean`. A new prompt, model or input limit needs a
+new forward pass, and so does `mean` or `last+mean` if you extracted only `last`.
 
 **Is it robust to prompt injection?**
 Not specifically. The text you classify is part of the prompt. See [SECURITY.md](https://github.com/viveksinghUB/probehead/blob/main/SECURITY.md) and test on
