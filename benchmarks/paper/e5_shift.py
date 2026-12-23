@@ -40,6 +40,9 @@ def main():
     mq, tq = mb.meta["backbone_key"], tb.meta["backbone_key"]
     assert mq == tq or a.allow_token_limit_difference, f"different backbone/prompt keys: {mq} vs {tq}"
     mf, tf = mb.features(), tb.features()
+    if mq != tq:  # allowed above: relabel the target features so the bank's own key check accepts them
+        import dataclasses
+        tf = dataclasses.replace(tf, backbone_key=mq)
     L = max(mf.available_layers)
     assert L == max(tf.available_layers) and set(mf.available_layers) == set(tf.available_layers)
     res = {"source_bundle": os.path.basename(a.main_bundle), "target_bundle": os.path.basename(a.target_bundle),
