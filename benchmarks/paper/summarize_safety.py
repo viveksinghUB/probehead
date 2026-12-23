@@ -1,4 +1,5 @@
-"""SAFETY_PLAN.md questions 1-3, 5, 6: paired AUROC differences over five folds, Nadeau-Bengio intervals.
+"""SAFETY_PLAN.md questions 1-3, 5, 6: paired AUROC differences over five folds, Nadeau-Bengio intervals;
+question 4 (shift): per-fold AUROC and F1 only, no interval (different training sets).
 
     python benchmarks/paper/summarize_safety.py --out benchmarks/results/paper/safety_summary.json
 """
@@ -82,14 +83,29 @@ def main():
     out["q5_aegis_all_heads"] = compare(per, r, tasks, ["probe_full", "modernbert_multitask", "embed", "tfidf"])
     out["q6_aegis_guard"] = compare(per, r, ["unsafe"], ["qwen3guard", "probe_full", "zero_shot"],
                                     metrics=("auroc", "f1", "ece"))
+    sh = load("e5_shift_toxic_to_toxicchat.json")
+    own = per_fold("toxicchat")[0]
+    q4 = {"note": "main-benchmark toxic head applied to ToxicChat test folds; per fold, no interval",
+          "token_limit_difference_allowed": sh["token_limit_difference_allowed"], "per_fold": {}}
+    for f in FOLDS:
+        q4["per_fold"][f] = {f"shift_{m}": {k: sh["folds"][f][m]["target_test_fold"][k] for k in ("auroc", "f1")}
+                             for m in ("probe_auto", "probe_full")}
+        q4["per_fold"][f].update({f"own_{m}": {k: own[m][f]["toxicity"][k] for k in ("auroc", "f1")}
+                                  for m in ("probe_auto", "probe_full", "qwen3guard", "zero_shot")})
+    q4["means"] = {m: {k: round(float(np.mean([q4["per_fold"][f][m][k] for f in FOLDS])), 4) for k in ("auroc", "f1")}
+                   for m in q4["per_fold"]["0"]}
+    out["q4_shift_toxic_to_toxicchat"] = q4
     with open(a.out, "w") as f:
         json.dump(out, f, indent=1)
     for q, v in out.items():
+        if q.startswith("q4"):
+            continue
         print(f"{q} ({len(v['tasks'])} heads, ratio {v['ratio']}); means " +
               ", ".join(f"{m} {x['auroc']:.4f}" for m, x in v["means"].items()))
         for m, d in v["minus"].items():
             for k, iv in d.items():
                 print(f"   probe_auto - {m:22s} {k:5s} {iv['mean']:+.4f} [{iv['lo']:+.4f}, {iv['hi']:+.4f}]  {verdict(iv, k)}")
+    print("q4 shift means: " + ", ".join(f"{m} {v['auroc']:.3f}/{v['f1']:.3f}" for m, v in q4["means"].items()))
     print("saved", a.out)
 
 

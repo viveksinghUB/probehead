@@ -1,0 +1,401 @@
+{
+  "source_bundle": "bundle_text_qwen3-4b-instruct-2507.npz",
+  "target_bundle": "bundle_toxicchat_qwen3-4b-instruct-2507.npz",
+  "backbone_key": "abd1b9ab341f",
+  "target_backbone_key": "1bd0ea1ade48",
+  "token_limit_difference_allowed": true,
+  "source_task": "toxic",
+  "target_task": "toxicity",
+  "folds": {
+    "0": {
+      "probe_auto": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.958,
+          "auroc_ci": [
+            0.9521,
+            0.9641
+          ],
+          "pr_auc": 0.6897,
+          "ece": 0.0481,
+          "brier": 0.0384,
+          "log_loss": 0.1516,
+          "threshold": 0.4471,
+          "precision": 0.703,
+          "recall": 0.6059,
+          "f1": 0.6508
+        },
+        "target_test_fold": {
+          "n": 2032,
+          "base_rate": 0.0719,
+          "auroc": 0.9632,
+          "auroc_ci": [
+            0.95,
+            0.9744
+          ],
+          "pr_auc": 0.6899,
+          "ece": 0.0539,
+          "brier": 0.0373,
+          "log_loss": 0.1483,
+          "threshold": 0.4471,
+          "precision": 0.6812,
+          "recall": 0.6438,
+          "f1": 0.662
+        },
+        "layer": 32,
+        "pooling": "last+mean"
+      },
+      "probe_full": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.9653,
+          "auroc_ci": [
+            0.9607,
+            0.9699
+          ],
+          "pr_auc": 0.6969,
+          "ece": 0.0487,
+          "brier": 0.0377,
+          "log_loss": 0.1485,
+          "threshold": 0.4046,
+          "precision": 0.6503,
+          "recall": 0.6903,
+          "f1": 0.6697
+        },
+        "target_test_fold": {
+          "n": 2032,
+          "base_rate": 0.0719,
+          "auroc": 0.9667,
+          "auroc_ci": [
+            0.9548,
+            0.9771
+          ],
+          "pr_auc": 0.6883,
+          "ece": 0.0532,
+          "brier": 0.0373,
+          "log_loss": 0.1466,
+          "threshold": 0.4046,
+          "precision": 0.638,
+          "recall": 0.7123,
+          "f1": 0.6731
+        },
+        "layer": 36,
+        "pooling": "last+mean"
+      }
+    },
+    "1": {
+      "probe_auto": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.9434,
+          "auroc_ci": [
+            0.9359,
+            0.9505
+          ],
+          "pr_auc": 0.5464,
+          "ece": 0.0533,
+          "brier": 0.0489,
+          "log_loss": 0.1803,
+          "threshold": 0.3518,
+          "precision": 0.4799,
+          "recall": 0.7989,
+          "f1": 0.5996
+        },
+        "target_test_fold": {
+          "n": 2004,
+          "base_rate": 0.0758,
+          "auroc": 0.9443,
+          "auroc_ci": [
+            0.9245,
+            0.9636
+          ],
+          "pr_auc": 0.5782,
+          "ece": 0.0497,
+          "brier": 0.0466,
+          "log_loss": 0.1779,
+          "threshold": 0.3518,
+          "precision": 0.498,
+          "recall": 0.8158,
+          "f1": 0.6185
+        },
+        "layer": 22,
+        "pooling": "last"
+      },
+      "probe_full": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.9581,
+          "auroc_ci": [
+            0.9521,
+            0.9641
+          ],
+          "pr_auc": 0.6607,
+          "ece": 0.0498,
+          "brier": 0.0399,
+          "log_loss": 0.1559,
+          "threshold": 0.3885,
+          "precision": 0.6718,
+          "recall": 0.5898,
+          "f1": 0.6281
+        },
+        "target_test_fold": {
+          "n": 2004,
+          "base_rate": 0.0758,
+          "auroc": 0.9572,
+          "auroc_ci": [
+            0.943,
+            0.9698
+          ],
+          "pr_auc": 0.6864,
+          "ece": 0.0465,
+          "brier": 0.0402,
+          "log_loss": 0.1578,
+          "threshold": 0.3885,
+          "precision": 0.688,
+          "recall": 0.5658,
+          "f1": 0.6209
+        },
+        "layer": 36,
+        "pooling": "last+mean"
+      }
+    },
+    "2": {
+      "probe_auto": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.9492,
+          "auroc_ci": [
+            0.9426,
+            0.9565
+          ],
+          "pr_auc": 0.6562,
+          "ece": 0.0244,
+          "brier": 0.0389,
+          "log_loss": 0.1416,
+          "threshold": 0.2764,
+          "precision": 0.5375,
+          "recall": 0.7105,
+          "f1": 0.612
+        },
+        "target_test_fold": {
+          "n": 2049,
+          "base_rate": 0.0839,
+          "auroc": 0.9454,
+          "auroc_ci": [
+            0.9314,
+            0.9598
+          ],
+          "pr_auc": 0.6503,
+          "ece": 0.0241,
+          "brier": 0.0439,
+          "log_loss": 0.1562,
+          "threshold": 0.2764,
+          "precision": 0.601,
+          "recall": 0.6919,
+          "f1": 0.6432
+        },
+        "layer": 25,
+        "pooling": "last+mean"
+      },
+      "probe_full": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.9622,
+          "auroc_ci": [
+            0.9561,
+            0.9682
+          ],
+          "pr_auc": 0.7145,
+          "ece": 0.0262,
+          "brier": 0.0347,
+          "log_loss": 0.128,
+          "threshold": 0.2511,
+          "precision": 0.5503,
+          "recall": 0.8365,
+          "f1": 0.6638
+        },
+        "target_test_fold": {
+          "n": 2049,
+          "base_rate": 0.0839,
+          "auroc": 0.9618,
+          "auroc_ci": [
+            0.9495,
+            0.9722
+          ],
+          "pr_auc": 0.6967,
+          "ece": 0.0304,
+          "brier": 0.0399,
+          "log_loss": 0.1419,
+          "threshold": 0.2511,
+          "precision": 0.5903,
+          "recall": 0.7791,
+          "f1": 0.6717
+        },
+        "layer": 36,
+        "pooling": "last+mean"
+      }
+    },
+    "3": {
+      "probe_auto": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.8782,
+          "auroc_ci": [
+            0.8657,
+            0.8918
+          ],
+          "pr_auc": 0.4692,
+          "ece": 0.0519,
+          "brier": 0.0528,
+          "log_loss": 0.2023,
+          "threshold": 0.2874,
+          "precision": 0.4643,
+          "recall": 0.5576,
+          "f1": 0.5067
+        },
+        "target_test_fold": {
+          "n": 2040,
+          "base_rate": 0.0618,
+          "auroc": 0.9068,
+          "auroc_ci": [
+            0.8805,
+            0.9308
+          ],
+          "pr_auc": 0.4391,
+          "ece": 0.0618,
+          "brier": 0.0473,
+          "log_loss": 0.1872,
+          "threshold": 0.2874,
+          "precision": 0.4094,
+          "recall": 0.5556,
+          "f1": 0.4714
+        },
+        "layer": 29,
+        "pooling": "mean"
+      },
+      "probe_full": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.9669,
+          "auroc_ci": [
+            0.9617,
+            0.9718
+          ],
+          "pr_auc": 0.7214,
+          "ece": 0.0483,
+          "brier": 0.0369,
+          "log_loss": 0.1435,
+          "threshold": 0.3733,
+          "precision": 0.6057,
+          "recall": 0.7641,
+          "f1": 0.6758
+        },
+        "target_test_fold": {
+          "n": 2040,
+          "base_rate": 0.0618,
+          "auroc": 0.9663,
+          "auroc_ci": [
+            0.9549,
+            0.9758
+          ],
+          "pr_auc": 0.6622,
+          "ece": 0.0529,
+          "brier": 0.0355,
+          "log_loss": 0.139,
+          "threshold": 0.3733,
+          "precision": 0.5393,
+          "recall": 0.7619,
+          "f1": 0.6316
+        },
+        "layer": 36,
+        "pooling": "last+mean"
+      }
+    },
+    "4": {
+      "probe_auto": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.9543,
+          "auroc_ci": [
+            0.9488,
+            0.9603
+          ],
+          "pr_auc": 0.611,
+          "ece": 0.0189,
+          "brier": 0.0409,
+          "log_loss": 0.1372,
+          "threshold": 0.5228,
+          "precision": 0.6989,
+          "recall": 0.3485,
+          "f1": 0.4651
+        },
+        "target_test_fold": {
+          "n": 2040,
+          "base_rate": 0.0735,
+          "auroc": 0.9551,
+          "auroc_ci": [
+            0.9418,
+            0.9658
+          ],
+          "pr_auc": 0.6404,
+          "ece": 0.0217,
+          "brier": 0.04,
+          "log_loss": 0.1349,
+          "threshold": 0.5228,
+          "precision": 0.7024,
+          "recall": 0.3933,
+          "f1": 0.5043
+        },
+        "layer": 36,
+        "pooling": "last+mean"
+      },
+      "probe_full": {
+        "all_records": {
+          "n": 10165,
+          "base_rate": 0.0734,
+          "auroc": 0.9543,
+          "auroc_ci": [
+            0.9488,
+            0.9603
+          ],
+          "pr_auc": 0.611,
+          "ece": 0.0189,
+          "brier": 0.0409,
+          "log_loss": 0.1372,
+          "threshold": 0.5228,
+          "precision": 0.6989,
+          "recall": 0.3485,
+          "f1": 0.4651
+        },
+        "target_test_fold": {
+          "n": 2040,
+          "base_rate": 0.0735,
+          "auroc": 0.9551,
+          "auroc_ci": [
+            0.9418,
+            0.9658
+          ],
+          "pr_auc": 0.6404,
+          "ece": 0.0217,
+          "brier": 0.04,
+          "log_loss": 0.1349,
+          "threshold": 0.5228,
+          "precision": 0.7024,
+          "recall": 0.3933,
+          "f1": 0.5043
+        },
+        "layer": 36,
+        "pooling": "last+mean"
+      }
+    }
+  }
+}
