@@ -10,6 +10,7 @@ If ``text_col`` is set, that text (transcript, caption, post text) goes in the p
 from __future__ import annotations
 
 import os
+import warnings
 
 import numpy as np
 
@@ -28,7 +29,8 @@ def sample_frames(path: str, n: int) -> np.ndarray:
         raise ImportError("pip install av  (needed to read video files)") from e
     with av.open(path) as c:
         total = c.streams.video[0].frames
-    if not total:                         # container doesn't store a count: count without converting
+        packets = sum(1 for p in c.demux(video=0) if p.size)     # cheap: nothing is decoded
+    if not total or total != packets:     # no stored count, or one that looks wrong: count the frames
         with av.open(path) as c:
             total = sum(1 for _ in c.decode(video=0))
     if not total:
@@ -58,7 +60,8 @@ def as_media(x, frames: int):
     """-> ("image", PIL.Image) or ("video", TxHxWx3 uint8 array)."""
     from PIL import Image
 
-    if isinstance(x, str):
+    if isinstance(x, (str, os.PathLike)):
+        x = os.fspath(x)
         if os.path.splitext(x)[1].lower() in VIDEO_EXT:
             return "video", sample_frames(x, _even(frames))
         return "image", Image.open(x).convert("RGB")
@@ -67,7 +70,14 @@ def as_media(x, frames: int):
     arr = x if isinstance(x, np.ndarray) else None
     if arr is None:  # list of frames
         seq = [np.asarray(f.convert("RGB")) if isinstance(f, Image.Image) else np.asarray(f) for f in x]
+        if not seq:
+            raise ValueError("The list of frames is empty.")
         arr = np.stack(seq)
+    if not arr.size:
+        raise ValueError(f"The image or video array is empty (shape {arr.shape}).")
+    if arr.dtype.kind == "f" and arr.size and arr.max() <= 1:
+        raise ValueError("Float image or video arrays must use the 0-255 range; these values are at most 1. "
+                         "Pass uint8, e.g. (x * 255).astype('uint8').")
     if arr.ndim == 3:
         return "image", Image.fromarray(arr.astype(np.uint8))
     if arr.ndim == 4:
@@ -89,18 +99,20 @@ class HFVisionAdapter(ModelAdapter):
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
         self.torch = torch
-        self.processor = AutoProcessor.from_pretrained(model_id, revision=revision,
-                                                       trust_remote_code=self.trust_remote_code)
-        self._set_resolution()
-        self.processor.tokenizer.padding_side = "left"
         model = AutoModelForImageTextToText.from_pretrained(model_id, revision=revision,
                                                             trust_remote_code=self.trust_remote_code,
                                                             **hc.load_kwargs(dtype, device))
+        hc.decoder_of(model)                      # fail now, not at the first extraction
+        self.resolved_revision = getattr(model.config, "_commit_hash", None)   # exact Hub commit used
+        # the processor from the same commit, even if the branch moves between the two downloads
+        self.processor = AutoProcessor.from_pretrained(model_id, revision=self.resolved_revision or revision,
+                                                       trust_remote_code=self.trust_remote_code)
+        self._set_resolution()
+        self.processor.tokenizer.padding_side = "left"
         if adapter_path:
             from peft import PeftModel
             model = PeftModel.from_pretrained(model, adapter_path)
         self.model = model.eval()
-        self.resolved_revision = getattr(model.config, "_commit_hash", None)   # exact Hub commit used
         cfg = hc.text_config(model)
         self.num_layers = cfg.num_hidden_layers
         self.hidden_size = cfg.hidden_size * (getattr(cfg, "hc_count", None) or 1)  # Qwen4: all streams
@@ -137,6 +149,9 @@ class HFVisionAdapter(ModelAdapter):
             chat = tpl(msgs, tokenize=False, add_generation_prompt=True, **kw)
         except (TypeError, ValueError):
             chat = tpl(msgs, tokenize=False, add_generation_prompt=True)
+            if kw:
+                warnings.warn(f"The chat template rejected {sorted(kw)}; they were dropped. Features won't "
+                              f"reflect those options.", stacklevel=2)
         return chat + prompt.answer_opener
 
     def _inputs(self, records, prompt, frames, input_col, text_col):
@@ -145,7 +160,8 @@ class HFVisionAdapter(ModelAdapter):
             kind, media = as_media(r[input_col], frames)
             (images if kind == "image" else videos).append(media)
             texts.append(self._text(prompt, kind, r.get(text_col) if text_col else None))
-        kw = {"text": texts, "padding": True, "return_tensors": "pt"}
+        kw = {"text": texts, "padding": True, "return_tensors": "pt",
+              "add_special_tokens": False}    # the chat template already wrote them
         if images:
             kw["images"] = images
         if videos:
@@ -160,11 +176,10 @@ class HFVisionAdapter(ModelAdapter):
 
     def readout(self, records, prompt, *, frames, layers, input_col, text_col, pooling="last"):
         enc = self._inputs(records, prompt, frames, input_col, text_col)
-        fwd = hc.forward_module(self.model)
 
-        def run():
+        def run():       # the outer model embeds the images on every architecture; hooks stop it early
             with self.torch.inference_mode():
-                fwd(**enc, use_cache=False)
+                self.model(**enc, use_cache=False)
         return hc.hooked_readout(self.model, run, layers, enc.get("attention_mask"), pooling)
 
     def token_id(self, text: str) -> int:
@@ -172,8 +187,7 @@ class HFVisionAdapter(ModelAdapter):
 
     def answer_scores(self, records, prompt, *, frames, input_col, text_col, yes_id, no_id):
         enc = self._inputs(records, prompt, frames, input_col, text_col)
-        with self.torch.inference_mode():
-            out = self.model(**enc, output_hidden_states=True, use_cache=False)
+        out = hc.generation_forward(self.model, enc)
         return hc.answer_scores_from(out.logits, out.hidden_states[-1][:, -1, :], self.model, yes_id, no_id)
 
     def truncate(self, k: int) -> None:

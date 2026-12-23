@@ -39,9 +39,12 @@ class Platt:
         the slope to infinity and every probability saturates at 0 or 1."""
         z, y = _check_binary(z, y, "Platt.fit")
         n_pos, n_neg = int((y == 1).sum()), int((y == 0).sum())
+        if not n_pos or not n_neg:
+            raise ValueError(f"Platt.fit needs both classes; got {n_pos} positive and {n_neg} negative "
+                             f"labels.")
         t = np.where(y == 1, (n_pos + 1) / (n_pos + 2), 1 / (n_neg + 2))
         z_in = z
-        prev = float(np.clip(y.mean(), 1e-6, 1 - 1e-6))
+        prev = float(y.mean())
         base_c = float(np.log(prev / (1 - prev)))      # intercept that reproduces the class prevalence
         lo_, hi_ = float(z.min()), float(z.max())
         if hi_ == lo_:                             # constant scores carry no ranking information
@@ -144,6 +147,14 @@ def _check_probabilities(p) -> None:
                          f"[{p.min():.4g}, {p.max():.4g}]. Pass calibrated probabilities, not logits.")
 
 
+def normalize_rule(rule):
+    """The rule with numpy numbers turned into Python floats, so bundles store numbers, not strings."""
+    def num(v):
+        ok = isinstance(v, numbers.Real) and not isinstance(v, (bool, np.bool_))
+        return float(v) if ok else v
+    return {k: num(v) for k, v in rule.items()} if isinstance(rule, dict) else num(rule)
+
+
 def choose_threshold(p, y, rule="f1") -> float:
     """Turn a rule into a threshold on calibrated probabilities.
 
@@ -177,6 +188,10 @@ def choose_threshold(p, y, rule="f1") -> float:
     cpos = np.concatenate([[0], np.cumsum(ys == 1)])
     cneg = np.concatenate([[0], np.cumsum(ys == 0)])
     n_pos, n_neg = int(cpos[-1]), int(cneg[-1])
+    if not n_pos or (not n_neg and rule == "balanced_accuracy"):
+        raise ValueError(f"The threshold rule {rule!r} needs "
+                         f"{'both classes' if rule == 'balanced_accuracy' else 'positive labels'}; "
+                         f"got {n_pos} positive and {n_neg} negative.")
     tp, fp = n_pos - cpos[below], n_neg - cneg[below]
     fn = n_pos - tp
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -193,7 +208,7 @@ def choose_threshold(p, y, rule="f1") -> float:
             scores = np.where(P + R > 0, 2 * P * R / np.where(P + R > 0, P + R, 1), 0.0)
     else:
         tn = n_neg - fp
-        scores = (tp / max(1, n_pos) + tn / max(1, n_neg)) / 2
+        scores = (tp / n_pos + tn / n_neg) / 2
     first = int(np.argmax(scores >= scores.max() - 1e-12))
     # Ties: every threshold in (cands[first-1], cands[first]] gives the same split on
     # calib. Take the middle of that gap so new data on either side isn't cut off.

@@ -28,13 +28,14 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from .calibrate import Platt, choose_threshold
+from .calibrate import Platt, choose_threshold, normalize_rule
 from .data import Dataset
 from .features import POOLINGS, Features, FeatureView
 from .heads import Head, LogisticHead
-from .ids import BackboneMismatch, check_same, short_hash
-from .metrics import auroc, bootstrap_ci, ece, pr_auc, precision_recall_f1
+from .ids import BackboneMismatch, check_same, is_commit, short_hash
+from .metrics import auroc, bootstrap_ci, check_count, ece, pr_auc, precision_recall_f1
 from .prompt import Prompt
+from .select import fit_head, head_scores
 
 BORDERLINE = 0.02
 AUTO = "auto"
@@ -159,7 +160,7 @@ def _predict(heads: dict[str, FittedHead], get_X, band: float) -> dict:
         if id(X) not in checked:
             _finite_inputs(n, X, ids)
             checked[id(X)] = X          # keeps X alive so its id is not reused
-        z = np.asarray(fh.head.logit(X), float)
+        z = head_scores(fh.head, X)
         p = fh.platt(z)
         _finite_scores(n, z, p, ids)
         out[n] = {"p": p, "decision": p >= fh.threshold, "margin": p - fh.threshold,
@@ -206,7 +207,7 @@ class HeadBank:
     or the features hold a single layer). Heads take ``layer=<int>`` or ``layer="auto"``
     (cheapest layer no worse than the deepest, by paired bootstrap on val) and
     ``pooling="last"|"mean"|"last+mean"|"auto"`` (auto needs ``last+mean`` features;
-    chosen by val AUROC at the chosen layer, ties to the cheaper layer).
+    chosen by val AUROC at the chosen layer, rounded to 4 decimals; ties go to the cheaper layer).
     """
 
     def __init__(self, features, data: Dataset, layer: int | None = None):
@@ -256,7 +257,7 @@ class HeadBank:
         if isinstance(layer, int) and layer not in self.features.layers:
             raise ValueError(f"Head '{name}': layer {layer} not in {self.features.available_layers}.")
         spec = HeadSpec(name, task or name, copy.deepcopy(head) if head is not None else LogisticHead(),
-                        copy.deepcopy(threshold), layer, pooling)    # built first: a failure changes nothing
+                        normalize_rule(threshold), layer, pooling)    # built first: a failure changes nothing
         if name in self.specs:
             warnings.warn(f"Head '{name}' already exists; this replaces its spec and drops its fitted head.",
                           stacklevel=2)
@@ -298,7 +299,7 @@ class HeadBank:
             else:
                 layer = s.layer if s.layer is not None else self.default_layer
                 val = _val_auroc(f, self.data, s.task, layer, factory, got)
-            cand = (round(val, 4), -int(layer), p, int(layer))
+            cand = (round(val, 4), -int(layer), p, int(layer))   # equal to 4 decimals counts as a tie
             if best is None or cand[:2] > best[:2]:
                 best = cand
         _, _, p, layer = best
@@ -316,6 +317,8 @@ class HeadBank:
         """All or nothing: every requested head is fit before any is replaced."""
         names = list(self.specs) if names is None else [names] if isinstance(names, str) else list(names)
         unknown = [n for n in names if n not in self.specs]
+        names = list(dict.fromkeys(names))
+        self.data.validate()
         if unknown:
             raise ValueError(f"Unknown heads {unknown}; added heads are {list(self.specs)}.")
         for n in names:                      # before any selection or fitting
@@ -341,11 +344,13 @@ class HeadBank:
             if cand is not None:
                 head = cand                       # the selection's winning fit (train, C chosen on val)
             else:
-                head = copy.deepcopy(s.head)      # never mutate the spec's (or the caller's) object
-                head.fit(Xtr, ytr, Xva if len(yva) else None, yva if len(yva) else None)
-            platt = Platt.fit(head.logit(Xca), yca)
-            tau = choose_threshold(platt(head.logit(Xca)), yca, s.threshold_rule)
-            info = {**head.info(), **sel, "n_train": int(len(ytr)), "n_val": int(len(yva)),
+                # never mutate the spec's (or the caller's) object
+                head = fit_head(copy.deepcopy(s.head), Xtr, ytr, Xva, yva)
+            zca = head_scores(head, Xca)
+            platt = Platt.fit(zca, yca)
+            tau = choose_threshold(platt(zca), yca, s.threshold_rule)
+            info = {**(head.info() if hasattr(head, "info") else {}), **sel,
+                    "n_train": int(len(ytr)), "n_val": int(len(yva)),
                     "n_calib": int(len(yca)), "calibration_status": platt.status,
                     "train_base_rate": round(float(ytr.mean()), 4),
                     "calib_base_rate": round(float(yca.mean()), 4)}
@@ -385,12 +390,17 @@ class HeadBank:
     def evaluate(self, split: str = "test", n_boot: int = 1000, band: float = BORDERLINE) -> Report:
         """Score every fitted head on ``split``. ``band`` sets ``borderline_share`` (|p - threshold| < band).
 
+        AUROC and PR-AUC rank by the head's raw score: calibration keeps that order, but
+        probabilities very close to 0 or 1 can round to ties.
+
         Re-evaluating ``test`` warns from the second successful call on this HeadBank instance (a
         new instance, or another process, starts counting again: keep your own discipline)."""
         if not self.heads:
             raise RuntimeError("This HeadBank has no fitted heads; add heads and call fit() first.")
         self._require_fitted("evaluate")
         band = _check_band(band)
+        n_boot = check_count(n_boot, "n_boot")
+        self.data.validate()
         rows = {}
         for n, fh in self.heads.items():
             X, y = self._xy(split, fh.task, fh.layer, fh.pooling)
@@ -399,16 +409,17 @@ class HeadBank:
                 warnings.warn(f"Head '{n}': no labelled '{split}' rows; skipped.", stacklevel=2)
                 continue
             _finite_inputs(n, X, ids)
-            z = np.asarray(fh.head.logit(X), float)
+            z = head_scores(fh.head, X)
             p = fh.platt(z)
             _finite_scores(n, z, p, ids)
+            rank = z if fh.platt.a > 0 else p       # a constant calibration has no ranking left
             if len(np.unique(y)) < 2:
                 warnings.warn(f"Head '{n}': '{split}' has a single class; AUROC/PR-AUC are undefined.",
                               stacklevel=2)
                 a = lo = hi = pr = None
             else:
-                a, lo, hi = bootstrap_ci(y, p, auroc, n=n_boot)
-                a, lo, hi, pr = round(a, 4), round(lo, 4), round(hi, 4), round(pr_auc(y, p), 4)
+                a, lo, hi = bootstrap_ci(y, rank, auroc, n=n_boot)
+                a, lo, hi, pr = round(a, 4), round(lo, 4), round(hi, 4), round(pr_auc(y, rank), 4)
             P, R, F = precision_recall_f1(y, p >= fh.threshold)
             rows[n] = {"n": int(len(y)), "base_rate": round(float(y.mean()), 4),
                        "layer": fh.layer, "pooling": fh.pooling,
@@ -481,9 +492,11 @@ class HeadBank:
                                  f"use JSON values only (str, int, float, bool, None, lists and dicts with "
                                  f"string keys), or export without backbone=.")
             resolved = getattr(backbone._impl, "resolved_revision", None) if backbone._impl else None
-            if backbone.revision is None and not backbone.model.startswith("toy/"):
+            if not is_commit(backbone.revision) and not backbone.model.startswith("toy/"):
+                how = ("without a pinned revision" if backbone.revision is None
+                       else f"with revision={backbone.revision!r}, a branch or tag that can move")
                 warnings.warn(
-                    f"Exporting a bundle for '{backbone.model}' without a pinned revision. The model or its "
+                    f"Exporting a bundle for '{backbone.model}' {how}. The model or its "
                     f"chat template can change on the Hub; pass Backbone(..., revision='<commit>'). "
                     f"The commit used now is recorded as resolved_revision={resolved!r}.", stacklevel=2)
             manifest["backbone"] = {"model": backbone.model, "revision": backbone.revision,
@@ -925,15 +938,16 @@ class Bundle:
     def check_backbone(self, backbone) -> None:
         """Raise ``BackboneMismatch`` unless ``backbone.key`` is the key the bundle was fit on.
 
-        A bundle exported from an unpinned backbone (``revision=None``) records the commit it
-        resolved to. That commit is not part of the key, so it is checked here separately: once
-        ``backbone`` is loaded, a different resolved commit raises ``BackboneMismatch``; before it is
-        loaded the commit is unknown, so a ``UserWarning`` asks you to check again after loading.
+        A bundle exported from a backbone whose ``revision`` is not a commit (None, a branch or a tag)
+        records the commit it resolved to. That commit is not part of the key, so it is checked here
+        separately: once ``backbone`` is loaded, a different resolved commit raises
+        ``BackboneMismatch``; before it is loaded the commit is unknown, so a ``UserWarning`` asks
+        you to check again after loading.
         """
         check_same(self.backbone_key, backbone.key, f"Bundle {self.version}")
         b = self.manifest.get("backbone") or {}
         recorded = b.get("resolved_revision")
-        if recorded and not b.get("revision"):
+        if recorded and not is_commit(b.get("revision")):
             impl = getattr(backbone, "_impl", None)
             if not getattr(backbone, "_loaded", False) or impl is None:
                 warnings.warn(f"Bundle {self.version} was fit on commit {recorded!r} of an unpinned model; "

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass, replace
 
 # Bump when the meaning of cached features changes, so old caches are never reused.
@@ -22,6 +23,11 @@ class BackboneMismatch(ValueError):
 def short_hash(obj) -> str:
     blob = json.dumps(obj, sort_keys=True, default=str).encode()
     return hashlib.sha256(blob).hexdigest()[:12]
+
+
+def is_commit(revision) -> bool:
+    """Whether a revision is a full commit hash, i.e. can't move like a branch or tag."""
+    return isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision) is not None
 
 
 @dataclass(frozen=True)

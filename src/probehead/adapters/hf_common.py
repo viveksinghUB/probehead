@@ -42,7 +42,8 @@ def decoder_of(model):
         d = m.get_decoder()
         if hasattr(d, "layers"):
             return d
-    raise AttributeError(f"Can't find decoder layers in {type(m).__name__}")
+    raise AttributeError(f"Can't find decoder layers in {type(m).__name__}: the built-in adapters need a "
+                         f"decoder with a .layers list. Pass your own model_adapter= for this architecture.")
 
 
 def forward_module(model):
@@ -149,6 +150,14 @@ def hooked_readout(model, run, layers: list[int], mask=None, pooling: str = "las
     return got
 
 
+def generation_forward(model, enc):
+    """A full forward pass for the generation checks, under the same per-model lock as
+    ``hooked_readout``, so another Backbone sharing the model can't have hooks on it meanwhile."""
+    import torch
+    with _model_lock(model), torch.inference_mode():
+        return model(**enc, output_hidden_states=True, use_cache=False)
+
+
 def truncate(model, k: int, num_layers: int) -> None:
     """Keep only the first ``k`` decoder layers, in place (weights for the rest are freed).
 
@@ -190,9 +199,12 @@ def answer_scores_from(out_logits, last_hidden, model, yes_id, no_id):
         d = d / float(scale)
     norm = final_norm(decoder_of(model))
     with torch.inference_mode():
-        h = last_hidden.to(d.device)            # layers may sit on another GPU (device_map="auto")
-        z_raw = h.float() @ d
-        z_norm = norm(h).float().to(d.device) @ d if norm is not None else z_raw
+        # layers, final norm and output head may sit on different GPUs (device_map="auto")
+        z_raw = last_hidden.float().to(d.device) @ d
+        z_norm = z_raw
+        if norm is not None:
+            at = next((p.device for p in norm.parameters() if p.device.type != "meta"), d.device)
+            z_norm = norm(last_hidden.to(at)).float().to(d.device) @ d
     return {"p_gen": torch.softmax(logits[:, [yes_id, no_id]], -1)[:, 0].cpu().numpy(),
             "z_gen": (logits[:, yes_id] - logits[:, no_id]).cpu().numpy(),   # exact log-odds
             "z_head_raw": z_raw.cpu().numpy(), "z_head_norm": z_norm.cpu().numpy()}

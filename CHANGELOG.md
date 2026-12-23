@@ -1,5 +1,41 @@
 # Changelog
 
+## Unreleased
+
+Fixes from an audit of the whole library, and a shorter README (details moved to `docs/`).
+
+### Fixed
+
+- Data: reordering `data.records` after loading no longer mixes up labels; ids, splits and group leakage are checked
+  again before fitting, selecting, comparing, evaluating and adapting. CSV files with a byte-order mark load. Group ids
+  are compared as strings. Missing ids, unknown split names and labels that only round to 0 or 1 are rejected.
+- Feature cache: different inputs can no longer share a key (crafted text, nested lists, object arrays, palette images).
+  Keys of ordinary text, arrays and RGB images are unchanged. A cache or bundle made from a branch or tag
+  (`revision="main"`) is rejected once the model resolves to another commit. Compaction is skipped where the directory
+  can't be locked. Adapters that reuse their output buffer no longer corrupt earlier batches.
+- Backbone: adapters added with `register_adapter` are part of the backbone key, and changing a custom adapter's settings
+  afterwards raises. `frames` must be a positive integer. `zero_shot` rejects two identical answers.
+- Metrics: `compare` and `select_layer` report the observed AUROC difference, not the bootstrap mean. `evaluate` ranks by
+  the raw score, so saturated probabilities no longer lower AUROC. Misaligned arrays, invalid probabilities, `n_boot` and
+  `alpha` raise.
+- Heads: NumPy threshold rules are exported as numbers. The "widen the grid" warning no longer appears when every C
+  scores the same. Custom heads need only `fit` and `logit`. Calibration and C selection require both classes.
+- LoRA: `adapt` refuses to overwrite the adapter it continues, refuses adapters that also train base weights, saves
+  through a temporary directory, runs one at a time per process, restores the MPS random state, and treats missing
+  inputs and reasons as missing.
+- Text and vision: generation checks take the same lock as extraction, so backbones sharing one model can't disturb each
+  other. Tokenizer or processor and model load from the same commit. Text cut inside a multi-token character no longer
+  ends in a replacement character. Unsupported architectures fail when loading.
+- Vision: extraction runs the whole vision-language model on every architecture. Videos whose stored frame count is wrong
+  are sampled over their real length. `pathlib.Path` inputs work and empty videos raise.
+- Vision: float images in the 0-1 range raise instead of turning black; dropped chat-template options give a warning.
+
+### Changed
+
+- Backbones using an adapter from `register_adapter` get a new key: extract and fit again for those. Built-in and
+  `model_adapter=` backbones keep their keys. `register_adapter` takes an optional `name=`.
+- Lists of frames, nested values and palette images get new cache keys and are extracted again.
+
 ## 0.3.3 — 2026-12-22
 
 Documentation release: the library code is unchanged from 0.3.2.

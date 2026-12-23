@@ -18,7 +18,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .ids import check_same
+from .ids import BackboneMismatch, check_same
 
 POOLINGS = ("last", "mean", "last+mean")
 
@@ -39,6 +39,12 @@ class FeatureView:
         _validate_layers({self.layer: self.X}, self.ids, self.pooling, "FeatureView")
         if self.source_pooling is None:
             self.source_pooling = self.pooling
+        if self.source_pooling not in POOLINGS:
+            raise ValueError(f"source_pooling must be one of {POOLINGS}, got {self.source_pooling!r}")
+        if self.num_layers is not None:
+            self.num_layers = check_layer(self.num_layers)
+            if self.layer > self.num_layers:
+                raise ValueError(f"FeatureView holds layer {self.layer} but num_layers={self.num_layers}.")
 
     def rows(self, ids: list[str]) -> np.ndarray:
         pos = _positions(self.ids)
@@ -136,7 +142,9 @@ class Features:
                          backbone.pooling)
         if not c.exists():
             return None
-        layers = [check_layer(k) for k in layers] if layers else c.layers()
+        if layers is not None and not len(layers):
+            raise ValueError("layers is empty; pass None for all cached layers or at least one layer.")
+        layers = c.layers() if layers is None else [check_layer(k) for k in layers]
         if not layers or any(k not in c.layers() for k in layers):
             return None
         hidden = getattr(getattr(backbone, "_impl", None), "hidden_size", None)
@@ -150,6 +158,10 @@ class Features:
         return Features(ids, got.layers, got.backbone_key, got.num_layers, got.pooling)
 
     def subset(self, ids: list[str], layers: list[int]) -> Features:
+        layers = [check_layer(k) for k in layers]
+        absent = [k for k in layers if k not in self.layers]
+        if absent:
+            raise KeyError(f"Layers {absent} not extracted; have {self.available_layers}")
         pos = _positions(self.ids)
         idx = [pos[i] for i in ids]
         return Features(list(ids), {k: self.layers[k][idx] for k in layers},
@@ -170,11 +182,12 @@ class FeatureCache:
     COMPACT_AT = 16
 
     def __init__(self, cache_dir: str, backbone_key: str, num_layers: int | None = None,
-                 pooling: str | None = None):
+                 pooling: str | None = None, revision: str | None = None):
         self.dir = os.path.join(cache_dir, backbone_key)
         self.key = backbone_key
         self._num_layers = num_layers
         self._pooling = pooling
+        self._revision = revision          # the commit the model resolved to, when it is known
         self._loaded: dict[int, tuple[tuple, list[str], np.ndarray]] = {}
 
     # ---- metadata
@@ -198,6 +211,11 @@ class FeatureCache:
             raise ValueError(f"Feature cache at {self.dir} has invalid num_layers {n!r} in meta.json.")
         if self._num_layers and self._num_layers != n:
             raise ValueError(f"This cache was built for a {n}-layer model, not {self._num_layers}.")
+        commit = meta.get("resolved_revision")
+        if commit and self._revision and commit != self._revision:
+            raise BackboneMismatch(f"This cache holds features from model commit {commit!r}, but the model "
+                                   f"now loaded is commit {self._revision!r}. Pin revision={commit!r}, or "
+                                   f"use a fresh cache_dir.")
         return meta
 
     @property
@@ -342,7 +360,9 @@ class FeatureCache:
                 _atomic_write(os.path.join(self.dir, "meta.json"),
                               lambda f: f.write(json.dumps({
                                   "backbone_key": self.key, "num_layers": self.num_layers,
-                                  "pooling": self.pooling}).encode()))
+                                  "pooling": self.pooling,
+                                  **({"resolved_revision": self._revision} if self._revision else {}),
+                              }).encode()))
             widths = self._widths(k)
             if widths and widths != {X.shape[1]}:
                 raise ValueError(f"Layer {k} in this cache has width {sorted(widths)}; refusing to write "
@@ -354,8 +374,11 @@ class FeatureCache:
 
     def compact(self, k: int, *, min_shards: int = 2) -> None:
         """Merge layer ``k``'s shards into one (safe with concurrent writers) when it has at
-        least ``min_shards`` of them. Rewrites the layer: O(cache size)."""
-        with _DirLock(self.dir):
+        least ``min_shards`` of them. Rewrites the layer: O(cache size). Does nothing where the
+        directory can't be locked (no ``fcntl``): merging without a lock could drop newer rows."""
+        with _DirLock(self.dir) as lock:
+            if not lock.held:
+                return
             shards = self._shards(k)
             if len(shards) < max(2, min_shards):
                 return
@@ -414,6 +437,8 @@ def _positions(ids) -> dict[str, int]:
 class _DirLock:
     """Advisory lock on ``<dir>/.lock`` (no-op where fcntl is unavailable)."""
 
+    held = False
+
     def __init__(self, d: str):
         self.path = os.path.join(d, ".lock")
 
@@ -425,6 +450,7 @@ class _DirLock:
             return self
         self.f = open(self.path, "a")
         fcntl.flock(self.f, fcntl.LOCK_EX)
+        self.held = True
         return self
 
     def __exit__(self, *a):

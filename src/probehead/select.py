@@ -3,6 +3,9 @@
 Rule (set before looking at results): a layer passes if the lower end of the
 paired 95% interval of AUROC(layer) - AUROC(reference) is >= -margin. The
 cheapest passing layer wins.
+
+The interval is a selection heuristic. It covers resampling of the scored rows for one layer; it does
+not account for C being chosen on the same val rows or for several layers being tried.
 """
 from __future__ import annotations
 
@@ -15,7 +18,7 @@ import numpy as np
 from .data import Dataset
 from .features import Features, FeatureView
 from .heads import LogisticHead
-from .metrics import auroc, paired_bootstrap
+from .metrics import auroc, check_count, paired_bootstrap
 
 
 def _val_scores(view: FeatureView, data: Dataset, task: str, split: str, head_factory, sink=None):
@@ -29,11 +32,26 @@ def _val_scores(view: FeatureView, data: Dataset, task: str, split: str, head_fa
         return view.rows(keep), y[y >= 0], keep
     Xtr, ytr, _ = xy("train")
     Xva, yva, ids_va = xy("val")
-    head = head_factory().fit(Xtr, ytr, Xva if len(yva) else None, yva if len(yva) else None)
+    head = fit_head(head_factory(), Xtr, ytr, Xva, yva)
     if sink is not None:
         sink[int(view.layer)] = head              # lets the caller keep the fitted candidate
     Xs, ys, ids = (Xva, yva, ids_va) if split == "val" else xy(split)
-    return head.logit(Xs), ys, ids
+    return head_scores(head, Xs), ys, ids
+
+
+def fit_head(head, Xtr, ytr, Xva, yva):
+    """Fit in place on train (val for the head's own settings); ``fit`` may return the head or None."""
+    got = head.fit(Xtr, ytr, Xva if len(yva) else None, yva if len(yva) else None)
+    return head if got is None else got
+
+
+def head_scores(head, X) -> np.ndarray:
+    """``head.logit(X)`` as floats, checked to be one score per row."""
+    z = np.asarray(head.logit(X), float)
+    if z.shape != (len(X),):
+        raise ValueError(f"{type(head).__name__}.logit returned shape {z.shape} for {len(X)} rows; "
+                         f"it must return one score per row.")
+    return z
 
 
 @dataclass
@@ -79,12 +97,18 @@ def select_layer(features: Features, data: Dataset, task: str, *, margin: float 
     if split in ("test", "calib") and not allow_held_out:
         raise ValueError(f"select_layer(split='{split}') chooses a layer on held-out labels, which makes "
                          f"'{split}' numbers optimistic. Use split='val', or pass allow_held_out=True.")
+    if split == "train":
+        warnings.warn("select_layer(split='train') scores each head on the rows it was fit on; use "
+                      "split='val' to choose a layer.", stacklevel=2)
+    data.validate()
     layers = [int(k) for k in features.available_layers]
+    if not layers:
+        raise ValueError("These features hold no layers; extract at least one.")
     if isinstance(margin, (bool, np.bool_)) or not isinstance(margin, numbers.Real) \
             or not np.isfinite(margin) or margin < 0:
         raise ValueError(f"margin must be a finite number >= 0; got {margin!r}.")
-    if isinstance(n_boot, (bool, np.bool_)) or not isinstance(n_boot, numbers.Integral) or n_boot < 1:
-        raise ValueError(f"n_boot must be a positive integer; got {n_boot!r}.")
+    margin = float(margin)                       # numpy unsigned ints would wrap when negated
+    n_boot = check_count(n_boot, "n_boot")
     if reference is not None and (isinstance(reference, (bool, np.bool_))
                                   or not isinstance(reference, numbers.Integral)):
         raise ValueError(f"reference must be an integer layer or None; got {reference!r}.")
@@ -99,8 +123,9 @@ def select_layer(features: Features, data: Dataset, task: str, *, margin: float 
     rows = []
     for k in layers:
         s_k = s_ref if k == ref else _val_scores(features.at(k), data, task, split, head_factory, _fitted)[0]
-        mean, lo, hi = (0.0, 0.0, 0.0) if k == ref else paired_bootstrap(y, s_k, s_ref, n=n_boot, seed=seed)
-        rows.append({"layer": k, "auroc": auroc(y, s_k), "delta": mean, "lo": lo, "hi": hi,
+        _, lo, hi = (0.0, 0.0, 0.0) if k == ref else paired_bootstrap(y, s_k, s_ref, n=n_boot, seed=seed)
+        a = auroc(y, s_k)
+        rows.append({"layer": k, "auroc": a, "delta": a - auroc(y, s_ref), "lo": lo, "hi": hi,
                      "passes": k == ref or lo >= -margin})
     chosen = min(r["layer"] for r in rows if r["passes"])
     return LayerChoice(int(chosen), ref, int(features.num_layers), margin, rows)
@@ -135,9 +160,12 @@ def compare(a: FeatureView, b: FeatureView, data: Dataset, task: str, *, names=(
     """Same head recipe on two feature sets (e.g. frozen base vs base + LoRA),
     scored on the same records with a paired bootstrap. Heads are fit on train with C chosen
     on val; ``split`` only picks the scored rows, so ``split="test"`` is a fair final comparison."""
+    n_boot = check_count(n_boot, "n_boot")
+    data.validate()
     sa, y, ids_a = _val_scores(a, data, task, split, head_factory)
     sb, yb, ids_b = _val_scores(b, data, task, split, head_factory)
     if ids_a != ids_b or not np.array_equal(y, yb):
         raise ValueError("compare() needs both feature sets to cover the same labelled records.")
-    mean, lo, hi = paired_bootstrap(y, sa, sb, n=n_boot, seed=seed)
-    return Comparison(tuple(names), (auroc(y, sa), auroc(y, sb)), mean, lo, hi, split)
+    _, lo, hi = paired_bootstrap(y, sa, sb, n=n_boot, seed=seed)
+    auc_a, auc_b = auroc(y, sa), auroc(y, sb)
+    return Comparison(tuple(names), (auc_a, auc_b), auc_a - auc_b, lo, hi, split)

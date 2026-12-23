@@ -1,6 +1,6 @@
-"""LoRA adaptation of the backbone. Interface fixed now, implementation in v0.2.
+"""LoRA adaptation of the backbone.
 
-Contract (already enforced by the rest of the library):
+Contract (enforced by the rest of the library):
 - ``adapt`` returns an ``AdapterRef`` whose hash is computed from the adapter
   files, so ``bb.with_adapter(ref)`` is a new backbone with a new key.
 - Feature caches, head banks and bundles are keyed by that backbone, so heads
@@ -15,12 +15,17 @@ import json
 import math
 import os
 import random
+import shutil
+import tempfile
+import threading
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .backbone import AdapterRef, Backbone
-from .data import Dataset
+from .data import Dataset, _is_missing
+from .features import check_layer
+from .metrics import check_count
 
 TARGETS = ("decision", "decision+reason")
 
@@ -205,12 +210,49 @@ def _restore_model(model, snap: dict, *, unwrap: bool) -> list[str]:
 
 
 def _check_config(train: TrainConfig, lora: LoRA) -> None:
-    if train.epochs < 1 or train.batch_size < 1 or train.grad_accum < 1:
-        raise ValueError("epochs, batch_size and grad_accum must all be positive.")
-    if not isinstance(train.lr, (int, float)) or not math.isfinite(train.lr) or train.lr <= 0:
+    for name in ("epochs", "batch_size", "grad_accum"):
+        check_count(getattr(train, name), name)
+    check_count(lora.r, "LoRA r")
+    if lora.layers is not None:
+        for k in lora.layers:
+            check_layer(k)
+    if (isinstance(train.lr, bool) or not isinstance(train.lr, (int, float))
+            or not math.isfinite(train.lr) or train.lr <= 0):
         raise ValueError(f"lr must be a finite positive number, got {train.lr!r}.")
-    if lora.r < 1 or lora.alpha < 1 or not 0 <= lora.dropout < 1:
-        raise ValueError("LoRA r and alpha must be positive and dropout must be in [0, 1).")
+    if isinstance(lora.alpha, bool) or not lora.alpha >= 1 or not 0 <= lora.dropout < 1:
+        raise ValueError("LoRA alpha must be at least 1 and dropout must be in [0, 1).")
+
+
+_RNG_LOCK = threading.Lock()      # torch's default generators are process-wide: one adapt() at a time
+
+
+def _check_warm_start(saved, path: str) -> None:
+    """Only plain LoRA weights may train: anything else would change the shared base model for good."""
+    bias = getattr(saved, "bias", "none") or "none"
+    extra = [a for a in ("modules_to_save", "trainable_token_indices") if getattr(saved, a, None)]
+    if bias != "none" or extra:
+        what = ", ".join(([f"bias={bias!r}"] if bias != "none" else []) + extra)
+        raise ValueError(f"The adapter at {path!r} also trains base-model weights ({what}); adapt() can "
+                         f"continue only adapters that train LoRA weights alone.")
+
+
+def _publish(model, output_dir: Path, settings: dict) -> AdapterRef:
+    """Save into a private directory, then move the files into ``output_dir`` under a lock, so two
+    runs with the same ``output_dir`` can't leave a mix of their files."""
+    from .bank import _dir_lock
+    output_dir.mkdir(parents=True, exist_ok=True)
+    tmp = Path(tempfile.mkdtemp(prefix=f".{output_dir.name}-", dir=output_dir.resolve().parent))
+    try:
+        model.save_pretrained(tmp, safe_serialization=True)
+        (tmp / "probehead_adapt.json").write_text(json.dumps(settings, indent=2, sort_keys=True, default=str))
+        with _dir_lock(str(output_dir)):
+            for src in sorted(p for p in tmp.rglob("*") if p.is_file()):
+                dst = output_dir / src.relative_to(tmp)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(src, dst)
+            return load_adapter(str(output_dir))
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
@@ -227,7 +269,9 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
     own configuration is used (rank, alpha, dropout and target modules); passing a ``lora`` that
     differs from ``LoRA()`` in any field raises, so omit it when warm-starting. The effective settings are
     written next to the adapter as ``probehead_adapt.json``. A non-finite training loss raises and leaves no
-    adapter behind; the backbone is restored either way.
+    adapter behind; the backbone is restored either way. ``output_dir`` must not be the adapter being
+    continued. Calls run one at a time in a process, because they seed torch's global generators; other
+    threads should not draw from those generators meanwhile.
     """
     try:
         import torch
@@ -239,8 +283,14 @@ def adapt(backbone: Backbone, data: Dataset, *, target: str = "decision",
         if torch is None:
             return _adapt(backbone, data, target, reason_col, task, lora, train)
         devices = list(range(torch.cuda.device_count())) if torch.cuda.is_available() else []
-        with torch.random.fork_rng(devices=devices):
-            return _adapt(backbone, data, target, reason_col, task, lora, train)
+        mps = getattr(torch, "mps", None) if torch.backends.mps.is_available() else None
+        with _RNG_LOCK, torch.random.fork_rng(devices=devices):
+            mps_state = mps.get_rng_state() if mps else None
+            try:
+                return _adapt(backbone, data, target, reason_col, task, lora, train)
+            finally:
+                if mps:
+                    mps.set_rng_state(mps_state)
 
 
 def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
@@ -254,6 +304,11 @@ def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
     if backbone.adapter is not None and train.warm_start is None:
         raise ValueError("This backbone already has an adapter; pass train.warm_start to continue it.")
     _check_config(train, lora)
+    for source in {train.warm_start, backbone.adapter.path if backbone.adapter else None} - {None}:
+        if os.path.realpath(train.output_dir) == os.path.realpath(source):
+            raise ValueError(f"output_dir {train.output_dir!r} is the adapter being continued; saving there "
+                             f"would overwrite it. Pass a different TrainConfig(output_dir=...).")
+    data.validate()
 
     # Import the optional dependencies only when adaptation is requested.
     try:
@@ -270,7 +325,7 @@ def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
     impl = backbone._ensure_loaded()
     if not isinstance(impl, HFTextAdapter):
         raise NotImplementedError("adapt() currently supports Hugging Face causal text models only.")
-    if backbone.truncated_at is not None:
+    if backbone.truncated_at is not None and backbone.truncated_at < (backbone.full_layers or 0):
         raise ValueError("Cannot adapt a truncated backbone; create an untruncated Backbone first.")
 
     extra = train.extra or {}
@@ -299,7 +354,7 @@ def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
                 if usable[rid] != y:
                     continue
                 raw = data.record(rid).get(task)
-                if raw is not None:
+                if not _is_missing(raw):
                     value = str(raw).strip()
                     seen[value] = seen.get(value, 0) + 1
             label_texts[str(y)] = max(seen, key=seen.get) if seen else fallback
@@ -314,10 +369,10 @@ def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
         reason = None
         if target == "decision+reason":
             reason = record.get(reason_col)
-            if reason is None or not str(reason).strip():
+            if _is_missing(reason):
                 raise ValueError(f"Record {rid!r} has no value in reason_col={reason_col!r}.")
         answer = _target_text(label_texts[usable[rid]], target, reason)
-        prefix = impl.encode(backbone.prompt, str(record.get(data.input_col, "")))
+        prefix = impl.encode(backbone.prompt, record.get(data.input_col))
         opener_ids = impl.tokenizer.encode(backbone.prompt.answer_opener, add_special_tokens=False)
         full_answer_ids = impl.tokenizer.encode(backbone.prompt.answer_opener + answer,
                                                 add_special_tokens=False)
@@ -374,6 +429,7 @@ def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
         # Continue an existing adapter: its saved configuration decides what is trained.
         from peft import PeftConfig
         saved = PeftConfig.from_pretrained(train.warm_start)
+        _check_warm_start(saved, train.warm_start)
         if lora_explicit and lora != LoRA():
             raise ValueError(
                 f"lora= differs from the defaults, but train.warm_start={train.warm_start!r} continues the "
@@ -513,12 +569,9 @@ def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
             for name, param in model.named_parameters():
                 if param.requires_grad:
                     param.copy_(best_state[name].to(device=param.device, dtype=param.dtype))
-        output_dir = Path(train.output_dir)
-        output_dir.mkdir(parents=True, exist_ok=True)
-        model.save_pretrained(output_dir, safe_serialization=True)
-        (output_dir / "probehead_adapt.json").write_text(json.dumps(
-            {**effective, "seed": seed, "epochs": train.epochs, "lr": train.lr,
-             "warm_start": train.warm_start}, indent=2, sort_keys=True, default=str))
+        ref = _publish(model, Path(train.output_dir),
+                       {**effective, "seed": seed, "epochs": train.epochs, "lr": train.lr,
+                        "warm_start": train.warm_start})
     finally:
         failures: list[str] = []
         if model is not None and backbone.adapter is not None and original_adapter_state:
@@ -542,4 +595,4 @@ def _adapt(backbone, data, target, reason_col, task, lora_arg, train):
             backbone._invalid = ("adapt() could not restore the base model (" + "; ".join(failures)
                                  + "); reload the backbone")
             warnings.warn(f"adapt(): {backbone._invalid}", RuntimeWarning, stacklevel=2)
-    return load_adapter(str(output_dir))
+    return ref
