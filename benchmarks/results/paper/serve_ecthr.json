@@ -1,0 +1,255 @@
+{
+  "data": "ecthr",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "fold": 0,
+  "labels": 8,
+  "records": 64,
+  "batch_size": 2,
+  "max_input_tokens": 2048,
+  "reps": 2,
+  "bundle_key": "c6c0a275f606",
+  "backbone_key": "c6c0a275f606",
+  "split_digests": {
+    "train": "b85d7847677bee92",
+    "val": "7677a7989b7f89f3",
+    "calib": "8ce91980593dba8d",
+    "test": "a7b7f484fb2123d7"
+  },
+  "timed": "raw records to calibrated probabilities and decisions for every label",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "probehead": "0.4.0",
+  "gpu": "Tesla T4",
+  "training": {
+    "encoder": {
+      "best_epoch": 2,
+      "epochs": 4,
+      "steps": 1676,
+      "val_auroc_log": [
+        [
+          1,
+          0.9161
+        ],
+        [
+          2,
+          0.9405
+        ],
+        [
+          3,
+          0.9393
+        ],
+        [
+          4,
+          0.9346
+        ]
+      ],
+      "seconds": 1979.3
+    }
+  },
+  "systems": {
+    "shared_18": {
+      "ms_per_item": 552.333,
+      "ms_per_item_reps": [
+        555.416,
+        549.25
+      ],
+      "usd_per_1M_items_T4": 53.7,
+      "latency_ms": {
+        "p50": 678.11,
+        "p95": 1386.65,
+        "n": 50
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.9547,
+        "labels_with_both_classes": 8
+      },
+      "layers": [
+        18
+      ],
+      "against_cached_features": {
+        "auroc_on_timed_records": 0.9547,
+        "mean_abs_dp": 0.00019,
+        "max_abs_dp": 0.005
+      },
+      "time_over_full_depth": 0.505
+    },
+    "shared_22": {
+      "ms_per_item": 675.484,
+      "ms_per_item_reps": [
+        681.064,
+        669.905
+      ],
+      "usd_per_1M_items_T4": 65.67,
+      "latency_ms": {
+        "p50": 830.08,
+        "p95": 1696.49,
+        "n": 50
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.9461,
+        "labels_with_both_classes": 8
+      },
+      "layers": [
+        22
+      ],
+      "against_cached_features": {
+        "auroc_on_timed_records": 0.9461,
+        "mean_abs_dp": 0.00024,
+        "max_abs_dp": 0.0112
+      },
+      "time_over_full_depth": 0.617
+    },
+    "shared_25": {
+      "ms_per_item": 762.328,
+      "ms_per_item_reps": [
+        760.119,
+        764.536
+      ],
+      "usd_per_1M_items_T4": 74.12,
+      "latency_ms": {
+        "p50": 942.59,
+        "p95": 1931.0,
+        "n": 50
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.9548,
+        "labels_with_both_classes": 8
+      },
+      "layers": [
+        25
+      ],
+      "against_cached_features": {
+        "auroc_on_timed_records": 0.9548,
+        "mean_abs_dp": 0.00016,
+        "max_abs_dp": 0.0093
+      },
+      "time_over_full_depth": 0.697
+    },
+    "shared_29": {
+      "ms_per_item": 886.453,
+      "ms_per_item_reps": [
+        886.912,
+        885.994
+      ],
+      "usd_per_1M_items_T4": 86.18,
+      "latency_ms": {
+        "p50": 1104.34,
+        "p95": 2237.38,
+        "n": 50
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.9489,
+        "labels_with_both_classes": 8
+      },
+      "layers": [
+        29
+      ],
+      "against_cached_features": {
+        "auroc_on_timed_records": 0.9489,
+        "mean_abs_dp": 0.0001,
+        "max_abs_dp": 0.0066
+      },
+      "time_over_full_depth": 0.81
+    },
+    "shared_32": {
+      "ms_per_item": 979.303,
+      "ms_per_item_reps": [
+        979.893,
+        978.713
+      ],
+      "usd_per_1M_items_T4": 95.21,
+      "latency_ms": {
+        "p50": 1215.6,
+        "p95": 2467.52,
+        "n": 50
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.9441,
+        "labels_with_both_classes": 8
+      },
+      "layers": [
+        32
+      ],
+      "against_cached_features": {
+        "auroc_on_timed_records": 0.9441,
+        "mean_abs_dp": 8e-05,
+        "max_abs_dp": 0.0042
+      },
+      "time_over_full_depth": 0.895
+    },
+    "shared_36": {
+      "ms_per_item": 1094.338,
+      "ms_per_item_reps": [
+        1090.635,
+        1098.041
+      ],
+      "usd_per_1M_items_T4": 106.39,
+      "latency_ms": {
+        "p50": 1364.88,
+        "p95": 2776.89,
+        "n": 50
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.9308,
+        "labels_with_both_classes": 8
+      },
+      "layers": [
+        36
+      ],
+      "against_cached_features": {
+        "auroc_on_timed_records": 0.9308,
+        "mean_abs_dp": 8e-05,
+        "max_abs_dp": 0.0052
+      },
+      "time_over_full_depth": 1.0
+    },
+    "chosen": {
+      "ms_per_item": 1101.045,
+      "ms_per_item_reps": [
+        1102.428,
+        1099.662
+      ],
+      "usd_per_1M_items_T4": 107.05,
+      "latency_ms": {
+        "p50": 1359.79,
+        "p95": 2770.41,
+        "n": 50
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.9488,
+        "labels_with_both_classes": 8
+      },
+      "layers": [
+        25,
+        29,
+        32,
+        36
+      ],
+      "against_cached_features": {
+        "auroc_on_timed_records": 0.9488,
+        "mean_abs_dp": 9e-05,
+        "max_abs_dp": 0.0047
+      },
+      "time_over_full_depth": 1.006
+    },
+    "encoder": {
+      "ms_per_item": 70.844,
+      "ms_per_item_reps": [
+        70.947,
+        70.74
+      ],
+      "usd_per_1M_items_T4": 6.89,
+      "latency_ms": {
+        "p50": 42.54,
+        "p95": 99.08,
+        "n": 50
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.9424,
+        "labels_with_both_classes": 8
+      },
+      "time_over_full_depth": 0.065
+    }
+  }
+}

@@ -151,6 +151,42 @@ def depthcap(v) -> str:
     return "\n".join(out)
 
 
+def depthcap_shared(v) -> str:
+    """One layer for all heads where every record has every label; times are end to end (serve_v2.py)."""
+    out = [r"\begin{tabular}{lcccccc}", r"\toprule",
+           r" & \multicolumn{3}{c}{GoEmotions (18 heads)} & \multicolumn{3}{c}{ECtHR (8 heads)} \\",
+           r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+           r"Layer for all heads & AUROC & Minus full depth & ms & AUROC & Minus full depth & ms \\", r"\midrule"]
+    ds = [v["depthcap_shared_inputs"][d] for d in ("goemotions", "ecthr")]
+    for k in ds[0]["by_layer"]:
+        xs = [d["by_layer"][k] for d in ds]
+        out.append(f"{k} & " + " & ".join(f"${x['test_auroc']['mean']:.3f}$ & {iv(x['minus_full']) if 'minus_full' in x else '--'}"
+                                           f" & {x['ms_per_item']:.1f}" for x in xs) + r" \\")
+    out += [r"\midrule", "Shared layer (per fold) & " + " & ".join(
+        f"${d['at_chosen_cap']['mean']:.3f}$ & {iv(d['chosen_minus_full'])} & {d['mean_ms_at_chosen_cap']:.1f}" for d in ds) + r" \\",
+        r"\bottomrule", r"\end{tabular}"]
+    return "\n".join(out)
+
+
+def serve(v) -> str:
+    """Trained systems timed from raw record to calibrated probabilities: ms per record, and single-record latency."""
+    ds = ("text", "goemotions", "ecthr")
+    out = [r"\begin{tabular}{lcccccc}", r"\toprule", r" & \multicolumn{2}{c}{Main (11 labels)} & "
+           r"\multicolumn{2}{c}{GoEmotions (18)} & \multicolumn{2}{c}{ECtHR (8)} \\",
+           r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}",
+           r"System & ms & p50 / p95 & ms & p50 / p95 & ms & p50 / p95 \\", r"\midrule"]
+    names = {f"shared_{k}": f"Probe bank, all heads at layer {k}" for k in (18, 22, 25, 29, 32)}
+    names |= {"shared_36": "Probe, Fixed (layer 36)", "chosen": "Probe, Chosen", "encoder": "ModernBERT, joint",
+              "lora": "Qwen3-4B + LoRA, merged"}
+    for s, name in names.items():
+        cells = []
+        for d in ds:
+            x = v["serve"][d]["systems"].get(s)
+            cells.append(f"{x['ms_per_item']:.1f} & {x['latency_ms']['p50']:.0f} / {x['latency_ms']['p95']:.0f}" if x else "-- & --")
+        out.append(f"{name} & " + " & ".join(cells) + r" \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def addcost(v) -> str:
     f = v["addcost"]["fit"]
     out = [r"\begin{tabular}{lcc}", r"\toprule", r"Method & 1 new head (s) & 10 new heads (s) \\", r"\midrule"]
@@ -201,6 +237,7 @@ def main(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
+                     ("depthcap_shared", depthcap_shared), ("serve", serve),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:
