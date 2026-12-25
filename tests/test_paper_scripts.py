@@ -180,6 +180,13 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
             assert x["crossfit"]["n"] == 48 and x["n_tied"] >= 1
             if x["fixed_ties_best"]:
                 assert (x["deep"]["layer"], x["deep"]["pooling"]) == (4, "last+mean")
+    ab.cmd_crossfit(path, folds=(0,), budgets=(48,), seeds=(0, 1))  # pooled = the crossfit above
+    cft = json.load(open(tmp_path / "crossfit_syn.json"))["folds"]["0"]
+    for t, c in ctl.items():
+        for s, x in c["48"].items():
+            y = cft[t]["48"][s]
+            assert all(abs(y["pooled"][k] - x["crossfit"][k]) < 2e-4 for k in ("auroc", "ece", "brier"))
+            assert abs(y["centred"]["auroc"] - y["pooled"]["auroc"]) < 2e-4  # same final head
 
 
 def test_prefix_tfidf_clips_and_keeps_the_whole_text_arm(tmp_path):

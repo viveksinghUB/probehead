@@ -244,6 +244,22 @@ def zs_calib(v) -> str:
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
+def budget_controls(v) -> str:
+    """Small-budget controls: AUROC of the selectors and the cross-fitted Fixed probe, and probability quality at 48 labels."""
+    names = {"fixed": "Fixed", "crossfit": "Fixed, all records (cross-fitted)", "chosen": "Chosen",
+             "shallow": "Best val, ties to shallowest", "deep": "Best val, ties to deepest",
+             "zero_shot_all": "Zero-shot, calibrated on all records"}
+    out = [r"\begin{tabular}{lccccc}", r"\toprule", r" & 192 labels & \multicolumn{4}{c}{48 labels} \\",
+           r"\cmidrule(lr){2-2}\cmidrule(lr){3-6}", r"Method & AUROC & AUROC & ECE & Brier & Log-loss \\"]
+    for part, title in (("main", "Main benchmark, nine labels"), ("new_data", "TREC and TweetEval emotion, eight labels")):
+        b = v["budget_controls"][part]["by_budget"]
+        out += [r"\midrule", rf"\multicolumn{{6}}{{l}}{{\emph{{{title}}}}} \\"]
+        out += [f"{n} & {b['192']['methods'][m]['auroc']['mean']:.3f} & "
+                + " & ".join(f"{b['48']['methods'][m][q]['mean']:.3f}" for q in ("auroc", "ece", "brier", "log_loss")) + r" \\"
+                for m, n in names.items()]
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def serve(v) -> str:
     """Trained systems timed from raw record to calibrated probabilities: ms per record, and single-record latency."""
     ds = ("text", "goemotions", "ecthr")
@@ -314,7 +330,7 @@ def main(out_dir):
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
                      ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules),
-                     ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new), ("zs_calib", zs_calib),
+                     ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new), ("zs_calib", zs_calib), ("budget_controls", budget_controls),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:

@@ -63,6 +63,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
             "e1v2_text_budget-early_modernbert-base.json", "e1v2_text_budget-short_modernbert-base.json",
             "budgetablation_text_qwen3-4b-instruct-2507.json", "budgetcalib_text_qwen3-4b-instruct-2507.json",
+            *[f"budgetcontrols_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
             *[f"zscalib_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")], "ties_video_qwen3-vl-2b-instruct.json",
             *[f"budget_{d}_qwen3-4b-instruct-2507{f}.json" for d in ("trec", "emotion") for f in ("", "_f1", "_f2", "_f3", "_f4")],
             *[f"ties_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "irony")],
@@ -536,6 +537,48 @@ def zs_calib_block(files, runs_by_data, labels):
     return out
 
 
+def budget_controls_block(files, runs_by_data, zs, labels):
+    """Small-budget controls: selectors that differ only on ties, and the Fixed probe cross-fitted on the whole draw.
+
+    The control run's fixed arm must be the stored Fixed probe; Chosen comes from the stored runs, zero-shot calibrated
+    on all records from ``zscalib``. Averages: draws, then labels, then folds; each arm on exactly the same draws.
+    """
+    qs, out = ("auroc", "ece", "brier", "log_loss"), {"labels": [f"{d}/{t}" for d, t in labels], "by_budget": {}}
+    for d, x in files.items():
+        need(sorted(x["folds"]) == FOLDS, f"budget controls: {d} folds missing")
+    names = ("fixed", "chosen", "shallow", "deep", "crossfit", "zero_shot_all")
+    for B in ("48", "192"):
+        val, ties, tied = {m: {q: [] for q in qs} for m in names}, [], []
+        for f in range(5):
+            fold = {m: {q: [] for q in qs} for m in names}
+            for d, t in labels:
+                new = files[d]["folds"][str(f)][t][B]
+                old = next(r for r in runs_by_data[d] if int(r["fold"]) == f)["curve"][t][B]
+                need(set(new) == set(old), f"budget controls: {d}/{f}/{t}/{B} has other draws than the probe run")
+                need(all("crossfit" in x for x in new.values()), f"budget controls: {d}/{f}/{t}/{B} lacks a cross-fit")
+                need(all(abs(x["fixed"][q] - old[s]["probe_full"][q]) < 2e-4 for s, x in new.items() for q in qs),
+                     f"budget controls: {d}/{f}/{t}/{B} fixed arm is not the stored Fixed probe")
+                ties += [x["fixed_ties_best"] for x in new.values()]
+                tied += [x["n_tied"] for x in new.values()]
+                src = {**{m: [x[m] for x in new.values()] for m in ("fixed", "shallow", "deep", "crossfit")},
+                       "chosen": [old[s]["probe_auto"] for s in new],
+                       "zero_shot_all": [zs[d]["folds"][str(f)][t][B][s]["all"] for s in new]}
+                for m, rows in src.items():
+                    for q in qs:
+                        fold[m][q].append(float(np.mean([x[q] for x in rows])))
+            for m in names:
+                for q in qs:
+                    val[m][q].append(float(np.mean(fold[m][q])))
+        diff = {m: [a - b for a, b in zip(val[m]["auroc"], val["fixed"]["auroc"])] for m in names if m != "fixed"}
+        out["by_budget"][B] = {
+            "methods": {m: {q: ms(v) for q, v in x.items()} for m, x in val.items()}, "draws": len(ties),
+            "auroc_minus_fixed": {m: {"mean": r6(np.mean(v)), "per_fold": [r6(x) for x in v]} for m, v in diff.items()},
+            "folds_crossfit_better": {m: {q: sum((a > b) if q == "auroc" else (a < b) for a, b in zip(val["crossfit"][q], val[m][q]))
+                                          for q in qs} for m in ("fixed", "zero_shot_all")},
+            "fixed_ties_best": sum(ties), "median_tied": float(np.median(tied))}
+    return out
+
+
 def budget_ablation_block(ab, runs, labels):
     """Fixed or selected layer x pooling on the probe's label-budget draws, minus the fixed probe. No interval (see above)."""
     need(sorted(ab["folds"]) == FOLDS, "budget ablation: folds missing")
@@ -919,6 +962,13 @@ def main():
                 "main": zs_calib_block({"text": zc["text"]}, {"text": runs}, [("text", t) for t in res["budget_folds"]["labels"]]),
                 "new_data": zs_calib_block({d: zc[d] for d in new}, new,
                                            [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
+        ct = {d: load(f"budgetcontrols_{d}_qwen3-4b-instruct-2507.json") for d in ("text", "trec", "emotion")}
+        if all(ct.values()) and all(zc.values()) and all(new.values()):
+            res["budget_controls"] = {
+                "main": budget_controls_block({"text": ct["text"]}, {"text": runs}, zc,
+                                              [("text", t) for t in res["budget_folds"]["labels"]]),
+                "new_data": budget_controls_block({d: ct[d] for d in new}, new, zc,
+                                                  [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
         bc = load("budgetcalib_text_qwen3-4b-instruct-2507.json")
         if bc:
             res["budget_calibration"] = budget_calib_block(bc, runs, res["budget_folds"]["labels"])
