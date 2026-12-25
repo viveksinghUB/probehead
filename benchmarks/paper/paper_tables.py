@@ -246,7 +246,8 @@ def zs_calib(v) -> str:
 
 def budget_controls(v) -> str:
     """Small-budget controls: AUROC of the selectors and the cross-fitted Fixed probe, and probability quality at 48 labels."""
-    names = {"fixed": "Fixed", "crossfit": "Fixed, all records (cross-fitted)", "chosen": "Chosen",
+    names = {"fixed": "Fixed", "crossfit": "Fixed, all records, pooled scores",
+             "crossfit_centred": "Fixed, all records, centred scores", "chosen": "Chosen",
              "shallow": "Best val, ties to shallowest", "deep": "Best val, ties to deepest",
              "zero_shot_all": "Zero-shot, calibrated on all records"}
     out = [r"\begin{tabular}{lccccc}", r"\toprule", r" & 192 labels & \multicolumn{4}{c}{48 labels} \\",

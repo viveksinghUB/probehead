@@ -15128,6 +15128,28 @@
         "n": 5
        }
       },
+      "crossfit_centred": {
+       "auroc": {
+        "mean": 0.927224,
+        "sd": 0.002878,
+        "n": 5
+       },
+       "ece": {
+        "mean": 0.062336,
+        "sd": 0.00341,
+        "n": 5
+       },
+       "brier": {
+        "mean": 0.086623,
+        "sd": 0.002386,
+        "n": 5
+       },
+       "log_loss": {
+        "mean": 0.280785,
+        "sd": 0.008387,
+        "n": 5
+       }
+      },
       "zero_shot_all": {
        "auroc": {
         "mean": 0.913518,
@@ -15193,6 +15215,16 @@
         0.001753
        ]
       },
+      "crossfit_centred": {
+       "mean": 0.007362,
+       "per_fold": [
+        0.009276,
+        0.009031,
+        0.003072,
+        0.013675,
+        0.001753
+       ]
+      },
       "zero_shot_all": {
        "mean": -0.006344,
        "per_fold": [
@@ -15205,18 +15237,38 @@
       }
      },
      "folds_crossfit_better": {
-      "fixed": {
-       "auroc": 5,
-       "ece": 5,
-       "brier": 0,
-       "log_loss": 0
+      "crossfit": {
+       "fixed": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 0,
+        "log_loss": 0
+       },
+       "zero_shot_all": {
+        "auroc": 5,
+        "ece": 0,
+        "brier": 0,
+        "log_loss": 0
+       }
       },
-      "zero_shot_all": {
-       "auroc": 5,
-       "ece": 0,
-       "brier": 0,
-       "log_loss": 0
+      "crossfit_centred": {
+       "fixed": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 5,
+        "log_loss": 5
+       },
+       "zero_shot_all": {
+        "auroc": 5,
+        "ece": 4,
+        "brier": 5,
+        "log_loss": 5
+       }
       }
+     },
+     "oof_auroc": {
+      "pooled": 0.633899,
+      "centred": 0.909581
      },
      "fixed_ties_best": 139,
      "median_tied": 12.0
@@ -15333,6 +15385,28 @@
         "n": 5
        }
       },
+      "crossfit_centred": {
+       "auroc": {
+        "mean": 0.943457,
+        "sd": 0.002112,
+        "n": 5
+       },
+       "ece": {
+        "mean": 0.041241,
+        "sd": 0.001768,
+        "n": 5
+       },
+       "brier": {
+        "mean": 0.071053,
+        "sd": 0.001266,
+        "n": 5
+       },
+       "log_loss": {
+        "mean": 0.233028,
+        "sd": 0.007395,
+        "n": 5
+       }
+      },
       "zero_shot_all": {
        "auroc": {
         "mean": 0.913518,
@@ -15398,6 +15472,16 @@
         0.004502
        ]
       },
+      "crossfit_centred": {
+       "mean": 0.003858,
+       "per_fold": [
+        0.003456,
+        0.003393,
+        0.003138,
+        0.004802,
+        0.004502
+       ]
+      },
       "zero_shot_all": {
        "mean": -0.026081,
        "per_fold": [
@@ -15410,18 +15494,38 @@
       }
      },
      "folds_crossfit_better": {
-      "fixed": {
-       "auroc": 5,
-       "ece": 5,
-       "brier": 5,
-       "log_loss": 5
+      "crossfit": {
+       "fixed": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 5,
+        "log_loss": 5
+       },
+       "zero_shot_all": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 5,
+        "log_loss": 5
+       }
       },
-      "zero_shot_all": {
-       "auroc": 5,
-       "ece": 5,
-       "brier": 5,
-       "log_loss": 5
+      "crossfit_centred": {
+       "fixed": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 5,
+        "log_loss": 5
+       },
+       "zero_shot_all": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 5,
+        "log_loss": 5
+       }
       }
+     },
+     "oof_auroc": {
+      "pooled": 0.937099,
+      "centred": 0.944257
      },
      "fixed_ties_best": 96,
      "median_tied": 2.0
@@ -15552,6 +15656,28 @@
         "n": 5
        }
       },
+      "crossfit_centred": {
+       "auroc": {
+        "mean": 0.881003,
+        "sd": 0.005848,
+        "n": 5
+       },
+       "ece": {
+        "mean": 0.069398,
+        "sd": 0.002973,
+        "n": 5
+       },
+       "brier": {
+        "mean": 0.11225,
+        "sd": 0.002603,
+        "n": 5
+       },
+       "log_loss": {
+        "mean": 0.361954,
+        "sd": 0.006888,
+        "n": 5
+       }
+      },
       "zero_shot_all": {
        "auroc": {
         "mean": 0.88737,
@@ -15617,6 +15743,16 @@
         0.032508
        ]
       },
+      "crossfit_centred": {
+       "mean": 0.028848,
+       "per_fold": [
+        0.02798,
+        0.029387,
+        0.020503,
+        0.033861,
+        0.032508
+       ]
+      },
       "zero_shot_all": {
        "mean": 0.035215,
        "per_fold": [
@@ -15629,18 +15765,38 @@
       }
      },
      "folds_crossfit_better": {
-      "fixed": {
-       "auroc": 5,
-       "ece": 5,
-       "brier": 0,
-       "log_loss": 0
+      "crossfit": {
+       "fixed": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 0,
+        "log_loss": 0
+       },
+       "zero_shot_all": {
+        "auroc": 1,
+        "ece": 3,
+        "brier": 0,
+        "log_loss": 0
+       }
       },
-      "zero_shot_all": {
-       "auroc": 1,
-       "ece": 3,
-       "brier": 0,
-       "log_loss": 0
+      "crossfit_centred": {
+       "fixed": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 5,
+        "log_loss": 5
+       },
+       "zero_shot_all": {
+        "auroc": 1,
+        "ece": 2,
+        "brier": 0,
+        "log_loss": 1
+       }
       }
+     },
+     "oof_auroc": {
+      "pooled": 0.575516,
+      "centred": 0.853091
      },
      "fixed_ties_best": 69,
      "median_tied": 5.0
@@ -15757,6 +15913,28 @@
         "n": 5
        }
       },
+      "crossfit_centred": {
+       "auroc": {
+        "mean": 0.932101,
+        "sd": 0.002515,
+        "n": 5
+       },
+       "ece": {
+        "mean": 0.036876,
+        "sd": 0.001987,
+        "n": 5
+       },
+       "brier": {
+        "mean": 0.077819,
+        "sd": 0.002716,
+        "n": 5
+       },
+       "log_loss": {
+        "mean": 0.258574,
+        "sd": 0.006681,
+        "n": 5
+       }
+      },
       "zero_shot_all": {
        "auroc": {
         "mean": 0.88737,
@@ -15822,6 +16000,16 @@
         0.014058
        ]
       },
+      "crossfit_centred": {
+       "mean": 0.011525,
+       "per_fold": [
+        0.01423,
+        0.007315,
+        0.011435,
+        0.010585,
+        0.014058
+       ]
+      },
       "zero_shot_all": {
        "mean": -0.033207,
        "per_fold": [
@@ -15834,18 +16022,38 @@
       }
      },
      "folds_crossfit_better": {
-      "fixed": {
-       "auroc": 5,
-       "ece": 5,
-       "brier": 5,
-       "log_loss": 5
+      "crossfit": {
+       "fixed": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 5,
+        "log_loss": 5
+       },
+       "zero_shot_all": {
+        "auroc": 5,
+        "ece": 3,
+        "brier": 5,
+        "log_loss": 5
+       }
       },
-      "zero_shot_all": {
-       "auroc": 5,
-       "ece": 3,
-       "brier": 5,
-       "log_loss": 5
+      "crossfit_centred": {
+       "fixed": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 5,
+        "log_loss": 5
+       },
+       "zero_shot_all": {
+        "auroc": 5,
+        "ece": 5,
+        "brier": 5,
+        "log_loss": 5
+       }
       }
+     },
+     "oof_auroc": {
+      "pooled": 0.900274,
+      "centred": 0.926521
      },
      "fixed_ties_best": 44,
      "median_tied": 1.0
