@@ -62,7 +62,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json",
             "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
             "e1v2_text_budget-early_modernbert-base.json", "e1v2_text_budget-short_modernbert-base.json",
-            "budgetablation_text_qwen3-4b-instruct-2507.json", "ties_video_qwen3-vl-2b-instruct.json",
+            "budgetablation_text_qwen3-4b-instruct-2507.json", "budgetcalib_text_qwen3-4b-instruct-2507.json", "ties_video_qwen3-vl-2b-instruct.json",
             *[f"ties_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "irony")],
             *[f"folds_{d}_qwen4-35b-a3b.json" for d in ("text", "goemotions", "irony")]]
 SOURCE_OF = {"sms_spam": "sms", "email_spam": "enron", "positive": "sst2",
@@ -410,18 +410,46 @@ def budget_robust_block(runs, labels):
     out = {"labels": labels, "by_budget": {}}
     for B in map(str, runs[0]["budgets"]):
         row = {}
-        for name, m in (("minus_chosen", "probe_auto"), ("minus_embed", "embed")):
-            per, sds = {}, []
+        for name, m in (("minus_chosen", "probe_auto"), ("minus_embed", "embed"), ("minus_zero_shot", "zero_shot")):
+            per, sds, every = {}, [], []
             for t in labels:
                 d = [[x["probe_full"]["auroc"] - x[m]["auroc"] for x in r["curve"][t][B].values()] for r in runs]
                 need(all(d), f"budget robustness: {t}/{B} has a fold without draws")
                 per[t] = float(np.mean([np.mean(x) for x in d]))
+                every += [v for x in d for v in x]
                 sds += [float(np.std(x, ddof=1)) for x in d if len(x) > 1]
             src = {s: [t for t in labels if SOURCE_OF[t] == s] for s in dict.fromkeys(SOURCE_OF[t] for t in labels)}
             row[name] = {"mean": r6(np.mean(list(per.values()))), "by_label": {t: r6(x) for t, x in per.items()},
                          "without_source": {s: r6(np.mean([per[t] for t in labels if t not in ts])) for s, ts in src.items()},
+                         "draws_ahead": [sum(x > 0 for x in every), len(every)],
                          "median_sd_between_draws": r6(np.median(sds)) if sds else None}
         out["by_budget"][B] = row
+    return out
+
+
+def budget_calib_block(bc, runs, labels):
+    """Calibration maps for the Fixed probe on the label-budget draws; the Platt arm must be the stored probe run."""
+    need(sorted(bc["folds"]) == FOLDS, "budget calibration: folds missing")
+    maps, qs = ("none", "platt", "temperature", "isotonic", "base_rate"), ("auroc", "ece", "brier", "log_loss")
+    out = {"labels": labels, "by_budget": {}}
+    for B in map(str, bc["budgets"]):
+        val = {m: {q: [] for q in qs} for m in maps}
+        for r in runs:
+            fold = {m: {q: [] for q in qs} for m in maps}
+            for t in labels:
+                new, old = bc["folds"][str(r["fold"])][t][B], r["curve"][t][B]
+                need(set(new) == set(old), f"budget calibration: {r['fold']}/{t}/{B} has other draws than the probe run")
+                for s in new:
+                    for q in qs:
+                        need(abs(new[s]["platt"][q] - old[s]["probe_full"][q]) < 2e-4, f"budget calibration: {t}/{B}/{s} {q}")
+                for m in maps:
+                    for q in qs:
+                        fold[m][q].append(float(np.mean([x[m][q] for x in new.values()])))
+            for m in maps:
+                for q in qs:
+                    val[m][q].append(float(np.mean(fold[m][q])))
+        out["by_budget"][B] = {m: {q: {**ms(v), "folds_below_platt": int(sum(a < b for a, b in zip(v, val["platt"][q])))}
+                                   for q, v in val[m].items()} for m in maps}
     return out
 
 
@@ -786,6 +814,9 @@ def main():
     runs = [bud] + [load(f"budget_text_qwen3-4b-instruct-2507_f{f}.json") for f in (1, 2, 3, 4)]
     if all(runs):
         res["budget_folds"] = budget_folds_block(runs)
+        bc = load("budgetcalib_text_qwen3-4b-instruct-2507.json")
+        if bc:
+            res["budget_calibration"] = budget_calib_block(bc, runs, res["budget_folds"]["labels"])
         res["budget_robust"] = budget_robust_block(runs, res["budget_folds"]["labels"])
         eb = load("e1v2_text_budget_modernbert-base.json")
         if eb:

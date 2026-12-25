@@ -200,6 +200,20 @@ def budget_robust(v) -> str:
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
+def budget_maps(v) -> str:
+    """Calibration maps for the Fixed probe at small budgets: test ECE, Brier score and log-loss."""
+    b = v["budget_calibration"]["by_budget"]
+    names = {"none": "None (raw head)", "platt": "Platt (used here)", "temperature": "Temperature", "isotonic": "Isotonic",
+             "base_rate": "Constant: calib base rate"}
+    out = [r"\begin{tabular}{l" + "ccc" * len(b) + "}", r"\toprule",
+           " & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{{B} labels}}" for B in b) + r" \\",
+           "".join(rf"\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(b))),
+           "Map & " + " & ".join("ECE & Brier & Log-loss" for _ in b) + r" \\", r"\midrule"]
+    out += [f"{n} & " + " & ".join(f"{x[m][q]['mean']:.3f}" for x in b.values() for q in ("ece", "brier", "log_loss")) + r" \\"
+            for m, n in names.items()]
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def serve(v) -> str:
     """Trained systems timed from raw record to calibrated probabilities: ms per record, and single-record latency."""
     ds = ("text", "goemotions", "ecthr")
@@ -270,7 +284,7 @@ def main(out_dir):
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
                      ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules),
-                     ("budget_robust", budget_robust),
+                     ("budget_robust", budget_robust), ("budget_maps", budget_maps),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:
