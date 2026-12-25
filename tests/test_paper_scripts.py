@@ -187,6 +187,22 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
             y = cft[t]["48"][s]
             assert all(abs(y["pooled"][k] - x["crossfit"][k]) < 2e-4 for k in ("auroc", "ece", "brier"))
             assert abs(y["centred"]["auroc"] - y["pooled"]["auroc"]) < 2e-4  # same final head
+    ab.cmd_budget48(path, str(emb), folds=(0,), seeds=(0,))
+    b48 = json.load(open(tmp_path / "budget48_syn.json"))["folds"]["0"]
+    for t, c in b48.items():
+        for s, x in c.items():
+            assert x["valid"] == (s in ctl[t]["48"])
+            if x["valid"]:  # agrees with the runs above
+                old = ctl[t]["48"][s]
+                assert all(abs(x["arms"]["fixed"][k] - old["fixed"][k]) < 2e-4 for k in ("auroc", "ece"))
+                assert abs(x["arms"]["fixed_cf"]["ece"] - cft[t]["48"][s]["centred"]["ece"]) < 2e-4
+                assert x["ties"]["n_tied"] == old["n_tied"]
+                assert abs(x["ties"]["deep/lastmean_first"]["auroc"] - old["deep"]["auroc"]) < 2e-4
+                assert abs(x["ties"]["shallow/last_first"]["auroc"] - old["shallow"]["auroc"]) < 2e-4
+    y, g = np.array([1] * 6 + [0] * 24), np.array([f"g{i // 2}" for i in range(30)])
+    r = ab.stratified_roles(y, g, 0)                        # class-aware roles keep groups whole
+    assert all(len(set(r[g == k])) == 1 for k in set(g)) and all(len(set(y[r == q])) == 2 for q in set(r))
+    assert ab.stratified_roles(np.array([1, 1] + [0] * 28), g, 0) is None
 
 
 def test_prefix_tfidf_clips_and_keeps_the_whole_text_arm(tmp_path):

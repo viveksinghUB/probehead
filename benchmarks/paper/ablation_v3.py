@@ -9,6 +9,7 @@
     python benchmarks/paper/ablation_v3.py zscalib BUNDLE [--out DIR]  # five folds, text with zero-shot scores
     python benchmarks/paper/ablation_v3.py budgetcontrols BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py crossfit  BUNDLE [--out DIR]   # five folds, text
+    python benchmarks/paper/ablation_v3.py budget48  BUNDLE --embed EMBED.npz [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py ties      BUNDLE [--out DIR]   # five folds, after factorial
 
 factorial : per fold, heads with fixed or selected layer crossed with fixed or selected pooling
@@ -48,6 +49,23 @@ crossfit  : the cross-fitted Fixed probe of ``budgetcontrols`` again (``pooled``
             on the mean score of its own fitting records before Platt scaling (``centred``). Added after the
             ``budgetcontrols`` result: at 48 labels the pooled out-of-fold scores of strongly regularised heads mix
             fold-specific intercepts, which lowers their own out-of-fold AUROC and flattens the Platt map.
+budget48  : four follow-ups at 48 labels, added after a further round of outside reviews; read-outs and rules were
+            written here before the run. Averages: draws, labels, folds.
+            (1) ``ties``: the control above changed the pooling preference along with the depth preference. Here the
+            depth preference on ties (shallowest, middle, deepest) is crossed with two pooling orders (``last``
+            first, as in our rule, or ``last+mean`` first), and ``random`` is the mean over all tied candidates.
+            Rule: "most of the loss comes from preferring shallow layers" stands only if, with the pooling order held
+            equal, going deep recovers more than half of the shallow selector's loss against the Fixed probe under
+            both orders, on the main benchmark and on the new datasets. Otherwise the claim is withdrawn.
+            (2) ``bge_cf``: the embeddings get the centred cross-fitting the Fixed probe got. Rule: the probe's lead
+            survives if its mean is ahead in at least four of five folds on both benchmarks.
+            ``constant``: the base rate of all 48 records, to show how much ECE alone rewards a good base rate.
+            (3) ``*_nested``: C chosen inside each training part of the cross-fitting and by cross-validation over the
+            draw for the final head, so that no out-of-fold score comes from a head whose C saw that record.
+            (4) ``strat_*``: on every attempted draw, a class-aware 60/20/20 split of the same records in whole groups
+            (two folds of a stratified grouped five-fold split are val and calib). Reported: the share of attempted
+            draws each procedure can use, scores on the draws that all can use, and scores on all attempted draws
+            when an unusable draw falls back to the draw's base rate (AUROC 0.5).
 ties      : two selectors that differ only in the depth they prefer on ties: the highest val AUROC
             (to 1e-4, from the stored factorial trace), then the shallowest or the deepest layer, then
             the pooling in the order last, mean, last+mean.
@@ -73,6 +91,7 @@ from cpu_v2 import ids_of, library_info, tag_of, tfidf_fit  # noqa: E402
 import probehead as ph  # noqa: E402
 from probehead.bank import _slice  # noqa: E402
 from probehead.calibrate import Platt  # noqa: E402
+from probehead.heads import DEFAULT_CS  # noqa: E402
 from probehead.metrics import auroc  # noqa: E402
 
 OUT = os.path.join(HERE, "..", "results", "paper")
@@ -370,6 +389,138 @@ def cmd_crossfit(path, folds=FOLDS, budgets=(48, 192), seeds=LC_SEEDS):
         save_json(res, out_path)
 
 
+def cv_logits(X, y, groups, C, seed):
+    """Centred out-of-fold logits of one C (None when a training part lacks a class)."""
+    from sklearn.model_selection import StratifiedGroupKFold
+    k, z = min(5, int(np.bincount(y, minlength=2).min())), np.full(len(y), np.nan)
+    if k < 2:
+        return None
+    for tr, ho in StratifiedGroupKFold(k, shuffle=True, random_state=seed).split(X, y, groups):
+        if len(set(y[tr])) < 2:
+            return None
+        c = C(X[tr], y[tr], groups[tr]) if callable(C) else C
+        if c is None:
+            return None
+        h = ph.LogisticHead(Cs=(c,)).fit(X[tr], y[tr])
+        z[ho] = h.logit(X[ho]) - h.logit(X[tr]).mean()
+    return z
+
+
+def cv_C(X, y, groups, seed):
+    """C with the highest AUROC of the centred out-of-fold logits (ties: the smallest C); None when it cannot be run."""
+    best = None
+    for C in sorted(DEFAULT_CS):
+        z = cv_logits(X, y, groups, C, seed)
+        if z is None:
+            return None
+        a = round(float(auroc(y, z)), 4)
+        if best is None or a > best[0]:
+            best = (a, C)
+    return best[1]
+
+
+def whole_budget(X, y, groups, C, seed):
+    """Centred cross-fitting on all records; ``C`` is a number, or "nested". Returns (scorer, C) or None."""
+    pick = (lambda a, b, g: cv_C(a, b, g, seed)) if C == "nested" else C
+    z = cv_logits(X, y, groups, pick, seed)
+    final = pick(X, y, groups) if callable(pick) else pick
+    if z is None or final is None:
+        return None
+    h, m = ph.LogisticHead(Cs=(final,)).fit(X, y), Platt.fit(z, y)
+    mean = float(h.logit(X).mean())
+    return (lambda Xt: m(h.logit(Xt) - mean)), final
+
+
+def three_way(X, y, role):
+    """Head on train with C chosen on val, Platt on calib. ``role`` is an array of role names."""
+    tr, va, ca = (role == r for r in ("train", "val", "calib"))
+    h = ph.LogisticHead().fit(X[tr], y[tr], X[va], y[va])
+    m = Platt.fit(h.logit(X[ca]), y[ca])
+    return (lambda Xt: m(h.logit(Xt))), h.C
+
+
+def stratified_roles(y, groups, seed):
+    """Class-aware 60/20/20 roles in whole groups, or None when a role would lack a class."""
+    from sklearn.model_selection import StratifiedGroupKFold
+    if np.bincount(y, minlength=2).min() < 3:
+        return None
+    role = np.full(len(y), "train", dtype=object)
+    parts = StratifiedGroupKFold(5, shuffle=True, random_state=seed).split(np.zeros((len(y), 1)), y, groups)
+    # the two parts with the most even classes hold val and calib: rare labels need not reach every part
+    held = sorted((ho for _, ho in parts), key=lambda ho: -np.bincount(y[ho], minlength=2).min())[:2]
+    for name, ho in zip(("val", "calib"), held):
+        role[ho] = name
+    return role if all(len(set(y[role == r])) == 2 for r in ("train", "val", "calib")) else None
+
+
+def cmd_budget48(path, embed_path, folds=FOLDS, B=48, seeds=LC_SEEDS):
+    b, tag, qs = Bundle(path), tag_of(path), ("auroc", "ece", "brier", "log_loss")
+    feats = b.features()
+    layers, pools, group = sorted(feats.available_layers), ("last", "mean", "last+mean"), np.asarray(b.group)
+    L, at = layers[-1], {i: n for n, i in enumerate(b.ids)}
+    with np.load(embed_path, allow_pickle=False) as z:
+        pos = {i: n for n, i in enumerate(z["ids"].tolist())}
+        rep = {"bge": np.asarray(z["X"][[pos[i] for i in b.ids]], float)}
+    rep["fixed"] = np.asarray(_slice(feats, L, "last+mean", b.ids), float)
+    depth = {"shallow": lambda k: k, "middle": lambda k: abs(k - layers[len(layers) // 2]), "deep": lambda k: -k}
+    order = {"last_first": pools, "lastmean_first": pools[::-1]}
+    out_path = os.path.join(OUT, f"budget48_{tag}.json")
+    res = {"bundle": tag, "library": library_info(), "budget": B, "seeds": list(seeds), "layers": layers,
+           "embed_sha256": file_sha256(embed_path), "folds": {}}
+    for f in folds:
+        t0, base, curve = time.time(), b.fold(f), {}
+        test = np.array([s == "test" for s in base])
+        for t in b.tasks:
+            y_all = np.asarray(b.y[t])
+            te = np.flatnonzero(test & (y_all >= 0))
+            for seed in seeds:
+                role, rec = budget_draw(b.ids, b.group, base, b.y[t], B, seed)
+                use = np.array(sorted(at[i] for i in role))
+                y, g, r3 = y_all[use], group[use], np.array([role[b.ids[i]] for i in use], dtype=object)
+                valid, both = "rejected" not in rec, len(use) == B and len(set(y)) == 2
+                row = {"valid": valid, "n": len(use), "positives": int(y.sum()), "arms": {}}
+
+                def put(name, p, row=row, yt=y_all[te], **kw):
+                    r = scores_report(yt, p)
+                    row["arms"][name] = {**{q: r[q] for q in qs}, **kw}
+                if both:
+                    put("constant", np.full(len(te), float(y.mean())))
+                    roles = stratified_roles(y, g, seed)
+                    for m, X in rep.items():
+                        if valid:
+                            s, C = three_way(X[use], y, r3)
+                            put(m, s(X[te]), C=C)
+                            w = whole_budget(X[use], y, g, C, seed)
+                            if w:
+                                put(f"{m}_cf", w[0](X[te]), C=C)
+                        w = whole_budget(X[use], y, g, "nested", seed)
+                        if w:
+                            put(f"{m}_nested", w[0](X[te]), C=w[1])
+                        if roles is not None:
+                            s, C = three_way(X[use], y, roles)
+                            put(f"strat_{m}", s(X[te]), C=C)
+                if valid:
+                    val, score = {}, {}
+                    tr, va = use[r3 == "train"], use[r3 == "val"]
+                    for k in layers:
+                        for p in pools:
+                            Xa = {n: np.asarray(_slice(feats, k, p, [b.ids[i] for i in ix]), float)
+                                  for n, ix in (("tr", tr), ("va", va), ("te", te))}
+                            h = ph.LogisticHead().fit(Xa["tr"], y_all[tr], Xa["va"], y_all[va])
+                            val[k, p] = round(float(auroc(y_all[va], h.logit(Xa["va"]))), 4)
+                            score[k, p] = float(auroc(y_all[te], h.logit(Xa["te"])))
+                    tied = [c for c, v in val.items() if v == max(val.values())]
+                    pick = {f"{a}/{o}": min(tied, key=lambda c, d=d, ps=ps: (d(c[0]), ps.index(c[1])))
+                            for a, d in depth.items() for o, ps in order.items()}
+                    row["ties"] = {"n_tied": len(tied), "fixed": score[L, "last+mean"], "fixed_ties_best": (L, "last+mean") in tied,
+                                   "random": float(np.mean([score[c] for c in tied])),
+                                   **{a: {"auroc": score[c], "layer": c[0], "pooling": c[1]} for a, c in pick.items()}}
+                curve.setdefault(t, {})[str(seed)] = row
+        res["folds"][str(f)] = curve
+        print(f"budget 48 {tag} f{f} ({time.time() - t0:.0f}s)", flush=True)
+        save_json(res, out_path)
+
+
 POOL_ORDER = ("last", "mean", "last+mean")
 
 
@@ -538,7 +689,7 @@ def cmd_addcost(path, embed_path):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "addcost", "budget", "budgetcalib", "zscalib",
-                                    "budgetcontrols", "crossfit", "ties"])
+                                    "budgetcontrols", "crossfit", "budget48", "ties"])
     ap.add_argument("bundle")
     ap.add_argument("--embed", default=None)
     ap.add_argument("--out", default=None)
@@ -562,6 +713,8 @@ if __name__ == "__main__":
         cmd_budgetcontrols(a.bundle, a.folds)
     elif a.cmd == "crossfit":
         cmd_crossfit(a.bundle, a.folds)
+    elif a.cmd == "budget48":
+        cmd_budget48(a.bundle, a.embed, a.folds)
     elif a.cmd == "ties":
         cmd_ties(a.bundle, a.folds)
     else:
