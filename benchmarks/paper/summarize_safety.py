@@ -73,7 +73,8 @@ def main():
     out = {}
     per, r, tasks = per_fold("beavertails")
     out["q1_beavertails_all_heads"] = compare(per, r, tasks, ["probe_full", "modernbert_multitask", "embed", "tfidf", "tfidf_tuned"])
-    out["q2_beavertails_guard"] = compare(per, r, ["unsafe"], ["qwen3guard", "probe_full"], metrics=("auroc", "f1", "ece"))
+    out["q2_beavertails_guard"] = compare(per, r, ["unsafe"], ["qwen3guard", "probe_full", "zero_shot"],
+                                         metrics=("auroc", "f1", "ece"))
     per, r, tasks = per_fold("toxicchat")
     out["q2_toxicchat_guard"] = compare(per, r, ["toxicity"], ["qwen3guard", "probe_full"], metrics=("auroc", "f1", "ece"))
     out["q2_toxicchat_guard_jailbreaking"] = compare(per, r, ["jailbreaking"], ["qwen3guard"], metrics=("auroc", "f1", "ece"))
