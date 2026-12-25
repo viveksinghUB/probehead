@@ -15002,6 +15002,18 @@
    }
   }
  },
+ "budget_rejections_48": {
+  "main": {
+   "attempted": 275,
+   "rejected": 68,
+   "with_three_of_each_class": 34
+  },
+  "new_data": {
+   "attempted": 225,
+   "rejected": 44,
+   "with_three_of_each_class": 41
+  }
+ },
  "budget_controls": {
   "main": {
    "labels": [

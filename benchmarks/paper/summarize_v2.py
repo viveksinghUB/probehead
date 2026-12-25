@@ -538,6 +538,14 @@ def zs_calib_block(files, runs_by_data, labels):
     return out
 
 
+def budget_rejections(runs_by_data, B="48"):
+    """Draws rejected at budget B, and how many held at least three records of each class over all roles: those fail on
+    how the draw was split, not for want of labels."""
+    dr = [x for runs in runs_by_data.values() for r in runs for t in r["draws"] for x in r["draws"][t].get(B, {}).values()]
+    rej = [(sum(x["positives"].values()), sum(x["counts"].values())) for x in dr if "rejected" in x]
+    return {"attempted": len(dr), "rejected": len(rej), "with_three_of_each_class": sum(p >= 3 and n - p >= 3 for p, n in rej)}
+
+
 def budget_controls_block(files, runs_by_data, zs, cf, labels):
     """Small-budget controls: selectors that differ only on ties, and the Fixed probe cross-fitted on the whole draw.
 
@@ -968,6 +976,8 @@ def main():
                 "main": zs_calib_block({"text": zc["text"]}, {"text": runs}, [("text", t) for t in res["budget_folds"]["labels"]]),
                 "new_data": zs_calib_block({d: zc[d] for d in new}, new,
                                            [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
+        if all(new.values()):
+            res["budget_rejections_48"] = {"main": budget_rejections({"text": runs}), "new_data": budget_rejections(new)}
         ct = {d: load(f"budgetcontrols_{d}_qwen3-4b-instruct-2507.json") for d in ("text", "trec", "emotion")}
         cf = {d: load(f"crossfit_{d}_qwen3-4b-instruct-2507.json") for d in ("text", "trec", "emotion")}
         if all(ct.values()) and all(cf.values()) and all(zc.values()) and all(new.values()):
