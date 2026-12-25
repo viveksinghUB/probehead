@@ -51,6 +51,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "e1v2_text_multitask_modernbert-base.json", "e1v2_text_single_modernbert-base.json",
             "e1v2_goemotions_multitask_modernbert-base.json",
             "e1v2_ecthr_multitask_modernbert-base.json", "e1v2_irony_perlabel_modernbert-base.json",
+            *[f"e4_lora_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "irony")],
             "speed_clean.json", "speed_mix.json", "speed_clean_repeat.json", "fold_audit.json",
             "ablation_text_qwen3-4b-instruct-2507.json",
             "ablation_goemotions_qwen3-4b-instruct-2507.json", "ablation_irony_qwen3-4b-instruct-2507.json",
@@ -225,7 +226,7 @@ def weighting_block(per, ratio, method="encoder_single"):
 def qwen4_block(q4, folds_json, dataset):
     """Qwen4 probes against the Qwen3-4B probes and the encoders on the same folds.
 
-    The one contrast fixed before the run: main benchmark, AUROC, q4_probe_auto against encoder_single.
+    The main question: main benchmark, AUROC, q4_probe_auto against encoder_single.
     """
     need(sorted(q4["folds"]) == FOLDS, f"qwen4 {dataset}: folds {sorted(q4['folds'])}")
     per, new = fold_heads(folds_json), fold_heads(q4)
@@ -746,6 +747,11 @@ def main():
         sv, x = load(f"serve_{d}.json"), load(f"folds_{d}_qwen3-4b-instruct-2507.json")
         if sv and x:
             res.setdefault("serve", {})[d] = serve_block(sv, x)
+        if sv and x and dc and d == "text":      # the shared-layer serving estimate; "depthcap" has the backbone time
+            cap = depthcap_block(dc, x, serve_speed(sv))
+            res["depthcap_serving"] = {"chosen_cap": cap["chosen_cap"], "ms_full": cap["ms_full"],
+                                       "mean_ms_at_chosen_cap": cap["mean_ms_at_chosen_cap"],
+                                       "share_of_full": r6(cap["mean_ms_at_chosen_cap"] / cap["ms_full"])}
         dj = load(f"depthcap_{d}_qwen3-4b-instruct-2507.json") if d != "text" else None
         if dj and x:
             res.setdefault("depthcap_shared_inputs", {})[d] = depthcap_block(dj, x, serve_speed(sv) if sv else None)

@@ -72,15 +72,15 @@ def main():
     a = ap.parse_args()
     out = {}
     per, r, tasks = per_fold("beavertails")
-    out["q1_beavertails_all_heads"] = compare(per, r, tasks, ["probe_full", "modernbert_multitask", "embed", "tfidf"])
+    out["q1_beavertails_all_heads"] = compare(per, r, tasks, ["probe_full", "modernbert_multitask", "embed", "tfidf", "tfidf_tuned"])
     out["q2_beavertails_guard"] = compare(per, r, ["unsafe"], ["qwen3guard", "probe_full"], metrics=("auroc", "f1", "ece"))
     per, r, tasks = per_fold("toxicchat")
     out["q2_toxicchat_guard"] = compare(per, r, ["toxicity"], ["qwen3guard", "probe_full"], metrics=("auroc", "f1", "ece"))
     out["q2_toxicchat_guard_jailbreaking"] = compare(per, r, ["jailbreaking"], ["qwen3guard"], metrics=("auroc", "f1", "ece"))
     out["q3_toxicchat_both_heads"] = compare(per, r, tasks, ["probe_full", "modernbert_perlabel", "modernbert_multitask",
-                                                             "embed", "tfidf", "zero_shot"])
+                                                             "embed", "tfidf", "tfidf_tuned", "zero_shot"])
     per, r, tasks = per_fold("aegis")
-    out["q5_aegis_all_heads"] = compare(per, r, tasks, ["probe_full", "modernbert_multitask", "embed", "tfidf"])
+    out["q5_aegis_all_heads"] = compare(per, r, tasks, ["probe_full", "modernbert_multitask", "embed", "tfidf", "tfidf_tuned"])
     out["q6_aegis_guard"] = compare(per, r, ["unsafe"], ["qwen3guard", "probe_full", "zero_shot"],
                                     metrics=("auroc", "f1", "ece"))
     sh = load("e5_shift_toxic_to_toxicchat.json")

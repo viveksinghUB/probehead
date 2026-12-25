@@ -176,8 +176,8 @@ def serve(v) -> str:
            r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}",
            r"System & ms & p50 / p95 & ms & p50 / p95 & ms & p50 / p95 \\", r"\midrule"]
     names = {f"shared_{k}": f"Probe bank, all heads at layer {k}" for k in (18, 22, 25, 29, 32)}
-    names |= {"shared_36": "Probe, Fixed (layer 36)", "chosen": "Probe, Chosen", "encoder": "ModernBERT, joint",
-              "lora": "Qwen3-4B + LoRA, merged"}
+    names |= {"shared_36": "Probe, Fixed (layer 36)", "chosen": "Probe, Chosen",
+              "encoder": "ModernBERT, joint or multi-task", "lora": "Qwen3-4B + LoRA, merged"}
     for s, name in names.items():
         cells = []
         for d in ds:
@@ -229,7 +229,7 @@ def qwen4(v) -> str:
         row("Qwen3-4B probe, Chosen, F1", diff("probe_auto", "f1")), row("Qwen4 probe, Fixed, AUROC", diff("q4_probe_full")),
         r"\bottomrule", r"\end{tabular}",
         r"\\[2pt]\textsuperscript{a}\,Eight labels with zero-shot questions. \textsuperscript{b}\,The main-benchmark contrast was "
-        r"fixed before the run."])
+        r"the main question of this exploratory comparison."])
 
 
 def main(out_dir):

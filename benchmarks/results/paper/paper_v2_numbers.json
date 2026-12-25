@@ -20717,6 +20717,18 @@
    }
   }
  },
+ "depthcap_serving": {
+  "chosen_cap": [
+   "18",
+   "18",
+   "18",
+   "18",
+   "22"
+  ],
+  "ms_full": 106.052,
+  "mean_ms_at_chosen_cap": 55.6642,
+  "share_of_full": 0.524876
+ },
  "depthcap_shared_inputs": {
   "goemotions": {
    "rule": "shallowest cap with mean val AUROC >= full depth's - 0.005",
