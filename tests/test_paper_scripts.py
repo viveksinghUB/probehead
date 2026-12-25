@@ -163,6 +163,13 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
         for s, r in stored[t]["48"].items():
             for k in ("auroc", "ece", "brier", "log_loss"):
                 assert abs(cal[t]["48"][s]["platt"][k] - r["probe_full"][k]) < 2e-4
+    ab.cmd_zscalib(path, folds=(0,), budgets=(48,), seeds=(0, 1))  # calib arm = stored zero-shot run
+    zsc = json.load(open(tmp_path / "zscalib_syn.json"))["folds"]["0"]
+    assert set(zsc) == {"a"}
+    for s, r in stored["a"]["48"].items():
+        assert zsc["a"]["48"][s]["probe_usable"] and zsc["a"]["48"][s]["all"]["n"] == 48
+        for k in ("auroc", "ece", "brier", "log_loss"):
+            assert abs(zsc["a"]["48"][s]["calib"][k] - r["zero_shot"][k]) < 2e-4
 
 
 def test_prefix_tfidf_clips_and_keeps_the_whole_text_arm(tmp_path):

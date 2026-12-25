@@ -6,6 +6,7 @@
     python benchmarks/paper/ablation_v3.py addcost   BUNDLE --embed EMBED.npz [--out DIR]
     python benchmarks/paper/ablation_v3.py budget    BUNDLE [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py budgetcalib BUNDLE [--out DIR]  # five folds, text
+    python benchmarks/paper/ablation_v3.py zscalib BUNDLE [--out DIR]  # five folds, text with zero-shot scores
     python benchmarks/paper/ablation_v3.py ties      BUNDLE [--out DIR]   # five folds, after factorial
 
 factorial : per fold, heads with fixed or selected layer crossed with fixed or selected pooling
@@ -28,6 +29,9 @@ budgetcalib: the Fixed probe on the same label-budget draws with its raw probabi
             temperature scaling and isotonic regression, each fitted on the draw's calib share, and the calib
             base rate as a constant prediction: is the poor calibration at small budgets due to Platt scaling?
             Read-outs fixed before the run: test ECE and log-loss at 48 labels; Brier, 96 and 192 labels as support.
+zscalib   : calibrated zero-shot prompting on the label-budget draws, with Platt scaling fitted on the draw's calib
+            share (as in the budget curves) and on all its records, which zero-shot prompting does not need for
+            anything else. Added after an outside review and after seeing the two new datasets' budget results.
 ties      : two selectors that differ only in the depth they prefer on ties: the highest val AUROC
             (to 1e-4, from the stored factorial trace), then the shallowest or the deepest layer, then
             the pooling in the order last, mean, last+mean.
@@ -222,6 +226,33 @@ def cmd_budgetcalib(path, folds=FOLDS, budgets=(48, 96, 192), seeds=LC_SEEDS):
         save_json(res, out_path)
 
 
+def cmd_zscalib(path, folds=FOLDS, budgets=(48, 96, 192), seeds=LC_SEEDS):
+    b, tag = Bundle(path), tag_of(path)
+    out_path = os.path.join(OUT, f"zscalib_{tag}.json")
+    res = {"bundle": tag, "library": library_info(), "budgets": list(budgets), "seeds": list(seeds), "folds": {}}
+    at = {i: n for n, i in enumerate(b.ids)}
+    for f in folds:
+        base, curve = b.fold(f), {}
+        test = np.array([s == "test" for s in base])
+        for t in [t for t in b.tasks if t in b.zs]:
+            z, y = np.asarray(b.zs[t], float), np.asarray(b.y[t])
+            te = test & (y >= 0)
+            for B in budgets:
+                for seed in seeds:
+                    role, rec = budget_draw(b.ids, b.group, base, b.y[t], B, seed)
+                    row = {"probe_usable": "rejected" not in rec}
+                    for arm, use in (("calib", ("calib",)), ("all", ("train", "val", "calib"))):
+                        i = [at[k] for k, r in role.items() if r in use]
+                        row[f"{arm}_usable"] = len(role) == B and len(set(y[i])) == 2
+                        if row[f"{arm}_usable"]:
+                            r = scores_report(y[te], Platt.fit(z[i], y[i])(z[te]))
+                            row[arm] = {"n": len(i), **{k: r[k] for k in ("auroc", "ece", "brier", "log_loss")}}
+                    curve.setdefault(t, {}).setdefault(str(B), {})[str(seed)] = row
+        res["folds"][str(f)] = curve
+        print(f"zero-shot calibration {tag} f{f}", flush=True)
+        save_json(res, out_path)
+
+
 POOL_ORDER = ("last", "mean", "last+mean")
 
 
@@ -389,7 +420,7 @@ def cmd_addcost(path, embed_path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "addcost", "budget", "budgetcalib", "ties"])
+    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "addcost", "budget", "budgetcalib", "zscalib", "ties"])
     ap.add_argument("bundle")
     ap.add_argument("--embed", default=None)
     ap.add_argument("--out", default=None)
@@ -407,6 +438,8 @@ if __name__ == "__main__":
         cmd_budget(a.bundle, a.folds)
     elif a.cmd == "budgetcalib":
         cmd_budgetcalib(a.bundle, a.folds)
+    elif a.cmd == "zscalib":
+        cmd_zscalib(a.bundle, a.folds)
     elif a.cmd == "ties":
         cmd_ties(a.bundle, a.folds)
     else:
