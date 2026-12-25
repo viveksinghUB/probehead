@@ -157,6 +157,12 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
         for s, r in stored[t]["48"].items():
             for arm, m in (("full_lastmean", "probe_full"), ("auto_auto", "probe_auto")):
                 assert new[t]["48"][s][arm]["auroc"] == r[m]["auroc"]
+    ab.cmd_budgetcalib(path, folds=(0,), budgets=(48,), seeds=(0, 1))  # its Platt arm: the stored Fixed probe
+    cal = json.load(open(tmp_path / "budgetcalib_syn.json"))["folds"]["0"]
+    for t in stored:
+        for s, r in stored[t]["48"].items():
+            for k in ("auroc", "ece", "brier", "log_loss"):
+                assert abs(cal[t]["48"][s]["platt"][k] - r["probe_full"][k]) < 2e-4
 
 
 def test_prefix_tfidf_clips_and_keeps_the_whole_text_arm(tmp_path):

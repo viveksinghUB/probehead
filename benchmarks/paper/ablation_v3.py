@@ -5,6 +5,7 @@
     python benchmarks/paper/ablation_v3.py depthrules BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py addcost   BUNDLE --embed EMBED.npz [--out DIR]
     python benchmarks/paper/ablation_v3.py budget    BUNDLE [--out DIR]   # five folds, text
+    python benchmarks/paper/ablation_v3.py budgetcalib BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py ties      BUNDLE [--out DIR]   # five folds, after factorial
 
 factorial : per fold, heads with fixed or selected layer crossed with fixed or selected pooling
@@ -23,6 +24,10 @@ depthrules: the depthcap heads, stored per head (val and test AUROC at each laye
 addcost   : wall time and peak memory to fit 1 and 10 new heads on cached features (fold 0):
             fixed probe, selected probe, bge-large + head, tuned TF-IDF; plus feature-cache sizes.
 budget    : the four fixed/selected layer x pooling arms on the label-budget draws of ``cpu_v2.py budget``.
+budgetcalib: the Fixed probe on the same label-budget draws with its raw probabilities, Platt scaling,
+            temperature scaling and isotonic regression, each fitted on the draw's calib share, and the calib
+            base rate as a constant prediction: is the poor calibration at small budgets due to Platt scaling?
+            Read-outs fixed before the run: test ECE and log-loss at 48 labels; Brier, 96 and 192 labels as support.
 ties      : two selectors that differ only in the depth they prefer on ties: the highest val AUROC
             (to 1e-4, from the stored factorial trace), then the shallowest or the deepest layer, then
             the pooling in the order last, mean, last+mean.
@@ -183,6 +188,37 @@ def cmd_budget(path, folds=FOLDS, budgets=(48, 96, 192), seeds=LC_SEEDS):
                     curve.setdefault(t, {}).setdefault(str(B), {})[str(seed)] = row
         res["folds"][str(f)] = curve
         print(f"budget ablation {tag} f{f} ({time.time() - t0:.0f}s)", flush=True)
+        save_json(res, out_path)
+
+
+def cmd_budgetcalib(path, folds=FOLDS, budgets=(48, 96, 192), seeds=LC_SEEDS):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features(layers=[max(b.layers)])
+    L = max(feats.available_layers)
+    out_path = os.path.join(OUT, f"budgetcalib_{tag}.json")
+    res = {"bundle": tag, "library": library_info(), "probe": {"layer": L, "pooling": "last+mean"},
+           "budgets": list(budgets), "seeds": list(seeds), "folds": {}}
+    for f in folds:
+        t0, base, curve = time.time(), b.fold(f), {}
+        for t in b.tasks:
+            for B in budgets:
+                for seed in seeds:
+                    role, rec = budget_draw(b.ids, b.group, base, b.y[t], B, seed)
+                    if "rejected" in rec:
+                        continue
+                    sp = [("test" if s == "test" else role.get(i, "")) for i, s in zip(b.ids, base)]
+                    data = b.dataset(splits=sp)
+                    bank = ph.HeadBank(feats, data)
+                    bank.add("h", task=t, layer=L, pooling="last+mean")
+                    bank.fit()
+                    row = calib_maps(bank.heads["h"], feats, data, t, sp, b.ids)
+                    yc = data.labels(t, ids_of(sp, b.ids, b.y[t], "calib"))
+                    yt = data.labels(t, ids_of(sp, b.ids, b.y[t], "test"))
+                    r = scores_report(yt, np.full(len(yt), float(np.mean(yc))))
+                    row["base_rate"] = {k: r[k] for k in ("auroc", "ece", "brier", "log_loss")}
+                    curve.setdefault(t, {}).setdefault(str(B), {})[str(seed)] = row
+        res["folds"][str(f)] = curve
+        print(f"budget calibration {tag} f{f} ({time.time() - t0:.0f}s)", flush=True)
         save_json(res, out_path)
 
 
@@ -353,7 +389,7 @@ def cmd_addcost(path, embed_path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "addcost", "budget", "ties"])
+    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "addcost", "budget", "budgetcalib", "ties"])
     ap.add_argument("bundle")
     ap.add_argument("--embed", default=None)
     ap.add_argument("--out", default=None)
@@ -369,6 +405,8 @@ if __name__ == "__main__":
         cmd_depthrules(a.bundle, a.folds)
     elif a.cmd == "budget":
         cmd_budget(a.bundle, a.folds)
+    elif a.cmd == "budgetcalib":
+        cmd_budgetcalib(a.bundle, a.folds)
     elif a.cmd == "ties":
         cmd_ties(a.bundle, a.folds)
     else:
