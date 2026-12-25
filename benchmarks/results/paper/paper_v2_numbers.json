@@ -14079,6 +14079,370 @@
    }
   }
  },
+ "budget_new_data": {
+  "labels": [
+   "trec/entity",
+   "trec/description",
+   "trec/human",
+   "trec/location",
+   "trec/number",
+   "emotion/anger",
+   "emotion/joy",
+   "emotion/sadness"
+  ],
+  "attempted": {
+   "48": 225,
+   "192": 225
+  },
+  "valid": {
+   "48": {
+    "trec/entity": 24,
+    "trec/description": 19,
+    "trec/human": 20,
+    "trec/location": 16,
+    "trec/number": 18,
+    "emotion/anger": 25,
+    "emotion/joy": 20,
+    "emotion/optimism": 14,
+    "emotion/sadness": 25
+   },
+   "192": {
+    "trec/entity": 25,
+    "trec/description": 25,
+    "trec/human": 25,
+    "trec/location": 25,
+    "trec/number": 25,
+    "emotion/anger": 25,
+    "emotion/joy": 25,
+    "emotion/optimism": 24,
+    "emotion/sadness": 25
+   }
+  },
+  "by_budget": {
+   "48": {
+    "methods": {
+     "probe_full": {
+      "auroc": {
+       "mean": 0.852156,
+       "sd": 0.008674,
+       "n": 5
+      },
+      "ece": {
+       "mean": 0.112064,
+       "sd": 0.010711,
+       "n": 5
+      },
+      "brier": {
+       "mean": 0.138057,
+       "sd": 0.003787,
+       "n": 5
+      }
+     },
+     "probe_auto": {
+      "auroc": {
+       "mean": 0.82177,
+       "sd": 0.009278,
+       "n": 5
+      },
+      "ece": {
+       "mean": 0.110983,
+       "sd": 0.012148,
+       "n": 5
+      },
+      "brier": {
+       "mean": 0.148475,
+       "sd": 0.004452,
+       "n": 5
+      }
+     },
+     "embed": {
+      "auroc": {
+       "mean": 0.826021,
+       "sd": 0.011195,
+       "n": 5
+      },
+      "ece": {
+       "mean": 0.11164,
+       "sd": 0.005615,
+       "n": 5
+      },
+      "brier": {
+       "mean": 0.148478,
+       "sd": 0.004055,
+       "n": 5
+      }
+     },
+     "zero_shot": {
+      "auroc": {
+       "mean": 0.88737,
+       "sd": 0.00551,
+       "n": 5
+      },
+      "ece": {
+       "mean": 0.119259,
+       "sd": 0.008712,
+       "n": 5
+      },
+      "brier": {
+       "mean": 0.125059,
+       "sd": 0.001676,
+       "n": 5
+      }
+     }
+    },
+    "probe_full_minus": {
+     "minus_chosen": {
+      "mean": 0.030385,
+      "per_fold": [
+       0.030144,
+       0.035336,
+       0.028116,
+       0.029489,
+       0.028841
+      ],
+      "verdict": "replicates",
+      "by_dataset": {
+       "trec": 0.023654,
+       "emotion": 0.041604
+      },
+      "by_label": {
+       "trec/entity": 0.022531,
+       "trec/description": -0.015034,
+       "trec/human": 0.059114,
+       "trec/location": 0.07862,
+       "trec/number": -0.026961,
+       "emotion/anger": 0.041716,
+       "emotion/joy": 0.04462,
+       "emotion/sadness": 0.038476
+      },
+      "draws_ahead": [
+       111,
+       167
+      ]
+     },
+     "minus_embed": {
+      "mean": 0.026135,
+      "per_fold": [
+       0.03337,
+       0.012969,
+       0.029916,
+       0.025287,
+       0.029132
+      ],
+      "verdict": "replicates",
+      "by_dataset": {
+       "trec": 0.025909,
+       "emotion": 0.026511
+      },
+      "by_label": {
+       "trec/entity": 0.050592,
+       "trec/description": 0.063107,
+       "trec/human": 0.020071,
+       "trec/location": -0.032225,
+       "trec/number": 0.028,
+       "emotion/anger": 0.028416,
+       "emotion/joy": 0.02468,
+       "emotion/sadness": 0.026436
+      },
+      "draws_ahead": [
+       130,
+       167
+      ]
+     },
+     "minus_zero_shot": {
+      "mean": -0.035214,
+      "per_fold": [
+       -0.022409,
+       -0.039272,
+       -0.027572,
+       -0.036936,
+       -0.049884
+      ],
+      "verdict": "does not replicate",
+      "by_dataset": {
+       "trec": -0.028702,
+       "emotion": -0.046068
+      },
+      "by_label": {
+       "trec/entity": -0.00143,
+       "trec/description": 0.032147,
+       "trec/human": -0.004278,
+       "trec/location": -0.06486,
+       "trec/number": -0.10509,
+       "emotion/anger": -0.024932,
+       "emotion/joy": -0.036485,
+       "emotion/sadness": -0.076788
+      },
+      "draws_ahead": [
+       49,
+       167
+      ]
+     }
+    }
+   },
+   "192": {
+    "methods": {
+     "probe_full": {
+      "auroc": {
+       "mean": 0.920577,
+       "sd": 0.004451,
+       "n": 5
+      },
+      "ece": {
+       "mean": 0.065181,
+       "sd": 0.002966,
+       "n": 5
+      },
+      "brier": {
+       "mean": 0.091598,
+       "sd": 0.003531,
+       "n": 5
+      }
+     },
+     "probe_auto": {
+      "auroc": {
+       "mean": 0.918634,
+       "sd": 0.005552,
+       "n": 5
+      },
+      "ece": {
+       "mean": 0.065484,
+       "sd": 0.005589,
+       "n": 5
+      },
+      "brier": {
+       "mean": 0.09225,
+       "sd": 0.003497,
+       "n": 5
+      }
+     },
+     "embed": {
+      "auroc": {
+       "mean": 0.900986,
+       "sd": 0.005861,
+       "n": 5
+      },
+      "ece": {
+       "mean": 0.066323,
+       "sd": 0.004733,
+       "n": 5
+      },
+      "brier": {
+       "mean": 0.101989,
+       "sd": 0.004188,
+       "n": 5
+      }
+     },
+     "zero_shot": {
+      "auroc": {
+       "mean": 0.88737,
+       "sd": 0.00551,
+       "n": 5
+      },
+      "ece": {
+       "mean": 0.0704,
+       "sd": 0.003693,
+       "n": 5
+      },
+      "brier": {
+       "mean": 0.10713,
+       "sd": 0.003512,
+       "n": 5
+      }
+     }
+    },
+    "probe_full_minus": {
+     "minus_chosen": {
+      "mean": 0.001943,
+      "per_fold": [
+       0.004037,
+       0.006755,
+       0.000598,
+       -0.001718,
+       4.3e-05
+      ],
+      "verdict": "mixed",
+      "by_dataset": {
+       "trec": -0.002048,
+       "emotion": 0.008595
+      },
+      "by_label": {
+       "trec/entity": 0.000336,
+       "trec/description": -0.012612,
+       "trec/human": -0.0023,
+       "trec/location": 0.0006,
+       "trec/number": 0.003736,
+       "emotion/anger": 0.011484,
+       "emotion/joy": 0.013108,
+       "emotion/sadness": 0.001192
+      },
+      "draws_ahead": [
+       86,
+       200
+      ]
+     },
+     "minus_embed": {
+      "mean": 0.019591,
+      "per_fold": [
+       0.01908,
+       0.01729,
+       0.013672,
+       0.024232,
+       0.02368
+      ],
+      "verdict": "replicates",
+      "by_dataset": {
+       "trec": 0.027219,
+       "emotion": 0.006877
+      },
+      "by_label": {
+       "trec/entity": 0.058884,
+       "trec/description": 0.052504,
+       "trec/human": 0.008776,
+       "trec/location": 0.002056,
+       "trec/number": 0.013876,
+       "emotion/anger": 0.000344,
+       "emotion/joy": 0.002712,
+       "emotion/sadness": 0.017576
+      },
+      "draws_ahead": [
+       151,
+       200
+      ]
+     },
+     "minus_zero_shot": {
+      "mean": 0.033207,
+      "per_fold": [
+       0.036382,
+       0.03445,
+       0.029465,
+       0.034255,
+       0.031483
+      ],
+      "verdict": "replicates",
+      "by_dataset": {
+       "trec": 0.051529,
+       "emotion": 0.002671
+      },
+      "by_label": {
+       "trec/entity": 0.109764,
+       "trec/description": 0.09318,
+       "trec/human": 0.040632,
+       "trec/location": 0.014812,
+       "trec/number": -0.000744,
+       "emotion/anger": 0.010516,
+       "emotion/joy": 0.00234,
+       "emotion/sadness": -0.004844
+      },
+      "draws_ahead": [
+       153,
+       200
+      ]
+     }
+    }
+   }
+  }
+ },
  "budget_calibration": {
   "labels": [
    "sms_spam",

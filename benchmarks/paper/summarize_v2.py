@@ -63,6 +63,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
             "e1v2_text_budget-early_modernbert-base.json", "e1v2_text_budget-short_modernbert-base.json",
             "budgetablation_text_qwen3-4b-instruct-2507.json", "budgetcalib_text_qwen3-4b-instruct-2507.json", "ties_video_qwen3-vl-2b-instruct.json",
+            *[f"budget_{d}_qwen3-4b-instruct-2507{f}.json" for d in ("trec", "emotion") for f in ("", "_f1", "_f2", "_f3", "_f4")],
             *[f"ties_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "irony")],
             *[f"folds_{d}_qwen4-35b-a3b.json" for d in ("text", "goemotions", "irony")]]
 SOURCE_OF = {"sms_spam": "sms", "email_spam": "enron", "positive": "sst2",
@@ -423,6 +424,49 @@ def budget_robust_block(runs, labels):
                          "without_source": {s: r6(np.mean([per[t] for t in labels if t not in ts])) for s, ts in src.items()},
                          "draws_ahead": [sum(x > 0 for x in every), len(every)],
                          "median_sd_between_draws": r6(np.median(sds)) if sds else None}
+        out["by_budget"][B] = row
+    return out
+
+
+def budget_new_block(by_data):
+    """Small budgets on datasets not used before (SMALLBUDGET_PLAN.md): the planned contrasts and their verdicts.
+
+    ``by_data``: {dataset: five fold runs}. Labels need a valid draw at every budget in every fold; scores are averaged
+    over draws, then labels (equal weight, both datasets pooled), then folds.
+    """
+    names = {"probe_full": "minus_fixed", "probe_auto": "minus_chosen", "embed": "minus_embed", "zero_shot": "minus_zero_shot"}
+    labels, attempted, valid = [], {}, {}
+    for d, runs in by_data.items():
+        need(sorted(str(r["fold"]) for r in runs) == FOLDS, f"new-data budgets: {d} folds missing")
+        fps = [{k: v for k, v in r["fingerprint"].items() if k != "fold"} for r in runs]
+        need(all(f == fps[0] for f in fps), f"new-data budgets: {d} folds were run with different setups")
+        need(runs[0]["budgets"] == [48, 192], "new-data budgets: unexpected budgets")
+        for t in runs[0]["draws"]:
+            if all(r["curve"].get(t, {}).get(B) for r in runs for B in ("48", "192")):
+                labels.append((d, t))
+            for B in ("48", "192"):
+                dr = [x for r in runs for x in r["draws"][t][B].values()]
+                attempted[B] = attempted.get(B, 0) + len(dr)
+                valid.setdefault(B, {})[f"{d}/{t}"] = sum("rejected" not in x for x in dr)
+    out = {"labels": [f"{d}/{t}" for d, t in labels], "attempted": attempted, "valid": valid, "by_budget": {}}
+    for B in ("48", "192"):
+        runs = {d: sorted(rs, key=lambda r: r["fold"]) for d, rs in by_data.items()}
+        val = {m: {q: np.array([[np.mean([x[m][q] for x in runs[d][f]["curve"][t][B].values()]) for d, t in labels]
+                                for f in range(5)]) for q in ("auroc", "ece", "brier")} for m in names}     # folds x labels
+        row = {"methods": {m: {q: ms(a.mean(1)) for q, a in v.items()} for m, v in val.items()}, "probe_full_minus": {}}
+        for m, name in names.items():
+            if m == "probe_full":
+                continue
+            d = val["probe_full"]["auroc"] - val[m]["auroc"]
+            every = [x["probe_full"]["auroc"] - x[m]["auroc"] for ds, t in labels for r in runs[ds] for x in r["curve"][t][B].values()]
+            data = {ds: float(np.mean(d[:, [i for i, (e, _) in enumerate(labels) if e == ds]])) for ds in by_data}
+            mean, folds = float(d.mean()), d.mean(1)
+            verdict = ("replicates" if mean >= 0.01 and (folds > 0).all() and min(data.values()) > 0
+                       else "does not replicate" if mean <= 0 else "mixed")
+            row["probe_full_minus"][name] = {"mean": r6(mean), "per_fold": [r6(x) for x in folds], "verdict": verdict,
+                                             "by_dataset": {k: r6(x) for k, x in data.items()},
+                                             "by_label": {f"{ds}/{t}": r6(x) for (ds, t), x in zip(labels, d.mean(0))},
+                                             "draws_ahead": [sum(x > 0 for x in every), len(every)]}
         out["by_budget"][B] = row
     return out
 
@@ -814,6 +858,10 @@ def main():
     runs = [bud] + [load(f"budget_text_qwen3-4b-instruct-2507_f{f}.json") for f in (1, 2, 3, 4)]
     if all(runs):
         res["budget_folds"] = budget_folds_block(runs)
+        new = {d: [x for x in (load(f"budget_{d}_qwen3-4b-instruct-2507{s}.json") for s in ("", "_f1", "_f2", "_f3", "_f4")) if x]
+               for d in ("trec", "emotion")}
+        if all(new.values()):
+            res["budget_new_data"] = budget_new_block(new)
         bc = load("budgetcalib_text_qwen3-4b-instruct-2507.json")
         if bc:
             res["budget_calibration"] = budget_calib_block(bc, runs, res["budget_folds"]["labels"])

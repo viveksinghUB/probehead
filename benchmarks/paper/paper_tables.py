@@ -200,6 +200,23 @@ def budget_robust(v) -> str:
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
+def budget_new(v) -> str:
+    """The small-budget comparison on two new datasets: AUROC per label and mean, then ECE and Brier score."""
+    n = v["budget_new_data"]
+    cols = ("minus_chosen", "minus_embed", "minus_zero_shot")
+    b, ds = n["by_budget"], {"trec": "TREC", "emotion": "Emotion"}
+    out = [r"\begin{tabular}{lcccccc}", r"\toprule", r" & \multicolumn{3}{c}{48 labels} & \multicolumn{3}{c}{192 labels} \\",
+           r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+           "Fixed probe minus & " + " & ".join(["Chosen & bge-large & Zero-shot"] * 2) + r" \\", r"\midrule"]
+
+    def line(name, f):
+        return f"{name} & " + " & ".join(f"${f(b[B]['probe_full_minus'][c]):+.3f}$" for B in ("48", "192") for c in cols) + r" \\"
+    out += [line(f"{ds[t.split('/')[0]]}, \\texttt{{{t.split('/')[1]}}}", lambda x, t=t: x["by_label"][t]) for t in n["labels"]]
+    out += [r"\midrule"] + [line(f"Mean, {ds[d]}", lambda x, d=d: x["by_dataset"][d]) for d in ds]
+    out += [line("Mean, all eight labels", lambda x: x["mean"])]
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def budget_maps(v) -> str:
     """Calibration maps for the Fixed probe at small budgets: test ECE, Brier score and log-loss."""
     b = v["budget_calibration"]["by_budget"]
@@ -284,7 +301,7 @@ def main(out_dir):
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
                      ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules),
-                     ("budget_robust", budget_robust), ("budget_maps", budget_maps),
+                     ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:
