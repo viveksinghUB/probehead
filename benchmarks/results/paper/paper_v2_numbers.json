@@ -21015,6 +21015,36 @@
      "ms_at_bank_depth": 89.0448,
      "share_of_full": 0.839633
     },
+    "shared_every_head": {
+     "bank_depth": [
+      "32",
+      "32",
+      "29",
+      "29",
+      "29"
+     ],
+     "test_auroc": {
+      "mean": 0.946954,
+      "sd": 0.007532,
+      "n": 5
+     },
+     "minus_full": {
+      "mean": 0.002534,
+      "lo": -0.004894,
+      "hi": 0.009961,
+      "p": 0.397218,
+      "per_fold": [
+       0.002311,
+       0.001482,
+       0.004833,
+       -0.002685,
+       0.006728
+      ]
+     },
+     "heads_below_full": 55,
+     "ms_at_bank_depth": 89.0448,
+     "share_of_full": 0.839633
+    },
     "layer_only": {
      "bank_depth": [
       "36",
@@ -21157,6 +21187,36 @@
      "heads_below_full": 88,
      "ms_at_bank_depth": 27.107,
      "share_of_full": 0.928004
+    },
+    "shared_every_head": {
+     "bank_depth": [
+      "36",
+      "36",
+      "36",
+      "36",
+      "36"
+     ],
+     "test_auroc": {
+      "mean": 0.888038,
+      "sd": 0.004487,
+      "n": 5
+     },
+     "minus_full": {
+      "mean": 0.0,
+      "lo": 0.0,
+      "hi": 0.0,
+      "p": 1.0,
+      "per_fold": [
+       0.0,
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "heads_below_full": 0,
+     "ms_at_bank_depth": 29.21,
+     "share_of_full": 1.0
     },
     "layer_only": {
      "bank_depth": [
@@ -21308,6 +21368,36 @@
      "heads_below_full": 39,
      "ms_at_bank_depth": 965.17,
      "share_of_full": 0.881967
+    },
+    "shared_every_head": {
+     "bank_depth": [
+      "29",
+      "36",
+      "32",
+      "32",
+      "32"
+     ],
+     "test_auroc": {
+      "mean": 0.930984,
+      "sd": 0.006628,
+      "n": 5
+     },
+     "minus_full": {
+      "mean": 0.000213,
+      "lo": -0.005967,
+      "hi": 0.006394,
+      "p": 0.928264,
+      "per_fold": [
+       0.001846,
+       0.0,
+       -0.004858,
+       0.002477,
+       0.001603
+      ]
+     },
+     "heads_below_full": 32,
+     "ms_at_bank_depth": 983.74,
+     "share_of_full": 0.898936
     },
     "layer_only": {
      "bank_depth": [

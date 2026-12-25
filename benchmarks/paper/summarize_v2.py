@@ -552,6 +552,8 @@ def depthrules_block(dr, dc, folds_json, speed):
     """Which layer a bank runs to when the shared rule's pooling, tolerance and point estimate are applied per head.
 
     ``point``: each head takes the shallowest layer whose own val AUROC is within the tolerance of full depth;
+    ``shared_every_head``: the shallowest single layer that keeps every head within the tolerance (the published
+    shared rule applies the tolerance to the mean over heads, so losses on some heads can offset gains on others);
     ``layer_only``: each head's layer from the bootstrap selector; ``shared``: the published shared layer.
     ``by_label``: test AUROC at the shared layer minus full depth, averaged over folds.
     """
@@ -568,6 +570,8 @@ def depthrules_block(dr, dc, folds_json, speed):
                 need(abs(got - pub) < 2e-4, f"depthrules: fold {f} layer {k} {q} {got} is not the depthcap value {pub}")
     pick = {"point": [{t: next(k for k in layers if h[t]["val_auroc"][k] >= h[t]["val_auroc"][full] - tol) for t in tasks}
                       for h in H],
+            "shared_every_head": [dict.fromkeys(tasks, next(k for k in layers if all(
+                h[t]["val_auroc"][k] >= h[t]["val_auroc"][full] - tol for t in tasks))) for h in H],
             "layer_only": [{t: str(h[t]["layer_only"]) for t in tasks} for h in H],
             "shared": [{t: str(dc["folds"][f]["chosen_cap"]) for t in tasks} for f in FOLDS]}
     base = np.array([np.mean([h[t]["test_auroc"][full] for t in tasks]) for h in H])

@@ -170,8 +170,8 @@ def depthcap_shared(v) -> str:
 
 def depthrules(v) -> str:
     """Per-head against shared depth with the same pooling, tolerance and point estimate."""
-    names = {"layer_only": "Per head, bootstrap bound (Layer-only)", "point": "Per head, point estimate",
-             "shared": "One layer for the bank (Shared layer)"}
+    names = {"layer_only": "Per head, bootstrap bound", "point": "Per head, point estimate",
+             "shared_every_head": "One layer, every head within tolerance", "shared": "One layer, mean within tolerance"}
     out = [r"\begin{tabular}{llcccc}", r"\toprule",
            r"Dataset & Layer chosen & Bank depth, folds 0--4 & AUROC & Minus full depth & Time \\", r"\midrule"]
     for i, (d, label) in enumerate((("text", "Main (11)"), ("goemotions", "GoEmotions (18)"), ("ecthr", "ECtHR (8)"))):
@@ -181,7 +181,7 @@ def depthrules(v) -> str:
         for j, (k, name) in enumerate(names.items()):
             y = x["rules"][k]
             out.append(f"{label if j == 0 else ''} & {name} & {', '.join(y['bank_depth'])} & ${y['test_auroc']['mean']:.3f}$ & "
-                       f"{iv(y['minus_full'])} & {100 * y['share_of_full']:.0f}\\% \\\\")
+                       f"{iv(y['minus_full']) if y['heads_below_full'] else 'full depth'} & {100 * y['share_of_full']:.0f}\\% \\\\")
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
