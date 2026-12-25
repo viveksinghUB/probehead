@@ -57,6 +57,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "ablation_goemotions_qwen3-4b-instruct-2507.json", "ablation_irony_qwen3-4b-instruct-2507.json",
             "ablation_image_qwen3-vl-2b-instruct.json", "ablation_video_qwen3-vl-2b-instruct.json",
             *[f"depthcap_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "ecthr")],
+            *[f"depthrules_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "ecthr")],
             "depthcap_goemotions_qwen4-35b-a3b.json", *[f"serve_{d}.json" for d in ("text", "goemotions", "ecthr")],
             *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json",
             "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
@@ -64,6 +65,9 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "budgetablation_text_qwen3-4b-instruct-2507.json", "ties_video_qwen3-vl-2b-instruct.json",
             *[f"ties_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "irony")],
             *[f"folds_{d}_qwen4-35b-a3b.json" for d in ("text", "goemotions", "irony")]]
+SOURCE_OF = {"sms_spam": "sms", "email_spam": "enron", "positive": "sst2",
+             **{t: "civil" for t in ("toxic", "insult", "obscene", "identity_attack")},
+             **{f"news_{t}": "ag" for t in ("world", "sports", "business", "scitech")}}
 STRICT = True
 
 
@@ -397,6 +401,30 @@ def budget_folds_block(runs):
     return out
 
 
+def budget_robust_block(runs, labels):
+    """Does one source or label carry the small-budget result? Fixed minus Chosen and minus bge, AUROC.
+
+    Per label (draws averaged within a fold, then folds), with each source's labels left out, and the spread between
+    accepted draws of the same label and fold. Descriptive: no interval, as in ``budget_folds_block``.
+    """
+    out = {"labels": labels, "by_budget": {}}
+    for B in map(str, runs[0]["budgets"]):
+        row = {}
+        for name, m in (("minus_chosen", "probe_auto"), ("minus_embed", "embed")):
+            per, sds = {}, []
+            for t in labels:
+                d = [[x["probe_full"]["auroc"] - x[m]["auroc"] for x in r["curve"][t][B].values()] for r in runs]
+                need(all(d), f"budget robustness: {t}/{B} has a fold without draws")
+                per[t] = float(np.mean([np.mean(x) for x in d]))
+                sds += [float(np.std(x, ddof=1)) for x in d if len(x) > 1]
+            src = {s: [t for t in labels if SOURCE_OF[t] == s] for s in dict.fromkeys(SOURCE_OF[t] for t in labels)}
+            row[name] = {"mean": r6(np.mean(list(per.values()))), "by_label": {t: r6(x) for t, x in per.items()},
+                         "without_source": {s: r6(np.mean([per[t] for t in labels if t not in ts])) for s, ts in src.items()},
+                         "median_sd_between_draws": r6(np.median(sds)) if sds else None}
+        out["by_budget"][B] = row
+    return out
+
+
 def budget_ablation_block(ab, runs, labels):
     """Fixed or selected layer x pooling on the probe's label-budget draws, minus the fixed probe. No interval (see above)."""
     need(sorted(ab["folds"]) == FOLDS, "budget ablation: folds missing")
@@ -518,6 +546,49 @@ def depthcap_block(dc, folds_json, speed):
             "chosen_cap": caps, "at_chosen_cap": ms(at_cap),
             "chosen_minus_full": nb_interval(at_cap - te[layers[-1]], r),
             "mean_ms_at_chosen_cap": r6(np.mean([cost[k] for k in caps])) if speed else None, "ms_full": cost[layers[-1]]}
+
+
+def depthrules_block(dr, dc, folds_json, speed):
+    """Which layer a bank runs to when the shared rule's pooling, tolerance and point estimate are applied per head.
+
+    ``point``: each head takes the shallowest layer whose own val AUROC is within the tolerance of full depth;
+    ``layer_only``: each head's layer from the bootstrap selector; ``shared``: the published shared layer.
+    ``by_label``: test AUROC at the shared layer minus full depth, averaged over folds.
+    """
+    need(sorted(dr["folds"]) == FOLDS and dr["layers"] == dc["layers"], "depthrules: folds or layers differ")
+    r, _ = ratios(folds_json)
+    layers, full, tol = [str(k) for k in dr["layers"]], str(dr["layers"][-1]), dr["tolerance"]
+    H = [dr["folds"][f]["heads"] for f in FOLDS]
+    tasks = list(H[0])
+    need(all(list(h) == tasks for h in H), "depthrules: tasks differ between folds")
+    for f, h in zip(FOLDS, H):
+        for k in layers:
+            for q in ("val_auroc", "test_auroc"):
+                got, pub = np.mean([h[t][q][k] for t in tasks]), dc["folds"][f]["by_cap"][k][q]
+                need(abs(got - pub) < 2e-4, f"depthrules: fold {f} layer {k} {q} {got} is not the depthcap value {pub}")
+    pick = {"point": [{t: next(k for k in layers if h[t]["val_auroc"][k] >= h[t]["val_auroc"][full] - tol) for t in tasks}
+                      for h in H],
+            "layer_only": [{t: str(h[t]["layer_only"]) for t in tasks} for h in H],
+            "shared": [{t: str(dc["folds"][f]["chosen_cap"]) for t in tasks} for f in FOLDS]}
+    base = np.array([np.mean([h[t]["test_auroc"][full] for t in tasks]) for h in H])
+    ms_ = {k: speed["probe"][k]["ms_per_item"] for k in layers}
+    out, at = {"heads": len(tasks), "tolerance": tol, "full": ms(base), "ms_full": ms_[full], "rules": {}}, {}
+    for name, ps in pick.items():
+        at[name] = np.array([np.mean([h[t]["test_auroc"][p[t]] for t in tasks]) for h, p in zip(H, ps)])
+        depth = [str(max(int(k) for k in p.values())) for p in ps]
+        cost = float(np.mean([ms_[k] for k in depth]))
+        out["rules"][name] = {"bank_depth": depth, "test_auroc": ms(at[name]), "minus_full": nb_interval(at[name] - base, r),
+                              "heads_below_full": int(sum(k != full for p in ps for k in p.values())),
+                              "ms_at_bank_depth": r6(cost), "share_of_full": r6(cost / ms_[full])}
+    out["point_minus_shared"] = nb_interval(at["point"] - at["shared"], r)
+    lab = {t: r6(np.mean([h[t]["test_auroc"][p[t]] - h[t]["test_auroc"][full] for h, p in zip(H, pick["shared"])]))
+           for t in tasks}
+    v = np.array(list(lab.values()))
+    worst = min(lab, key=lab.get)
+    out["by_label"] = {"shared_minus_full": lab, "median": r6(np.median(v)), "worst": worst, "worst_diff": lab[worst],
+                       "loses_over_0.005": sorted(t for t in tasks if lab[t] < -0.005),
+                       "loses_over_0.01": sorted(t for t in tasks if lab[t] < -0.01)}
+    return out
 
 
 def serve_speed(sv):
@@ -711,6 +782,7 @@ def main():
     runs = [bud] + [load(f"budget_text_qwen3-4b-instruct-2507_f{f}.json") for f in (1, 2, 3, 4)]
     if all(runs):
         res["budget_folds"] = budget_folds_block(runs)
+        res["budget_robust"] = budget_robust_block(runs, res["budget_folds"]["labels"])
         eb = load("e1v2_text_budget_modernbert-base.json")
         if eb:
             res["budget_encoder"] = budget_encoder_block(eb, runs, res["budget_folds"]["labels"])
@@ -752,6 +824,9 @@ def main():
             res["depthcap_serving"] = {"chosen_cap": cap["chosen_cap"], "ms_full": cap["ms_full"],
                                        "mean_ms_at_chosen_cap": cap["mean_ms_at_chosen_cap"],
                                        "share_of_full": r6(cap["mean_ms_at_chosen_cap"] / cap["ms_full"])}
+        dr, dk = load(f"depthrules_{d}_qwen3-4b-instruct-2507.json"), load(f"depthcap_{d}_qwen3-4b-instruct-2507.json")
+        if dr and dk and sv and x:
+            res.setdefault("depthrules", {})[d] = depthrules_block(dr, dk, x, serve_speed(sv))
         dj = load(f"depthcap_{d}_qwen3-4b-instruct-2507.json") if d != "text" else None
         if dj and x:
             res.setdefault("depthcap_shared_inputs", {})[d] = depthcap_block(dj, x, serve_speed(sv) if sv else None)

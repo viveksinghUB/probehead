@@ -133,6 +133,12 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
     ab.cmd_depthcap(path, folds=(0,))
     d = json.load(open(tmp_path / "depthcap_syn.json"))["folds"]["0"]
     assert d["chosen_cap"] in (2, 4) and set(d["by_cap"]) == {"2", "4"}
+    ab.cmd_depthrules(path, folds=(0,))                    # the same heads, stored per label
+    h = json.load(open(tmp_path / "depthrules_syn.json"))["folds"]["0"]["heads"]
+    for k in ("2", "4"):
+        for q in ("val_auroc", "test_auroc"):
+            assert np.isclose(np.mean([x[q][k] for x in h.values()]), d["by_cap"][k][q], atol=1e-5)
+    assert all(x["layer_only"] in (2, 4) for x in h.values())
     emb = tmp_path / "embed.npz"
     b = cp.Bundle(path)
     X = np.random.default_rng(1).normal(size=(len(b.ids), 8)).astype(np.float32)

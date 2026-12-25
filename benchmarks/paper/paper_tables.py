@@ -168,6 +168,38 @@ def depthcap_shared(v) -> str:
     return "\n".join(out)
 
 
+def depthrules(v) -> str:
+    """Per-head against shared depth with the same pooling, tolerance and point estimate."""
+    names = {"layer_only": "Per head, bootstrap bound (Layer-only)", "point": "Per head, point estimate",
+             "shared": "One layer for the bank (Shared layer)"}
+    out = [r"\begin{tabular}{llcccc}", r"\toprule",
+           r"Dataset & Layer chosen & Bank depth, folds 0--4 & AUROC & Minus full depth & Time \\", r"\midrule"]
+    for i, (d, label) in enumerate((("text", "Main (11)"), ("goemotions", "GoEmotions (18)"), ("ecthr", "ECtHR (8)"))):
+        x = v["depthrules"][d]
+        if i:
+            out.append(r"\addlinespace")
+        for j, (k, name) in enumerate(names.items()):
+            y = x["rules"][k]
+            out.append(f"{label if j == 0 else ''} & {name} & {', '.join(y['bank_depth'])} & ${y['test_auroc']['mean']:.3f}$ & "
+                       f"{iv(y['minus_full'])} & {100 * y['share_of_full']:.0f}\\% \\\\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def budget_robust(v) -> str:
+    """Fixed probe minus Chosen and minus bge-large at small budgets, per label and with a source left out."""
+    b = v["budget_robust"]["by_budget"]
+    cols = [(B, m) for B in ("48", "192") for m in ("minus_chosen", "minus_embed")]
+    out = [r"\begin{tabular}{lcccc}", r"\toprule", r" & \multicolumn{2}{c}{48 labels} & \multicolumn{2}{c}{192 labels} \\",
+           r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}", r"Fixed probe minus & Chosen & bge-large & Chosen & bge-large \\", r"\midrule"]
+
+    def line(name, f):
+        return f"{name} & " + " & ".join(f"${f(b[B][m]):+.3f}$" for B, m in cols) + r" \\"
+    out += [line("\\texttt{" + t.replace("_", "\\_") + "}", lambda x, t=t: x["by_label"][t]) for t in v["budget_robust"]["labels"]]
+    out += [r"\midrule", line("Mean, nine labels", lambda x: x["mean"])]
+    out += [line(f"Without {SRC[s]}", lambda x, s=s: x["without_source"][s]) for s in b["48"]["minus_chosen"]["without_source"]]
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def serve(v) -> str:
     """Trained systems timed from raw record to calibrated probabilities: ms per record, and single-record latency."""
     ds = ("text", "goemotions", "ecthr")
@@ -237,7 +269,8 @@ def main(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
-                     ("depthcap_shared", depthcap_shared), ("serve", serve),
+                     ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules),
+                     ("budget_robust", budget_robust),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:
