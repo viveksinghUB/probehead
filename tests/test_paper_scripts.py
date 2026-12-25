@@ -170,6 +170,16 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
         assert zsc["a"]["48"][s]["probe_usable"] and zsc["a"]["48"][s]["all"]["n"] == 48
         for k in ("auroc", "ece", "brier", "log_loss"):
             assert abs(zsc["a"]["48"][s]["calib"][k] - r["zero_shot"][k]) < 2e-4
+    ab.cmd_budgetcontrols(path, folds=(0,), budgets=(48,), seeds=(0, 1))  # fixed = stored Fixed probe
+    ctl = json.load(open(tmp_path / "budgetcontrols_syn.json"))["folds"]["0"]
+    for t, c in stored.items():
+        for s, r in c["48"].items():
+            x = ctl[t]["48"][s]
+            for k in ("auroc", "ece", "brier", "log_loss"):
+                assert abs(x["fixed"][k] - r["probe_full"][k]) < 2e-4
+            assert x["crossfit"]["n"] == 48 and x["n_tied"] >= 1
+            if x["fixed_ties_best"]:
+                assert (x["deep"]["layer"], x["deep"]["pooling"]) == (4, "last+mean")
 
 
 def test_prefix_tfidf_clips_and_keeps_the_whole_text_arm(tmp_path):

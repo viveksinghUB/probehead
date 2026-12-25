@@ -7,6 +7,7 @@
     python benchmarks/paper/ablation_v3.py budget    BUNDLE [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py budgetcalib BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py zscalib BUNDLE [--out DIR]  # five folds, text with zero-shot scores
+    python benchmarks/paper/ablation_v3.py budgetcontrols BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py ties      BUNDLE [--out DIR]   # five folds, after factorial
 
 factorial : per fold, heads with fixed or selected layer crossed with fixed or selected pooling
@@ -32,6 +33,16 @@ budgetcalib: the Fixed probe on the same label-budget draws with its raw probabi
 zscalib   : calibrated zero-shot prompting on the label-budget draws, with Platt scaling fitted on the draw's calib
             share (as in the budget curves) and on all its records, which zero-shot prompting does not need for
             anything else. Added after an outside review and after seeing the two new datasets' budget results.
+budgetcontrols: two controls on the label-budget draws, added after two outside reviews and after all other
+            small-budget results; the questions were written down before the run.
+            (1) Does searching hurt at 48 labels, or only a rule that prefers shallow layers? Two selectors take the
+            highest val AUROC (to 1e-4) over every layer and pooling and differ only on ties: ``deep`` prefers the
+            deepest layer and then last+mean (so the Fixed probe wins every tie it is part of), ``shallow`` the
+            shallowest layer and then last. Read-out: mean test AUROC against the Fixed and Chosen probes at 48 labels.
+            (2) What does the Fixed probe gain when it, like ``zscalib``, uses the whole budget? ``crossfit`` keeps the
+            C chosen on val, gets out-of-fold logits for all records of the draw (up to five stratified, grouped
+            folds), fits Platt scaling on them and refits the head on all records. Read-out: test AUROC, ECE,
+            Brier and log-loss at 48 labels against zero-shot prompting calibrated on all records.
 ties      : two selectors that differ only in the depth they prefer on ties: the highest val AUROC
             (to 1e-4, from the stored factorial trace), then the shallowest or the deepest layer, then
             the pooling in the order last, mean, last+mean.
@@ -253,6 +264,68 @@ def cmd_zscalib(path, folds=FOLDS, budgets=(48, 96, 192), seeds=LC_SEEDS):
         save_json(res, out_path)
 
 
+def crossfit(X, y, groups, C, seed):
+    """Fixed probe on a whole draw: (head fitted on all records, Platt map fitted on their out-of-fold logits)."""
+    from sklearn.model_selection import StratifiedGroupKFold
+    k = min(5, int(np.bincount(y, minlength=2).min()))
+    z = np.full(len(y), np.nan)
+    for tr, ho in StratifiedGroupKFold(k, shuffle=True, random_state=seed).split(X, y, groups):
+        if len(set(y[tr])) < 2:
+            return None
+        z[ho] = ph.LogisticHead(Cs=(C,)).fit(X[tr], y[tr]).logit(X[ho])
+    if not np.isfinite(z).all():
+        raise ValueError("cross-fitting left a record without an out-of-fold score")
+    return ph.LogisticHead(Cs=(C,)).fit(X, y), Platt.fit(z, y)
+
+
+def cmd_budgetcontrols(path, folds=FOLDS, budgets=(48, 192), seeds=LC_SEEDS):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features()
+    layers, qs = sorted(feats.available_layers), ("auroc", "f1", "ece", "brier", "log_loss")
+    order = {"deep": lambda k, p: (k, ("last", "mean", "last+mean").index(p)),
+             "shallow": lambda k, p: (-k, ("last+mean", "mean", "last").index(p))}
+    group = dict(zip(b.ids, b.group))
+    out_path = os.path.join(OUT, f"budgetcontrols_{tag}.json")
+    res = {"bundle": tag, "library": library_info(), "budgets": list(budgets), "seeds": list(seeds), "folds": {}}
+    for f in folds:
+        t0, base, curve = time.time(), b.fold(f), {}
+        for t in b.tasks:
+            for B in budgets:
+                for seed in seeds:
+                    role, rec = budget_draw(b.ids, b.group, base, b.y[t], B, seed)
+                    if "rejected" in rec:
+                        continue
+                    sp = [("test" if s == "test" else role.get(i, "")) for i, s in zip(b.ids, base)]
+                    data = b.dataset(splits=sp)
+                    va, te = (ids_of(sp, b.ids, b.y[t], s) for s in ("val", "test"))
+                    yv, yt = data.labels(t, va), data.labels(t, te)
+                    bank = ph.HeadBank(feats, data)
+                    for k in layers:
+                        for p in ("last", "mean", "last+mean"):
+                            bank.add(f"{k}/{p}", task=t, layer=k, pooling=p)
+                    bank.fit()
+                    val = {(h.layer, h.pooling): round(float(auroc(yv, h.head.logit(_slice(feats, h.layer, h.pooling, va)))), 4)
+                           for h in bank.heads.values()}
+                    top, fixed = max(val.values()), (layers[-1], "last+mean")
+                    tied = [c for c, v in val.items() if v == top]
+                    pick = {"fixed": fixed, **{a: max(tied, key=lambda c, o=o: o(*c)) for a, o in order.items()}}
+                    row = {"n_tied": len(tied), "fixed_ties_best": fixed in tied}
+                    for a, (k, p) in pick.items():
+                        h = bank.heads[f"{k}/{p}"]
+                        r = scores_report(yt, h.platt(h.head.logit(_slice(feats, k, p, te))), h.threshold)
+                        row[a] = {**{q: r[q] for q in qs}, "layer": k, "pooling": p}
+                    use = [i for i in b.ids if i in role]
+                    cf = crossfit(np.asarray(_slice(feats, *fixed, use), float), np.asarray(data.labels(t, use)),
+                                  [group[i] for i in use], bank.heads[f"{fixed[0]}/{fixed[1]}"].head.C, seed)
+                    if cf:
+                        r = scores_report(yt, cf[1](cf[0].logit(_slice(feats, *fixed, te))))
+                        row["crossfit"] = {"n": len(use), **{q: r[q] for q in qs if q != "f1"}}
+                    curve.setdefault(t, {}).setdefault(str(B), {})[str(seed)] = row
+        res["folds"][str(f)] = curve
+        print(f"budget controls {tag} f{f} ({time.time() - t0:.0f}s)", flush=True)
+        save_json(res, out_path)
+
+
 POOL_ORDER = ("last", "mean", "last+mean")
 
 
@@ -420,7 +493,8 @@ def cmd_addcost(path, embed_path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "addcost", "budget", "budgetcalib", "zscalib", "ties"])
+    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "addcost", "budget", "budgetcalib", "zscalib",
+                                    "budgetcontrols", "ties"])
     ap.add_argument("bundle")
     ap.add_argument("--embed", default=None)
     ap.add_argument("--out", default=None)
@@ -440,6 +514,8 @@ if __name__ == "__main__":
         cmd_budgetcalib(a.bundle, a.folds)
     elif a.cmd == "zscalib":
         cmd_zscalib(a.bundle, a.folds)
+    elif a.cmd == "budgetcontrols":
+        cmd_budgetcontrols(a.bundle, a.folds)
     elif a.cmd == "ties":
         cmd_ties(a.bundle, a.folds)
     else:
