@@ -2,6 +2,7 @@
 
     python benchmarks/paper/ablation_v3.py factorial BUNDLE [--out DIR]   # five folds
     python benchmarks/paper/ablation_v3.py depthcap  BUNDLE [--out DIR]   # five folds, text
+    python benchmarks/paper/ablation_v3.py depthrules BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py addcost   BUNDLE --embed EMBED.npz [--out DIR]
     python benchmarks/paper/ablation_v3.py budget    BUNDLE [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py ties      BUNDLE [--out DIR]   # five folds, after factorial
@@ -16,6 +17,9 @@ factorial : per fold, heads with fixed or selected layer crossed with fixed or s
 depthcap  : one depth cap for the whole bank: fixed last+mean heads at each extracted layer;
             the cap is chosen on val (the shallowest cap whose mean val AUROC is within 0.005 of
             full depth) and its test AUROC and measured forward-pass cost are reported.
+depthrules: the depthcap heads, stored per head (val and test AUROC at each layer), and the layer the
+            bootstrap selector takes for each head with last+mean pooling. From these the summary compares
+            one shared layer with a per-head choice that uses the same pooling, tolerance and point estimate.
 addcost   : wall time and peak memory to fit 1 and 10 new heads on cached features (fold 0):
             fixed probe, selected probe, bge-large + head, tuned TF-IDF; plus feature-cache sizes.
 budget    : the four fixed/selected layer x pooling arms on the label-budget draws of ``cpu_v2.py budget``.
@@ -262,6 +266,40 @@ def cmd_depthcap(path, folds=FOLDS):
         save_json(res, out_path)
 
 
+def cmd_depthrules(path, folds=FOLDS):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features()
+    layers = sorted(feats.available_layers)
+    out_path = os.path.join(OUT, f"depthrules_{tag}.json")
+    res = {"bundle": tag, "library": library_info(), "layers": layers, "pooling": "last+mean", "tolerance": 0.005,
+           "folds": {}}
+    for f in folds:
+        sp = b.fold(f)
+        data = b.dataset(splits=sp)
+        bank = ph.HeadBank(feats, data)
+        for t in b.tasks:
+            for k in layers:
+                bank.add(f"{k}/{t}", task=t, layer=k, pooling="last+mean")
+            bank.add(f"auto/{t}", task=t, layer="auto", pooling="last+mean")
+        bank.fit(select_n_boot=300)
+        test_all = [i for i, s in zip(b.ids, sp) if s == "test"]
+        pos = {i: n for n, i in enumerate(test_all)}
+        P = bank.predict(feats.subset(test_all, bank.layers))
+        heads = {}
+        for t in b.tasks:
+            va, te = ids_of(sp, b.ids, b.y[t], "val"), ids_of(sp, b.ids, b.y[t], "test")
+            row = {"val_auroc": {}, "test_auroc": {}, "layer_only": bank.heads[f"auto/{t}"].layer,
+                   "test_positives": int(np.sum(data.labels(t, te)))}
+            for k in layers:
+                z = bank.heads[f"{k}/{t}"].head.logit(_slice(feats, k, "last+mean", va))
+                row["val_auroc"][str(k)] = round(float(auroc(data.labels(t, va), z)), 6)
+                row["test_auroc"][str(k)] = round(float(auroc(data.labels(t, te), P[f"{k}/{t}"]["p"][[pos[i] for i in te]])), 6)
+            heads[t] = row
+        res["folds"][str(f)] = {"heads": heads}
+        print(f"depthrules {tag} f{f}: layer-only depths {sorted(h['layer_only'] for h in heads.values())}", flush=True)
+        save_json(res, out_path)
+
+
 def _peak_mb():
     r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return r / 1e6 if sys.platform == "darwin" else r / 1e3
@@ -315,7 +353,7 @@ def cmd_addcost(path, embed_path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["factorial", "depthcap", "addcost", "budget", "ties"])
+    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "addcost", "budget", "ties"])
     ap.add_argument("bundle")
     ap.add_argument("--embed", default=None)
     ap.add_argument("--out", default=None)
@@ -327,6 +365,8 @@ if __name__ == "__main__":
         cmd_factorial(a.bundle, a.folds)
     elif a.cmd == "depthcap":
         cmd_depthcap(a.bundle, a.folds)
+    elif a.cmd == "depthrules":
+        cmd_depthrules(a.bundle, a.folds)
     elif a.cmd == "budget":
         cmd_budget(a.bundle, a.folds)
     elif a.cmd == "ties":
