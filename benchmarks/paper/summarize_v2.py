@@ -51,11 +51,13 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "e1v2_text_multitask_modernbert-base.json", "e1v2_text_single_modernbert-base.json",
             "e1v2_goemotions_multitask_modernbert-base.json",
             "e1v2_ecthr_multitask_modernbert-base.json", "e1v2_irony_perlabel_modernbert-base.json",
+            *[f"e4_lora_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "irony")],
             "speed_clean.json", "speed_mix.json", "speed_clean_repeat.json", "fold_audit.json",
             "ablation_text_qwen3-4b-instruct-2507.json",
             "ablation_goemotions_qwen3-4b-instruct-2507.json", "ablation_irony_qwen3-4b-instruct-2507.json",
             "ablation_image_qwen3-vl-2b-instruct.json", "ablation_video_qwen3-vl-2b-instruct.json",
-            "depthcap_text_qwen3-4b-instruct-2507.json",
+            *[f"depthcap_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "ecthr")],
+            "depthcap_goemotions_qwen4-35b-a3b.json", *[f"serve_{d}.json" for d in ("text", "goemotions", "ecthr")],
             *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json",
             "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
             "e1v2_text_budget-early_modernbert-base.json", "e1v2_text_budget-short_modernbert-base.json",
@@ -224,7 +226,7 @@ def weighting_block(per, ratio, method="encoder_single"):
 def qwen4_block(q4, folds_json, dataset):
     """Qwen4 probes against the Qwen3-4B probes and the encoders on the same folds.
 
-    The one contrast fixed before the run: main benchmark, AUROC, q4_probe_auto against encoder_single.
+    The main question: main benchmark, AUROC, q4_probe_auto against encoder_single.
     """
     need(sorted(q4["folds"]) == FOLDS, f"qwen4 {dataset}: folds {sorted(q4['folds'])}")
     per, new = fold_heads(folds_json), fold_heads(q4)
@@ -508,14 +510,35 @@ def depthcap_block(dc, folds_json, speed):
     te = {k: np.array([dc["folds"][f]["by_cap"][k]["test_auroc"] for f in FOLDS]) for k in layers}
     caps = [str(dc["folds"][f]["chosen_cap"]) for f in FOLDS]
     at_cap = np.array([te[k][i] for i, k in enumerate(caps)])
-    cost = {k: speed["probe"][k]["ms_per_item"] for k in layers}
+    cost = {k: speed["probe"][k]["ms_per_item"] if speed else None for k in layers}
     return {"rule": dc["rule"], "by_layer": {k: {"test_auroc": ms(te[k]), "ms_per_item": cost[k],
                                                  "minus_full": nb_interval(te[k] - te[layers[-1]], r)}
                                              for k in layers[:-1]} | {
                 layers[-1]: {"test_auroc": ms(te[layers[-1]]), "ms_per_item": cost[layers[-1]]}},
             "chosen_cap": caps, "at_chosen_cap": ms(at_cap),
             "chosen_minus_full": nb_interval(at_cap - te[layers[-1]], r),
-            "mean_ms_at_chosen_cap": r6(np.mean([cost[k] for k in caps])), "ms_full": cost[layers[-1]]}
+            "mean_ms_at_chosen_cap": r6(np.mean([cost[k] for k in caps])) if speed else None, "ms_full": cost[layers[-1]]}
+
+
+def serve_speed(sv):
+    """``serve_v2.py`` timings of the shared-layer banks in the shape of the ``speed.py`` files."""
+    return {"probe": {k[len("shared_"):]: x for k, x in sv["systems"].items() if k.startswith("shared_")}}
+
+
+def serve_block(sv, folds_json):
+    """Direct timings of trained systems on fold 0; the splits must be the published ones."""
+    pub = folds_json["folds"]["0"]
+    need(sv["fold"] == 0 and sv["labels"] == len(pub["heads"]["probe_auto"]), f"serve {sv['data']}: fold or labels differ")
+    if "split_digests" in pub:
+        need(sv["split_digests"] == pub["split_digests"], f"serve {sv['data']}: splits differ from the published fold 0")
+    sy = sv["systems"]
+    need({"chosen", "encoder"} <= set(sy), f"serve {sv['data']}: systems {sorted(sy)}")
+    for s, x in sy.items():
+        if "against_cached_features" in x:
+            need(x["against_cached_features"]["mean_abs_dp"] < 0.01, f"serve {sv['data']} {s}: live scores differ from cached")
+    return {**{k: sv[k] for k in ("records", "batch_size", "reps", "labels", "gpu", "torch", "transformers")}, "systems": {
+        s: {k: x[k] for k in ("ms_per_item", "ms_per_item_reps", "time_over_full_depth", "latency_ms", "usd_per_1M_items_T4",
+                              "quality")} | ({"layers": x["layers"]} if "layers" in x else {}) for s, x in sy.items()}}
 
 
 def prefix_block(px, folds_json):
@@ -720,6 +743,21 @@ def main():
     dc = load("depthcap_text_qwen3-4b-instruct-2507.json")
     if dc and t and sp:
         res["depthcap"] = depthcap_block(dc, t, sp)
+    for d in ("text", "goemotions", "ecthr"):
+        sv, x = load(f"serve_{d}.json"), load(f"folds_{d}_qwen3-4b-instruct-2507.json")
+        if sv and x:
+            res.setdefault("serve", {})[d] = serve_block(sv, x)
+        if sv and x and dc and d == "text":      # the shared-layer serving estimate; "depthcap" has the backbone time
+            cap = depthcap_block(dc, x, serve_speed(sv))
+            res["depthcap_serving"] = {"chosen_cap": cap["chosen_cap"], "ms_full": cap["ms_full"],
+                                       "mean_ms_at_chosen_cap": cap["mean_ms_at_chosen_cap"],
+                                       "share_of_full": r6(cap["mean_ms_at_chosen_cap"] / cap["ms_full"])}
+        dj = load(f"depthcap_{d}_qwen3-4b-instruct-2507.json") if d != "text" else None
+        if dj and x:
+            res.setdefault("depthcap_shared_inputs", {})[d] = depthcap_block(dj, x, serve_speed(sv) if sv else None)
+    dq, x = load(f"depthcap_goemotions_{QWEN4}.json"), load(f"folds_goemotions_{QWEN4}.json")
+    if dq and x:
+        res["depthcap_qwen4_goemotions"] = depthcap_block(dq, x, None)
     ac = load("addcost_text_qwen3-4b-instruct-2507.json")
     if ac:
         res["addcost"] = ac
