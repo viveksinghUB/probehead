@@ -231,6 +231,19 @@ def budget_maps(v) -> str:
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
+def zs_calib(v) -> str:
+    """Zero-shot prompting calibrated on the calib share or on all records of a draw, against the Fixed probe."""
+    names = {"calib": "Zero-shot, calib share only", "all": "Zero-shot, all records", "fixed_probe": "Fixed probe, calib share"}
+    out = [r"\begin{tabular}{lcccccc}", r"\toprule", r" & \multicolumn{3}{c}{48 labels} & \multicolumn{3}{c}{192 labels} \\",
+           r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}", "Platt scaling fitted on & " + " & ".join(["ECE & Brier & Log-loss"] * 2) + r" \\"]
+    for part, title in (("main", "Main benchmark, nine labels"), ("new_data", "TREC and TweetEval emotion, eight labels")):
+        b = v["zero_shot_calibration"][part]["by_budget"]
+        out += [r"\midrule", rf"\multicolumn{{7}}{{l}}{{\emph{{{title}}}}} \\"]
+        out += [f"{n} & " + " & ".join(f"{b[B][m][q]['mean']:.3f}" for B in ("48", "192") for q in ("ece", "brier", "log_loss"))
+                + r" \\" for m, n in names.items()]
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def serve(v) -> str:
     """Trained systems timed from raw record to calibrated probabilities: ms per record, and single-record latency."""
     ds = ("text", "goemotions", "ecthr")
@@ -301,7 +314,7 @@ def main(out_dir):
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
                      ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules),
-                     ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new),
+                     ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new), ("zs_calib", zs_calib),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:

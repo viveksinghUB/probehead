@@ -1,0 +1,5786 @@
+{
+  "bundle": "emotion_qwen3-4b-instruct-2507",
+  "library": {
+    "probehead": "0.4.0",
+    "commit": "b415426"
+  },
+  "budgets": [
+    48,
+    96,
+    192
+  ],
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "folds": {
+    "0": {
+      "anger": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8405,
+              "ece": 0.1601,
+              "brier": 0.1901,
+              "log_loss": 0.566
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8405,
+              "ece": 0.0712,
+              "brier": 0.1666,
+              "log_loss": 0.5067
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8405,
+              "ece": 0.1777,
+              "brier": 0.2049,
+              "log_loss": 0.599
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8405,
+              "ece": 0.1435,
+              "brier": 0.1809,
+              "log_loss": 0.5674
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8405,
+              "ece": 0.0769,
+              "brier": 0.1662,
+              "log_loss": 0.5104
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8405,
+              "ece": 0.1185,
+              "brier": 0.1773,
+              "log_loss": 0.5426
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8405,
+              "ece": 0.0925,
+              "brier": 0.1707,
+              "log_loss": 0.5211
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8405,
+              "ece": 0.0858,
+              "brier": 0.1675,
+              "log_loss": 0.5114
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8405,
+              "ece": 0.1568,
+              "brier": 0.192,
+              "log_loss": 0.6118
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8405,
+              "ece": 0.0822,
+              "brier": 0.1667,
+              "log_loss": 0.5091
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8405,
+              "ece": 0.1222,
+              "brier": 0.1786,
+              "log_loss": 0.5355
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8405,
+              "ece": 0.0636,
+              "brier": 0.1638,
+              "log_loss": 0.5002
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8405,
+              "ece": 0.1055,
+              "brier": 0.17,
+              "log_loss": 0.5217
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8405,
+              "ece": 0.0533,
+              "brier": 0.162,
+              "log_loss": 0.4946
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8405,
+              "ece": 0.0518,
+              "brier": 0.1621,
+              "log_loss": 0.4949
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8405,
+              "ece": 0.0792,
+              "brier": 0.1653,
+              "log_loss": 0.5031
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8405,
+              "ece": 0.1456,
+              "brier": 0.1844,
+              "log_loss": 0.62
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8405,
+              "ece": 0.0645,
+              "brier": 0.1625,
+              "log_loss": 0.4958
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8405,
+              "ece": 0.0949,
+              "brier": 0.171,
+              "log_loss": 0.5249
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8405,
+              "ece": 0.0775,
+              "brier": 0.1654,
+              "log_loss": 0.5061
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8405,
+              "ece": 0.0779,
+              "brier": 0.1646,
+              "log_loss": 0.5041
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8405,
+              "ece": 0.0597,
+              "brier": 0.1645,
+              "log_loss": 0.5019
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8405,
+              "ece": 0.0699,
+              "brier": 0.1647,
+              "log_loss": 0.5034
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8405,
+              "ece": 0.0522,
+              "brier": 0.162,
+              "log_loss": 0.4939
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8405,
+              "ece": 0.0947,
+              "brier": 0.166,
+              "log_loss": 0.5103
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8405,
+              "ece": 0.0478,
+              "brier": 0.1617,
+              "log_loss": 0.4925
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8405,
+              "ece": 0.0797,
+              "brier": 0.1655,
+              "log_loss": 0.5057
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8405,
+              "ece": 0.0592,
+              "brier": 0.1637,
+              "log_loss": 0.498
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8405,
+              "ece": 0.0886,
+              "brier": 0.1693,
+              "log_loss": 0.5242
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8405,
+              "ece": 0.0851,
+              "brier": 0.1674,
+              "log_loss": 0.5109
+            }
+          }
+        }
+      },
+      "joy": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8826,
+              "ece": 0.1012,
+              "brier": 0.1775,
+              "log_loss": 0.5593
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8826,
+              "ece": 0.0722,
+              "brier": 0.1032,
+              "log_loss": 0.3436
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8826,
+              "ece": 0.1376,
+              "brier": 0.1109,
+              "log_loss": 0.3855
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8826,
+              "ece": 0.072,
+              "brier": 0.0958,
+              "log_loss": 0.3267
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8826,
+              "ece": 0.0706,
+              "brier": 0.0958,
+              "log_loss": 0.3297
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8826,
+              "ece": 0.0522,
+              "brier": 0.0975,
+              "log_loss": 0.3296
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8826,
+              "ece": 0.1212,
+              "brier": 0.1129,
+              "log_loss": 0.3741
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8826,
+              "ece": 0.0784,
+              "brier": 0.0994,
+              "log_loss": 0.3382
+            }
+          },
+          "4": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8826,
+              "ece": 0.0572,
+              "brier": 0.0965,
+              "log_loss": 0.3277
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8826,
+              "ece": 0.1052,
+              "brier": 0.1228,
+              "log_loss": 0.3864
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8826,
+              "ece": 0.0529,
+              "brier": 0.0953,
+              "log_loss": 0.3217
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8826,
+              "ece": 0.0641,
+              "brier": 0.0974,
+              "log_loss": 0.33
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8826,
+              "ece": 0.0522,
+              "brier": 0.0957,
+              "log_loss": 0.3196
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8826,
+              "ece": 0.0769,
+              "brier": 0.0959,
+              "log_loss": 0.3289
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8826,
+              "ece": 0.0683,
+              "brier": 0.0949,
+              "log_loss": 0.3251
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8826,
+              "ece": 0.1312,
+              "brier": 0.1257,
+              "log_loss": 0.4005
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8826,
+              "ece": 0.0624,
+              "brier": 0.0993,
+              "log_loss": 0.3333
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8826,
+              "ece": 0.0759,
+              "brier": 0.0976,
+              "log_loss": 0.3355
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8826,
+              "ece": 0.0582,
+              "brier": 0.0947,
+              "log_loss": 0.3203
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8826,
+              "ece": 0.0467,
+              "brier": 0.0972,
+              "log_loss": 0.3249
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8826,
+              "ece": 0.0473,
+              "brier": 0.0942,
+              "log_loss": 0.3173
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8826,
+              "ece": 0.0407,
+              "brier": 0.0954,
+              "log_loss": 0.32
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8826,
+              "ece": 0.0442,
+              "brier": 0.0942,
+              "log_loss": 0.317
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8826,
+              "ece": 0.0514,
+              "brier": 0.0999,
+              "log_loss": 0.3324
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8826,
+              "ece": 0.0437,
+              "brier": 0.0949,
+              "log_loss": 0.318
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8826,
+              "ece": 0.0953,
+              "brier": 0.1016,
+              "log_loss": 0.3492
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8826,
+              "ece": 0.0402,
+              "brier": 0.0956,
+              "log_loss": 0.3198
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8826,
+              "ece": 0.0731,
+              "brier": 0.0976,
+              "log_loss": 0.3347
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8826,
+              "ece": 0.0439,
+              "brier": 0.0947,
+              "log_loss": 0.3169
+            }
+          }
+        }
+      },
+      "optimism": {
+        "48": {
+          "0": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.805,
+              "ece": 0.0387,
+              "brier": 0.0854,
+              "log_loss": 0.2899
+            }
+          },
+          "1": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.805,
+              "ece": 0.0081,
+              "brier": 0.0925,
+              "log_loss": 0.332
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.805,
+              "ece": 0.0276,
+              "brier": 0.0866,
+              "log_loss": 0.2993
+            }
+          },
+          "2": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.805,
+              "ece": 0.0467,
+              "brier": 0.0867,
+              "log_loss": 0.3003
+            }
+          },
+          "3": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.805,
+              "ece": 0.041,
+              "brier": 0.0848,
+              "log_loss": 0.2924
+            }
+          },
+          "4": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.805,
+              "ece": 0.2706,
+              "brier": 0.2317,
+              "log_loss": 1.2757
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.805,
+              "ece": 0.0317,
+              "brier": 0.0876,
+              "log_loss": 0.3031
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.805,
+              "ece": 0.0683,
+              "brier": 0.0911,
+              "log_loss": 0.3038
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.805,
+              "ece": 0.0292,
+              "brier": 0.0844,
+              "log_loss": 0.2842
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.805,
+              "ece": 0.0234,
+              "brier": 0.0832,
+              "log_loss": 0.2853
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.805,
+              "ece": 0.0321,
+              "brier": 0.0865,
+              "log_loss": 0.299
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.805,
+              "ece": 0.0465,
+              "brier": 0.0838,
+              "log_loss": 0.2924
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.805,
+              "ece": 0.0193,
+              "brier": 0.0823,
+              "log_loss": 0.2811
+            }
+          },
+          "3": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.805,
+              "ece": 0.0245,
+              "brier": 0.0826,
+              "log_loss": 0.2829
+            }
+          },
+          "4": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.805,
+              "ece": 0.0455,
+              "brier": 0.0879,
+              "log_loss": 0.3043
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.805,
+              "ece": 0.0336,
+              "brier": 0.0827,
+              "log_loss": 0.2893
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.805,
+              "ece": 0.0284,
+              "brier": 0.0841,
+              "log_loss": 0.2883
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.805,
+              "ece": 0.0375,
+              "brier": 0.0838,
+              "log_loss": 0.2908
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.805,
+              "ece": 0.0256,
+              "brier": 0.086,
+              "log_loss": 0.2964
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.805,
+              "ece": 0.0358,
+              "brier": 0.0842,
+              "log_loss": 0.2875
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.805,
+              "ece": 0.0288,
+              "brier": 0.083,
+              "log_loss": 0.2843
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.805,
+              "ece": 0.0278,
+              "brier": 0.0846,
+              "log_loss": 0.2903
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.805,
+              "ece": 0.0219,
+              "brier": 0.0835,
+              "log_loss": 0.2859
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.805,
+              "ece": 0.0494,
+              "brier": 0.0895,
+              "log_loss": 0.3147
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.805,
+              "ece": 0.0385,
+              "brier": 0.0841,
+              "log_loss": 0.2901
+            }
+          }
+        }
+      },
+      "sadness": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8549,
+              "ece": 0.1667,
+              "brier": 0.1539,
+              "log_loss": 0.4864
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8549,
+              "ece": 0.0834,
+              "brier": 0.1292,
+              "log_loss": 0.421
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8549,
+              "ece": 0.1656,
+              "brier": 0.1481,
+              "log_loss": 0.475
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8549,
+              "ece": 0.0675,
+              "brier": 0.1262,
+              "log_loss": 0.4111
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8549,
+              "ece": 0.1419,
+              "brier": 0.1516,
+              "log_loss": 0.4754
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8549,
+              "ece": 0.102,
+              "brier": 0.1527,
+              "log_loss": 0.4641
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8549,
+              "ece": 0.1031,
+              "brier": 0.1499,
+              "log_loss": 0.4598
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8549,
+              "ece": 0.0743,
+              "brier": 0.1315,
+              "log_loss": 0.4225
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8549,
+              "ece": 0.0592,
+              "brier": 0.1321,
+              "log_loss": 0.4212
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8549,
+              "ece": 0.0608,
+              "brier": 0.1226,
+              "log_loss": 0.4277
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8549,
+              "ece": 0.0933,
+              "brier": 0.1298,
+              "log_loss": 0.4226
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8549,
+              "ece": 0.0603,
+              "brier": 0.1267,
+              "log_loss": 0.412
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8549,
+              "ece": 0.1023,
+              "brier": 0.1406,
+              "log_loss": 0.4429
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8549,
+              "ece": 0.0501,
+              "brier": 0.1242,
+              "log_loss": 0.4075
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8549,
+              "ece": 0.0592,
+              "brier": 0.1244,
+              "log_loss": 0.414
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8549,
+              "ece": 0.0832,
+              "brier": 0.1415,
+              "log_loss": 0.4409
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8549,
+              "ece": 0.213,
+              "brier": 0.1741,
+              "log_loss": 0.5322
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8549,
+              "ece": 0.0468,
+              "brier": 0.1238,
+              "log_loss": 0.403
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8549,
+              "ece": 0.1749,
+              "brier": 0.1655,
+              "log_loss": 0.5057
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8549,
+              "ece": 0.055,
+              "brier": 0.1241,
+              "log_loss": 0.405
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8549,
+              "ece": 0.1052,
+              "brier": 0.1413,
+              "log_loss": 0.4489
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8549,
+              "ece": 0.0442,
+              "brier": 0.125,
+              "log_loss": 0.4062
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8549,
+              "ece": 0.0812,
+              "brier": 0.1274,
+              "log_loss": 0.4159
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8549,
+              "ece": 0.0394,
+              "brier": 0.1231,
+              "log_loss": 0.4021
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8549,
+              "ece": 0.1515,
+              "brier": 0.1495,
+              "log_loss": 0.4764
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8549,
+              "ece": 0.0415,
+              "brier": 0.1242,
+              "log_loss": 0.4053
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8549,
+              "ece": 0.0479,
+              "brier": 0.1268,
+              "log_loss": 0.4083
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8549,
+              "ece": 0.0416,
+              "brier": 0.122,
+              "log_loss": 0.3996
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8549,
+              "ece": 0.0508,
+              "brier": 0.1241,
+              "log_loss": 0.4044
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8549,
+              "ece": 0.0404,
+              "brier": 0.1228,
+              "log_loss": 0.4017
+            }
+          }
+        }
+      }
+    },
+    "1": {
+      "anger": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8898,
+              "ece": 0.077,
+              "brier": 0.1407,
+              "log_loss": 0.4474
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8898,
+              "ece": 0.1103,
+              "brier": 0.1464,
+              "log_loss": 0.4691
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8898,
+              "ece": 0.1426,
+              "brier": 0.1597,
+              "log_loss": 0.5005
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8898,
+              "ece": 0.0794,
+              "brier": 0.1411,
+              "log_loss": 0.4527
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8898,
+              "ece": 0.0754,
+              "brier": 0.1384,
+              "log_loss": 0.4446
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8898,
+              "ece": 0.1045,
+              "brier": 0.1496,
+              "log_loss": 0.4701
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8898,
+              "ece": 0.1361,
+              "brier": 0.1602,
+              "log_loss": 0.4983
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8898,
+              "ece": 0.0486,
+              "brier": 0.1351,
+              "log_loss": 0.4302
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8898,
+              "ece": 0.1446,
+              "brier": 0.1627,
+              "log_loss": 0.5013
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8898,
+              "ece": 0.0354,
+              "brier": 0.1333,
+              "log_loss": 0.4215
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8898,
+              "ece": 0.1232,
+              "brier": 0.1504,
+              "log_loss": 0.4701
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8898,
+              "ece": 0.0436,
+              "brier": 0.1341,
+              "log_loss": 0.428
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8898,
+              "ece": 0.062,
+              "brier": 0.1378,
+              "log_loss": 0.439
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8898,
+              "ece": 0.0436,
+              "brier": 0.1347,
+              "log_loss": 0.4283
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8898,
+              "ece": 0.1375,
+              "brier": 0.1577,
+              "log_loss": 0.4917
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8898,
+              "ece": 0.0607,
+              "brier": 0.1367,
+              "log_loss": 0.4358
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8898,
+              "ece": 0.038,
+              "brier": 0.1343,
+              "log_loss": 0.4239
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8898,
+              "ece": 0.0496,
+              "brier": 0.1349,
+              "log_loss": 0.4292
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8898,
+              "ece": 0.0356,
+              "brier": 0.1339,
+              "log_loss": 0.4276
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8898,
+              "ece": 0.0432,
+              "brier": 0.1346,
+              "log_loss": 0.428
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8898,
+              "ece": 0.0661,
+              "brier": 0.1376,
+              "log_loss": 0.4417
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8898,
+              "ece": 0.0299,
+              "brier": 0.1336,
+              "log_loss": 0.4261
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8898,
+              "ece": 0.0854,
+              "brier": 0.1419,
+              "log_loss": 0.4465
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8898,
+              "ece": 0.0396,
+              "brier": 0.1344,
+              "log_loss": 0.4295
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8898,
+              "ece": 0.0407,
+              "brier": 0.1343,
+              "log_loss": 0.4288
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8898,
+              "ece": 0.0618,
+              "brier": 0.1372,
+              "log_loss": 0.4378
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8898,
+              "ece": 0.0384,
+              "brier": 0.1345,
+              "log_loss": 0.4242
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8898,
+              "ece": 0.0414,
+              "brier": 0.1337,
+              "log_loss": 0.4262
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8898,
+              "ece": 0.0518,
+              "brier": 0.1355,
+              "log_loss": 0.4312
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8898,
+              "ece": 0.0308,
+              "brier": 0.1333,
+              "log_loss": 0.4232
+            }
+          }
+        }
+      },
+      "joy": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.9363,
+              "ece": 0.1611,
+              "brier": 0.1409,
+              "log_loss": 0.437
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9363,
+              "ece": 0.0549,
+              "brier": 0.08,
+              "log_loss": 0.272
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.9363,
+              "ece": 0.0782,
+              "brier": 0.087,
+              "log_loss": 0.3025
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9363,
+              "ece": 0.057,
+              "brier": 0.084,
+              "log_loss": 0.2802
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.9363,
+              "ece": 0.2258,
+              "brier": 0.1357,
+              "log_loss": 0.4497
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9363,
+              "ece": 0.1137,
+              "brier": 0.0953,
+              "log_loss": 0.3286
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.9363,
+              "ece": 0.1178,
+              "brier": 0.0931,
+              "log_loss": 0.336
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9363,
+              "ece": 0.1205,
+              "brier": 0.0936,
+              "log_loss": 0.3316
+            }
+          },
+          "4": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.9363,
+              "ece": 0.2129,
+              "brier": 0.1295,
+              "log_loss": 0.4382
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9363,
+              "ece": 0.1028,
+              "brier": 0.0962,
+              "log_loss": 0.317
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9363,
+              "ece": 0.1294,
+              "brier": 0.1678,
+              "log_loss": 0.5198
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9363,
+              "ece": 0.0387,
+              "brier": 0.0819,
+              "log_loss": 0.2714
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9363,
+              "ece": 0.0756,
+              "brier": 0.0967,
+              "log_loss": 0.3121
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9363,
+              "ece": 0.0455,
+              "brier": 0.081,
+              "log_loss": 0.267
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9363,
+              "ece": 0.0661,
+              "brier": 0.0833,
+              "log_loss": 0.2843
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9363,
+              "ece": 0.056,
+              "brier": 0.0804,
+              "log_loss": 0.2718
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9363,
+              "ece": 0.1093,
+              "brier": 0.0896,
+              "log_loss": 0.3184
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9363,
+              "ece": 0.0709,
+              "brier": 0.0819,
+              "log_loss": 0.2832
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9363,
+              "ece": 0.1068,
+              "brier": 0.0887,
+              "log_loss": 0.3179
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9363,
+              "ece": 0.0523,
+              "brier": 0.0803,
+              "log_loss": 0.2713
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9363,
+              "ece": 0.0542,
+              "brier": 0.0816,
+              "log_loss": 0.2769
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9363,
+              "ece": 0.0546,
+              "brier": 0.0812,
+              "log_loss": 0.2743
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9363,
+              "ece": 0.0442,
+              "brier": 0.0803,
+              "log_loss": 0.2667
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9363,
+              "ece": 0.0515,
+              "brier": 0.0803,
+              "log_loss": 0.2706
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9363,
+              "ece": 0.1095,
+              "brier": 0.091,
+              "log_loss": 0.3204
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9363,
+              "ece": 0.056,
+              "brier": 0.0823,
+              "log_loss": 0.2793
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9363,
+              "ece": 0.0732,
+              "brier": 0.0823,
+              "log_loss": 0.2868
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9363,
+              "ece": 0.0546,
+              "brier": 0.0799,
+              "log_loss": 0.271
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9363,
+              "ece": 0.0648,
+              "brier": 0.0837,
+              "log_loss": 0.2913
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9363,
+              "ece": 0.0504,
+              "brier": 0.0803,
+              "log_loss": 0.2703
+            }
+          }
+        }
+      },
+      "optimism": {
+        "48": {
+          "0": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7837,
+              "ece": 0.2186,
+              "brier": 0.1389,
+              "log_loss": 0.4426
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7837,
+              "ece": 0.0497,
+              "brier": 0.0775,
+              "log_loss": 0.2731
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7837,
+              "ece": 0.0222,
+              "brier": 0.0815,
+              "log_loss": 0.3026
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7837,
+              "ece": 0.0317,
+              "brier": 0.0754,
+              "log_loss": 0.2682
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7837,
+              "ece": 0.0391,
+              "brier": 0.0748,
+              "log_loss": 0.2707
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7837,
+              "ece": 0.0287,
+              "brier": 0.0773,
+              "log_loss": 0.2669
+            }
+          },
+          "3": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7837,
+              "ece": 0.0538,
+              "brier": 0.0817,
+              "log_loss": 0.3059
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7837,
+              "ece": 0.2192,
+              "brier": 0.1535,
+              "log_loss": 0.487
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7837,
+              "ece": 0.0805,
+              "brier": 0.0828,
+              "log_loss": 0.2908
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7837,
+              "ece": 0.0535,
+              "brier": 0.0876,
+              "log_loss": 0.2878
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7837,
+              "ece": 0.0237,
+              "brier": 0.0739,
+              "log_loss": 0.2648
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7837,
+              "ece": 0.0218,
+              "brier": 0.0766,
+              "log_loss": 0.2726
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7837,
+              "ece": 0.0398,
+              "brier": 0.0782,
+              "log_loss": 0.2808
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7837,
+              "ece": 0.0164,
+              "brier": 0.0812,
+              "log_loss": 0.3014
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7837,
+              "ece": 0.0322,
+              "brier": 0.0755,
+              "log_loss": 0.265
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7837,
+              "ece": 0.0397,
+              "brier": 0.0789,
+              "log_loss": 0.2921
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7837,
+              "ece": 0.0419,
+              "brier": 0.0748,
+              "log_loss": 0.272
+            }
+          },
+          "4": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7837,
+              "ece": 0.0226,
+              "brier": 0.0744,
+              "log_loss": 0.264
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7837,
+              "ece": 0.0261,
+              "brier": 0.0764,
+              "log_loss": 0.2717
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7837,
+              "ece": 0.019,
+              "brier": 0.0745,
+              "log_loss": 0.2619
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7837,
+              "ece": 0.0364,
+              "brier": 0.0803,
+              "log_loss": 0.2729
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7837,
+              "ece": 0.0217,
+              "brier": 0.0751,
+              "log_loss": 0.2632
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7837,
+              "ece": 0.0523,
+              "brier": 0.0773,
+              "log_loss": 0.2743
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7837,
+              "ece": 0.0176,
+              "brier": 0.075,
+              "log_loss": 0.2622
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7837,
+              "ece": 0.046,
+              "brier": 0.0788,
+              "log_loss": 0.2868
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7837,
+              "ece": 0.0318,
+              "brier": 0.0753,
+              "log_loss": 0.2699
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7837,
+              "ece": 0.1148,
+              "brier": 0.0871,
+              "log_loss": 0.3248
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7837,
+              "ece": 0.0273,
+              "brier": 0.074,
+              "log_loss": 0.2665
+            }
+          }
+        }
+      },
+      "sadness": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8546,
+              "ece": 0.0965,
+              "brier": 0.1381,
+              "log_loss": 0.4314
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8546,
+              "ece": 0.0829,
+              "brier": 0.1328,
+              "log_loss": 0.4217
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8546,
+              "ece": 0.0868,
+              "brier": 0.1399,
+              "log_loss": 0.4338
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8546,
+              "ece": 0.0773,
+              "brier": 0.125,
+              "log_loss": 0.4415
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8546,
+              "ece": 0.064,
+              "brier": 0.129,
+              "log_loss": 0.4088
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8546,
+              "ece": 0.121,
+              "brier": 0.1576,
+              "log_loss": 0.4885
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8546,
+              "ece": 0.2803,
+              "brier": 0.2015,
+              "log_loss": 0.595
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8546,
+              "ece": 0.0784,
+              "brier": 0.1278,
+              "log_loss": 0.412
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8546,
+              "ece": 0.0737,
+              "brier": 0.1309,
+              "log_loss": 0.418
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8546,
+              "ece": 0.0742,
+              "brier": 0.1273,
+              "log_loss": 0.4179
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8546,
+              "ece": 0.0308,
+              "brier": 0.1829,
+              "log_loss": 0.5486
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8546,
+              "ece": 0.0783,
+              "brier": 0.1266,
+              "log_loss": 0.4073
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8546,
+              "ece": 0.1251,
+              "brier": 0.1416,
+              "log_loss": 0.4486
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8546,
+              "ece": 0.0687,
+              "brier": 0.1245,
+              "log_loss": 0.4004
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8546,
+              "ece": 0.0638,
+              "brier": 0.124,
+              "log_loss": 0.4008
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8546,
+              "ece": 0.0688,
+              "brier": 0.1259,
+              "log_loss": 0.4071
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8546,
+              "ece": 0.0116,
+              "brier": 0.1884,
+              "log_loss": 0.5644
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8546,
+              "ece": 0.0798,
+              "brier": 0.1292,
+              "log_loss": 0.4111
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8546,
+              "ece": 0.0868,
+              "brier": 0.137,
+              "log_loss": 0.4276
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8546,
+              "ece": 0.0742,
+              "brier": 0.1266,
+              "log_loss": 0.4079
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8546,
+              "ece": 0.0681,
+              "brier": 0.125,
+              "log_loss": 0.4011
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8546,
+              "ece": 0.0691,
+              "brier": 0.126,
+              "log_loss": 0.4044
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8546,
+              "ece": 0.1113,
+              "brier": 0.1591,
+              "log_loss": 0.477
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8546,
+              "ece": 0.0749,
+              "brier": 0.1242,
+              "log_loss": 0.4175
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8546,
+              "ece": 0.0793,
+              "brier": 0.1331,
+              "log_loss": 0.4241
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8546,
+              "ece": 0.065,
+              "brier": 0.1269,
+              "log_loss": 0.4043
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8546,
+              "ece": 0.0708,
+              "brier": 0.1259,
+              "log_loss": 0.4037
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8546,
+              "ece": 0.0599,
+              "brier": 0.1241,
+              "log_loss": 0.4001
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8546,
+              "ece": 0.0636,
+              "brier": 0.1295,
+              "log_loss": 0.4096
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8546,
+              "ece": 0.0747,
+              "brier": 0.127,
+              "log_loss": 0.4073
+            }
+          }
+        }
+      }
+    },
+    "2": {
+      "anger": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8914,
+              "ece": 0.1282,
+              "brier": 0.1526,
+              "log_loss": 0.4747
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8914,
+              "ece": 0.0702,
+              "brier": 0.1324,
+              "log_loss": 0.4179
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8914,
+              "ece": 0.16,
+              "brier": 0.1549,
+              "log_loss": 0.489
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8914,
+              "ece": 0.0671,
+              "brier": 0.1308,
+              "log_loss": 0.4137
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8914,
+              "ece": 0.1485,
+              "brier": 0.1627,
+              "log_loss": 0.4918
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8914,
+              "ece": 0.0771,
+              "brier": 0.1342,
+              "log_loss": 0.4231
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8914,
+              "ece": 0.0581,
+              "brier": 0.1338,
+              "log_loss": 0.4197
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8914,
+              "ece": 0.0618,
+              "brier": 0.1315,
+              "log_loss": 0.4121
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8914,
+              "ece": 0.2006,
+              "brier": 0.1891,
+              "log_loss": 0.5515
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8914,
+              "ece": 0.0931,
+              "brier": 0.1424,
+              "log_loss": 0.4443
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.8914,
+              "ece": 0.0657,
+              "brier": 0.1302,
+              "log_loss": 0.4133
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8914,
+              "ece": 0.0643,
+              "brier": 0.135,
+              "log_loss": 0.4205
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8914,
+              "ece": 0.3063,
+              "brier": 0.2468,
+              "log_loss": 0.6845
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8914,
+              "ece": 0.1222,
+              "brier": 0.1436,
+              "log_loss": 0.454
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.8914,
+              "ece": 0.0579,
+              "brier": 0.1343,
+              "log_loss": 0.4204
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8914,
+              "ece": 0.0747,
+              "brier": 0.1318,
+              "log_loss": 0.4194
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8914,
+              "ece": 0.1432,
+              "brier": 0.1497,
+              "log_loss": 0.4758
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8914,
+              "ece": 0.0779,
+              "brier": 0.1333,
+              "log_loss": 0.4239
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8914,
+              "ece": 0.0613,
+              "brier": 0.134,
+              "log_loss": 0.4173
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8914,
+              "ece": 0.0542,
+              "brier": 0.1301,
+              "log_loss": 0.4105
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8914,
+              "ece": 0.0755,
+              "brier": 0.1308,
+              "log_loss": 0.4164
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8914,
+              "ece": 0.065,
+              "brier": 0.131,
+              "log_loss": 0.4147
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8914,
+              "ece": 0.1447,
+              "brier": 0.155,
+              "log_loss": 0.4958
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8914,
+              "ece": 0.0587,
+              "brier": 0.1306,
+              "log_loss": 0.4094
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8914,
+              "ece": 0.0843,
+              "brier": 0.1318,
+              "log_loss": 0.4216
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8914,
+              "ece": 0.0598,
+              "brier": 0.1303,
+              "log_loss": 0.4116
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8914,
+              "ece": 0.0685,
+              "brier": 0.1384,
+              "log_loss": 0.4332
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8914,
+              "ece": 0.0578,
+              "brier": 0.1306,
+              "log_loss": 0.4093
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8914,
+              "ece": 0.0627,
+              "brier": 0.1304,
+              "log_loss": 0.4096
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8914,
+              "ece": 0.0613,
+              "brier": 0.1324,
+              "log_loss": 0.4177
+            }
+          }
+        }
+      },
+      "joy": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.919,
+              "ece": 0.3274,
+              "brier": 0.2096,
+              "log_loss": 0.6469
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.919,
+              "ece": 0.0861,
+              "brier": 0.1069,
+              "log_loss": 0.3549
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.919,
+              "ece": 0.1035,
+              "brier": 0.101,
+              "log_loss": 0.3537
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.919,
+              "ece": 0.077,
+              "brier": 0.1066,
+              "log_loss": 0.3498
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.919,
+              "ece": 0.1408,
+              "brier": 0.1123,
+              "log_loss": 0.391
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.919,
+              "ece": 0.0988,
+              "brier": 0.0995,
+              "log_loss": 0.3482
+            }
+          },
+          "3": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.919,
+              "ece": 0.0815,
+              "brier": 0.1005,
+              "log_loss": 0.3381
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.919,
+              "ece": 0.0895,
+              "brier": 0.1023,
+              "log_loss": 0.3476
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.919,
+              "ece": 0.0372,
+              "brier": 0.0919,
+              "log_loss": 0.31
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.919,
+              "ece": 0.0443,
+              "brier": 0.092,
+              "log_loss": 0.3141
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.919,
+              "ece": 0.0457,
+              "brier": 0.0932,
+              "log_loss": 0.3135
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.919,
+              "ece": 0.1208,
+              "brier": 0.1242,
+              "log_loss": 0.3969
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.919,
+              "ece": 0.0838,
+              "brier": 0.1057,
+              "log_loss": 0.3516
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.919,
+              "ece": 0.0943,
+              "brier": 0.1056,
+              "log_loss": 0.3505
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.919,
+              "ece": 0.0653,
+              "brier": 0.093,
+              "log_loss": 0.3217
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.919,
+              "ece": 0.0709,
+              "brier": 0.1006,
+              "log_loss": 0.3391
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.919,
+              "ece": 0.0495,
+              "brier": 0.0935,
+              "log_loss": 0.3216
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.919,
+              "ece": 0.0917,
+              "brier": 0.1006,
+              "log_loss": 0.354
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.919,
+              "ece": 0.039,
+              "brier": 0.0918,
+              "log_loss": 0.3115
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.919,
+              "ece": 0.0427,
+              "brier": 0.0917,
+              "log_loss": 0.31
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.919,
+              "ece": 0.0355,
+              "brier": 0.0932,
+              "log_loss": 0.3131
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.919,
+              "ece": 0.0789,
+              "brier": 0.1067,
+              "log_loss": 0.3503
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.919,
+              "ece": 0.0427,
+              "brier": 0.0928,
+              "log_loss": 0.3132
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.919,
+              "ece": 0.1734,
+              "brier": 0.1578,
+              "log_loss": 0.4646
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.919,
+              "ece": 0.0741,
+              "brier": 0.0982,
+              "log_loss": 0.3321
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.919,
+              "ece": 0.0664,
+              "brier": 0.0933,
+              "log_loss": 0.3238
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.919,
+              "ece": 0.0763,
+              "brier": 0.0988,
+              "log_loss": 0.3339
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.919,
+              "ece": 0.0606,
+              "brier": 0.0951,
+              "log_loss": 0.3271
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.919,
+              "ece": 0.0383,
+              "brier": 0.093,
+              "log_loss": 0.3126
+            }
+          }
+        }
+      },
+      "optimism": {
+        "48": {
+          "0": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7919,
+              "ece": 0.0666,
+              "brier": 0.0936,
+              "log_loss": 0.3008
+            }
+          },
+          "1": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7919,
+              "ece": 0.0781,
+              "brier": 0.0853,
+              "log_loss": 0.3178
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7919,
+              "ece": 0.0455,
+              "brier": 0.0824,
+              "log_loss": 0.2792
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7919,
+              "ece": 0.0577,
+              "brier": 0.0798,
+              "log_loss": 0.2933
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7919,
+              "ece": 0.0192,
+              "brier": 0.0771,
+              "log_loss": 0.2692
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7919,
+              "ece": 0.2233,
+              "brier": 0.1554,
+              "log_loss": 0.4761
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7919,
+              "ece": 0.0623,
+              "brier": 0.0801,
+              "log_loss": 0.2835
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7919,
+              "ece": 0.0811,
+              "brier": 0.0838,
+              "log_loss": 0.299
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7919,
+              "ece": 0.0166,
+              "brier": 0.0766,
+              "log_loss": 0.2694
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.7919,
+              "ece": 0.0211,
+              "brier": 0.0772,
+              "log_loss": 0.2737
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7919,
+              "ece": 0.0578,
+              "brier": 0.0839,
+              "log_loss": 0.2883
+            }
+          },
+          "1": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7919,
+              "ece": 0.04,
+              "brier": 0.0813,
+              "log_loss": 0.2765
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.7919,
+              "ece": 0.0523,
+              "brier": 0.0781,
+              "log_loss": 0.282
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7919,
+              "ece": 0.0341,
+              "brier": 0.0773,
+              "log_loss": 0.273
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7919,
+              "ece": 0.0376,
+              "brier": 0.0835,
+              "log_loss": 0.3149
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7919,
+              "ece": 0.049,
+              "brier": 0.0817,
+              "log_loss": 0.28
+            }
+          },
+          "4": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7919,
+              "ece": 0.0677,
+              "brier": 0.0867,
+              "log_loss": 0.3229
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7919,
+              "ece": 0.0486,
+              "brier": 0.0845,
+              "log_loss": 0.3255
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7919,
+              "ece": 0.0273,
+              "brier": 0.0817,
+              "log_loss": 0.2998
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7919,
+              "ece": 0.0319,
+              "brier": 0.0785,
+              "log_loss": 0.271
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7919,
+              "ece": 0.0733,
+              "brier": 0.0834,
+              "log_loss": 0.2913
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7919,
+              "ece": 0.0433,
+              "brier": 0.0786,
+              "log_loss": 0.2737
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7919,
+              "ece": 0.0627,
+              "brier": 0.0898,
+              "log_loss": 0.293
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7919,
+              "ece": 0.0261,
+              "brier": 0.0777,
+              "log_loss": 0.2701
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7919,
+              "ece": 0.0555,
+              "brier": 0.0797,
+              "log_loss": 0.2933
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7919,
+              "ece": 0.0477,
+              "brier": 0.0815,
+              "log_loss": 0.2791
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7919,
+              "ece": 0.0302,
+              "brier": 0.0778,
+              "log_loss": 0.2775
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7919,
+              "ece": 0.027,
+              "brier": 0.0766,
+              "log_loss": 0.2706
+            }
+          }
+        }
+      },
+      "sadness": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8601,
+              "ece": 0.0615,
+              "brier": 0.1306,
+              "log_loss": 0.4142
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8601,
+              "ece": 0.09,
+              "brier": 0.1277,
+              "log_loss": 0.4171
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8601,
+              "ece": 0.0585,
+              "brier": 0.1268,
+              "log_loss": 0.4064
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8601,
+              "ece": 0.0295,
+              "brier": 0.1215,
+              "log_loss": 0.3927
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8601,
+              "ece": 0.0713,
+              "brier": 0.1273,
+              "log_loss": 0.4128
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8601,
+              "ece": 0.0529,
+              "brier": 0.1248,
+              "log_loss": 0.4042
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8601,
+              "ece": 0.1569,
+              "brier": 0.1511,
+              "log_loss": 0.4761
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8601,
+              "ece": 0.0848,
+              "brier": 0.1286,
+              "log_loss": 0.418
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8601,
+              "ece": 0.1755,
+              "brier": 0.1575,
+              "log_loss": 0.4953
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8601,
+              "ece": 0.0637,
+              "brier": 0.1251,
+              "log_loss": 0.4065
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.8601,
+              "ece": 0.0593,
+              "brier": 0.1231,
+              "log_loss": 0.4003
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8601,
+              "ece": 0.0544,
+              "brier": 0.1219,
+              "log_loss": 0.4002
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8601,
+              "ece": 0.048,
+              "brier": 0.1225,
+              "log_loss": 0.3976
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8601,
+              "ece": 0.0517,
+              "brier": 0.1221,
+              "log_loss": 0.401
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.8601,
+              "ece": 0.1035,
+              "brier": 0.1336,
+              "log_loss": 0.4319
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8601,
+              "ece": 0.0628,
+              "brier": 0.1308,
+              "log_loss": 0.4148
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8601,
+              "ece": 0.1086,
+              "brier": 0.1316,
+              "log_loss": 0.4292
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8601,
+              "ece": 0.0567,
+              "brier": 0.1237,
+              "log_loss": 0.3987
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8601,
+              "ece": 0.1789,
+              "brier": 0.19,
+              "log_loss": 0.571
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8601,
+              "ece": 0.0335,
+              "brier": 0.1213,
+              "log_loss": 0.393
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8601,
+              "ece": 0.0557,
+              "brier": 0.1233,
+              "log_loss": 0.4006
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8601,
+              "ece": 0.0347,
+              "brier": 0.1219,
+              "log_loss": 0.3947
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8601,
+              "ece": 0.093,
+              "brier": 0.1389,
+              "log_loss": 0.4345
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8601,
+              "ece": 0.0668,
+              "brier": 0.1231,
+              "log_loss": 0.409
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8601,
+              "ece": 0.1726,
+              "brier": 0.159,
+              "log_loss": 0.5022
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8601,
+              "ece": 0.0551,
+              "brier": 0.123,
+              "log_loss": 0.3995
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8601,
+              "ece": 0.0462,
+              "brier": 0.1225,
+              "log_loss": 0.3973
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8601,
+              "ece": 0.0568,
+              "brier": 0.1227,
+              "log_loss": 0.3986
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8601,
+              "ece": 0.0472,
+              "brier": 0.1216,
+              "log_loss": 0.3955
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8601,
+              "ece": 0.0505,
+              "brier": 0.1266,
+              "log_loss": 0.4057
+            }
+          }
+        }
+      }
+    },
+    "3": {
+      "anger": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8948,
+              "ece": 0.095,
+              "brier": 0.1409,
+              "log_loss": 0.4459
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8948,
+              "ece": 0.0742,
+              "brier": 0.1352,
+              "log_loss": 0.436
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 8,
+              "auroc": 0.8948,
+              "ece": 0.2469,
+              "brier": 0.2092,
+              "log_loss": 0.6062
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8948,
+              "ece": 0.1726,
+              "brier": 0.1653,
+              "log_loss": 0.509
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8948,
+              "ece": 0.1733,
+              "brier": 0.2267,
+              "log_loss": 0.6434
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8948,
+              "ece": 0.0766,
+              "brier": 0.1368,
+              "log_loss": 0.438
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8948,
+              "ece": 0.1406,
+              "brier": 0.1627,
+              "log_loss": 0.4953
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8948,
+              "ece": 0.0374,
+              "brier": 0.1285,
+              "log_loss": 0.4134
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8948,
+              "ece": 0.2115,
+              "brier": 0.2054,
+              "log_loss": 0.5856
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8948,
+              "ece": 0.0482,
+              "brier": 0.131,
+              "log_loss": 0.419
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8948,
+              "ece": 0.0675,
+              "brier": 0.1332,
+              "log_loss": 0.4275
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8948,
+              "ece": 0.084,
+              "brier": 0.138,
+              "log_loss": 0.4389
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8948,
+              "ece": 0.1622,
+              "brier": 0.1614,
+              "log_loss": 0.5041
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8948,
+              "ece": 0.0701,
+              "brier": 0.1354,
+              "log_loss": 0.4321
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8948,
+              "ece": 0.1024,
+              "brier": 0.1391,
+              "log_loss": 0.446
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8948,
+              "ece": 0.0414,
+              "brier": 0.1298,
+              "log_loss": 0.4168
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8948,
+              "ece": 0.0739,
+              "brier": 0.1351,
+              "log_loss": 0.4311
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8948,
+              "ece": 0.0457,
+              "brier": 0.1307,
+              "log_loss": 0.4181
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8948,
+              "ece": 0.1477,
+              "brier": 0.1527,
+              "log_loss": 0.4894
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8948,
+              "ece": 0.0566,
+              "brier": 0.1315,
+              "log_loss": 0.4218
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8948,
+              "ece": 0.0463,
+              "brier": 0.129,
+              "log_loss": 0.4158
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8948,
+              "ece": 0.0429,
+              "brier": 0.1299,
+              "log_loss": 0.4167
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8948,
+              "ece": 0.0722,
+              "brier": 0.1331,
+              "log_loss": 0.4291
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8948,
+              "ece": 0.0345,
+              "brier": 0.1283,
+              "log_loss": 0.4119
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8948,
+              "ece": 0.0373,
+              "brier": 0.1287,
+              "log_loss": 0.4145
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8948,
+              "ece": 0.0556,
+              "brier": 0.1305,
+              "log_loss": 0.4211
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8948,
+              "ece": 0.1175,
+              "brier": 0.1456,
+              "log_loss": 0.4635
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8948,
+              "ece": 0.0402,
+              "brier": 0.1286,
+              "log_loss": 0.414
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8948,
+              "ece": 0.1216,
+              "brier": 0.1434,
+              "log_loss": 0.4589
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8948,
+              "ece": 0.0271,
+              "brier": 0.1284,
+              "log_loss": 0.4111
+            }
+          }
+        }
+      },
+      "joy": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.9158,
+              "ece": 0.1764,
+              "brier": 0.1286,
+              "log_loss": 0.4335
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9158,
+              "ece": 0.0453,
+              "brier": 0.094,
+              "log_loss": 0.3165
+            }
+          },
+          "1": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 8,
+              "auroc": 0.9158,
+              "ece": 0.1609,
+              "brier": 0.1209,
+              "log_loss": 0.4118
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9158,
+              "ece": 0.0854,
+              "brier": 0.1031,
+              "log_loss": 0.3389
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.9158,
+              "ece": 0.125,
+              "brier": 0.196,
+              "log_loss": 0.6088
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9158,
+              "ece": 0.067,
+              "brier": 0.0951,
+              "log_loss": 0.3247
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.9158,
+              "ece": 0.1312,
+              "brier": 0.1149,
+              "log_loss": 0.3822
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9158,
+              "ece": 0.0361,
+              "brier": 0.0943,
+              "log_loss": 0.3116
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.9158,
+              "ece": 0.0988,
+              "brier": 0.1026,
+              "log_loss": 0.3546
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.9158,
+              "ece": 0.0779,
+              "brier": 0.0992,
+              "log_loss": 0.3364
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9158,
+              "ece": 0.073,
+              "brier": 0.0968,
+              "log_loss": 0.33
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9158,
+              "ece": 0.04,
+              "brier": 0.0956,
+              "log_loss": 0.3141
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9158,
+              "ece": 0.0341,
+              "brier": 0.0942,
+              "log_loss": 0.3105
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9158,
+              "ece": 0.0612,
+              "brier": 0.095,
+              "log_loss": 0.3205
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9158,
+              "ece": 0.1149,
+              "brier": 0.1061,
+              "log_loss": 0.3679
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9158,
+              "ece": 0.0579,
+              "brier": 0.0939,
+              "log_loss": 0.3144
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9158,
+              "ece": 0.0618,
+              "brier": 0.0947,
+              "log_loss": 0.3224
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9158,
+              "ece": 0.0504,
+              "brier": 0.0939,
+              "log_loss": 0.3117
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.9158,
+              "ece": 0.0384,
+              "brier": 0.0957,
+              "log_loss": 0.3155
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.9158,
+              "ece": 0.0326,
+              "brier": 0.0947,
+              "log_loss": 0.3116
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9158,
+              "ece": 0.0519,
+              "brier": 0.0964,
+              "log_loss": 0.3186
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9158,
+              "ece": 0.0476,
+              "brier": 0.0936,
+              "log_loss": 0.3129
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9158,
+              "ece": 0.0612,
+              "brier": 0.0968,
+              "log_loss": 0.3253
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9158,
+              "ece": 0.0396,
+              "brier": 0.0947,
+              "log_loss": 0.3141
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9158,
+              "ece": 0.0665,
+              "brier": 0.0962,
+              "log_loss": 0.3297
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9158,
+              "ece": 0.0443,
+              "brier": 0.0943,
+              "log_loss": 0.3186
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9158,
+              "ece": 0.0937,
+              "brier": 0.0997,
+              "log_loss": 0.3412
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9158,
+              "ece": 0.0386,
+              "brier": 0.0941,
+              "log_loss": 0.3112
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.9158,
+              "ece": 0.1126,
+              "brier": 0.1029,
+              "log_loss": 0.3576
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.9158,
+              "ece": 0.0366,
+              "brier": 0.0937,
+              "log_loss": 0.3112
+            }
+          }
+        }
+      },
+      "optimism": {
+        "48": {
+          "0": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7706,
+              "ece": 0.0423,
+              "brier": 0.0728,
+              "log_loss": 0.2663
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7706,
+              "ece": 0.0386,
+              "brier": 0.0772,
+              "log_loss": 0.2661
+            }
+          },
+          "1": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7706,
+              "ece": 0.0176,
+              "brier": 0.0716,
+              "log_loss": 0.257
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7706,
+              "ece": 0.1173,
+              "brier": 0.0965,
+              "log_loss": 0.3205
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7706,
+              "ece": 0.0388,
+              "brier": 0.0765,
+              "log_loss": 0.2648
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7706,
+              "ece": 0.1346,
+              "brier": 0.1042,
+              "log_loss": 0.3394
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7706,
+              "ece": 0.0674,
+              "brier": 0.0773,
+              "log_loss": 0.2781
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7706,
+              "ece": 0.0265,
+              "brier": 0.0781,
+              "log_loss": 0.2937
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7706,
+              "ece": 0.0316,
+              "brier": 0.0734,
+              "log_loss": 0.2588
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7706,
+              "ece": 0.0489,
+              "brier": 0.0738,
+              "log_loss": 0.2729
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7706,
+              "ece": 0.0252,
+              "brier": 0.0721,
+              "log_loss": 0.2565
+            }
+          },
+          "1": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7706,
+              "ece": 0.032,
+              "brier": 0.0785,
+              "log_loss": 0.2986
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7706,
+              "ece": 0.0303,
+              "brier": 0.0732,
+              "log_loss": 0.2635
+            }
+          },
+          "2": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7706,
+              "ece": 0.0218,
+              "brier": 0.0717,
+              "log_loss": 0.2578
+            }
+          },
+          "3": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7706,
+              "ece": 0.032,
+              "brier": 0.0785,
+              "log_loss": 0.2986
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7706,
+              "ece": 0.0257,
+              "brier": 0.0723,
+              "log_loss": 0.2565
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7706,
+              "ece": 0.0754,
+              "brier": 0.093,
+              "log_loss": 0.2994
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7706,
+              "ece": 0.0308,
+              "brier": 0.0719,
+              "log_loss": 0.2574
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7706,
+              "ece": 0.1146,
+              "brier": 0.1102,
+              "log_loss": 0.341
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7706,
+              "ece": 0.0064,
+              "brier": 0.0716,
+              "log_loss": 0.2555
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7706,
+              "ece": 0.0324,
+              "brier": 0.0731,
+              "log_loss": 0.2651
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7706,
+              "ece": 0.0286,
+              "brier": 0.0724,
+              "log_loss": 0.2572
+            }
+          },
+          "2": {
+            "probe_usable": false,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7706,
+              "ece": 0.0456,
+              "brier": 0.0739,
+              "log_loss": 0.273
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7706,
+              "ece": 0.0076,
+              "brier": 0.0716,
+              "log_loss": 0.2559
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7706,
+              "ece": 0.059,
+              "brier": 0.0809,
+              "log_loss": 0.3337
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7706,
+              "ece": 0.0369,
+              "brier": 0.0733,
+              "log_loss": 0.2626
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7706,
+              "ece": 0.0147,
+              "brier": 0.0726,
+              "log_loss": 0.2601
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7706,
+              "ece": 0.0414,
+              "brier": 0.0745,
+              "log_loss": 0.2638
+            }
+          }
+        }
+      },
+      "sadness": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8406,
+              "ece": 0.1725,
+              "brier": 0.1631,
+              "log_loss": 0.5024
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8406,
+              "ece": 0.1018,
+              "brier": 0.1299,
+              "log_loss": 0.4241
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 8,
+              "auroc": 0.8406,
+              "ece": 0.0899,
+              "brier": 0.1454,
+              "log_loss": 0.4472
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8406,
+              "ece": 0.0843,
+              "brier": 0.126,
+              "log_loss": 0.4418
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8406,
+              "ece": 0.1873,
+              "brier": 0.1561,
+              "log_loss": 0.4948
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8406,
+              "ece": 0.1286,
+              "brier": 0.1387,
+              "log_loss": 0.4439
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8406,
+              "ece": 0.0744,
+              "brier": 0.131,
+              "log_loss": 0.4173
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8406,
+              "ece": 0.0563,
+              "brier": 0.1213,
+              "log_loss": 0.4044
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8406,
+              "ece": 0.1988,
+              "brier": 0.1666,
+              "log_loss": 0.5146
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8406,
+              "ece": 0.0492,
+              "brier": 0.1267,
+              "log_loss": 0.4074
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8406,
+              "ece": 0.0804,
+              "brier": 0.1288,
+              "log_loss": 0.4231
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8406,
+              "ece": 0.1051,
+              "brier": 0.1318,
+              "log_loss": 0.4263
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8406,
+              "ece": 0.0599,
+              "brier": 0.1239,
+              "log_loss": 0.4034
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8406,
+              "ece": 0.0542,
+              "brier": 0.1284,
+              "log_loss": 0.4103
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8406,
+              "ece": 0.1676,
+              "brier": 0.1642,
+              "log_loss": 0.5092
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8406,
+              "ece": 0.1073,
+              "brier": 0.1326,
+              "log_loss": 0.4318
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8406,
+              "ece": 0.0971,
+              "brier": 0.1304,
+              "log_loss": 0.4231
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8406,
+              "ece": 0.0862,
+              "brier": 0.1269,
+              "log_loss": 0.4133
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8406,
+              "ece": 0.0769,
+              "brier": 0.1259,
+              "log_loss": 0.4223
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8406,
+              "ece": 0.0342,
+              "brier": 0.1212,
+              "log_loss": 0.3953
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8406,
+              "ece": 0.0563,
+              "brier": 0.1209,
+              "log_loss": 0.4
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8406,
+              "ece": 0.0367,
+              "brier": 0.1224,
+              "log_loss": 0.3972
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8406,
+              "ece": 0.0626,
+              "brier": 0.1216,
+              "log_loss": 0.4052
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8406,
+              "ece": 0.0512,
+              "brier": 0.1213,
+              "log_loss": 0.401
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8406,
+              "ece": 0.0759,
+              "brier": 0.1228,
+              "log_loss": 0.4375
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8406,
+              "ece": 0.0473,
+              "brier": 0.1257,
+              "log_loss": 0.4045
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8406,
+              "ece": 0.0569,
+              "brier": 0.1291,
+              "log_loss": 0.4123
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8406,
+              "ece": 0.0438,
+              "brier": 0.1209,
+              "log_loss": 0.3964
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8406,
+              "ece": 0.0431,
+              "brier": 0.1221,
+              "log_loss": 0.3975
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8406,
+              "ece": 0.0371,
+              "brier": 0.1213,
+              "log_loss": 0.3959
+            }
+          }
+        }
+      }
+    },
+    "4": {
+      "anger": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8748,
+              "ece": 0.0347,
+              "brier": 0.1425,
+              "log_loss": 0.441
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8748,
+              "ece": 0.0387,
+              "brier": 0.1421,
+              "log_loss": 0.4421
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8748,
+              "ece": 0.1129,
+              "brier": 0.1544,
+              "log_loss": 0.4768
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8748,
+              "ece": 0.1373,
+              "brier": 0.1614,
+              "log_loss": 0.5016
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8748,
+              "ece": 0.1087,
+              "brier": 0.1555,
+              "log_loss": 0.4891
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8748,
+              "ece": 0.1127,
+              "brier": 0.1539,
+              "log_loss": 0.4817
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8748,
+              "ece": 0.0575,
+              "brier": 0.1439,
+              "log_loss": 0.4465
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8748,
+              "ece": 0.0414,
+              "brier": 0.1441,
+              "log_loss": 0.4451
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8748,
+              "ece": 0.1236,
+              "brier": 0.2394,
+              "log_loss": 0.6702
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8748,
+              "ece": 0.09,
+              "brier": 0.1482,
+              "log_loss": 0.4667
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8748,
+              "ece": 0.1158,
+              "brier": 0.1555,
+              "log_loss": 0.4882
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8748,
+              "ece": 0.0996,
+              "brier": 0.1508,
+              "log_loss": 0.4707
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8748,
+              "ece": 0.1307,
+              "brier": 0.1633,
+              "log_loss": 0.5086
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8748,
+              "ece": 0.1315,
+              "brier": 0.1577,
+              "log_loss": 0.4915
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8748,
+              "ece": 0.1564,
+              "brier": 0.173,
+              "log_loss": 0.5292
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8748,
+              "ece": 0.0763,
+              "brier": 0.1461,
+              "log_loss": 0.4571
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.8748,
+              "ece": 0.1098,
+              "brier": 0.1555,
+              "log_loss": 0.4889
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8748,
+              "ece": 0.077,
+              "brier": 0.1467,
+              "log_loss": 0.4575
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8748,
+              "ece": 0.1659,
+              "brier": 0.1823,
+              "log_loss": 0.5419
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8748,
+              "ece": 0.0444,
+              "brier": 0.1426,
+              "log_loss": 0.4409
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8748,
+              "ece": 0.0881,
+              "brier": 0.1512,
+              "log_loss": 0.475
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8748,
+              "ece": 0.0672,
+              "brier": 0.145,
+              "log_loss": 0.4531
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8748,
+              "ece": 0.0777,
+              "brier": 0.1468,
+              "log_loss": 0.4606
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8748,
+              "ece": 0.0637,
+              "brier": 0.1431,
+              "log_loss": 0.4429
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8748,
+              "ece": 0.0733,
+              "brier": 0.1443,
+              "log_loss": 0.4479
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8748,
+              "ece": 0.0676,
+              "brier": 0.1437,
+              "log_loss": 0.4457
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8748,
+              "ece": 0.0457,
+              "brier": 0.1425,
+              "log_loss": 0.4425
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8748,
+              "ece": 0.0548,
+              "brier": 0.143,
+              "log_loss": 0.4434
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8748,
+              "ece": 0.081,
+              "brier": 0.1464,
+              "log_loss": 0.4554
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8748,
+              "ece": 0.0458,
+              "brier": 0.1428,
+              "log_loss": 0.4413
+            }
+          }
+        }
+      },
+      "joy": {
+        "48": {
+          "0": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8852,
+              "ece": 0.047,
+              "brier": 0.1061,
+              "log_loss": 0.3514
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8852,
+              "ece": 0.0913,
+              "brier": 0.1232,
+              "log_loss": 0.3959
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8852,
+              "ece": 0.0537,
+              "brier": 0.1109,
+              "log_loss": 0.3644
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8852,
+              "ece": 0.0466,
+              "brier": 0.1062,
+              "log_loss": 0.3555
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8852,
+              "ece": 0.0693,
+              "brier": 0.1094,
+              "log_loss": 0.3678
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8852,
+              "ece": 0.1437,
+              "brier": 0.147,
+              "log_loss": 0.4522
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8852,
+              "ece": 0.0938,
+              "brier": 0.1292,
+              "log_loss": 0.4072
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8852,
+              "ece": 0.1574,
+              "brier": 0.1556,
+              "log_loss": 0.4803
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8852,
+              "ece": 0.058,
+              "brier": 0.1092,
+              "log_loss": 0.3641
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8852,
+              "ece": 0.1144,
+              "brier": 0.1396,
+              "log_loss": 0.4323
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8852,
+              "ece": 0.0431,
+              "brier": 0.1055,
+              "log_loss": 0.35
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8852,
+              "ece": 0.0671,
+              "brier": 0.1093,
+              "log_loss": 0.365
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8852,
+              "ece": 0.0461,
+              "brier": 0.1075,
+              "log_loss": 0.3553
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8852,
+              "ece": 0.0932,
+              "brier": 0.127,
+              "log_loss": 0.4031
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8852,
+              "ece": 0.0699,
+              "brier": 0.114,
+              "log_loss": 0.3747
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.8852,
+              "ece": 0.0941,
+              "brier": 0.1237,
+              "log_loss": 0.3987
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8852,
+              "ece": 0.0536,
+              "brier": 0.1084,
+              "log_loss": 0.3611
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8852,
+              "ece": 0.0532,
+              "brier": 0.1072,
+              "log_loss": 0.3583
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8852,
+              "ece": 0.0399,
+              "brier": 0.1057,
+              "log_loss": 0.3488
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8852,
+              "ece": 0.0401,
+              "brier": 0.1056,
+              "log_loss": 0.3484
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8852,
+              "ece": 0.0406,
+              "brier": 0.1056,
+              "log_loss": 0.3493
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8852,
+              "ece": 0.0544,
+              "brier": 0.1073,
+              "log_loss": 0.3594
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8852,
+              "ece": 0.0408,
+              "brier": 0.1068,
+              "log_loss": 0.3525
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8852,
+              "ece": 0.0364,
+              "brier": 0.1058,
+              "log_loss": 0.3494
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8852,
+              "ece": 0.0504,
+              "brier": 0.1081,
+              "log_loss": 0.3595
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8852,
+              "ece": 0.0943,
+              "brier": 0.1226,
+              "log_loss": 0.3978
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8852,
+              "ece": 0.0413,
+              "brier": 0.1069,
+              "log_loss": 0.3534
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8852,
+              "ece": 0.0542,
+              "brier": 0.1086,
+              "log_loss": 0.3604
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8852,
+              "ece": 0.0553,
+              "brier": 0.1089,
+              "log_loss": 0.3644
+            }
+          }
+        }
+      },
+      "optimism": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7689,
+              "ece": 0.1564,
+              "brier": 0.1236,
+              "log_loss": 0.3861
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7689,
+              "ece": 0.0896,
+              "brier": 0.0848,
+              "log_loss": 0.302
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7689,
+              "ece": 0.0927,
+              "brier": 0.0847,
+              "log_loss": 0.3042
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7689,
+              "ece": 0.0553,
+              "brier": 0.0869,
+              "log_loss": 0.2901
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7689,
+              "ece": 0.0766,
+              "brier": 0.0852,
+              "log_loss": 0.3183
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7689,
+              "ece": 0.031,
+              "brier": 0.0779,
+              "log_loss": 0.2726
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7689,
+              "ece": 0.1976,
+              "brier": 0.1566,
+              "log_loss": 0.4823
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7689,
+              "ece": 0.0923,
+              "brier": 0.0955,
+              "log_loss": 0.3138
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.7689,
+              "ece": 0.0769,
+              "brier": 0.0902,
+              "log_loss": 0.301
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.7689,
+              "ece": 0.0278,
+              "brier": 0.076,
+              "log_loss": 0.2682
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7689,
+              "ece": 0.185,
+              "brier": 0.1291,
+              "log_loss": 0.4078
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7689,
+              "ece": 0.0514,
+              "brier": 0.0781,
+              "log_loss": 0.2798
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7689,
+              "ece": 0.0423,
+              "brier": 0.0765,
+              "log_loss": 0.2787
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7689,
+              "ece": 0.0235,
+              "brier": 0.076,
+              "log_loss": 0.268
+            }
+          },
+          "2": {
+            "probe_usable": false,
+            "calib_usable": false,
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7689,
+              "ece": 0.0458,
+              "brier": 0.0774,
+              "log_loss": 0.2927
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.7689,
+              "ece": 0.1504,
+              "brier": 0.1235,
+              "log_loss": 0.3838
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7689,
+              "ece": 0.0449,
+              "brier": 0.0771,
+              "log_loss": 0.2772
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.7689,
+              "ece": 0.0456,
+              "brier": 0.0769,
+              "log_loss": 0.2806
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.7689,
+              "ece": 0.022,
+              "brier": 0.0773,
+              "log_loss": 0.2756
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7689,
+              "ece": 0.0424,
+              "brier": 0.0769,
+              "log_loss": 0.276
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7689,
+              "ece": 0.0222,
+              "brier": 0.0758,
+              "log_loss": 0.2688
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7689,
+              "ece": 0.0045,
+              "brier": 0.075,
+              "log_loss": 0.2664
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7689,
+              "ece": 0.0044,
+              "brier": 0.075,
+              "log_loss": 0.2662
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7689,
+              "ece": 0.0378,
+              "brier": 0.0766,
+              "log_loss": 0.2739
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7689,
+              "ece": 0.029,
+              "brier": 0.076,
+              "log_loss": 0.2701
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7689,
+              "ece": 0.0857,
+              "brier": 0.1043,
+              "log_loss": 0.3278
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7689,
+              "ece": 0.0254,
+              "brier": 0.0758,
+              "log_loss": 0.2706
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.7689,
+              "ece": 0.079,
+              "brier": 0.0901,
+              "log_loss": 0.3015
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.7689,
+              "ece": 0.0301,
+              "brier": 0.0763,
+              "log_loss": 0.2711
+            }
+          }
+        }
+      },
+      "sadness": {
+        "48": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8743,
+              "ece": 0.1702,
+              "brier": 0.1514,
+              "log_loss": 0.4795
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8743,
+              "ece": 0.0593,
+              "brier": 0.1223,
+              "log_loss": 0.3932
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8743,
+              "ece": 0.1088,
+              "brier": 0.1346,
+              "log_loss": 0.4316
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8743,
+              "ece": 0.0571,
+              "brier": 0.1178,
+              "log_loss": 0.387
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8743,
+              "ece": 0.0894,
+              "brier": 0.1309,
+              "log_loss": 0.4155
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8743,
+              "ece": 0.1281,
+              "brier": 0.1399,
+              "log_loss": 0.4704
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8743,
+              "ece": 0.0733,
+              "brier": 0.1891,
+              "log_loss": 0.5661
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8743,
+              "ece": 0.1828,
+              "brier": 0.1498,
+              "log_loss": 0.4786
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 9,
+              "auroc": 0.8743,
+              "ece": 0.0831,
+              "brier": 0.1247,
+              "log_loss": 0.404
+            },
+            "all_usable": true,
+            "all": {
+              "n": 48,
+              "auroc": 0.8743,
+              "ece": 0.0502,
+              "brier": 0.1229,
+              "log_loss": 0.394
+            }
+          }
+        },
+        "96": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8743,
+              "ece": 0.1012,
+              "brier": 0.1287,
+              "log_loss": 0.4171
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8743,
+              "ece": 0.0745,
+              "brier": 0.1333,
+              "log_loss": 0.4182
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8743,
+              "ece": 0.055,
+              "brier": 0.12,
+              "log_loss": 0.3907
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8743,
+              "ece": 0.0698,
+              "brier": 0.1277,
+              "log_loss": 0.4072
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8743,
+              "ece": 0.0628,
+              "brier": 0.1229,
+              "log_loss": 0.3966
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8743,
+              "ece": 0.0507,
+              "brier": 0.1187,
+              "log_loss": 0.3874
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 18,
+              "auroc": 0.8743,
+              "ece": 0.1264,
+              "brier": 0.1351,
+              "log_loss": 0.4366
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8743,
+              "ece": 0.0601,
+              "brier": 0.1205,
+              "log_loss": 0.3914
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 19,
+              "auroc": 0.8743,
+              "ece": 0.0792,
+              "brier": 0.1298,
+              "log_loss": 0.4112
+            },
+            "all_usable": true,
+            "all": {
+              "n": 96,
+              "auroc": 0.8743,
+              "ece": 0.0545,
+              "brier": 0.1204,
+              "log_loss": 0.3888
+            }
+          }
+        },
+        "192": {
+          "0": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8743,
+              "ece": 0.1064,
+              "brier": 0.1396,
+              "log_loss": 0.4363
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8743,
+              "ece": 0.0613,
+              "brier": 0.1241,
+              "log_loss": 0.3993
+            }
+          },
+          "1": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8743,
+              "ece": 0.0522,
+              "brier": 0.1201,
+              "log_loss": 0.3906
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8743,
+              "ece": 0.0456,
+              "brier": 0.1187,
+              "log_loss": 0.3871
+            }
+          },
+          "2": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8743,
+              "ece": 0.0859,
+              "brier": 0.1303,
+              "log_loss": 0.4159
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8743,
+              "ece": 0.0732,
+              "brier": 0.1247,
+              "log_loss": 0.4031
+            }
+          },
+          "3": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8743,
+              "ece": 0.0659,
+              "brier": 0.1214,
+              "log_loss": 0.3944
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8743,
+              "ece": 0.0613,
+              "brier": 0.1207,
+              "log_loss": 0.3919
+            }
+          },
+          "4": {
+            "probe_usable": true,
+            "calib_usable": true,
+            "calib": {
+              "n": 39,
+              "auroc": 0.8743,
+              "ece": 0.0916,
+              "brier": 0.1319,
+              "log_loss": 0.4188
+            },
+            "all_usable": true,
+            "all": {
+              "n": 192,
+              "auroc": 0.8743,
+              "ece": 0.0549,
+              "brier": 0.1192,
+              "log_loss": 0.3892
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -62,7 +62,8 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             *[f"budget_text_qwen3-4b-instruct-2507_f{f}.json" for f in (1, 2, 3, 4)], "addcost_text_qwen3-4b-instruct-2507.json",
             "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
             "e1v2_text_budget-early_modernbert-base.json", "e1v2_text_budget-short_modernbert-base.json",
-            "budgetablation_text_qwen3-4b-instruct-2507.json", "budgetcalib_text_qwen3-4b-instruct-2507.json", "ties_video_qwen3-vl-2b-instruct.json",
+            "budgetablation_text_qwen3-4b-instruct-2507.json", "budgetcalib_text_qwen3-4b-instruct-2507.json",
+            *[f"zscalib_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")], "ties_video_qwen3-vl-2b-instruct.json",
             *[f"budget_{d}_qwen3-4b-instruct-2507{f}.json" for d in ("trec", "emotion") for f in ("", "_f1", "_f2", "_f3", "_f4")],
             *[f"ties_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "irony")],
             *[f"folds_{d}_qwen4-35b-a3b.json" for d in ("text", "goemotions", "irony")]]
@@ -497,6 +498,44 @@ def budget_calib_block(bc, runs, labels):
     return out
 
 
+def zs_calib_block(files, runs_by_data, labels):
+    """Zero-shot prompting calibrated on a draw's calib share or on all its records, next to the Fixed probe.
+
+    Scores use the draws and labels of the probe comparison; the calib arm must be the stored zero-shot run.
+    ``usable`` counts, over every label with a zero-shot question, the draws on which each pipeline can be fitted.
+    """
+    qs, out = ("auroc", "ece", "brier", "log_loss"), {"labels": [f"{d}/{t}" for d, t in labels], "by_budget": {}}
+    for d, z in files.items():
+        need(sorted(z["folds"]) == FOLDS, f"zero-shot calibration: {d} folds missing")
+    for B in ("48", "192"):
+        val, use = {m: {q: [] for q in qs} for m in ("calib", "all", "fixed_probe")}, {}
+        for f in range(5):
+            fold = {m: {q: [] for q in qs} for m in val}
+            for d, t in labels:
+                new = files[d]["folds"][str(f)][t][B]
+                old = next(r for r in runs_by_data[d] if int(r["fold"]) == f)["curve"][t][B]
+                need({s for s, x in new.items() if x["probe_usable"]} == set(old), f"zero-shot calibration: {f}/{t}/{B} draws")
+                need(all(new[s]["all"]["n"] == int(B) for s in old), f"zero-shot calibration: {f}/{t}/{B} budget not used in full")
+                need(all(abs(new[s]["calib"][q] - x["zero_shot"][q]) < 2e-4 for s, x in old.items() for q in qs),
+                     f"zero-shot calibration: {f}/{t}/{B} differs from the stored run")
+                for q in qs:
+                    for m in ("calib", "all"):
+                        fold[m][q].append(float(np.mean([new[s][m][q] for s in old])))
+                    fold["fixed_probe"][q].append(float(np.mean([x["probe_full"][q] for x in old.values()])))
+            for m in val:
+                for q in qs:
+                    val[m][q].append(float(np.mean(fold[m][q])))
+        for d, z in files.items():
+            for t in z["folds"]["0"]:
+                rows = [x for f in FOLDS for x in z["folds"][f][t][B].values()]
+                use[f"{d}/{t}"] = {"draws": len(rows), "probe": sum(x["probe_usable"] for x in rows),
+                                   "zero_shot_all": sum(x["all_usable"] for x in rows)}
+        out["by_budget"][B] = {**{m: {q: ms(v) for q, v in x.items()} for m, x in val.items()}, "usable": use,
+                               "folds_all_below": {m: {q: sum(a < b for a, b in zip(val["all"][q], val[m][q])) for q in qs[1:]}
+                                                   for m in ("calib", "fixed_probe")}}
+    return out
+
+
 def budget_ablation_block(ab, runs, labels):
     """Fixed or selected layer x pooling on the probe's label-budget draws, minus the fixed probe. No interval (see above)."""
     need(sorted(ab["folds"]) == FOLDS, "budget ablation: folds missing")
@@ -661,6 +700,18 @@ def depthrules_block(dr, dc, folds_json, speed):
            for t in tasks}
     v = np.array(list(lab.values()))
     worst = min(lab, key=lab.get)
+    out["by_tolerance"] = {}                   # the two one-layer rules at other tolerances, from the same stored scores
+    for x in (0.0, 0.0025, 0.005, 0.01):
+        row = {}
+        for name, agg in (("shared", np.mean), ("shared_every_head", np.min)):
+            ks = [next(k for k in layers if agg([h[t]["val_auroc"][k] - h[t]["val_auroc"][full] for t in tasks]) >= -x - 1e-12)
+                  for h in H]
+            te = [np.mean([h[t]["test_auroc"][k] - h[t]["test_auroc"][full] for t in tasks]) for h, k in zip(H, ks)]
+            row[name] = {"bank_depth": ks, "share_of_full": r6(np.mean([ms_[k] for k in ks]) / ms_[full]),
+                         "minus_full": r6(np.mean(te))}
+        out["by_tolerance"][str(x)] = row
+    need(all(out["by_tolerance"]["0.005"][n]["bank_depth"] == out["rules"][n]["bank_depth"] for n in ("shared", "shared_every_head")),
+         "depthrules: tolerance sweep does not reproduce the published layers")
     out["by_label"] = {"shared_minus_full": lab, "median": r6(np.median(v)), "worst": worst, "worst_diff": lab[worst],
                        "loses_over_0.005": sorted(t for t in tasks if lab[t] < -0.005),
                        "loses_over_0.01": sorted(t for t in tasks if lab[t] < -0.01)}
@@ -862,6 +913,12 @@ def main():
                for d in ("trec", "emotion")}
         if all(new.values()):
             res["budget_new_data"] = budget_new_block(new)
+        zc = {d: load(f"zscalib_{d}_qwen3-4b-instruct-2507.json") for d in ("text", "trec", "emotion")}
+        if all(zc.values()) and all(new.values()):
+            res["zero_shot_calibration"] = {
+                "main": zs_calib_block({"text": zc["text"]}, {"text": runs}, [("text", t) for t in res["budget_folds"]["labels"]]),
+                "new_data": zs_calib_block({d: zc[d] for d in new}, new,
+                                           [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
         bc = load("budgetcalib_text_qwen3-4b-instruct-2507.json")
         if bc:
             res["budget_calibration"] = budget_calib_block(bc, runs, res["budget_folds"]["labels"])
