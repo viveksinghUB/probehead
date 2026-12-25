@@ -48,7 +48,8 @@ def zero_shot_logits(model, impl, L, data, questions, ids, *, modality=None, dty
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", choices=["text", "image", "video", "goemotions", "ecthr", "irony", "beavertails", "toxicchat", "aegis"])
+    ap.add_argument("kind", choices=["text", "image", "video", "goemotions", "ecthr", "irony", "beavertails", "toxicchat", "aegis",
+                                     "trec", "emotion"])
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", default="paper_out")
     ap.add_argument("--device", default="cuda")
@@ -72,7 +73,7 @@ def main():
     t0 = time.time()
     frames, modality, extra = 8, None, {}
 
-    if a.kind in ("goemotions", "ecthr", "irony", "beavertails", "toxicchat", "aegis"):
+    if a.kind in ("goemotions", "ecthr", "irony", "beavertails", "toxicchat", "aegis", "trec", "emotion"):
         import e3_data
         data, tasks, questions, pq, max_tok = e3_data.BUILDERS[a.kind]()
         bb = ph.Backbone(a.model, arm or ph.Prompt(question=pq, answer_opener='{"label": "'), dtype=a.dtype,
