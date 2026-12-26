@@ -207,6 +207,14 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
                 assert x["ties"]["n_tied"] == old["n_tied"]
                 assert abs(x["ties"]["deep/lastmean_first"]["auroc"] - old["deep"]["auroc"]) < 2e-4
                 assert abs(x["ties"]["shallow/last_first"]["auroc"] - old["shallow"]["auroc"]) < 2e-4
+    ab.cmd_fixedlayer(path, folds=(0,), budgets=(48,), seeds=(0,))
+    fl = json.load(open(tmp_path / "fixedlayer_syn.json"))
+    top = str(max(fl["layers"]))
+    for t, c in fl["folds"]["0"].items():
+        for s, x in c["48"].items():               # the head at the last layer is the Fixed probe above
+            old = b48[t][s]["arms"]["fixed"]
+            assert all(abs(x[top][k] - old[k]) < 2e-4 for k in ("auroc", "ece", "brier"))
+            assert x["cv_layer"] is None or x["cv_layer"] in fl["layers"]
     y, g = np.array([1] * 6 + [0] * 24), np.array([f"g{i // 2}" for i in range(30)])
     r = ab.stratified_roles(y, g, 0)                        # class-aware roles keep groups whole
     assert all(len(set(r[g == k])) == 1 for k in set(g)) and all(len(set(y[r == q])) == 2 for q in set(r))
@@ -430,3 +438,23 @@ def test_lora_budget_merge_refuses_overlaps_and_other_setups(tmp_path):
         lb.merge([str(tmp_path / "a.json"), str(tmp_path / "c.json")], str(tmp_path))
     with pytest.raises(SystemExit, match="two files"):
         lb.merge([str(tmp_path / "a.json"), str(tmp_path / "d.json")], str(tmp_path))
+
+
+def test_shared_prefix_scores_equal_whole_prompts():
+    torch = pytest.importorskip("torch")
+    pytest.importorskip("transformers")
+    import serve_v2 as sv
+    from transformers import Qwen3Config, Qwen3Model
+    torch.manual_seed(0)
+    body = Qwen3Model(Qwen3Config(vocab_size=50, hidden_size=32, intermediate_size=64, num_hidden_layers=3,
+                                  head_dim=8, num_attention_heads=4, num_key_value_heads=2)).eval()
+    rng = np.random.default_rng(0)
+    pre, suf = ([[rng.integers(1, 50, n).tolist() for n in row] for row in rows]
+                for rows in (((5, 9, 3),), ((4, 2, 6, 3), (1, 5, 2, 2), (3, 3, 7, 1))))
+    pre = pre[0]
+    d = torch.randn(32)
+    with torch.inference_mode():
+        z = sv.shared_prefix_scores(body, pre, suf, d, 0, max_rows=9)                 # 3 labels, then 1
+        whole = sv.plain_scores(body, [p + s for p, row in zip(pre, suf) for s in row], d, 0).view(3, 4)
+    assert torch.allclose(z, whole, atol=1e-4)
+    assert sv.common_prefix([[1, 2, 3, 4], [1, 2, 5]]) == 2 and sv.common_prefix([[1, 2], [1, 2]]) == 1

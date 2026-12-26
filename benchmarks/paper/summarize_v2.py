@@ -65,6 +65,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "budgetablation_text_qwen3-4b-instruct-2507.json", "budgetcalib_text_qwen3-4b-instruct-2507.json",
             *[f"depthnoise_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "ecthr")],
             *[f"budget48_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
+            *[f"fixedlayer_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")], "serve_zeroshot_goemotions.json",
             *[f"crossfit_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
             *[f"budgetcontrols_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
             *[f"zscalib_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")], "ties_video_qwen3-vl-2b-instruct.json",
@@ -934,6 +935,63 @@ def serve_speed(sv):
     return {"probe": {k[len("shared_"):]: x for k, x in sv["systems"].items() if k.startswith("shared_")}}
 
 
+def fixed_layer_block(files, runs_by_data, labels):
+    """``ablation_v3.py fixedlayer``: each fixed layer, and the cross-validated one, against full depth on the budget draws.
+
+    When the cross-validation could not be run on a draw, its layer is full depth (counted in ``cv_not_run``).
+    """
+    layers = next(iter(files.values()))["layers"]
+    top, out = str(max(layers)), {"labels": len(labels), "layers": layers, "by_budget": {}}
+    for x in files.values():
+        need(sorted(x["folds"]) == FOLDS and x["layers"] == layers, "fixed layers: folds missing or other layers")
+    for B in map(str, next(iter(files.values()))["budgets"]):
+        arms, picks, not_run = [str(k) for k in layers] + ["cv"], Counter(), 0
+        cell = {a: {q: np.zeros((len(labels), 5)) for q in ("auroc", "ece", "brier")} for a in arms}
+        for i, (d, t) in enumerate(labels):
+            for r in runs_by_data[d]:
+                f = str(r["fold"])
+                draws, old = files[d]["folds"][f][t][B], r["curve"][t][B]
+                need(set(draws) == set(old), f"fixed layers: {d}/{f}/{t}/{B} has other valid draws than the probe run")
+                for s, x in draws.items():
+                    need(all(abs(x[top][q] - old[s]["probe_full"][q]) < 2e-4 for q in ("auroc", "ece")),
+                         f"fixed layers: {d}/{f}/{t}/{B}/{s} differs from the stored Fixed probe")
+                    not_run += x["cv_layer"] is None
+                    picks[str(x["cv_layer"] or top)] += 1
+                for a in arms:
+                    for q in cell[a]:
+                        cell[a][q][i, int(f)] = np.mean([x[str(x["cv_layer"] or top) if a == "cv" else a][q]
+                                                         for x in draws.values()])
+        row = {"draws": sum(picks.values()), "cv_picks": {k: picks[k] for k in arms[:-1]}, "cv_not_run": not_run, "arms": {}}
+        for a in arms:
+            diff = cell[a]["auroc"] - cell[top]["auroc"]
+            row["arms"][a] = {**{q: r6(c.mean()) for q, c in cell[a].items()}, "minus_full": r6(diff.mean()),
+                              "folds": [r6(diff.mean(0).min()), r6(diff.mean(0).max())],
+                              "folds_ahead": int((diff.mean(0) > 0).sum()), "folds_behind": int((diff.mean(0) < 0).sum()),
+                              "labels_ahead": int((diff.mean(1) > 0).sum())}
+        out["by_budget"][B] = row
+    return out
+
+
+def fixed_layer_verdicts(parts):
+    """The rule written before the run: better or worse only with the same sign on both benchmarks, 4+ of 5 folds on each."""
+    out = {}
+    for B, row in parts["main"]["by_budget"].items():
+        for a in row["arms"]:
+            x = [parts[p]["by_budget"][B]["arms"][a] for p in ("main", "new_data")]
+            better = all(y["minus_full"] > 0 and y["folds_ahead"] >= 4 for y in x)
+            worse = all(y["minus_full"] < 0 and y["folds_behind"] >= 4 for y in x)
+            out.setdefault(B, {})[a] = "better" if better else "worse" if worse else "not separated"
+    return out
+
+
+def serve_zeroshot_block(z, sv):
+    """Zero-shot prompting for every GoEmotions label against the Fixed probe, timed in one run."""
+    need(z["split_digests"] == sv["split_digests"] and z["labels"] == sv["labels"], "zero-shot timing: splits or labels differ")
+    return {**{k: z[k] for k in ("records", "batch_size", "reps", "labels", "gpu", "torch", "transformers")},
+            "systems": {s: {k: x[k] for k in ("ms_per_item", "ms_per_item_reps", "time_over_full_depth", "latency_ms", "quality",
+                                             "against_no_cache") if k in x} for s, x in z["systems"].items()}}
+
+
 def serve_block(sv, folds_json):
     """Direct timings of trained systems on fold 0; the splits must be the published ones."""
     pub = folds_json["folds"]["0"]
@@ -1146,6 +1204,12 @@ def main():
                 "main": budget48_block({"text": b4["text"]}, {"text": runs}, zc, cf, [("text", t) for t in res["budget_folds"]["labels"]]),
                 "new_data": budget48_block({d: b4[d] for d in new}, new, zc, cf,
                                            [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
+        fl = {d: load(f"fixedlayer_{d}_qwen3-4b-instruct-2507.json") for d in ("text", "trec", "emotion")}
+        if all(fl.values()) and all(new.values()):
+            parts = {"main": fixed_layer_block({"text": fl["text"]}, {"text": runs}, [("text", t) for t in res["budget_folds"]["labels"]]),
+                     "new_data": fixed_layer_block({d: fl[d] for d in new}, new,
+                                                   [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
+            res["budget_fixed_layer"] = {**parts, "verdicts": fixed_layer_verdicts(parts)}
         bc = load("budgetcalib_text_qwen3-4b-instruct-2507.json")
         if bc:
             res["budget_calibration"] = budget_calib_block(bc, runs, res["budget_folds"]["labels"])
@@ -1186,6 +1250,9 @@ def main():
     dc = load("depthcap_text_qwen3-4b-instruct-2507.json")
     if dc and t and sp:
         res["depthcap"] = depthcap_block(dc, t, sp)
+    zt, zv = load("serve_zeroshot_goemotions.json"), load("serve_goemotions.json")
+    if zt and zv:
+        res["serve_zeroshot"] = serve_zeroshot_block(zt, zv)
     for d in ("text", "goemotions", "ecthr"):
         sv, x = load(f"serve_{d}.json"), load(f"folds_{d}_qwen3-4b-instruct-2507.json")
         if sv and x:

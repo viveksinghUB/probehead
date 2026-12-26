@@ -18,6 +18,7 @@ Both steps need only the stored result files: no GPU, no dataset download.
 | `tab:zs_calib` | zero-shot prompting calibrated on the whole budget | `zscalib_*` | `ablation_v3.py zscalib` |
 | `tab:budget_controls` | cross-fitting on the whole budget | `budgetcontrols_*`, `crossfit_*`, `budget48_*` | `ablation_v3.py budgetcontrols`, `crossfit`, `budget48` |
 | `tab:budget_ties` | tie preferences at 48 labels | `budget48_*` | `ablation_v3.py budget48` |
+| `tab:budget_fixed_layer` | fixed layers and a cross-validated layer at small budgets | `fixedlayer_*` | `ablation_v3.py fixedlayer` |
 | `tab:budget_alloc` | every attempted 48-label draw, class-aware split | `budget48_*`, `zscalib_*` | `ablation_v3.py budget48`, `zscalib` |
 | `tab:ablation` | layer and pooling, fixed or selected | `ablation_*`, `ties_*` | `ablation_v3.py factorial`, `ties` |
 | `tab:calibmaps` | calibration maps, full supervision | `ablation_*` | `ablation_v3.py factorial` |
@@ -25,6 +26,7 @@ Both steps need only the stored result files: no GPU, no dataset download.
 | `tab:depthrules` | rules for choosing the depth | `depthrules_*`, `serve_*` | `ablation_v3.py depthrules` |
 | (text of the depth appendix) | evaluation noise of the depth rules | `depthnoise_*` | `ablation_v3.py depthnoise` |
 | `tab:cost_main`, `tab:serve` | trained systems, timed end to end | `serve_*` | `serve_v2.py` |
+| (text of the cost section) | zero-shot prompting for every label, timed | `serve_zeroshot_goemotions.json` | `serve_v2.py zeroshot` |
 | `tab:quality_cost` | backbone times | `speed_mix.json`, `speed_lora_mix.json` | `speed.py` |
 | `tab:addcost` | time to add heads | `addcost_*` | `ablation_v3.py addcost` |
 | `tab:qwen4` | larger backbone | `folds_*_qwen4-35b-a3b*`, `depthcap_goemotions_qwen4-35b-a3b.json` | `cpu_v2.py folds`, `ablation_v3.py depthcap` |

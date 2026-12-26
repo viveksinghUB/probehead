@@ -1,0 +1,107 @@
+{
+  "data": "goemotions",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "fold": 0,
+  "labels": 18,
+  "records": 512,
+  "batch_size": 16,
+  "max_input_tokens": 256,
+  "reps": 3,
+  "backbone_key": "913f7891aef0",
+  "questions": {
+    "admiration": "Does this comment express admiration?",
+    "amusement": "Does this comment express amusement?",
+    "anger": "Does this comment express anger?",
+    "annoyance": "Does this comment express annoyance?",
+    "approval": "Does this comment express approval?",
+    "caring": "Does this comment express caring?",
+    "confusion": "Does this comment express confusion?",
+    "curiosity": "Does this comment express curiosity?",
+    "disappointment": "Does this comment express disappointment?",
+    "disapproval": "Does this comment express disapproval?",
+    "gratitude": "Does this comment express gratitude?",
+    "joy": "Does this comment express joy?",
+    "love": "Does this comment express love?",
+    "optimism": "Does this comment express optimism?",
+    "realization": "Does this comment express realization?",
+    "sadness": "Does this comment express sadness?",
+    "surprise": "Does this comment express surprise?",
+    "neutral": "Is this comment emotionally neutral?"
+  },
+  "split_digests": {
+    "train": "cf024d0dc3784318",
+    "val": "7a13c8974c077823",
+    "calib": "6db0b6060083617a",
+    "test": "c5f4863e1309ad5e"
+  },
+  "timed": "raw records to YES/NO log-odds (zero-shot) or calibrated probabilities (probe) for every label",
+  "python": "3.13.16",
+  "torch": "2.11.0+cu130",
+  "transformers": "5.20.2",
+  "probehead": "0.4.0",
+  "gpu": "Tesla T4",
+  "systems": {
+    "shared_36": {
+      "ms_per_item": 32.438,
+      "ms_per_item_reps": [
+        25.762,
+        32.438,
+        32.453
+      ],
+      "usd_per_1M_items_T4": 3.15,
+      "latency_ms": {
+        "p50": 66.63,
+        "p95": 69.12,
+        "n": 100
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.8673,
+        "labels_with_both_classes": 18
+      },
+      "time_over_full_depth": 1.0
+    },
+    "separate": {
+      "ms_per_item": 482.608,
+      "ms_per_item_reps": [
+        468.121,
+        483.582,
+        482.608
+      ],
+      "usd_per_1M_items_T4": 46.92,
+      "latency_ms": {
+        "p50": 1071.99,
+        "p95": 1120.3,
+        "n": 100
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.7791,
+        "labels_with_both_classes": 18
+      },
+      "time_over_full_depth": 14.878
+    },
+    "shared_text": {
+      "ms_per_item": 223.055,
+      "ms_per_item_reps": [
+        223.176,
+        222.079,
+        223.055
+      ],
+      "usd_per_1M_items_T4": 21.69,
+      "latency_ms": {
+        "p50": 278.48,
+        "p95": 287.46,
+        "n": 100
+      },
+      "quality": {
+        "auroc_on_timed_records": 0.7963,
+        "labels_with_both_classes": 18
+      },
+      "time_over_full_depth": 6.876,
+      "against_no_cache": {
+        "records": 64,
+        "mean_abs_dz": 0.0255,
+        "max_abs_dz": 0.2126
+      }
+    }
+  }
+}
