@@ -216,6 +216,25 @@ def budget_stability(v) -> str:
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
+def budget_fixed_layer(v) -> str:
+    """Fixed layers and a cross-validated layer against full depth on the label-budget draws."""
+    b = v["budget_fixed_layer"]
+    cells = [(p, B) for p in ("main", "new_data") for B in b["main"]["by_budget"]]
+    rows = [str(k) for k in b["main"]["layers"]]
+    out = [r"\begin{tabular}{l" + "ccc" * len(cells) + "}", r"\toprule",
+           r" & \multicolumn{6}{c}{Main benchmark} & \multicolumn{6}{c}{TREC and emotion} \\",
+           r"\cmidrule(lr){2-7}\cmidrule(lr){8-13}",
+           "".join(rf" & \multicolumn{{3}}{{c}}{{{B} labels}}" for _, B in cells) + r" \\",
+           "Layer" + r" & AUROC & $\Delta$ & folds" * len(cells) + r" \\", r"\midrule"]
+    for a in [*rows, "cv"]:
+        line = [f"{a} (Fixed probe)" if a == rows[-1] else "cross-validated" if a == "cv" else a]
+        for p, B in cells:
+            x = b[p]["by_budget"][B]["arms"][a]
+            line.append(f"{x['auroc']:.3f} & " + ("-- & --" if a == rows[-1] else f"${x['minus_full']:+.3f}$ & {x['folds_ahead']}"))
+        out.append(" & ".join(line) + r" \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def budget_new(v) -> str:
     """The small-budget comparison on two new datasets: AUROC per label and mean, then ECE and Brier score."""
     n = v["budget_new_data"]
@@ -388,7 +407,7 @@ def main(out_dir):
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
                      ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules),
                      ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new), ("zs_calib", zs_calib), ("budget_controls", budget_controls),
-                     ("budget_ties", budget_ties), ("budget_stability", budget_stability), ("budget_alloc", budget_alloc),
+                     ("budget_ties", budget_ties), ("budget_stability", budget_stability), ("budget_fixed_layer", budget_fixed_layer), ("budget_alloc", budget_alloc),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:
