@@ -1,0 +1,67 @@
+% Sections cut from the paper's appendix on 2026-12-26: results of an earlier run on one fixed split, kept for the record.
+% They support no headline claim. Labels refer to the paper's source.
+\FloatBarrier
+\section{In-context learning and an encoder learning curve}
+\label{app:icl}
+In-context learning gives the model labelled examples in the prompt instead of training a head. On fold 0, with 8 or 32 demonstrations, its AUROC is 0.970 and 0.971 on \texttt{positive} (Chosen probe trained on the full fold: 0.964), 0.810 and 0.808 on \texttt{toxic} (0.890), 0.937 and 0.949 on \texttt{news\_scitech} (0.972) and 0.980 and 0.975 on \texttt{sms\_spam} (0.993); zero-shot gives 0.959, 0.809, 0.914 and 0.976. With 32 demonstrations ICL is within 0.002 of zero-shot on \texttt{toxic} and \texttt{sms\_spam}, 0.012 above it on \texttt{positive} and 0.034 above it on \texttt{news\_scitech}; only on \texttt{positive} does it reach the trained probe. These are four labels on one fold with three draws each. The matched encoder comparison at small budgets is in Section~\ref{sec:budget}; the earlier curve here is not matched, and we report it only for reference. Per-label ModernBERT trained on 32, 128 or 512 labels of the fold-0 train split (at least 200 steps) keeps the full fold-0 val and calib splits, so its three points use 381 to 748, 477 to 844 and 861 to 1,228 labels in all; on the same four labels its mean AUROC is 0.774, 0.864 and 0.928, against 0.943 for the Fixed probe with 384 labels. The records, the allocation between roles and the number of repetitions differ (three runs for the encoder), and with 32 training labels the encoder's first evaluated checkpoint is epoch 12, so these numbers do not measure relative label efficiency.
+
+\FloatBarrier
+\section{Qwen3-8B and Qwen3-VL-8B in an earlier single-split run}
+\label{app:qwen8b}
+The 8B Qwen models were run only in an earlier benchmark run that evaluated one fixed hash split (the \emph{original split}) with earlier benchmark code; its result files predate the fold evaluation. To compare like with like, Table~\ref{tab:qwen8b} takes the 4B and 2B rows from that same run, not from the fold evaluation of Section~\ref{sec:results}.
+Qwen3-8B is a hybrid reasoning model, run with reasoning off; Qwen has no 8B release matching the non-reasoning Qwen3-4B-Instruct-2507, which is why the size comparison in Appendix~\ref{sec:size} uses Granite.
+
+\begin{table}[!htbp]
+\centering
+\caption{Earlier single-split run (original split only), earlier library version. Mean over heads; top-1 for images and video. Cost: measured throughput when the forward pass stops at the deepest chosen head's layer (full depth for both text models), T4 GPUs at \$0.35 per GPU-hour.}
+\label{tab:qwen8b}
+\begin{tabular}{llccccc}
+\toprule
+Benchmark & Backbone (GPUs) & AUROC & F1 & ECE & Top-1 (\%) & \$ per 1M \\
+\midrule
+Text & Qwen3-4B-Instruct-2507 (1) & 0.9567 & 0.8157 & 0.0337 & -- & 7.76 \\
+Text & Qwen3-8B (2) & 0.9572 & 0.7973 & 0.0344 & -- & 27.29 \\
+CIFAR-10 & Qwen3-VL-2B-Instruct (1) & 0.9996 & 0.9785 & 0.0135 & 98.1 & 3.10 \\
+CIFAR-10 & Qwen3-VL-8B-Instruct (2) & 0.9992 & 0.9719 & 0.0106 & 97.0 & 16.79 \\
+UCF101 subset & Qwen3-VL-2B-Instruct (1) & 0.9979 & 0.9227 & 0.0780 & 100.0 & 7.80 \\
+UCF101 subset & Qwen3-VL-8B-Instruct (2) & 0.9977 & 0.9150 & 0.0715 & 94.7 & 35.55 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\section{Validation size in the earlier single-split run}
+\label{app:valsize}
+The earlier single-split run varied the size of val directly, by subsampling it on the original split (Figure~\ref{fig:valsize}). With the full val split the observed AUROC differences were small on text ($+0.001$) and images ($-0.0001$); at about 16 texts per head, 24 images or 3 clips, the chosen heads trailed a fixed full-depth head by 0.020 to 0.027 AUROC, and CIFAR-10 top-1 fell from 97.9\% (this run's own full-val refit; Table~\ref{tab:qwen8b} has 98.1\% from the original run) to 85.4\% while the fixed heads stayed at 98.6\% to 98.8\%. Both arms reselect $C$ on the subsample, heads without a positive in the subsample are skipped (so the head set shrinks with val), and the smallest video condition evaluates only 2 or 3 heads, so these points are not a controlled dose-response curve.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/val_size.pdf}
+\caption{Earlier single-split run. Test AUROC of the head chosen on val minus a fixed full-depth (last+mean) head as the validation split is subsampled; both arms reselect $C$ on the subsample; one run with the full val split per modality, then 3 random subsamples per reduced size (2 for text). Heads without a positive in the subsample are skipped (2 of 11 text heads, at most 1 of 11 image heads, 7 or 8 of 10 video heads at the smallest size).}
+\label{fig:valsize}
+\end{figure}
+
+\FloatBarrier
+\section{Calibration maps in the earlier single-split run}
+\label{app:calib}
+These results come from the earlier single-split run. Platt scaling fitted by undamped Newton steps diverged on one of 65 score sets: the Qwen3-4B zero-shot scores for \texttt{obscene}, whose slope reached $4.9 \times 10^{9}$ and whose calibrated AUROC fell from 0.732 to 0.5 as every probability saturated. The damped fit of Appendix~\ref{app:platt} did not fail on any of the 65 \citep[see][for the numerical problem]{lin2007platt}. Table~\ref{tab:calib} compares calibration maps descriptively, on test data. On the text zero-shot logit gaps of all three text models, Platt and isotonic regression \citep{zadrozny2002isotonic} lower ECE far more than temperature scaling, which cannot fit an intercept. On video zero-shot scores Platt raises ECE from 0.021 to 0.065 while temperature scaling and isotonic regression lower it slightly. Isotonic regression is best or near-best in each row, but each row is one benchmark. With little calibration data the order changes: on calib subsamples of 25, 50 and 100 records per head (five draws each, each draw forced to contain both classes), temperature scaling gave the lowest probe ECE (0.045, 0.037, 0.037) and Platt the highest (0.086, 0.059, 0.046). We therefore suggest choosing the map without test data, by cross-fitting within calib when every fold of calib holds both classes and otherwise with a fixed default (temperature scaling did best with small calib sets here); we did not evaluate this rule.
+
+\begin{table}[!htbp]
+\centering
+\caption{Earlier single-split run, original split: test ECE by calibration map, mean over heads (11 per text and image bundle, 10 for video), full calib split. These maps were refitted on the stored scores with later analysis code; the probe's Platt ECE (0.0334) therefore differs slightly from the original benchmark run in Table~\ref{tab:qwen8b} (0.0337), which fitted the same split with an earlier version of the library.}
+\label{tab:calib}
+\small
+\begin{tabular}{lcccc}
+\toprule
+Scores & None & Platt & Temperature & Isotonic \\
+\midrule
+Qwen3-4B text, probe logits & 0.0395 & 0.0334 & 0.0316 & 0.0285 \\
+Qwen3-4B text, zero-shot gap & 0.1676 & 0.0485 & 0.1166 & 0.0477 \\
+Granite 2B text, zero-shot gap & 0.2254 & 0.0545 & 0.1823 & 0.0464 \\
+Granite 8B text, zero-shot gap & 0.1567 & 0.0516 & 0.1159 & 0.0467 \\
+Qwen3-VL-2B image, zero-shot gap & 0.0144 & 0.0124 & 0.0155 & 0.0084 \\
+Qwen3-VL-2B video, zero-shot gap & 0.0205 & 0.0646 & 0.0172 & 0.0158 \\
+\bottomrule
+\end{tabular}
+\end{table}
+

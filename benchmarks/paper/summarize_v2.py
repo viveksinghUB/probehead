@@ -63,6 +63,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
             "e1v2_text_budget-early_modernbert-base.json", "e1v2_text_budget-short_modernbert-base.json",
             "budgetablation_text_qwen3-4b-instruct-2507.json", "budgetcalib_text_qwen3-4b-instruct-2507.json",
+            *[f"budget48_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
             *[f"crossfit_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
             *[f"budgetcontrols_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
             *[f"zscalib_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")], "ties_video_qwen3-vl-2b-instruct.json",
@@ -593,6 +594,94 @@ def budget_controls_block(files, runs_by_data, zs, cf, labels):
     return out
 
 
+def budget48_block(files, runs_by_data, zs, cf, labels):
+    """``ablation_v3.py budget48``: crossed tie preferences, whole-budget arms and class-aware allocation at 48 labels.
+
+    ``ties`` and ``arms`` average draws, labels and folds over the valid draws of ``labels``; ``alloc`` uses every
+    attempted draw of every label. The repeated arms must equal the stored runs. The rules are those of the docstring.
+    """
+    qs = ("auroc", "ece", "brier", "log_loss")
+    sides, orders = ("shallow", "middle", "deep"), ("last_first", "lastmean_first")
+    tie = {k: [] for k in ("fixed", "random", *(f"{a}/{o}" for a in sides for o in orders))}
+    names = ("fixed", "fixed_cf", "fixed_nested", "bge", "bge_cf", "bge_nested", "constant", "zero_shot_all")
+    val, n, same = {m: {q: [] for q in qs} for m in names}, 0, dict.fromkeys(tie, 0)
+    n_nested, gap = 0, {q: [] for q in qs}
+    for d, x in files.items():
+        need(sorted(x["folds"]) == FOLDS and x["budget"] == 48, f"budget48: {d} folds missing")
+    for f in FOLDS:
+        ft, fa = {k: [] for k in tie}, {m: {q: [] for q in qs} for m in names}
+        for d, t in labels:
+            new = files[d]["folds"][f][t]
+            old = next(r for r in runs_by_data[d] if str(r["fold"]) == f)["curve"][t]["48"]
+            use = [s for s in new if new[s]["valid"]]
+            need(set(use) == set(old), f"budget48: {d}/{f}/{t} has other valid draws than the probe run")
+            need(all(set(names) - {"zero_shot_all", "fixed_nested", "bge_nested"} <= set(new[s]["arms"]) for s in use),
+                 f"budget48: {d}/{f}/{t} lacks an arm on a valid draw")
+            inner = [s for s in use if "fixed_nested" in new[s]["arms"] and "bge_nested" in new[s]["arms"]]
+            need(len(inner) > 0, f"budget48: {d}/{f}/{t} has no draw with a nested choice of C")
+            n_nested += len(inner)
+            for q in qs:                                    # nested against val-chosen C on the same draws
+                gap[q].append(np.mean([new[s]["arms"]["fixed_nested"][q] - new[s]["arms"]["fixed_cf"][q] for s in inner]))
+            for s in use:
+                a = new[s]["arms"]
+                for got, pub in ((a["fixed"], old[s]["probe_full"]), (a["bge"], old[s]["embed"]),
+                                 (a["fixed_cf"], cf[d]["folds"][f][t]["48"][s]["centred"])):
+                    need(all(abs(got[q] - pub[q]) < 2e-4 for q in qs), f"budget48: {d}/{f}/{t}/{s} differs from a stored arm")
+            row = [new[s]["ties"] for s in use]
+            n += len(row)
+            for k in tie:
+                ft[k].append(np.mean([x[k] if k in ("fixed", "random") else x[k]["auroc"] for x in row]))
+                same[k] += sum(k not in ("fixed", "random") and (x[k]["layer"], x[k]["pooling"]) == (36, "last+mean") for x in row)
+            for m in names:
+                src = [zs[d]["folds"][f][t]["48"][s]["all"] if m == "zero_shot_all" else new[s]["arms"][m] for s in (inner if m.endswith("nested") else use)]
+                for q in qs:
+                    fa[m][q].append(np.mean([x[q] for x in src]))
+        for k in tie:
+            tie[k].append(float(np.mean(ft[k])))
+        for m in names:
+            for q in qs:
+                val[m][q].append(float(np.mean(fa[m][q])))
+    loss = {k: float(np.mean(tie["fixed"]) - np.mean(v)) for k, v in tie.items()}
+    lead = {a: [x - y for x, y in zip(val[f"fixed{a}"]["auroc"], val[f"bge{a}"]["auroc"])] for a in ("", "_cf", "_nested")}
+    recovered = {o: r6(1 - loss[f"deep/{o}"] / loss[f"shallow/{o}"]) for o in orders}
+    out = {"draws": n, "draws_nested": n_nested, "nested_minus_val_C": {q: r6(np.mean(v)) for q, v in gap.items()},
+           "ties": {k: {"auroc": ms(v), "loss_vs_fixed": r6(loss[k]), "is_fixed": same[k],
+                                    "folds_below_fixed": sum(a < b for a, b in zip(v, tie["fixed"]))} for k, v in tie.items()},
+           "recovered_by_going_deep": recovered, "depth_rule_holds": all(v > 0.5 for v in recovered.values()),
+           "arms": {m: {q: ms(v) for q, v in x.items()} for m, x in val.items()},
+           "probe_minus_bge": {k or "split": {"mean": r6(np.mean(v)), "folds_ahead": sum(x > 0 for x in v)} for k, v in lead.items()}}
+    ways = {"split_fixed": "fixed", "split_bge": "bge", "strat_fixed": "strat_fixed", "strat_bge": "strat_bge",
+            "nested_fixed": "fixed_nested", "nested_bge": "bge_nested", "zero_shot_all": None}
+    every = [(d, t) for d, x in files.items() for t in x["folds"]["0"]]
+    use, both, back, k = dict.fromkeys(ways, 0), {w: {q: [] for q in qs} for w in ways if not w.startswith("split")}, \
+        {w: [] for w in ways}, {"attempted": 0, "common": 0}
+    for f in FOLDS:
+        fb, fall = {w: {q: [] for q in qs} for w in both}, {w: [] for w in ways}
+        for d, t in every:
+            rows = []
+            for s, x in files[d]["folds"][f][t].items():
+                z = zs[d]["folds"][f][t]["48"][s]
+                rows.append({w: (z["all"] if z["all_usable"] else None) if a is None else x["arms"].get(a) for w, a in ways.items()})
+            k["attempted"] += len(rows)
+            for w in ways:
+                use[w] += sum(r[w] is not None for r in rows)
+                fall[w].append(np.mean([r[w]["auroc"] if r[w] else 0.5 for r in rows]))
+            ok = [r for r in rows if all(r[w] for w in both)]
+            k["common"] += len(ok)
+            for w in both:
+                for q in qs:
+                    if ok:
+                        fb[w][q].append(np.mean([r[w][q] for r in ok]))
+        for w in ways:
+            back[w].append(float(np.mean(fall[w])))
+        for w in both:
+            for q in qs:
+                both[w][q].append(float(np.mean(fb[w][q])))
+    out["alloc"] = {**k, "labels": len(every), "usable": use, "common_scores": {w: {q: ms(v) for q, v in x.items()} for w, x in both.items()},
+                    "auroc_with_fallback": {w: ms(v) for w, v in back.items()}}
+    return out
+
+
 def budget_ablation_block(ab, runs, labels):
     """Fixed or selected layer x pooling on the probe's label-budget draws, minus the fixed probe. No interval (see above)."""
     need(sorted(ab["folds"]) == FOLDS, "budget ablation: folds missing")
@@ -772,6 +861,16 @@ def depthrules_block(dr, dc, folds_json, speed):
     out["by_label"] = {"shared_minus_full": lab, "median": r6(np.median(v)), "worst": worst, "worst_diff": lab[worst],
                        "loses_over_0.005": sorted(t for t in tasks if lab[t] < -0.005),
                        "loses_over_0.01": sorted(t for t in tasks if lab[t] < -0.01)}
+    # single label-fold pairs (the two rules, and layer 25 on every fold), overall and on folds that stop early
+    ways = {"shared": pick["shared"], "shared_every_head": pick["shared_every_head"], "fixed_25": [dict.fromkeys(tasks, "25")] * len(H)}
+    out["label_folds"] = {}
+    for name, ps in ways.items():
+        x = np.array([[h[t]["test_auroc"][p[t]] - h[t]["test_auroc"][full] for t in tasks] for h, p in zip(H, ps)])
+        early = np.array([p[tasks[0]] != full for p in ps])
+        out["label_folds"][name] = {"pairs": x.size, "pairs_early": int(early.sum() * len(tasks)), "worst": r6(x.min()),
+                                    "labels_early": len(tasks) if early.any() else 0,
+                                    **{f"over_{c}": int((x < -c).sum()) for c in (0.005, 0.01)},
+                                    **{f"labels_over_{c}": int((x.mean(0) < -c).sum()) for c in (0.005, 0.01)}}
     return out
 
 
@@ -986,6 +1085,12 @@ def main():
                                               [("text", t) for t in res["budget_folds"]["labels"]]),
                 "new_data": budget_controls_block({d: ct[d] for d in new}, new, zc, cf,
                                                   [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
+        b4 = {d: load(f"budget48_{d}_qwen3-4b-instruct-2507.json") for d in ("text", "trec", "emotion")}
+        if all(b4.values()) and all(cf.values()) and all(zc.values()) and all(new.values()):
+            res["budget48"] = {
+                "main": budget48_block({"text": b4["text"]}, {"text": runs}, zc, cf, [("text", t) for t in res["budget_folds"]["labels"]]),
+                "new_data": budget48_block({d: b4[d] for d in new}, new, zc, cf,
+                                           [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
         bc = load("budgetcalib_text_qwen3-4b-instruct-2507.json")
         if bc:
             res["budget_calibration"] = budget_calib_block(bc, runs, res["budget_folds"]["labels"])
