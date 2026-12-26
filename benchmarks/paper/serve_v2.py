@@ -3,6 +3,7 @@
     python benchmarks/paper/serve_v2.py fit   --data goemotions --bundle B.npz --work W     # probe banks; CPU only
     python benchmarks/paper/serve_v2.py train --data goemotions --system encoder --work W   # also: --system lora
     python benchmarks/paper/serve_v2.py time  --data goemotions --bundle B.npz --work W --out OUT
+    python benchmarks/paper/serve_v2.py zeroshot --data goemotions --bundle B.npz --work W --out OUT   # after fit
 
 ``speed.py`` times backbone passes per layer, a single-output ModernBERT and untrained adapters. Here every system has
 been trained on fold 0 with the paper's recipe, scores all labels of a record in one pass, and is timed end to end:
@@ -20,6 +21,14 @@ Throughput: ``--reps`` passes over ``--n`` records at the probe's batch size, th
 pass (lora runs after the others, because two 4B models do not fit on one T4). Latency: one record per call,
 ``--n-latency`` records, median and 95th percentile. ``quality`` is measured on the scores the timed passes returned,
 so a system that was timed is also shown to work; probes are also compared with their scores on the cached features.
+
+``zeroshot`` (added after an outside review) times zero-shot prompting for all labels of GoEmotions against the Fixed
+probe on the same records, in the same way, up to the YES/NO log-odds:
+  separate     the paper's template (question, then text): one full prompt per label.
+  shared_text  the text first, then the question: the text is run once, its key-value cache is reused for every label.
+               This is another prompt, so its quality is reported too, with the largest difference from the same prompts
+               run without a cache. It is an implementation of ours, not a tuned serving system.
+Questions: "Does this comment express <label>?", as in the paper, here for all 18 labels.
 """
 from __future__ import annotations
 
@@ -212,6 +221,84 @@ class LoRASystem:
         return apply_maps(np.concatenate(Z), self.maps)
 
 
+def common_prefix(seqs):
+    """Number of leading tokens that all sequences share, leaving each at least one token of its own."""
+    n = min(map(len, seqs)) - 1
+    return next((j for j in range(n) if len({s[j] for s in seqs}) > 1), n)
+
+
+def plain_scores(body, seqs, d, pad_id):
+    """Last-token log-odds of whole prompts (left-padded batch); ``d`` = w_yes - w_no of the output head."""
+    from probehead.adapters.hf_text import left_pad
+    enc = {k: v.to(d.device) for k, v in left_pad(seqs, pad_id).items()}
+    return body(**enc, use_cache=False).last_hidden_state[:, -1, :].float() @ d
+
+
+def shared_prefix_scores(body, prefixes, suffixes, d, pad_id, max_rows=96):
+    """Log-odds [records, labels]: each prefix is run once, and its key-value cache is reused for every suffix."""
+    import copy
+
+    import torch
+
+    from probehead.adapters.hf_text import left_pad
+    enc = {k: v.to(d.device) for k, v in left_pad(prefixes, pad_id).items()}
+    mask = enc["attention_mask"]
+    past = body(**enc, position_ids=(mask.cumsum(-1) - 1).clamp(min=0), use_cache=True).past_key_values
+    n, m, out = len(prefixes), len(suffixes[0]), []
+    step = max(1, max_rows // n)
+    for a in range(0, m, step):
+        part = [s for row in suffixes for s in row[a:a + step]]
+        reps, width = len(part) // n, max(map(len, part))
+        ids = torch.tensor([s + [pad_id] * (width - len(s)) for s in part], device=d.device)
+        length = torch.tensor([len(s) for s in part], device=d.device)
+        own = (torch.arange(width, device=d.device)[None] < length[:, None]).long()
+        pm = mask.repeat_interleave(reps, 0)
+        cache = copy.deepcopy(past)
+        cache.batch_repeat_interleave(reps)
+        pos = pm.sum(-1, keepdim=True) + torch.arange(width, device=d.device)[None]
+        h = body(input_ids=ids, attention_mask=torch.cat([pm, own], 1), position_ids=pos, past_key_values=cache,
+                 use_cache=True).last_hidden_state
+        out.append((h[torch.arange(len(part), device=d.device), length - 1].float() @ d).view(n, reps))
+    return torch.cat(out, 1)
+
+
+class ZeroShotSystem:
+    """Zero-shot prompting for every label; returns log-odds in place of probabilities."""
+
+    def __init__(self, impl, data, questions, mode):
+        from probehead.adapters.hf_common import forward_module
+        self.impl, self.data, self.mode = impl, data, mode
+        self.questions = [q + " Answer YES or NO." for q in questions]
+        self.body, w = forward_module(impl.model), impl.model.get_output_embeddings().weight
+        self.d = (w[impl.token_id("YES")] - w[impl.token_id("NO")]).detach().float()
+
+    def prompts(self, i):
+        text, opener = self.data.record(i)["input"], '{"answer": "'
+        if self.mode == "separate":
+            return [self.impl.encode(ph.Prompt(question=q, answer_opener=opener), text) for q in self.questions]
+        text = self.impl._clip(text)
+        return [self.impl.encode(ph.Prompt(question=f"Text:\n{text}\n\n{q}", answer_opener=opener, include_text=False), None)
+                for q in self.questions]
+
+    def __call__(self, ids, bs, cached=True):
+        import torch
+        Z = []
+        with torch.inference_mode():
+            for b in range(0, len(ids), bs):
+                P = [self.prompts(i) for i in ids[b:b + bs]]
+                if self.mode == "separate" or not cached:
+                    flat = [s for row in P for s in row]
+                    z = torch.cat([plain_scores(self.body, flat[a:a + bs], self.d, self.impl.pad_id)
+                                   for a in range(0, len(flat), bs)]).view(len(P), -1)
+                else:
+                    cut = [common_prefix(row) for row in P]
+                    z = shared_prefix_scores(self.body, [row[0][:c] for row, c in zip(P, cut)],
+                                             [[s[c:] for s in row] for row, c in zip(P, cut)], self.d, self.impl.pad_id)
+                Z.append(z.cpu().numpy())
+        Z = np.concatenate(Z)
+        return Z, Z > 0
+
+
 # ------------------------------------------------------------------ timing
 def mean_auroc(Y, P):
     v = [auroc(Y[Y[:, k] >= 0, k], P[Y[:, k] >= 0, k]) for k in range(Y.shape[1])
@@ -317,9 +404,42 @@ def cmd_time(a):
               f"  {r.get('against_cached_features', '')}", flush=True)
 
 
+def cmd_zeroshot(a):
+    if a.data != "goemotions":
+        raise SystemExit("zeroshot is written for goemotions")
+    b, data, bb, max_len = open_bundle(a)
+    tasks, full = b.tasks, f"shared_{max(b.layers)}"
+    rng = np.random.default_rng(0)                             # the records of ``time``
+    test = [i for i, s in zip(b.ids, b.fold(FOLD)) if s == "test"]
+    ids = [test[j] for j in rng.permutation(len(test))[:a.n]]
+    lat_ids = [test[j] for j in rng.permutation(len(test))[:a.n_latency]]
+    Y = np.stack([data.labels(t, ids) for t in tasks], 1)
+    bank = ph.Bundle.load(os.path.join(a.work, f"bank_{a.data}_{full}"))
+    impl = bb._ensure_loaded()
+    qs = ["Is this comment emotionally neutral?" if t == "neutral" else f"Does this comment express {t}?" for t in tasks]
+    systems = {full: ProbeSystem(bb, data, bank, tasks),
+               **{m: ZeroShotSystem(impl, data, qs, m) for m in ("separate", "shared_text")}}
+    res, probs = measure(systems, ids, lat_ids, Y, a.batch_size, a.reps, a.device, rng)
+    for s in res:
+        res[s]["time_over_full_depth"] = round(res[s]["ms_per_item"] / res[full]["ms_per_item"], 3)
+    plain = systems["shared_text"](ids[:64], a.batch_size, cached=False)[0]
+    diff = np.abs(plain - probs["shared_text"][:64])
+    res["shared_text"]["against_no_cache"] = {"records": len(plain), "mean_abs_dz": round(float(diff.mean()), 4),
+                                              "max_abs_dz": round(float(diff.max()), 4)}
+    save_json({"data": a.data, "model": a.model, "fold": FOLD, "labels": len(tasks), "records": len(ids),
+               "batch_size": a.batch_size, "max_input_tokens": max_len, "reps": a.reps, "backbone_key": bb.key,
+               "questions": dict(zip(tasks, qs)), "split_digests": split_digests(b.ids, b.fold(FOLD)),
+               "timed": "raw records to YES/NO log-odds (zero-shot) or calibrated probabilities (probe) for every label",
+               **env_info(), "systems": res}, os.path.join(a.out, f"serve_zeroshot_{a.data}.json"))
+    for s, r in res.items():
+        print(f"{a.data} {s:12s} {r['ms_per_item']:8.2f} ms/item  x{r['time_over_full_depth']:.3f}  p50 "
+              f"{r['latency_ms']['p50']:.1f}  AUROC {r['quality']['auroc_on_timed_records']} {r.get('against_no_cache', '')}",
+              flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["fit", "train", "time"])
+    ap.add_argument("cmd", choices=["fit", "train", "time", "zeroshot"])
     ap.add_argument("--data", required=True, choices=["text", "goemotions", "ecthr"])
     ap.add_argument("--system", choices=["encoder", "lora"])
     ap.add_argument("--systems", nargs="*", help="fit: only these probe banks, e.g. shared_18 chosen")
@@ -335,4 +455,4 @@ if __name__ == "__main__":
     ap.add_argument("--reps", type=int, default=3)
     ap.add_argument("--limit", type=int, default=0, help="smoke test: cap training records and steps")
     a = ap.parse_args()
-    {"fit": cmd_fit, "train": cmd_train, "time": cmd_time}[a.cmd](a)
+    {"fit": cmd_fit, "train": cmd_train, "time": cmd_time, "zeroshot": cmd_zeroshot}[a.cmd](a)

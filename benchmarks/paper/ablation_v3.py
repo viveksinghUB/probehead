@@ -11,6 +11,7 @@
     python benchmarks/paper/ablation_v3.py budgetcontrols BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py crossfit  BUNDLE [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py budget48  BUNDLE --embed EMBED.npz [--out DIR]   # five folds, text
+    python benchmarks/paper/ablation_v3.py fixedlayer BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py ties      BUNDLE [--out DIR]   # five folds, after factorial
 
 factorial : per fold, heads with fixed or selected layer crossed with fixed or selected pooling
@@ -77,6 +78,16 @@ budget48  : four follow-ups at 48 labels, added after a further round of outside
             (two folds of a stratified grouped five-fold split are val and calib). Reported: the share of attempted
             draws each procedure can use, scores on the draws that all can use, and scores on all attempted draws
             when an unusable draw falls back to the draw's base rate (AUROC 0.5).
+fixedlayer: is full depth the right fixed layer when labels are few? Added after an outside review; written here before
+            the run. On the label-budget draws at 48 and 192 labels, last+mean heads at every extracted layer, each
+            trained, tuned and calibrated exactly like the Fixed probe (the head at the last layer). ``cv`` picks the
+            layer instead: the highest AUROC of centred out-of-fold logits over the draw's train and val records (best
+            C per layer, to 1e-4), ties to the deepest layer; its head is then the one fitted at that layer.
+            Averages: draws, labels, folds. Rules: a fixed layer is called better than full depth at a budget only if
+            its mean AUROC is higher on the main benchmark and on the new datasets, and in at least four of five folds
+            on both; worse by the same rule; otherwise the paper says that it is not separated from full depth. The
+            same rule compares ``cv`` with full depth. All layers are reported; a layer picked from these results is
+            post hoc and is not recommended as if it had been fixed in advance.
 ties      : two selectors that differ only in the depth they prefer on ties: the highest val AUROC
             (to 1e-4, from the stored factorial trace), then the shallowest or the deepest layer, then
             the pooling in the order last, mean, last+mean.
@@ -532,6 +543,55 @@ def cmd_budget48(path, embed_path, folds=FOLDS, B=48, seeds=LC_SEEDS):
         save_json(res, out_path)
 
 
+def cv_layer(feats, layers, ids, y, groups, seed):
+    """Layer with the best cross-validated AUROC (last+mean; ties to the deepest), or None when it cannot be run."""
+    best = None
+    for k in sorted(layers, reverse=True):
+        X = np.asarray(_slice(feats, k, "last+mean", ids), float)
+        zs = [cv_logits(X, y, groups, C, seed) for C in DEFAULT_CS]
+        if any(z is None for z in zs):
+            return None
+        a = max(round(float(auroc(y, z)), 4) for z in zs)
+        if best is None or a > best[0]:
+            best = (a, k)
+    return best[1]
+
+
+def cmd_fixedlayer(path, folds=FOLDS, budgets=(48, 192), seeds=LC_SEEDS):
+    b, tag, qs = Bundle(path), tag_of(path), ("auroc", "ece", "brier", "log_loss")
+    feats = b.features()
+    layers, group, at = sorted(feats.available_layers), np.asarray(b.group), {i: n for n, i in enumerate(b.ids)}
+    out_path = os.path.join(OUT, f"fixedlayer_{tag}.json")
+    res = {"bundle": tag, "library": library_info(), "budgets": list(budgets), "seeds": list(seeds), "layers": layers,
+           "folds": {}}
+    for f in folds:
+        t0, base, curve = time.time(), b.fold(f), {}
+        test = np.array([s == "test" for s in base])
+        for t in b.tasks:
+            y = np.asarray(b.y[t])
+            te = np.flatnonzero(test & (y >= 0))
+            for B in budgets:
+                for seed in seeds:
+                    role, rec = budget_draw(b.ids, b.group, base, b.y[t], B, seed)
+                    if "rejected" in rec:
+                        continue
+                    use = np.array(sorted(at[i] for i in role))
+                    r3 = np.array([role[b.ids[i]] for i in use], dtype=object)
+                    row = {}
+                    for k in layers:
+                        X = {n: np.asarray(_slice(feats, k, "last+mean", [b.ids[i] for i in ix]), float)
+                             for n, ix in (("use", use), ("te", te))}
+                        s, C = three_way(X["use"], y[use], r3)
+                        r = scores_report(y[te], s(X["te"]))
+                        row[str(k)] = {**{q: r[q] for q in qs}, "C": C}
+                    fit = use[r3 != "calib"]
+                    row["cv_layer"] = cv_layer(feats, layers, [b.ids[i] for i in fit], y[fit], group[fit], seed)
+                    curve.setdefault(t, {}).setdefault(str(B), {})[str(seed)] = row
+        res["folds"][str(f)] = curve
+        print(f"fixed layer {tag} f{f} ({time.time() - t0:.0f}s)", flush=True)
+        save_json(res, out_path)
+
+
 POOL_ORDER = ("last", "mean", "last+mean")
 
 
@@ -769,7 +829,7 @@ def cmd_addcost(path, embed_path):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "depthnoise", "addcost", "budget", "budgetcalib", "zscalib",
-                                    "budgetcontrols", "crossfit", "budget48", "ties"])
+                                    "budgetcontrols", "crossfit", "budget48", "fixedlayer", "ties"])
     ap.add_argument("bundle")
     ap.add_argument("--embed", default=None)
     ap.add_argument("--out", default=None)
@@ -797,6 +857,8 @@ if __name__ == "__main__":
         cmd_crossfit(a.bundle, a.folds)
     elif a.cmd == "budget48":
         cmd_budget48(a.bundle, a.embed, a.folds)
+    elif a.cmd == "fixedlayer":
+        cmd_fixedlayer(a.bundle, a.folds)
     elif a.cmd == "ties":
         cmd_ties(a.bundle, a.folds)
     else:
