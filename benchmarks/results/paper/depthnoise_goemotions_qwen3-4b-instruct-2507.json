@@ -1,0 +1,317 @@
+{
+  "bundle": "goemotions_qwen3-4b-instruct-2507",
+  "library": {
+    "probehead": "0.4.0",
+    "commit": "5645ce3"
+  },
+  "layers": [
+    18,
+    22,
+    25,
+    29,
+    32,
+    36
+  ],
+  "full": 36,
+  "tolerance": 0.005,
+  "n_boot": 1000,
+  "tasks": [
+    "admiration",
+    "amusement",
+    "anger",
+    "annoyance",
+    "approval",
+    "caring",
+    "confusion",
+    "curiosity",
+    "disappointment",
+    "disapproval",
+    "gratitude",
+    "joy",
+    "love",
+    "optimism",
+    "realization",
+    "sadness",
+    "surprise",
+    "neutral"
+  ],
+  "folds": {
+    "0": {
+      "resamples": 1000,
+      "val_records": 714,
+      "mean_rule_layer": 18,
+      "null_pass": {
+        "every_head": {
+          "18": 0.0,
+          "22": 0.0,
+          "25": 0.001,
+          "29": 0.001,
+          "32": 0.009
+        },
+        "mean": {
+          "18": 0.835,
+          "22": 0.858,
+          "25": 0.89,
+          "29": 0.979,
+          "32": 0.974
+        }
+      },
+      "null_stops_early": {
+        "every_head": 0.011,
+        "mean": 1.0
+      },
+      "val_noise_sd": {
+        "admiration": 0.00752,
+        "amusement": 0.00911,
+        "anger": 0.02562,
+        "annoyance": 0.01682,
+        "approval": 0.02734,
+        "caring": 0.01159,
+        "confusion": 0.02115,
+        "curiosity": 0.01606,
+        "disappointment": 0.0301,
+        "disapproval": 0.01532,
+        "gratitude": 0.00499,
+        "joy": 0.02667,
+        "love": 0.02199,
+        "optimism": 0.03775,
+        "realization": 0.03842,
+        "sadness": 0.02842,
+        "surprise": 0.02741,
+        "neutral": 0.0081
+      }
+    },
+    "1": {
+      "resamples": 1000,
+      "val_records": 721,
+      "mean_rule_layer": 22,
+      "null_pass": {
+        "every_head": {
+          "18": 0.0,
+          "22": 0.0,
+          "25": 0.002,
+          "29": 0.001,
+          "32": 0.02
+        },
+        "mean": {
+          "18": 0.825,
+          "22": 0.88,
+          "25": 0.947,
+          "29": 0.991,
+          "32": 0.997
+        }
+      },
+      "null_stops_early": {
+        "every_head": 0.022,
+        "mean": 1.0
+      },
+      "val_noise_sd": {
+        "admiration": 0.00757,
+        "amusement": 0.00888,
+        "anger": 0.00963,
+        "annoyance": 0.01181,
+        "approval": 0.0214,
+        "caring": 0.01944,
+        "confusion": 0.01866,
+        "curiosity": 0.01163,
+        "disappointment": 0.02283,
+        "disapproval": 0.02103,
+        "gratitude": 0.00097,
+        "joy": 0.0085,
+        "love": 0.01165,
+        "optimism": 0.02378,
+        "realization": 0.0232,
+        "sadness": 0.01389,
+        "surprise": 0.04776,
+        "neutral": 0.00898
+      }
+    },
+    "2": {
+      "resamples": 1000,
+      "val_records": 721,
+      "mean_rule_layer": 22,
+      "null_pass": {
+        "every_head": {
+          "18": 0.0,
+          "22": 0.001,
+          "25": 0.0,
+          "29": 0.004,
+          "32": 0.031
+        },
+        "mean": {
+          "18": 0.772,
+          "22": 0.798,
+          "25": 0.852,
+          "29": 0.9,
+          "32": 0.998
+        }
+      },
+      "null_stops_early": {
+        "every_head": 0.035,
+        "mean": 0.999
+      },
+      "val_noise_sd": {
+        "admiration": 0.00949,
+        "amusement": 0.01545,
+        "anger": 0.01911,
+        "annoyance": 0.01209,
+        "approval": 0.02216,
+        "caring": 0.06991,
+        "confusion": 0.02155,
+        "curiosity": 0.00738,
+        "disappointment": 0.0195,
+        "disapproval": 0.02071,
+        "gratitude": 0.00635,
+        "joy": 0.02015,
+        "love": 0.00669,
+        "optimism": 0.02292,
+        "realization": 0.02283,
+        "sadness": 0.01802,
+        "surprise": 0.02896,
+        "neutral": 0.0075
+      }
+    },
+    "3": {
+      "resamples": 1000,
+      "val_records": 722,
+      "mean_rule_layer": 18,
+      "null_pass": {
+        "every_head": {
+          "18": 0.002,
+          "22": 0.0,
+          "25": 0.002,
+          "29": 0.003,
+          "32": 0.017
+        },
+        "mean": {
+          "18": 0.808,
+          "22": 0.847,
+          "25": 0.89,
+          "29": 0.977,
+          "32": 0.995
+        }
+      },
+      "null_stops_early": {
+        "every_head": 0.023,
+        "mean": 1.0
+      },
+      "val_noise_sd": {
+        "admiration": 0.00851,
+        "amusement": 0.01819,
+        "anger": 0.04136,
+        "annoyance": 0.01681,
+        "approval": 0.02933,
+        "caring": 0.03653,
+        "confusion": 0.0126,
+        "curiosity": 0.00718,
+        "disappointment": 0.03393,
+        "disapproval": 0.02056,
+        "gratitude": 0.00418,
+        "joy": 0.02481,
+        "love": 0.0085,
+        "optimism": 0.02128,
+        "realization": 0.04233,
+        "sadness": 0.02816,
+        "surprise": 0.01642,
+        "neutral": 0.00894
+      }
+    },
+    "4": {
+      "resamples": 1000,
+      "val_records": 729,
+      "mean_rule_layer": 22,
+      "null_pass": {
+        "every_head": {
+          "18": 0.0,
+          "22": 0.001,
+          "25": 0.0,
+          "29": 0.003,
+          "32": 0.017
+        },
+        "mean": {
+          "18": 0.808,
+          "22": 0.868,
+          "25": 0.902,
+          "29": 0.971,
+          "32": 0.997
+        }
+      },
+      "null_stops_early": {
+        "every_head": 0.018,
+        "mean": 0.999
+      },
+      "val_noise_sd": {
+        "admiration": 0.0074,
+        "amusement": 0.01411,
+        "anger": 0.02469,
+        "annoyance": 0.01285,
+        "approval": 0.02196,
+        "caring": 0.03089,
+        "confusion": 0.02232,
+        "curiosity": 0.01538,
+        "disappointment": 0.01197,
+        "disapproval": 0.02149,
+        "gratitude": 0.00354,
+        "joy": 0.0122,
+        "love": 0.01601,
+        "optimism": 0.01362,
+        "realization": 0.03722,
+        "sadness": 0.01444,
+        "surprise": 0.01877,
+        "neutral": 0.0089
+      }
+    }
+  },
+  "labels_losing_at_mean_rule_layer": {
+    "0.005": {
+      "observed": 4,
+      "null_mean": 3.759,
+      "null_counts": [
+        11,
+        78,
+        154,
+        210,
+        236,
+        147,
+        105,
+        43,
+        12,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "0.01": {
+      "observed": 3,
+      "null_mean": 1.408,
+      "null_counts": [
+        227,
+        333,
+        291,
+        111,
+        32,
+        4,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  }
+}

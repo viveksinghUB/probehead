@@ -168,6 +168,155 @@ def depthcap_shared(v) -> str:
     return "\n".join(out)
 
 
+def depthrules(v) -> str:
+    """Per-head against shared depth with the same pooling, tolerance and point estimate."""
+    names = {"layer_only": "Per head, bootstrap bound", "point": "Per head, point estimate",
+             "shared_every_head": "One layer, every head within tolerance", "shared": "One layer, mean within tolerance"}
+    out = [r"\begin{tabular}{llcccc}", r"\toprule",
+           r"Dataset & Layer chosen & Bank depth, folds 0--4 & AUROC & Minus full depth & Time \\", r"\midrule"]
+    for i, (d, label) in enumerate((("text", "Main (11)"), ("goemotions", "GoEmotions (18)"), ("ecthr", "ECtHR (8)"))):
+        x = v["depthrules"][d]
+        if i:
+            out.append(r"\addlinespace")
+        for j, (k, name) in enumerate(names.items()):
+            y = x["rules"][k]
+            out.append(f"{label if j == 0 else ''} & {name} & {', '.join(y['bank_depth'])} & ${y['test_auroc']['mean']:.3f}$ & "
+                       f"{iv(y['minus_full']) if y['heads_below_full'] else 'full depth'} & {100 * y['share_of_full']:.0f}\\% \\\\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def budget_robust(v) -> str:
+    """Fixed probe minus Chosen and minus bge-large at small budgets, per label and with a source left out."""
+    b = v["budget_robust"]["by_budget"]
+    cols = [(B, m) for B in ("48", "192") for m in ("minus_chosen", "minus_embed")]
+    out = [r"\begin{tabular}{lcccc}", r"\toprule", r" & \multicolumn{2}{c}{48 labels} & \multicolumn{2}{c}{192 labels} \\",
+           r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}", r"Fixed probe minus & Chosen & bge-large & Chosen & bge-large \\", r"\midrule"]
+
+    def line(name, f):
+        return f"{name} & " + " & ".join(f"${f(b[B][m]):+.3f}$" for B, m in cols) + r" \\"
+    out += [line("\\texttt{" + t.replace("_", "\\_") + "}", lambda x, t=t: x["by_label"][t]) for t in v["budget_robust"]["labels"]]
+    out += [r"\midrule", line("Mean, nine labels", lambda x: x["mean"])]
+    out += [line(f"Without {SRC[s]}", lambda x, s=s: x["without_source"][s]) for s in b["48"]["minus_chosen"]["without_source"]]
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def budget_stability(v) -> str:
+    """How stable are the Fixed probe's leads at 48 labels? Descriptive ranges, no interval."""
+    b, rows = v["budget_stability"], {"minus_chosen": "Chosen", "minus_embed": "bge-large", "minus_zero_shot": "Zero-shot"}
+    cols = ("folds", "without_one_source", "without_one_label", "labels")
+    out = [r"\begin{tabular}{lcccccccc}", r"\toprule", r"Fixed probe & & & Leave one & Leave one & & Labels & Draws & SD between \\",
+           r"minus & Mean & Folds & source out & label out & Single labels & ahead & ahead & draws \\"]
+    for part, name in (("main", "Main benchmark, nine labels"), ("new_data", "TREC and emotion, eight labels")):
+        out += [r"\midrule", rf"\multicolumn{{9}}{{l}}{{\emph{{{name}}}}} \\"]
+        for m, label in rows.items():
+            x = b[part][m]
+            out.append(f"{label} & ${x['mean']:+.3f}$ & " + " & ".join("${:+.3f}$, ${:+.3f}$".format(*x[c]) for c in cols)
+                       + f" & {x['labels_ahead']} of {b[part]['labels']} & {x['draws_ahead'][0]} of {x['draws_ahead'][1]}"
+                       + f" & {x['median_sd_between_draws']:.3f} \\\\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def budget_new(v) -> str:
+    """The small-budget comparison on two new datasets: AUROC per label and mean, then ECE and Brier score."""
+    n = v["budget_new_data"]
+    cols = ("minus_chosen", "minus_embed", "minus_zero_shot")
+    b, ds = n["by_budget"], {"trec": "TREC", "emotion": "Emotion"}
+    out = [r"\begin{tabular}{lcccccc}", r"\toprule", r" & \multicolumn{3}{c}{48 labels} & \multicolumn{3}{c}{192 labels} \\",
+           r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+           "Fixed probe minus & " + " & ".join(["Chosen & bge-large & Zero-shot"] * 2) + r" \\", r"\midrule"]
+
+    def line(name, f):
+        return f"{name} & " + " & ".join(f"${f(b[B]['probe_full_minus'][c]):+.3f}$" for B in ("48", "192") for c in cols) + r" \\"
+    out += [line(f"{ds[t.split('/')[0]]}, \\texttt{{{t.split('/')[1]}}}", lambda x, t=t: x["by_label"][t]) for t in n["labels"]]
+    out += [r"\midrule"] + [line(f"Mean, {ds[d]}", lambda x, d=d: x["by_dataset"][d]) for d in ds]
+    out += [line("Mean, all eight labels", lambda x: x["mean"])]
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def budget_maps(v) -> str:
+    """Calibration maps for the Fixed probe at small budgets: test ECE, Brier score and log-loss."""
+    b = v["budget_calibration"]["by_budget"]
+    names = {"none": "None (raw head)", "platt": "Platt (used here)", "temperature": "Temperature", "isotonic": "Isotonic",
+             "base_rate": "Constant: calib base rate"}
+    out = [r"\begin{tabular}{l" + "ccc" * len(b) + "}", r"\toprule",
+           " & " + " & ".join(rf"\multicolumn{{3}}{{c}}{{{B} labels}}" for B in b) + r" \\",
+           "".join(rf"\cmidrule(lr){{{2 + 3 * i}-{4 + 3 * i}}}" for i in range(len(b))),
+           "Map & " + " & ".join("ECE & Brier & Log-loss" for _ in b) + r" \\", r"\midrule"]
+    out += [f"{n} & " + " & ".join(f"{x[m][q]['mean']:.3f}" for x in b.values() for q in ("ece", "brier", "log_loss")) + r" \\"
+            for m, n in names.items()]
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def zs_calib(v) -> str:
+    """Zero-shot prompting calibrated on the calib share or on all records of a draw, against the Fixed probe."""
+    names = {"calib": "Zero-shot, calib share only", "all": "Zero-shot, all records", "fixed_probe": "Fixed probe, calib share"}
+    out = [r"\begin{tabular}{lcccccc}", r"\toprule", r" & \multicolumn{3}{c}{48 labels} & \multicolumn{3}{c}{192 labels} \\",
+           r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}", "Platt scaling fitted on & " + " & ".join(["ECE & Brier & Log-loss"] * 2) + r" \\"]
+    for part, title in (("main", "Main benchmark, nine labels"), ("new_data", "TREC and TweetEval emotion, eight labels")):
+        b = v["zero_shot_calibration"][part]["by_budget"]
+        out += [r"\midrule", rf"\multicolumn{{7}}{{l}}{{\emph{{{title}}}}} \\"]
+        out += [f"{n} & " + " & ".join(f"{b[B][m][q]['mean']:.3f}" for B in ("48", "192") for q in ("ece", "brier", "log_loss"))
+                + r" \\" for m, n in names.items()]
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def budget_controls(v) -> str:
+    """Whole-budget arms at 48 labels: AUROC and probability quality."""
+    names = {"fixed": "Fixed, 60:20:20 split", "pooled": "Fixed, all records, pooled scores", "fixed_cf": "Fixed, all records, centred scores",
+             "fixed_nested": r"Fixed, all records, centred, nested $C$", "bge": "bge-large, 60:20:20 split",
+             "bge_cf": "bge-large, all records, centred scores", "bge_nested": r"bge-large, all records, centred, nested $C$",
+             "zero_shot_all": "Zero-shot, calibrated on all records", "constant": "Base rate of all records"}
+    out = [r"\begin{tabular}{lcccccccc}", r"\toprule",
+           r" & \multicolumn{4}{c}{Main benchmark, nine labels} & \multicolumn{4}{c}{TREC and emotion, eight labels} \\",
+           r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}", "Method" + 2 * r" & AUROC & ECE & Brier & Log-loss" + r" \\", r"\midrule"]
+    for m, n in names.items():
+        cells = []
+        for part in ("main", "new_data"):
+            x = v["budget_controls"][part]["by_budget"]["48"]["methods"]["crossfit"] if m == "pooled" else v["budget48"][part]["arms"][m]
+            cells += [f"{x[q]['mean']:.3f}" for q in ("auroc", "ece", "brier", "log_loss")]
+        out.append(f"{n} & " + " & ".join(cells) + r" \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def budget_ties(v) -> str:
+    """Tie preferences at 48 labels: test AUROC lost against the Fixed probe, and how often the pick is the Fixed probe."""
+    b, orders = v["budget48"], {"last_first": "last, mean, last+mean", "lastmean_first": "last+mean, mean, last"}
+    out = [r"\begin{tabular}{llcccc}", r"\toprule",
+           rf" & & \multicolumn{{2}}{{c}}{{Main benchmark ({b['main']['draws']} draws)}}"
+           rf" & \multicolumn{{2}}{{c}}{{TREC and emotion ({b['new_data']['draws']} draws)}} \\", r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}",
+           r"Layer preferred on ties & Pooling order on ties & AUROC lost & Picks Fixed & AUROC lost & Picks Fixed \\", r"\midrule"]
+    for side in ("shallow", "middle", "deep"):
+        for o, name in orders.items():
+            x = [b[p]["ties"][f"{side}/{o}"] for p in ("main", "new_data")]
+            out.append(f"{dict(shallow='shallowest', middle='middle', deep='deepest')[side]} & {name} & "
+                       + " & ".join(f"{c['loss_vs_fixed']:.3f} & {c['is_fixed']}" for c in x) + r" \\")
+    x = [b[p]["ties"]["random"] for p in ("main", "new_data")]
+    out.append("mean over all tied candidates & & " + " & ".join(f"{c['loss_vs_fixed']:.3f} & --" for c in x) + r" \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def budget_alloc(v) -> str:
+    """Every attempted draw of 48 labels: how many each procedure can use, and its scores."""
+    names = {"split_fixed": "Fixed, random 60:20:20", "split_bge": "bge-large, random 60:20:20",
+             "strat_fixed": "Fixed, class-aware 60:20:20", "strat_bge": "bge-large, class-aware 60:20:20",
+             "nested_fixed": r"Fixed, all records, nested $C$", "nested_bge": r"bge-large, all records, nested $C$",
+             "zero_shot_all": "Zero-shot, calibrated on all records"}
+    a = [v["budget48"][p]["alloc"] for p in ("main", "new_data")]
+    out = [r"\begin{tabular}{lcccccccc}", r"\toprule",
+           r" & \multicolumn{4}{c}{Main benchmark, all 11 labels} & \multicolumn{4}{c}{TREC and emotion, all nine labels} \\",
+           r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}",
+           " & Usable" + r" & \multicolumn{2}{c}{Common draws} & All draws & Usable & \multicolumn{2}{c}{Common draws} & All draws \\",
+           "Procedure" + "".join(rf" & of {x['attempted']} & AUROC & Brier & AUROC" for x in a) + r" \\", r"\midrule"]
+    for w, n in names.items():
+        cells = []
+        for x in a:
+            c = x["common_scores"].get(w)
+            cells += [str(x["usable"][w]), *([f"{c['auroc']['mean']:.3f}", f"{c['brier']['mean']:.3f}"] if c else ["--", "--"]),
+                      f"{x['auroc_with_fallback'][w]['mean']:.3f}"]
+        out.append(f"{n} & " + " & ".join(cells) + r" \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def serve(v) -> str:
     """Trained systems timed from raw record to calibrated probabilities: ms per record, and single-record latency."""
     ds = ("text", "goemotions", "ecthr")
@@ -237,7 +386,9 @@ def main(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
-                     ("depthcap_shared", depthcap_shared), ("serve", serve),
+                     ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules),
+                     ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new), ("zs_calib", zs_calib), ("budget_controls", budget_controls),
+                     ("budget_ties", budget_ties), ("budget_stability", budget_stability), ("budget_alloc", budget_alloc),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:

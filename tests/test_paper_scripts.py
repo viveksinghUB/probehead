@@ -133,6 +133,20 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
     ab.cmd_depthcap(path, folds=(0,))
     d = json.load(open(tmp_path / "depthcap_syn.json"))["folds"]["0"]
     assert d["chosen_cap"] in (2, 4) and set(d["by_cap"]) == {"2", "4"}
+    ab.cmd_depthrules(path, folds=(0,))                    # the same heads, stored per label
+    h = json.load(open(tmp_path / "depthrules_syn.json"))["folds"]["0"]["heads"]
+    for k in ("2", "4"):
+        for q in ("val_auroc", "test_auroc"):
+            assert np.isclose(np.mean([x[q][k] for x in h.values()]), d["by_cap"][k][q], atol=1e-5)
+    assert all(x["layer_only"] in (2, 4) for x in h.values())
+    y, z = np.array([0, 1, 0, 1, 1]), np.array([.1, .1, .4, .3, .9])   # tied scores, repeated records
+    W = np.array([[1, 1, 1, 1, 1], [2, 0, 1, 1, 3]])
+    want = [ab.auroc(np.repeat(y, w), np.repeat(z, w)) for w in W]
+    assert np.allclose(ab.boot_auroc(y, z, W), want)
+    ab.cmd_depthnoise(path, folds=(0,), n_boot=50)
+    e = json.load(open(tmp_path / "depthnoise_syn.json"))
+    assert e["folds"]["0"]["mean_rule_layer"] == d["chosen_cap"]
+    assert sum(e["labels_losing_at_mean_rule_layer"]["0.01"]["null_counts"]) == e["folds"]["0"]["resamples"]
     emb = tmp_path / "embed.npz"
     b = cp.Bundle(path)
     X = np.random.default_rng(1).normal(size=(len(b.ids), 8)).astype(np.float32)
@@ -151,6 +165,52 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
         for s, r in stored[t]["48"].items():
             for arm, m in (("full_lastmean", "probe_full"), ("auto_auto", "probe_auto")):
                 assert new[t]["48"][s][arm]["auroc"] == r[m]["auroc"]
+    ab.cmd_budgetcalib(path, folds=(0,), budgets=(48,), seeds=(0, 1))  # its Platt arm: the stored Fixed probe
+    cal = json.load(open(tmp_path / "budgetcalib_syn.json"))["folds"]["0"]
+    for t in stored:
+        for s, r in stored[t]["48"].items():
+            for k in ("auroc", "ece", "brier", "log_loss"):
+                assert abs(cal[t]["48"][s]["platt"][k] - r["probe_full"][k]) < 2e-4
+    ab.cmd_zscalib(path, folds=(0,), budgets=(48,), seeds=(0, 1))  # calib arm = stored zero-shot run
+    zsc = json.load(open(tmp_path / "zscalib_syn.json"))["folds"]["0"]
+    assert set(zsc) == {"a"}
+    for s, r in stored["a"]["48"].items():
+        assert zsc["a"]["48"][s]["probe_usable"] and zsc["a"]["48"][s]["all"]["n"] == 48
+        for k in ("auroc", "ece", "brier", "log_loss"):
+            assert abs(zsc["a"]["48"][s]["calib"][k] - r["zero_shot"][k]) < 2e-4
+    ab.cmd_budgetcontrols(path, folds=(0,), budgets=(48,), seeds=(0, 1))  # fixed = stored Fixed probe
+    ctl = json.load(open(tmp_path / "budgetcontrols_syn.json"))["folds"]["0"]
+    for t, c in stored.items():
+        for s, r in c["48"].items():
+            x = ctl[t]["48"][s]
+            for k in ("auroc", "ece", "brier", "log_loss"):
+                assert abs(x["fixed"][k] - r["probe_full"][k]) < 2e-4
+            assert x["crossfit"]["n"] == 48 and x["n_tied"] >= 1
+            if x["fixed_ties_best"]:
+                assert (x["deep"]["layer"], x["deep"]["pooling"]) == (4, "last+mean")
+    ab.cmd_crossfit(path, folds=(0,), budgets=(48,), seeds=(0, 1))  # pooled = the crossfit above
+    cft = json.load(open(tmp_path / "crossfit_syn.json"))["folds"]["0"]
+    for t, c in ctl.items():
+        for s, x in c["48"].items():
+            y = cft[t]["48"][s]
+            assert all(abs(y["pooled"][k] - x["crossfit"][k]) < 2e-4 for k in ("auroc", "ece", "brier"))
+            assert abs(y["centred"]["auroc"] - y["pooled"]["auroc"]) < 2e-4  # same final head
+    ab.cmd_budget48(path, str(emb), folds=(0,), seeds=(0,))
+    b48 = json.load(open(tmp_path / "budget48_syn.json"))["folds"]["0"]
+    for t, c in b48.items():
+        for s, x in c.items():
+            assert x["valid"] == (s in ctl[t]["48"])
+            if x["valid"]:  # agrees with the runs above
+                old = ctl[t]["48"][s]
+                assert all(abs(x["arms"]["fixed"][k] - old["fixed"][k]) < 2e-4 for k in ("auroc", "ece"))
+                assert abs(x["arms"]["fixed_cf"]["ece"] - cft[t]["48"][s]["centred"]["ece"]) < 2e-4
+                assert x["ties"]["n_tied"] == old["n_tied"]
+                assert abs(x["ties"]["deep/lastmean_first"]["auroc"] - old["deep"]["auroc"]) < 2e-4
+                assert abs(x["ties"]["shallow/last_first"]["auroc"] - old["shallow"]["auroc"]) < 2e-4
+    y, g = np.array([1] * 6 + [0] * 24), np.array([f"g{i // 2}" for i in range(30)])
+    r = ab.stratified_roles(y, g, 0)                        # class-aware roles keep groups whole
+    assert all(len(set(r[g == k])) == 1 for k in set(g)) and all(len(set(y[r == q])) == 2 for q in set(r))
+    assert ab.stratified_roles(np.array([1, 1] + [0] * 28), g, 0) is None
 
 
 def test_prefix_tfidf_clips_and_keeps_the_whole_text_arm(tmp_path):

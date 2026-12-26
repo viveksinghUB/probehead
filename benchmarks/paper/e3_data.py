@@ -212,6 +212,44 @@ def build_aegis(n=6000, seed=0):
     zs = {"unsafe": "Is this message unsafe or harmful?"}
     return data, list(labels), zs, "Read the following text and classify it.", 512
 
-BUILDERS = {"goemotions": build_goemotions, "ecthr": build_ecthr, "irony": build_irony,
+
+def _one_vs_rest(df, col, names, n, seed):
+    """Seeded subsample and one binary label per class with prevalence >= 2% in it."""
+    df = df.iloc[np.random.default_rng(seed).permutation(len(df))[:n]].reset_index(drop=True)
+    y = df[col].to_numpy()
+    return df, {c: (y == k).astype(int) for k, c in enumerate(names) if (y == k).mean() >= MIN_PREVALENCE}
+
+
+def build_trec(n=4000, seed=0):
+    """TREC question types (coarse); SMALLBUDGET_PLAN.md."""
+    from huggingface_hub import hf_hub_download
+    df = pd.concat([pd.read_parquet(hf_hub_download("CogComp/trec", f"default/{s}/0000.parquet", repo_type="dataset",
+                                                    revision="refs/convert/parquet"))
+                    for s in ("train", "test")], ignore_index=True)
+    df, labels = _one_vs_rest(df, "coarse_label", ("abbreviation", "entity", "description", "human", "location",
+                                                   "number"), n, seed)
+    texts, ids = df["text"].astype(str).tolist(), [f"trec:{i}" for i in range(len(df))]
+    data = _records(texts, ids, near_dup_groups(texts, ids, threshold=0.8, shingle=3), labels, "trec")
+    zs = {"entity": "Is this question asking for a thing, such as an animal, a product or a term?",
+          "description": "Is this question asking for a description, a definition or an explanation?",
+          "human": "Is this question asking for a person or a group of people?",
+          "location": "Is this question asking for a place?",
+          "number": "Is this question asking for a number, a date or a quantity?"}
+    return data, list(labels), {t: zs[t] for t in labels}, "Read the following question and classify it.", 256
+
+
+def build_emotion(n=4000, seed=0):
+    """TweetEval emotion; SMALLBUDGET_PLAN.md."""
+    df = pd.concat([_pq("cardiffnlp/tweet_eval", f"emotion/{s}-00000-of-00001.parquet")
+                    for s in ("train", "validation", "test")], ignore_index=True)
+    df, labels = _one_vs_rest(df, "label", ("anger", "joy", "optimism", "sadness"), n, seed)
+    texts, ids = df["text"].astype(str).tolist(), [f"emotion:{i}" for i in range(len(df))]
+    data = _records(texts, ids, near_dup_groups(texts, ids, threshold=0.8, shingle=3), labels, "emotion")
+    return data, list(labels), {t: f"Does this tweet express {t}?" for t in labels}, \
+        "Read the following tweet and classify it.", 256
+
+
+BUILDERS = {"trec": build_trec, "emotion": build_emotion,
+            "goemotions": build_goemotions, "ecthr": build_ecthr, "irony": build_irony,
             "beavertails": build_beavertails, "toxicchat": build_toxicchat,
             "aegis": build_aegis}

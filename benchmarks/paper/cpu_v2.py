@@ -340,6 +340,7 @@ if __name__ == "__main__":
     ap.add_argument("--tasks", nargs="*", default=None)
     ap.add_argument("--fresh", action="store_true", help="ignore an existing result file instead of resuming it")
     ap.add_argument("--budget-folds", type=int, nargs="*", default=[0], help="budget: test fold(s) to draw against")
+    ap.add_argument("--budgets", type=int, nargs="*", default=list(BUDGETS), help="budget: labelled records per head")
     a = ap.parse_args()
     if a.out:
         OUT = a.out
@@ -347,4 +348,4 @@ if __name__ == "__main__":
         cmd_folds(a.bundle, a.embed, a.folds, fresh=a.fresh)
     else:
         for f in a.budget_folds:
-            cmd_budget(a.bundle, a.embed, tasks=a.tasks, fresh=a.fresh, fold=f)
+            cmd_budget(a.bundle, a.embed, budgets=a.budgets, tasks=a.tasks, fresh=a.fresh, fold=f)

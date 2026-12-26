@@ -1,0 +1,3296 @@
+{
+  "bundle": "emotion_qwen3-4b-instruct-2507",
+  "model": "Qwen/Qwen3-4B-Instruct-2507",
+  "library": {
+    "probehead": "0.4.0",
+    "commit": "d3f3674"
+  },
+  "fingerprint": {
+    "bundle_sha256": "03535dc54c21d8ff",
+    "embed_sha256": "ac45c69e732f75d0",
+    "groups": "bundle",
+    "probehead": "0.4.0",
+    "tasks": [
+      "anger",
+      "joy",
+      "optimism",
+      "sadness"
+    ],
+    "code_sha256": {
+      "cpu_v2.py": "1704137d64604274",
+      "common_paper.py": "0ac0db92746189e6"
+    },
+    "budgets": [
+      48,
+      192
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "fold": 3,
+    "split": "about 60/20/20 train/val/calib by record count, whole near-duplicate groups",
+    "select_n_boot": 200
+  },
+  "budgets": [
+    48,
+    192
+  ],
+  "fold": 3,
+  "split": "about 60/20/20 train/val/calib by record count, whole near-duplicate groups",
+  "test_digest": "282a85038886c27f",
+  "curve": {
+    "anger": {
+      "48": {
+        "0": {
+          "probe_auto": {
+            "auroc": 0.8197,
+            "ece": 0.1672,
+            "f1": 0.6964,
+            "brier": 0.2089,
+            "log_loss": 0.6008
+          },
+          "probe_full": {
+            "auroc": 0.9001,
+            "ece": 0.1338,
+            "f1": 0.7525,
+            "brier": 0.1544,
+            "log_loss": 0.4707
+          },
+          "tfidf": {
+            "auroc": 0.4944,
+            "ece": 0.2061,
+            "f1": 0.1557,
+            "brier": 0.2982,
+            "log_loss": 0.8373
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5203,
+            "ece": 0.2073,
+            "f1": 0.177,
+            "brier": 0.2942,
+            "log_loss": 0.827
+          },
+          "embed": {
+            "auroc": 0.8808,
+            "ece": 0.2317,
+            "f1": 0.7744,
+            "brier": 0.2353,
+            "log_loss": 0.6538
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.095,
+            "f1": 0.7714,
+            "brier": 0.1409,
+            "log_loss": 0.4459
+          }
+        },
+        "1": {
+          "probe_auto": {
+            "auroc": 0.8814,
+            "ece": 0.2301,
+            "f1": 0.7256,
+            "brier": 0.2148,
+            "log_loss": 0.6189
+          },
+          "probe_full": {
+            "auroc": 0.8815,
+            "ece": 0.2825,
+            "f1": 0.7386,
+            "brier": 0.2349,
+            "log_loss": 0.6611
+          },
+          "tfidf": {
+            "auroc": 0.5072,
+            "ece": 0.1919,
+            "f1": 0.5819,
+            "brier": 0.2824,
+            "log_loss": 0.7596
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5427,
+            "ece": 0.1919,
+            "f1": 0.5534,
+            "brier": 0.2824,
+            "log_loss": 0.7596
+          },
+          "embed": {
+            "auroc": 0.829,
+            "ece": 0.1864,
+            "f1": 0.652,
+            "brier": 0.2463,
+            "log_loss": 0.6844
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.2469,
+            "f1": 0.6477,
+            "brier": 0.2092,
+            "log_loss": 0.6062
+          }
+        },
+        "2": {
+          "probe_auto": {
+            "auroc": 0.83,
+            "ece": 0.1538,
+            "f1": 0.7241,
+            "brier": 0.209,
+            "log_loss": 0.6047
+          },
+          "probe_full": {
+            "auroc": 0.8185,
+            "ece": 0.167,
+            "f1": 0.6984,
+            "brier": 0.2174,
+            "log_loss": 0.6228
+          },
+          "tfidf": {
+            "auroc": 0.4664,
+            "ece": 0.0997,
+            "f1": 0.5567,
+            "brier": 0.2555,
+            "log_loss": 0.7057
+          },
+          "tfidf_tuned": {
+            "auroc": 0.4708,
+            "ece": 0.0997,
+            "f1": 0.5773,
+            "brier": 0.2555,
+            "log_loss": 0.7057
+          },
+          "embed": {
+            "auroc": 0.7451,
+            "ece": 0.1429,
+            "f1": 0.3956,
+            "brier": 0.2293,
+            "log_loss": 0.6458
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.1733,
+            "f1": 0.7409,
+            "brier": 0.2267,
+            "log_loss": 0.6434
+          }
+        },
+        "3": {
+          "probe_auto": {
+            "auroc": 0.8396,
+            "ece": 0.078,
+            "f1": 0.751,
+            "brier": 0.1688,
+            "log_loss": 0.5592
+          },
+          "probe_full": {
+            "auroc": 0.8767,
+            "ece": 0.0547,
+            "f1": 0.7848,
+            "brier": 0.1417,
+            "log_loss": 0.4468
+          },
+          "tfidf": {
+            "auroc": 0.5241,
+            "ece": 0.2109,
+            "f1": 0.6034,
+            "brier": 0.29,
+            "log_loss": 0.7939
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5418,
+            "ece": 0.2109,
+            "f1": 0.6029,
+            "brier": 0.29,
+            "log_loss": 0.7939
+          },
+          "embed": {
+            "auroc": 0.8315,
+            "ece": 0.1308,
+            "f1": 0.7177,
+            "brier": 0.1913,
+            "log_loss": 0.5592
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.1406,
+            "f1": 0.7948,
+            "brier": 0.1627,
+            "log_loss": 0.4953
+          }
+        },
+        "4": {
+          "probe_auto": {
+            "auroc": 0.7705,
+            "ece": 0.2564,
+            "f1": 0.2398,
+            "brier": 0.2761,
+            "log_loss": 0.7709
+          },
+          "probe_full": {
+            "auroc": 0.8216,
+            "ece": 0.2605,
+            "f1": 0.7153,
+            "brier": 0.2946,
+            "log_loss": 0.8085
+          },
+          "tfidf": {
+            "auroc": 0.4963,
+            "ece": 0.322,
+            "f1": 0.5789,
+            "brier": 0.3492,
+            "log_loss": 1.0183
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5036,
+            "ece": 0.2592,
+            "f1": 0.4681,
+            "brier": 0.3138,
+            "log_loss": 0.874
+          },
+          "embed": {
+            "auroc": 0.8124,
+            "ece": 0.2116,
+            "f1": 0.7049,
+            "brier": 0.2417,
+            "log_loss": 0.6734
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.2115,
+            "f1": 0.6642,
+            "brier": 0.2054,
+            "log_loss": 0.5856
+          }
+        }
+      },
+      "192": {
+        "0": {
+          "probe_auto": {
+            "auroc": 0.8923,
+            "ece": 0.0612,
+            "f1": 0.7916,
+            "brier": 0.134,
+            "log_loss": 0.4286
+          },
+          "probe_full": {
+            "auroc": 0.8923,
+            "ece": 0.0612,
+            "f1": 0.7916,
+            "brier": 0.134,
+            "log_loss": 0.4286
+          },
+          "tfidf": {
+            "auroc": 0.5857,
+            "ece": 0.0448,
+            "f1": 0.6042,
+            "brier": 0.2414,
+            "log_loss": 0.6755
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6221,
+            "ece": 0.0745,
+            "f1": 0.6141,
+            "brier": 0.2422,
+            "log_loss": 0.6774
+          },
+          "embed": {
+            "auroc": 0.876,
+            "ece": 0.0255,
+            "f1": 0.6839,
+            "brier": 0.1422,
+            "log_loss": 0.4363
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.0463,
+            "f1": 0.8048,
+            "brier": 0.129,
+            "log_loss": 0.4158
+          }
+        },
+        "1": {
+          "probe_auto": {
+            "auroc": 0.8931,
+            "ece": 0.0505,
+            "f1": 0.7953,
+            "brier": 0.1327,
+            "log_loss": 0.4176
+          },
+          "probe_full": {
+            "auroc": 0.8952,
+            "ece": 0.0504,
+            "f1": 0.7915,
+            "brier": 0.1311,
+            "log_loss": 0.4147
+          },
+          "tfidf": {
+            "auroc": 0.625,
+            "ece": 0.1081,
+            "f1": 0.6123,
+            "brier": 0.2493,
+            "log_loss": 0.7029
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6869,
+            "ece": 0.1115,
+            "f1": 0.6345,
+            "brier": 0.2351,
+            "log_loss": 0.6794
+          },
+          "embed": {
+            "auroc": 0.887,
+            "ece": 0.0592,
+            "f1": 0.7827,
+            "brier": 0.1377,
+            "log_loss": 0.4349
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.0722,
+            "f1": 0.7766,
+            "brier": 0.1331,
+            "log_loss": 0.4291
+          }
+        },
+        "2": {
+          "probe_auto": {
+            "auroc": 0.8959,
+            "ece": 0.052,
+            "f1": 0.7824,
+            "brier": 0.1282,
+            "log_loss": 0.4079
+          },
+          "probe_full": {
+            "auroc": 0.8944,
+            "ece": 0.0534,
+            "f1": 0.7565,
+            "brier": 0.1305,
+            "log_loss": 0.4149
+          },
+          "tfidf": {
+            "auroc": 0.5482,
+            "ece": 0.0884,
+            "f1": 0.4491,
+            "brier": 0.2553,
+            "log_loss": 0.7075
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6121,
+            "ece": 0.0623,
+            "f1": 0.6167,
+            "brier": 0.2402,
+            "log_loss": 0.6766
+          },
+          "embed": {
+            "auroc": 0.8868,
+            "ece": 0.0628,
+            "f1": 0.7678,
+            "brier": 0.1396,
+            "log_loss": 0.4374
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.0373,
+            "f1": 0.7989,
+            "brier": 0.1287,
+            "log_loss": 0.4145
+          }
+        },
+        "3": {
+          "probe_auto": {
+            "auroc": 0.8897,
+            "ece": 0.092,
+            "f1": 0.7795,
+            "brier": 0.1443,
+            "log_loss": 0.4464
+          },
+          "probe_full": {
+            "auroc": 0.9003,
+            "ece": 0.0546,
+            "f1": 0.8028,
+            "brier": 0.1286,
+            "log_loss": 0.4061
+          },
+          "tfidf": {
+            "auroc": 0.5967,
+            "ece": 0.1531,
+            "f1": 0.5738,
+            "brier": 0.2655,
+            "log_loss": 0.7246
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6371,
+            "ece": 0.1443,
+            "f1": 0.6031,
+            "brier": 0.2543,
+            "log_loss": 0.702
+          },
+          "embed": {
+            "auroc": 0.8913,
+            "ece": 0.0699,
+            "f1": 0.7932,
+            "brier": 0.1383,
+            "log_loss": 0.4307
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.1175,
+            "f1": 0.8029,
+            "brier": 0.1456,
+            "log_loss": 0.4635
+          }
+        },
+        "4": {
+          "probe_auto": {
+            "auroc": 0.9116,
+            "ece": 0.1205,
+            "f1": 0.7574,
+            "brier": 0.1333,
+            "log_loss": 0.4296
+          },
+          "probe_full": {
+            "auroc": 0.9116,
+            "ece": 0.1205,
+            "f1": 0.7574,
+            "brier": 0.1333,
+            "log_loss": 0.4296
+          },
+          "tfidf": {
+            "auroc": 0.5549,
+            "ece": 0.042,
+            "f1": 0.5966,
+            "brier": 0.2447,
+            "log_loss": 0.6825
+          },
+          "tfidf_tuned": {
+            "auroc": 0.639,
+            "ece": 0.0378,
+            "f1": 0.5931,
+            "brier": 0.2338,
+            "log_loss": 0.6598
+          },
+          "embed": {
+            "auroc": 0.9146,
+            "ece": 0.0704,
+            "f1": 0.7775,
+            "brier": 0.1195,
+            "log_loss": 0.3873
+          },
+          "zero_shot": {
+            "auroc": 0.8948,
+            "ece": 0.1216,
+            "f1": 0.7941,
+            "brier": 0.1434,
+            "log_loss": 0.4589
+          }
+        }
+      }
+    },
+    "joy": {
+      "48": {
+        "0": {
+          "probe_auto": {
+            "auroc": 0.8136,
+            "ece": 0.2605,
+            "f1": 0.4511,
+            "brier": 0.2118,
+            "log_loss": 0.6128
+          },
+          "probe_full": {
+            "auroc": 0.8653,
+            "ece": 0.2123,
+            "f1": 0.5477,
+            "brier": 0.1762,
+            "log_loss": 0.5378
+          },
+          "tfidf": {
+            "auroc": 0.5806,
+            "ece": 0.2083,
+            "f1": 0.3883,
+            "brier": 0.2238,
+            "log_loss": 0.6405
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5871,
+            "ece": 0.2083,
+            "f1": 0.3871,
+            "brier": 0.2238,
+            "log_loss": 0.6405
+          },
+          "embed": {
+            "auroc": 0.8412,
+            "ece": 0.24,
+            "f1": 0.5157,
+            "brier": 0.2097,
+            "log_loss": 0.6113
+          },
+          "zero_shot": {
+            "auroc": 0.9158,
+            "ece": 0.1764,
+            "f1": 0.7397,
+            "brier": 0.1286,
+            "log_loss": 0.4335
+          }
+        },
+        "2": {
+          "probe_auto": {
+            "auroc": 0.876,
+            "ece": 0.0998,
+            "f1": 0.4632,
+            "brier": 0.139,
+            "log_loss": 0.4216
+          },
+          "probe_full": {
+            "auroc": 0.9297,
+            "ece": 0.1374,
+            "f1": 0.6042,
+            "brier": 0.1217,
+            "log_loss": 0.3744
+          },
+          "tfidf": {
+            "auroc": 0.477,
+            "ece": 0.2553,
+            "f1": 0.2511,
+            "brier": 0.281,
+            "log_loss": 0.9469
+          },
+          "tfidf_tuned": {
+            "auroc": 0.4862,
+            "ece": 0.2777,
+            "f1": 0.2714,
+            "brier": 0.302,
+            "log_loss": 1.0267
+          },
+          "embed": {
+            "auroc": 0.883,
+            "ece": 0.0789,
+            "f1": 0.5594,
+            "brier": 0.1237,
+            "log_loss": 0.3866
+          },
+          "zero_shot": {
+            "auroc": 0.9158,
+            "ece": 0.125,
+            "f1": 0.4142,
+            "brier": 0.196,
+            "log_loss": 0.6088
+          }
+        },
+        "3": {
+          "probe_auto": {
+            "auroc": 0.7836,
+            "ece": 0.0644,
+            "f1": 0.5502,
+            "brier": 0.1434,
+            "log_loss": 0.4532
+          },
+          "probe_full": {
+            "auroc": 0.8895,
+            "ece": 0.0994,
+            "f1": 0.7028,
+            "brier": 0.1277,
+            "log_loss": 0.3991
+          },
+          "tfidf": {
+            "auroc": 0.5407,
+            "ece": 0.0293,
+            "f1": 0.2048,
+            "brier": 0.181,
+            "log_loss": 0.5477
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5599,
+            "ece": 0.0354,
+            "f1": 0.3841,
+            "brier": 0.182,
+            "log_loss": 0.5492
+          },
+          "embed": {
+            "auroc": 0.9032,
+            "ece": 0.0897,
+            "f1": 0.7147,
+            "brier": 0.1152,
+            "log_loss": 0.3695
+          },
+          "zero_shot": {
+            "auroc": 0.9158,
+            "ece": 0.1312,
+            "f1": 0.7315,
+            "brier": 0.1149,
+            "log_loss": 0.3822
+          }
+        },
+        "4": {
+          "probe_auto": {
+            "auroc": 0.843,
+            "ece": 0.0972,
+            "f1": 0.4673,
+            "brier": 0.1898,
+            "log_loss": 0.5691
+          },
+          "probe_full": {
+            "auroc": 0.8648,
+            "ece": 0.0972,
+            "f1": 0.4619,
+            "brier": 0.1898,
+            "log_loss": 0.5691
+          },
+          "tfidf": {
+            "auroc": 0.5612,
+            "ece": 0.0972,
+            "f1": 0.3712,
+            "brier": 0.1898,
+            "log_loss": 0.5691
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5908,
+            "ece": 0.0972,
+            "f1": 0.3803,
+            "brier": 0.1898,
+            "log_loss": 0.5691
+          },
+          "embed": {
+            "auroc": 0.7836,
+            "ece": 0.1062,
+            "f1": 0.4551,
+            "brier": 0.1592,
+            "log_loss": 0.489
+          },
+          "zero_shot": {
+            "auroc": 0.9158,
+            "ece": 0.0988,
+            "f1": 0.7387,
+            "brier": 0.1026,
+            "log_loss": 0.3546
+          }
+        }
+      },
+      "192": {
+        "0": {
+          "probe_auto": {
+            "auroc": 0.9233,
+            "ece": 0.141,
+            "f1": 0.7299,
+            "brier": 0.1321,
+            "log_loss": 0.4062
+          },
+          "probe_full": {
+            "auroc": 0.9107,
+            "ece": 0.1409,
+            "f1": 0.7028,
+            "brier": 0.1344,
+            "log_loss": 0.4127
+          },
+          "tfidf": {
+            "auroc": 0.6189,
+            "ece": 0.0972,
+            "f1": 0.3412,
+            "brier": 0.1842,
+            "log_loss": 0.5609
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6606,
+            "ece": 0.1013,
+            "f1": 0.4503,
+            "brier": 0.1842,
+            "log_loss": 0.5593
+          },
+          "embed": {
+            "auroc": 0.9154,
+            "ece": 0.0645,
+            "f1": 0.6197,
+            "brier": 0.0985,
+            "log_loss": 0.3246
+          },
+          "zero_shot": {
+            "auroc": 0.9158,
+            "ece": 0.0519,
+            "f1": 0.7248,
+            "brier": 0.0964,
+            "log_loss": 0.3186
+          }
+        },
+        "1": {
+          "probe_auto": {
+            "auroc": 0.9413,
+            "ece": 0.0884,
+            "f1": 0.7012,
+            "brier": 0.0947,
+            "log_loss": 0.3003
+          },
+          "probe_full": {
+            "auroc": 0.9339,
+            "ece": 0.0784,
+            "f1": 0.7558,
+            "brier": 0.0925,
+            "log_loss": 0.2989
+          },
+          "tfidf": {
+            "auroc": 0.6052,
+            "ece": 0.0366,
+            "f1": 0.3837,
+            "brier": 0.1778,
+            "log_loss": 0.5392
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6451,
+            "ece": 0.044,
+            "f1": 0.3151,
+            "brier": 0.1728,
+            "log_loss": 0.5266
+          },
+          "embed": {
+            "auroc": 0.9101,
+            "ece": 0.0383,
+            "f1": 0.6842,
+            "brier": 0.0939,
+            "log_loss": 0.3091
+          },
+          "zero_shot": {
+            "auroc": 0.9158,
+            "ece": 0.0612,
+            "f1": 0.6667,
+            "brier": 0.0968,
+            "log_loss": 0.3253
+          }
+        },
+        "2": {
+          "probe_auto": {
+            "auroc": 0.9382,
+            "ece": 0.0786,
+            "f1": 0.7812,
+            "brier": 0.0824,
+            "log_loss": 0.289
+          },
+          "probe_full": {
+            "auroc": 0.9346,
+            "ece": 0.07,
+            "f1": 0.7442,
+            "brier": 0.085,
+            "log_loss": 0.2949
+          },
+          "tfidf": {
+            "auroc": 0.5942,
+            "ece": 0.0805,
+            "f1": 0.3908,
+            "brier": 0.186,
+            "log_loss": 0.5579
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6133,
+            "ece": 0.0979,
+            "f1": 0.3904,
+            "brier": 0.1862,
+            "log_loss": 0.5584
+          },
+          "embed": {
+            "auroc": 0.8804,
+            "ece": 0.0606,
+            "f1": 0.6458,
+            "brier": 0.1096,
+            "log_loss": 0.3614
+          },
+          "zero_shot": {
+            "auroc": 0.9158,
+            "ece": 0.0665,
+            "f1": 0.6316,
+            "brier": 0.0962,
+            "log_loss": 0.3297
+          }
+        },
+        "3": {
+          "probe_auto": {
+            "auroc": 0.9288,
+            "ece": 0.0752,
+            "f1": 0.6957,
+            "brier": 0.0895,
+            "log_loss": 0.3067
+          },
+          "probe_full": {
+            "auroc": 0.9305,
+            "ece": 0.08,
+            "f1": 0.6875,
+            "brier": 0.0961,
+            "log_loss": 0.3204
+          },
+          "tfidf": {
+            "auroc": 0.604,
+            "ece": 0.0214,
+            "f1": 0.381,
+            "brier": 0.1753,
+            "log_loss": 0.5336
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6299,
+            "ece": 0.0425,
+            "f1": 0.4008,
+            "brier": 0.1697,
+            "log_loss": 0.5227
+          },
+          "embed": {
+            "auroc": 0.9082,
+            "ece": 0.1034,
+            "f1": 0.6862,
+            "brier": 0.1083,
+            "log_loss": 0.3615
+          },
+          "zero_shot": {
+            "auroc": 0.9158,
+            "ece": 0.0937,
+            "f1": 0.7181,
+            "brier": 0.0997,
+            "log_loss": 0.3412
+          }
+        },
+        "4": {
+          "probe_auto": {
+            "auroc": 0.9347,
+            "ece": 0.1293,
+            "f1": 0.7471,
+            "brier": 0.0979,
+            "log_loss": 0.3421
+          },
+          "probe_full": {
+            "auroc": 0.9346,
+            "ece": 0.1368,
+            "f1": 0.7584,
+            "brier": 0.0982,
+            "log_loss": 0.343
+          },
+          "tfidf": {
+            "auroc": 0.6097,
+            "ece": 0.0762,
+            "f1": 0.3231,
+            "brier": 0.1824,
+            "log_loss": 0.5531
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6573,
+            "ece": 0.0556,
+            "f1": 0.2377,
+            "brier": 0.1737,
+            "log_loss": 0.5291
+          },
+          "embed": {
+            "auroc": 0.9317,
+            "ece": 0.0649,
+            "f1": 0.7323,
+            "brier": 0.087,
+            "log_loss": 0.2909
+          },
+          "zero_shot": {
+            "auroc": 0.9158,
+            "ece": 0.1126,
+            "f1": 0.7298,
+            "brier": 0.1029,
+            "log_loss": 0.3576
+          }
+        }
+      }
+    },
+    "optimism": {
+      "48": {
+        "2": {
+          "probe_auto": {
+            "auroc": 0.6732,
+            "ece": 0.1581,
+            "f1": 0.2085,
+            "brier": 0.1064,
+            "log_loss": 0.3665
+          },
+          "probe_full": {
+            "auroc": 0.8088,
+            "ece": 0.1142,
+            "f1": 0.3135,
+            "brier": 0.0775,
+            "log_loss": 0.2902
+          },
+          "tfidf": {
+            "auroc": 0.5405,
+            "ece": 0.0831,
+            "f1": 0.1651,
+            "brier": 0.0844,
+            "log_loss": 0.3187
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5305,
+            "ece": 0.0901,
+            "f1": 0.1789,
+            "brier": 0.0859,
+            "log_loss": 0.3236
+          },
+          "embed": {
+            "auroc": 0.7173,
+            "ece": 0.1068,
+            "f1": 0.2368,
+            "brier": 0.0856,
+            "log_loss": 0.3176
+          },
+          "zero_shot": {
+            "auroc": 0.7706,
+            "ece": 0.1173,
+            "f1": 0.2871,
+            "brier": 0.0965,
+            "log_loss": 0.3205
+          }
+        },
+        "3": {
+          "probe_auto": {
+            "auroc": 0.7031,
+            "ece": 0.2295,
+            "f1": 0.2284,
+            "brier": 0.1224,
+            "log_loss": 0.4196
+          },
+          "probe_full": {
+            "auroc": 0.8745,
+            "ece": 0.2602,
+            "f1": 0.4974,
+            "brier": 0.1248,
+            "log_loss": 0.4307
+          },
+          "tfidf": {
+            "auroc": 0.5811,
+            "ece": 0.201,
+            "f1": 0.181,
+            "brier": 0.1191,
+            "log_loss": 0.413
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5899,
+            "ece": 0.1969,
+            "f1": 0.1722,
+            "brier": 0.1171,
+            "log_loss": 0.4083
+          },
+          "embed": {
+            "auroc": 0.7731,
+            "ece": 0.2651,
+            "f1": 0.224,
+            "brier": 0.1428,
+            "log_loss": 0.4717
+          },
+          "zero_shot": {
+            "auroc": 0.7706,
+            "ece": 0.1346,
+            "f1": 0.3158,
+            "brier": 0.1042,
+            "log_loss": 0.3394
+          }
+        },
+        "4": {
+          "probe_auto": {
+            "auroc": 0.8161,
+            "ece": 0.0265,
+            "f1": 0.2175,
+            "brier": 0.0781,
+            "log_loss": 0.2937
+          },
+          "probe_full": {
+            "auroc": 0.7791,
+            "ece": 0.0265,
+            "f1": 0.1714,
+            "brier": 0.0781,
+            "log_loss": 0.2937
+          },
+          "tfidf": {
+            "auroc": 0.5387,
+            "ece": 0.0265,
+            "f1": 0.1575,
+            "brier": 0.0781,
+            "log_loss": 0.2937
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5386,
+            "ece": 0.0265,
+            "f1": 0.1599,
+            "brier": 0.0781,
+            "log_loss": 0.2937
+          },
+          "embed": {
+            "auroc": 0.7051,
+            "ece": 0.0265,
+            "f1": 0.1928,
+            "brier": 0.0781,
+            "log_loss": 0.2937
+          },
+          "zero_shot": {
+            "auroc": 0.7706,
+            "ece": 0.0265,
+            "f1": 0.2303,
+            "brier": 0.0781,
+            "log_loss": 0.2937
+          }
+        }
+      },
+      "192": {
+        "0": {
+          "probe_auto": {
+            "auroc": 0.8838,
+            "ece": 0.0427,
+            "f1": 0.5405,
+            "brier": 0.0505,
+            "log_loss": 0.195
+          },
+          "probe_full": {
+            "auroc": 0.8771,
+            "ece": 0.0348,
+            "f1": 0.5857,
+            "brier": 0.0493,
+            "log_loss": 0.1903
+          },
+          "tfidf": {
+            "auroc": 0.5985,
+            "ece": 0.0077,
+            "f1": 0.1919,
+            "brier": 0.0775,
+            "log_loss": 0.2903
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6147,
+            "ece": 0.0077,
+            "f1": 0.2005,
+            "brier": 0.0775,
+            "log_loss": 0.2903
+          },
+          "embed": {
+            "auroc": 0.8057,
+            "ece": 0.0326,
+            "f1": 0.5197,
+            "brier": 0.058,
+            "log_loss": 0.2218
+          },
+          "zero_shot": {
+            "auroc": 0.7706,
+            "ece": 0.1146,
+            "f1": 0.2988,
+            "brier": 0.1102,
+            "log_loss": 0.341
+          }
+        },
+        "1": {
+          "probe_auto": {
+            "auroc": 0.8841,
+            "ece": 0.0316,
+            "f1": 0.4222,
+            "brier": 0.0589,
+            "log_loss": 0.2097
+          },
+          "probe_full": {
+            "auroc": 0.8857,
+            "ece": 0.0293,
+            "f1": 0.4565,
+            "brier": 0.0556,
+            "log_loss": 0.2004
+          },
+          "tfidf": {
+            "auroc": 0.6008,
+            "ece": 0.0425,
+            "f1": 0.2205,
+            "brier": 0.0784,
+            "log_loss": 0.3013
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6383,
+            "ece": 0.0406,
+            "f1": 0.2649,
+            "brier": 0.076,
+            "log_loss": 0.2934
+          },
+          "embed": {
+            "auroc": 0.8823,
+            "ece": 0.0339,
+            "f1": 0.4751,
+            "brier": 0.0672,
+            "log_loss": 0.2306
+          },
+          "zero_shot": {
+            "auroc": 0.7706,
+            "ece": 0.0324,
+            "f1": 0.2314,
+            "brier": 0.0731,
+            "log_loss": 0.2651
+          }
+        },
+        "3": {
+          "probe_auto": {
+            "auroc": 0.8617,
+            "ece": 0.0431,
+            "f1": 0.267,
+            "brier": 0.0792,
+            "log_loss": 0.3069
+          },
+          "probe_full": {
+            "auroc": 0.8757,
+            "ece": 0.0412,
+            "f1": 0.3655,
+            "brier": 0.0748,
+            "log_loss": 0.2681
+          },
+          "tfidf": {
+            "auroc": 0.6138,
+            "ece": 0.0466,
+            "f1": 0.125,
+            "brier": 0.0782,
+            "log_loss": 0.3067
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6394,
+            "ece": 0.0456,
+            "f1": 0.124,
+            "brier": 0.078,
+            "log_loss": 0.3014
+          },
+          "embed": {
+            "auroc": 0.8449,
+            "ece": 0.059,
+            "f1": 0.2057,
+            "brier": 0.0809,
+            "log_loss": 0.3337
+          },
+          "zero_shot": {
+            "auroc": 0.7706,
+            "ece": 0.059,
+            "f1": 0.1968,
+            "brier": 0.0809,
+            "log_loss": 0.3337
+          }
+        },
+        "4": {
+          "probe_auto": {
+            "auroc": 0.8657,
+            "ece": 0.0432,
+            "f1": 0.3046,
+            "brier": 0.0722,
+            "log_loss": 0.2561
+          },
+          "probe_full": {
+            "auroc": 0.8879,
+            "ece": 0.044,
+            "f1": 0.4881,
+            "brier": 0.0672,
+            "log_loss": 0.2365
+          },
+          "tfidf": {
+            "auroc": 0.5621,
+            "ece": 0.021,
+            "f1": 0.1132,
+            "brier": 0.0778,
+            "log_loss": 0.2923
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5921,
+            "ece": 0.0333,
+            "f1": 0.1615,
+            "brier": 0.0785,
+            "log_loss": 0.2995
+          },
+          "embed": {
+            "auroc": 0.8548,
+            "ece": 0.0413,
+            "f1": 0.4556,
+            "brier": 0.068,
+            "log_loss": 0.2389
+          },
+          "zero_shot": {
+            "auroc": 0.7706,
+            "ece": 0.0147,
+            "f1": 0.3133,
+            "brier": 0.0726,
+            "log_loss": 0.2601
+          }
+        }
+      }
+    },
+    "sadness": {
+      "48": {
+        "0": {
+          "probe_auto": {
+            "auroc": 0.7108,
+            "ece": 0.024,
+            "f1": 0.4056,
+            "brier": 0.1862,
+            "log_loss": 0.5598
+          },
+          "probe_full": {
+            "auroc": 0.7772,
+            "ece": 0.0949,
+            "f1": 0.5132,
+            "brier": 0.1706,
+            "log_loss": 0.5191
+          },
+          "tfidf": {
+            "auroc": 0.5545,
+            "ece": 0.024,
+            "f1": 0.3216,
+            "brier": 0.1862,
+            "log_loss": 0.5598
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5806,
+            "ece": 0.024,
+            "f1": 0.4004,
+            "brier": 0.1862,
+            "log_loss": 0.5598
+          },
+          "embed": {
+            "auroc": 0.7685,
+            "ece": 0.024,
+            "f1": 0.5512,
+            "brier": 0.1862,
+            "log_loss": 0.5598
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.1725,
+            "f1": 0.56,
+            "brier": 0.1631,
+            "log_loss": 0.5024
+          }
+        },
+        "1": {
+          "probe_auto": {
+            "auroc": 0.7525,
+            "ece": 0.0362,
+            "f1": 0.4866,
+            "brier": 0.1539,
+            "log_loss": 0.4776
+          },
+          "probe_full": {
+            "auroc": 0.7671,
+            "ece": 0.0273,
+            "f1": 0.4936,
+            "brier": 0.1518,
+            "log_loss": 0.4691
+          },
+          "tfidf": {
+            "auroc": 0.4733,
+            "ece": 0.1212,
+            "f1": 0.3453,
+            "brier": 0.2003,
+            "log_loss": 0.6126
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5075,
+            "ece": 0.0657,
+            "f1": 0.3098,
+            "brier": 0.1899,
+            "log_loss": 0.5715
+          },
+          "embed": {
+            "auroc": 0.7411,
+            "ece": 0.0572,
+            "f1": 0.3469,
+            "brier": 0.1617,
+            "log_loss": 0.4964
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.0899,
+            "f1": 0.6569,
+            "brier": 0.1454,
+            "log_loss": 0.4472
+          }
+        },
+        "2": {
+          "probe_auto": {
+            "auroc": 0.8225,
+            "ece": 0.1139,
+            "f1": 0.5919,
+            "brier": 0.1488,
+            "log_loss": 0.4695
+          },
+          "probe_full": {
+            "auroc": 0.7963,
+            "ece": 0.152,
+            "f1": 0.5481,
+            "brier": 0.1683,
+            "log_loss": 0.5153
+          },
+          "tfidf": {
+            "auroc": 0.4744,
+            "ece": 0.1982,
+            "f1": 0.3959,
+            "brier": 0.2249,
+            "log_loss": 0.6427
+          },
+          "tfidf_tuned": {
+            "auroc": 0.4891,
+            "ece": 0.1982,
+            "f1": 0.3951,
+            "brier": 0.2249,
+            "log_loss": 0.6427
+          },
+          "embed": {
+            "auroc": 0.7709,
+            "ece": 0.2261,
+            "f1": 0.4416,
+            "brier": 0.2031,
+            "log_loss": 0.5956
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.1873,
+            "f1": 0.5125,
+            "brier": 0.1561,
+            "log_loss": 0.4948
+          }
+        },
+        "3": {
+          "probe_auto": {
+            "auroc": 0.823,
+            "ece": 0.0705,
+            "f1": 0.6065,
+            "brier": 0.1311,
+            "log_loss": 0.423
+          },
+          "probe_full": {
+            "auroc": 0.8328,
+            "ece": 0.0661,
+            "f1": 0.6241,
+            "brier": 0.1295,
+            "log_loss": 0.4186
+          },
+          "tfidf": {
+            "auroc": 0.5521,
+            "ece": 0.0176,
+            "f1": 0.1527,
+            "brier": 0.1846,
+            "log_loss": 0.5555
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5765,
+            "ece": 0.0199,
+            "f1": 0.2476,
+            "brier": 0.1832,
+            "log_loss": 0.5518
+          },
+          "embed": {
+            "auroc": 0.8244,
+            "ece": 0.0501,
+            "f1": 0.5799,
+            "brier": 0.1304,
+            "log_loss": 0.4185
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.0744,
+            "f1": 0.6346,
+            "brier": 0.131,
+            "log_loss": 0.4173
+          }
+        },
+        "4": {
+          "probe_auto": {
+            "auroc": 0.6742,
+            "ece": 0.1451,
+            "f1": 0.4561,
+            "brier": 0.203,
+            "log_loss": 0.5941
+          },
+          "probe_full": {
+            "auroc": 0.6742,
+            "ece": 0.1451,
+            "f1": 0.4561,
+            "brier": 0.203,
+            "log_loss": 0.5941
+          },
+          "tfidf": {
+            "auroc": 0.5037,
+            "ece": 0.1982,
+            "f1": 0.3321,
+            "brier": 0.2249,
+            "log_loss": 0.6427
+          },
+          "tfidf_tuned": {
+            "auroc": 0.5072,
+            "ece": 0.2436,
+            "f1": 0.3939,
+            "brier": 0.2757,
+            "log_loss": 0.7638
+          },
+          "embed": {
+            "auroc": 0.6651,
+            "ece": 0.1279,
+            "f1": 0.444,
+            "brier": 0.1949,
+            "log_loss": 0.5733
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.1988,
+            "f1": 0.6347,
+            "brier": 0.1666,
+            "log_loss": 0.5146
+          }
+        }
+      },
+      "192": {
+        "0": {
+          "probe_auto": {
+            "auroc": 0.8543,
+            "ece": 0.0298,
+            "f1": 0.6667,
+            "brier": 0.1168,
+            "log_loss": 0.3797
+          },
+          "probe_full": {
+            "auroc": 0.8543,
+            "ece": 0.0298,
+            "f1": 0.6667,
+            "brier": 0.1168,
+            "log_loss": 0.3797
+          },
+          "tfidf": {
+            "auroc": 0.634,
+            "ece": 0.0602,
+            "f1": 0.3975,
+            "brier": 0.186,
+            "log_loss": 0.5595
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6879,
+            "ece": 0.0787,
+            "f1": 0.447,
+            "brier": 0.1801,
+            "log_loss": 0.5459
+          },
+          "embed": {
+            "auroc": 0.8149,
+            "ece": 0.0326,
+            "f1": 0.6168,
+            "brier": 0.1312,
+            "log_loss": 0.4348
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.0563,
+            "f1": 0.6459,
+            "brier": 0.1209,
+            "log_loss": 0.4
+          }
+        },
+        "1": {
+          "probe_auto": {
+            "auroc": 0.8196,
+            "ece": 0.0547,
+            "f1": 0.5968,
+            "brier": 0.1338,
+            "log_loss": 0.4268
+          },
+          "probe_full": {
+            "auroc": 0.8559,
+            "ece": 0.0353,
+            "f1": 0.6261,
+            "brier": 0.1184,
+            "log_loss": 0.3864
+          },
+          "tfidf": {
+            "auroc": 0.6337,
+            "ece": 0.0727,
+            "f1": 0.3821,
+            "brier": 0.1785,
+            "log_loss": 0.5478
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6846,
+            "ece": 0.0575,
+            "f1": 0.4712,
+            "brier": 0.1667,
+            "log_loss": 0.5178
+          },
+          "embed": {
+            "auroc": 0.8419,
+            "ece": 0.0402,
+            "f1": 0.6283,
+            "brier": 0.1253,
+            "log_loss": 0.4021
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.0626,
+            "f1": 0.6396,
+            "brier": 0.1216,
+            "log_loss": 0.4052
+          }
+        },
+        "2": {
+          "probe_auto": {
+            "auroc": 0.8326,
+            "ece": 0.1224,
+            "f1": 0.4318,
+            "brier": 0.1458,
+            "log_loss": 0.488
+          },
+          "probe_full": {
+            "auroc": 0.8326,
+            "ece": 0.1224,
+            "f1": 0.4318,
+            "brier": 0.1458,
+            "log_loss": 0.488
+          },
+          "tfidf": {
+            "auroc": 0.5964,
+            "ece": 0.1266,
+            "f1": 0.3292,
+            "brier": 0.198,
+            "log_loss": 0.6431
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6371,
+            "ece": 0.1016,
+            "f1": 0.3858,
+            "brier": 0.1854,
+            "log_loss": 0.6055
+          },
+          "embed": {
+            "auroc": 0.8004,
+            "ece": 0.0797,
+            "f1": 0.5741,
+            "brier": 0.1395,
+            "log_loss": 0.4661
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.0759,
+            "f1": 0.64,
+            "brier": 0.1228,
+            "log_loss": 0.4375
+          }
+        },
+        "3": {
+          "probe_auto": {
+            "auroc": 0.795,
+            "ece": 0.0578,
+            "f1": 0.4545,
+            "brier": 0.1469,
+            "log_loss": 0.4586
+          },
+          "probe_full": {
+            "auroc": 0.8234,
+            "ece": 0.0365,
+            "f1": 0.546,
+            "brier": 0.1309,
+            "log_loss": 0.4153
+          },
+          "tfidf": {
+            "auroc": 0.6263,
+            "ece": 0.0572,
+            "f1": 0.4078,
+            "brier": 0.1815,
+            "log_loss": 0.5486
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6725,
+            "ece": 0.0486,
+            "f1": 0.4523,
+            "brier": 0.1749,
+            "log_loss": 0.53
+          },
+          "embed": {
+            "auroc": 0.8148,
+            "ece": 0.0603,
+            "f1": 0.561,
+            "brier": 0.1409,
+            "log_loss": 0.4433
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.0569,
+            "f1": 0.6254,
+            "brier": 0.1291,
+            "log_loss": 0.4123
+          }
+        },
+        "4": {
+          "probe_auto": {
+            "auroc": 0.8924,
+            "ece": 0.086,
+            "f1": 0.5484,
+            "brier": 0.1106,
+            "log_loss": 0.3674
+          },
+          "probe_full": {
+            "auroc": 0.888,
+            "ece": 0.0952,
+            "f1": 0.636,
+            "brier": 0.1185,
+            "log_loss": 0.3889
+          },
+          "tfidf": {
+            "auroc": 0.5857,
+            "ece": 0.0326,
+            "f1": 0.3506,
+            "brier": 0.183,
+            "log_loss": 0.5513
+          },
+          "tfidf_tuned": {
+            "auroc": 0.6609,
+            "ece": 0.0511,
+            "f1": 0.4476,
+            "brier": 0.1759,
+            "log_loss": 0.5343
+          },
+          "embed": {
+            "auroc": 0.8769,
+            "ece": 0.0662,
+            "f1": 0.6861,
+            "brier": 0.1152,
+            "log_loss": 0.3764
+          },
+          "zero_shot": {
+            "auroc": 0.8406,
+            "ece": 0.0431,
+            "f1": 0.6505,
+            "brier": 0.1221,
+            "log_loss": 0.3975
+          }
+        }
+      }
+    }
+  },
+  "draws": {
+    "anger": {
+      "48": {
+        "0": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 12,
+            "val": 3,
+            "calib": 2
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1
+          }
+        },
+        "1": {
+          "counts": {
+            "train": 29,
+            "val": 11,
+            "calib": 8
+          },
+          "positives": {
+            "train": 18,
+            "val": 8,
+            "calib": 5
+          },
+          "choice": {
+            "layer": 29,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "embed|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1
+          }
+        },
+        "2": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 10,
+            "val": 4,
+            "calib": 3
+          },
+          "choice": {
+            "layer": 32,
+            "pooling": "last+mean",
+            "val_auroc": 0.9583
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: best C=# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "embed|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1
+          }
+        },
+        "3": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 12,
+            "val": 6,
+            "calib": 2
+          },
+          "choice": {
+            "layer": 22,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1
+          }
+        },
+        "4": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 16,
+            "val": 4,
+            "calib": 1
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1
+          }
+        }
+      },
+      "192": {
+        "0": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 42,
+            "val": 16,
+            "calib": 19
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last+mean",
+            "val_auroc": 0.8892
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1
+          }
+        },
+        "1": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 50,
+            "val": 18,
+            "calib": 18
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "mean",
+            "val_auroc": 0.9139
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: best C=# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        },
+        "2": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 38,
+            "val": 13,
+            "calib": 18
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last",
+            "val_auroc": 0.9262
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1
+          }
+        },
+        "3": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 49,
+            "val": 13,
+            "calib": 23
+          },
+          "choice": {
+            "layer": 29,
+            "pooling": "mean",
+            "val_auroc": 0.9692
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "probe|UserWarning|Head #: best C=# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1
+          }
+        },
+        "4": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 47,
+            "val": 19,
+            "calib": 15
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last+mean",
+            "val_auroc": 0.8947
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        }
+      }
+    },
+    "joy": {
+      "48": {
+        "0": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 5,
+            "val": 3,
+            "calib": 4
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1,
+            "embed|UserWarning|Head #: best C=# is at the edge of the grid; widen it.": 1
+          }
+        },
+        "1": {
+          "counts": {
+            "train": 29,
+            "val": 11,
+            "calib": 8
+          },
+          "positives": {
+            "train": 4,
+            "val": 0,
+            "calib": 2
+          },
+          "rejected": "a role lacks one class"
+        },
+        "2": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 6,
+            "val": 2,
+            "calib": 1
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "no_positive_relation": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "zero_shot|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1
+          }
+        },
+        "3": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 6,
+            "val": 2,
+            "calib": 2
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "mean",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        },
+        "4": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 7,
+            "val": 2,
+            "calib": 3
+          },
+          "choice": {
+            "layer": 29,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "no_positive_relation": 1
+            },
+            "probe_full": {
+              "no_positive_relation": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 2,
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1
+          }
+        }
+      },
+      "192": {
+        "0": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 31,
+            "val": 6,
+            "calib": 5
+          },
+          "choice": {
+            "layer": 29,
+            "pooling": "last+mean",
+            "val_auroc": 0.849
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "probe|UserWarning|Head #: best C=# is at the edge of the grid; widen it.": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1,
+            "embed|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1
+          }
+        },
+        "1": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 26,
+            "val": 8,
+            "calib": 10
+          },
+          "choice": {
+            "layer": 32,
+            "pooling": "last+mean",
+            "val_auroc": 0.9583
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        },
+        "2": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 29,
+            "val": 13,
+            "calib": 12
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last",
+            "val_auroc": 0.9385
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: best C=# is at the edge of the grid; widen it.": 1
+          }
+        },
+        "3": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 20,
+            "val": 10,
+            "calib": 8
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last",
+            "val_auroc": 0.9857
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        },
+        "4": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 22,
+            "val": 9,
+            "calib": 11
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last",
+            "val_auroc": 0.8966
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1
+          }
+        }
+      }
+    },
+    "optimism": {
+      "48": {
+        "0": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 4,
+            "val": 0,
+            "calib": 1
+          },
+          "rejected": "a role lacks one class"
+        },
+        "1": {
+          "counts": {
+            "train": 29,
+            "val": 11,
+            "calib": 8
+          },
+          "positives": {
+            "train": 1,
+            "val": 2,
+            "calib": 0
+          },
+          "rejected": "a role lacks one class"
+        },
+        "2": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 2,
+            "val": 1,
+            "calib": 1
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        },
+        "3": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 4,
+            "val": 1,
+            "calib": 3
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "mean",
+            "val_auroc": 0.7778
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1
+          }
+        },
+        "4": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 1,
+            "val": 2,
+            "calib": 1
+          },
+          "choice": {
+            "layer": 32,
+            "pooling": "last",
+            "val_auroc": 0.6875
+          },
+          "platt_status": {
+            "probe_auto": {
+              "no_positive_relation": 1
+            },
+            "probe_full": {
+              "no_positive_relation": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "no_positive_relation": 1
+            },
+            "zero_shot": {
+              "no_positive_relation": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 2,
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "embed|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1,
+            "zero_shot|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1
+          }
+        }
+      },
+      "192": {
+        "0": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 7,
+            "val": 4,
+            "calib": 3
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last",
+            "val_auroc": 0.7647
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1
+          }
+        },
+        "1": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 14,
+            "val": 5,
+            "calib": 1
+          },
+          "choice": {
+            "layer": 32,
+            "pooling": "last",
+            "val_auroc": 0.9818
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "probe|UserWarning|Head #: best C=# is at the edge of the grid; widen it.": 1,
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1
+          }
+        },
+        "2": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 13,
+            "val": 0,
+            "calib": 4
+          },
+          "rejected": "a role lacks one class"
+        },
+        "3": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 15,
+            "val": 5,
+            "calib": 1
+          },
+          "choice": {
+            "layer": 29,
+            "pooling": "mean",
+            "val_auroc": 0.8485
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "no_positive_relation": 1
+            },
+            "zero_shot": {
+              "no_positive_relation": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1,
+            "zero_shot|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1
+          }
+        },
+        "4": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 11,
+            "val": 1,
+            "calib": 2
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1
+          }
+        }
+      }
+    },
+    "sadness": {
+      "48": {
+        "0": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 8,
+            "val": 4,
+            "calib": 2
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "last",
+            "val_auroc": 0.7917
+          },
+          "platt_status": {
+            "probe_auto": {
+              "no_positive_relation": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "no_positive_relation": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "embed|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1
+          }
+        },
+        "1": {
+          "counts": {
+            "train": 29,
+            "val": 11,
+            "calib": 8
+          },
+          "positives": {
+            "train": 6,
+            "val": 1,
+            "calib": 1
+          },
+          "choice": {
+            "layer": 29,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1
+          }
+        },
+        "2": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 11,
+            "val": 3,
+            "calib": 4
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last",
+            "val_auroc": 0.8571
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "no_positive_relation": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "tfidf_tuned|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "embed|UserWarning|Head #: best C=#e-# is at the edge of the grid; widen it.": 1
+          }
+        },
+        "3": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 7,
+            "val": 1,
+            "calib": 2
+          },
+          "choice": {
+            "layer": 29,
+            "pooling": "last",
+            "val_auroc": 1.0
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        },
+        "4": {
+          "counts": {
+            "train": 29,
+            "val": 10,
+            "calib": 9
+          },
+          "positives": {
+            "train": 5,
+            "val": 2,
+            "calib": 4
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last+mean",
+            "val_auroc": 0.625
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "no_positive_relation": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf|UserWarning|Platt found no positive relation between scores and labels on the calib split; p": 1,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1
+          }
+        }
+      },
+      "192": {
+        "0": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 35,
+            "val": 12,
+            "calib": 12
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last+mean",
+            "val_auroc": 0.7436
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        },
+        "1": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 25,
+            "val": 7,
+            "calib": 10
+          },
+          "choice": {
+            "layer": 18,
+            "pooling": "last+mean",
+            "val_auroc": 0.9908
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        },
+        "2": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 35,
+            "val": 12,
+            "calib": 5
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last+mean",
+            "val_auroc": 0.8974
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11,
+            "embed|UserWarning|Head #: base rate differs between train (#/# = #) and calib (#/# = #). Calibrati": 1,
+            "embed|UserWarning|Head #: best C=# is at the edge of the grid; widen it.": 1
+          }
+        },
+        "3": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 31,
+            "val": 10,
+            "calib": 7
+          },
+          "choice": {
+            "layer": 29,
+            "pooling": "mean",
+            "val_auroc": 0.8964
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "probe|UserWarning|Head #: best C=# is at the edge of the grid; widen it.": 2,
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        },
+        "4": {
+          "counts": {
+            "train": 115,
+            "val": 38,
+            "calib": 39
+          },
+          "positives": {
+            "train": 35,
+            "val": 9,
+            "calib": 11
+          },
+          "choice": {
+            "layer": 36,
+            "pooling": "last",
+            "val_auroc": 0.9195
+          },
+          "platt_status": {
+            "probe_auto": {
+              "ok": 1
+            },
+            "probe_full": {
+              "ok": 1
+            },
+            "tfidf": {
+              "ok": 1
+            },
+            "tfidf_tuned": {
+              "ok": 1
+            },
+            "embed": {
+              "ok": 1
+            },
+            "zero_shot": {
+              "ok": 1
+            }
+          },
+          "warnings": {
+            "tfidf|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 5,
+            "tfidf_tuned|DeprecationWarning|scipy.optimize: The `disp` and `iprint` options of the L-BFGS-B solver are depre": 11
+          }
+        }
+      }
+    }
+  }
+}
