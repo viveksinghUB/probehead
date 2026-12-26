@@ -200,6 +200,22 @@ def budget_robust(v) -> str:
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
+def budget_stability(v) -> str:
+    """How stable are the Fixed probe's leads at 48 labels? Descriptive ranges, no interval."""
+    b, rows = v["budget_stability"], {"minus_chosen": "Chosen", "minus_embed": "bge-large", "minus_zero_shot": "Zero-shot"}
+    cols = ("folds", "without_one_source", "without_one_label", "labels")
+    out = [r"\begin{tabular}{lcccccccc}", r"\toprule", r"Fixed probe & & & Leave one & Leave one & & Labels & Draws & SD between \\",
+           r"minus & Mean & Folds & source out & label out & Single labels & ahead & ahead & draws \\"]
+    for part, name in (("main", "Main benchmark, nine labels"), ("new_data", "TREC and emotion, eight labels")):
+        out += [r"\midrule", rf"\multicolumn{{9}}{{l}}{{\emph{{{name}}}}} \\"]
+        for m, label in rows.items():
+            x = b[part][m]
+            out.append(f"{label} & ${x['mean']:+.3f}$ & " + " & ".join("${:+.3f}$, ${:+.3f}$".format(*x[c]) for c in cols)
+                       + f" & {x['labels_ahead']} of {b[part]['labels']} & {x['draws_ahead'][0]} of {x['draws_ahead'][1]}"
+                       + f" & {x['median_sd_between_draws']:.3f} \\\\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def budget_new(v) -> str:
     """The small-budget comparison on two new datasets: AUROC per label and mean, then ECE and Brier score."""
     n = v["budget_new_data"]
@@ -372,7 +388,7 @@ def main(out_dir):
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
                      ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules),
                      ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new), ("zs_calib", zs_calib), ("budget_controls", budget_controls),
-                     ("budget_ties", budget_ties), ("budget_alloc", budget_alloc),
+                     ("budget_ties", budget_ties), ("budget_stability", budget_stability), ("budget_alloc", budget_alloc),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:

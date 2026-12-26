@@ -63,6 +63,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "prefix_ecthr_qwen3-4b-instruct-2507.json", "e1v2_text_budget_modernbert-base.json",
             "e1v2_text_budget-early_modernbert-base.json", "e1v2_text_budget-short_modernbert-base.json",
             "budgetablation_text_qwen3-4b-instruct-2507.json", "budgetcalib_text_qwen3-4b-instruct-2507.json",
+            *[f"depthnoise_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "ecthr")],
             *[f"budget48_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
             *[f"crossfit_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
             *[f"budgetcontrols_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
@@ -429,6 +430,29 @@ def budget_robust_block(runs, labels):
                          "draws_ahead": [sum(x > 0 for x in every), len(every)],
                          "median_sd_between_draws": r6(np.median(sds)) if sds else None}
         out["by_budget"][B] = row
+    return out
+
+
+def budget_stability_block(runs_by_data, labels, B="48"):
+    """How stable are the Fixed probe's mean leads at one budget? Descriptive ranges for ``labels`` ((dataset, task) pairs).
+
+    Draws are not independent (folds share records), so there is no interval: ranges over folds, over labels and over
+    the means that leave one source (main benchmark) or one label out, and the spread between draws of one cell.
+    """
+    group = {(d, t): SOURCE_OF[t] if d == "text" else d for d, t in labels}
+    out = {"labels": len(labels)}
+    for name, m in (("minus_chosen", "probe_auto"), ("minus_embed", "embed"), ("minus_zero_shot", "zero_shot")):
+        cell = {(d, t): [[x["probe_full"]["auroc"] - x[m]["auroc"] for x in r["curve"][t][B].values()]
+                         for r in sorted(runs_by_data[d], key=lambda r: r["fold"])] for d, t in labels}
+        need(all(len(c) == 5 and all(c) for c in cell.values()), "budget stability: a fold without draws")
+        M = np.array([[np.mean(x) for x in cell[k]] for k in labels])
+        folds, per, every = M.mean(0), M.mean(1), [v for c in cell.values() for x in c for v in x]
+        less = {"source": [per[[group[k] != g for k in labels]].mean() for g in dict.fromkeys(group.values())],
+                "label": [np.delete(per, i).mean() for i in range(len(per))]}
+        out[name] = {"mean": r6(M.mean()), "folds": [r6(folds.min()), r6(folds.max())], "labels": [r6(per.min()), r6(per.max())],
+                     "labels_ahead": int((per > 0).sum()), "draws_ahead": [sum(v > 0 for v in every), len(every)],
+                     "median_sd_between_draws": r6(np.median([np.std(x, ddof=1) for c in cell.values() for x in c if len(x) > 1])),
+                     **{f"without_one_{k}": [r6(min(v)), r6(max(v))] for k, v in less.items()}}
     return out
 
 
@@ -871,6 +895,37 @@ def depthrules_block(dr, dc, folds_json, speed):
                                     "labels_early": len(tasks) if early.any() else 0,
                                     **{f"over_{c}": int((x < -c).sum()) for c in (0.005, 0.01)},
                                     **{f"labels_over_{c}": int((x.mean(0) < -c).sum()) for c in (0.005, 0.01)}}
+    out["labels_losing_at_fixed_layer"] = {}
+    for k in layers[:-1]:
+        x = np.mean([[h[t]["test_auroc"][k] - h[t]["test_auroc"][full] for t in tasks] for h in H], axis=0)
+        out["labels_losing_at_fixed_layer"][k] = {str(c): int((x < -c).sum()) for c in (0.005, 0.01)}
+    return out
+
+
+def depthnoise_block(noise, rules):
+    """``ablation_v3.py depthnoise``: the depth rules when no layer truly differs from full depth (its docstring has the rules).
+
+    ``labels_losing`` adds up the datasets; the null counts are convolved, since the datasets share no records.
+    """
+    out = {"by_data": {}, "labels_losing": {}}
+    for d, x in noise.items():
+        need(sorted(x["folds"]) == FOLDS, f"depthnoise: {d} folds missing")
+        need([str(x["folds"][f]["mean_rule_layer"]) for f in FOLDS] == rules[d]["rules"]["shared"]["bank_depth"],
+             f"depthnoise: {d} mean-rule layers are not the published ones")
+        out["by_data"][d] = {
+            "heads": len(x["tasks"]),
+            "null_stops_early": {k: r6(np.mean([x["folds"][f]["null_stops_early"][k] for f in FOLDS])) for k in ("every_head", "mean")},
+            "null_pass": {k: {m: r6(np.mean([x["folds"][f]["null_pass"][k][m] for f in FOLDS])) for m in x["folds"]["0"]["null_pass"][k]}
+                          for k in ("every_head", "mean")},
+            "median_val_noise_sd": r6(np.median([s for f in FOLDS for s in x["folds"][f]["val_noise_sd"].values()]))}
+    for c in ("0.005", "0.01"):
+        obs, null = 0, np.ones(1)
+        for d, x in noise.items():
+            y = x["labels_losing_at_mean_rule_layer"][c]
+            need(y["observed"] == rules[d]["label_folds"]["shared"][f"labels_over_{c}"], f"depthnoise: {d} observed losses differ")
+            obs, null = obs + y["observed"], np.convolve(null, np.array(y["null_counts"]) / sum(y["null_counts"]))
+        out["labels_losing"][c] = {"observed": obs, "null_mean": r6(null @ np.arange(len(null))),
+                                   "null_p95": int(np.searchsorted(np.cumsum(null), 0.95)), "p_null_at_least_observed": r6(null[obs:].sum())}
     return out
 
 
@@ -1095,6 +1150,10 @@ def main():
         if bc:
             res["budget_calibration"] = budget_calib_block(bc, runs, res["budget_folds"]["labels"])
         res["budget_robust"] = budget_robust_block(runs, res["budget_folds"]["labels"])
+        if all(new.values()):
+            res["budget_stability"] = {
+                "main": budget_stability_block({"text": runs}, [("text", t) for t in res["budget_folds"]["labels"]]),
+                "new_data": budget_stability_block(new, [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
         eb = load("e1v2_text_budget_modernbert-base.json")
         if eb:
             res["budget_encoder"] = budget_encoder_block(eb, runs, res["budget_folds"]["labels"])
@@ -1142,6 +1201,9 @@ def main():
         dj = load(f"depthcap_{d}_qwen3-4b-instruct-2507.json") if d != "text" else None
         if dj and x:
             res.setdefault("depthcap_shared_inputs", {})[d] = depthcap_block(dj, x, serve_speed(sv) if sv else None)
+    dn = {d: load(f"depthnoise_{d}_qwen3-4b-instruct-2507.json") for d in ("text", "goemotions", "ecthr")}
+    if all(dn.values()) and set(dn) <= set(res.get("depthrules", {})):
+        res["depthnoise"] = depthnoise_block(dn, res["depthrules"])
     dq, x = load(f"depthcap_goemotions_{QWEN4}.json"), load(f"folds_goemotions_{QWEN4}.json")
     if dq and x:
         res["depthcap_qwen4_goemotions"] = depthcap_block(dq, x, None)

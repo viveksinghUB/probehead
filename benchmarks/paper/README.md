@@ -12,6 +12,7 @@ Both steps need only the stored result files: no GPU, no dataset download.
 |---|---|---|---|
 | `tab:text`, `tab:e3`, `tab:robust`, `tab:operational`, `tab:vision`, `tab:size` | five-fold comparisons | `folds_*`, `e1v2_*`, `e4_*` | `cpu_v2.py folds`, `e1_encoder.py`, `e4_lora.py` |
 | `fig:budget`, `tab:draws_valid`, `tab:budgetcalib`, `tab:budget_robust` | label budgets, main benchmark | `budget_text_*`, `e1v2_text_budget*` | `cpu_v2.py budget`, `e1_encoder.py` |
+| `tab:budget_stability` | how much the leads at 48 labels vary | `budget_text_*`, `budget_trec_*`, `budget_emotion_*` | `cpu_v2.py budget` |
 | `tab:budget_new` | label budgets, two new datasets (`SMALLBUDGET_PLAN.md`) | `budget_trec_*`, `budget_emotion_*` | `cpu_v2.py budget` |
 | `tab:budget_maps` | calibration maps at small budgets | `budgetcalib_*` | `ablation_v3.py budgetcalib` |
 | `tab:zs_calib` | zero-shot prompting calibrated on the whole budget | `zscalib_*` | `ablation_v3.py zscalib` |
@@ -22,6 +23,7 @@ Both steps need only the stored result files: no GPU, no dataset download.
 | `tab:calibmaps` | calibration maps, full supervision | `ablation_*` | `ablation_v3.py factorial` |
 | `tab:depthcap`, `tab:depthcap-shared` | one layer for the whole bank | `depthcap_*`, `speed_mix.json` | `ablation_v3.py depthcap`, `speed.py` |
 | `tab:depthrules` | rules for choosing the depth | `depthrules_*`, `serve_*` | `ablation_v3.py depthrules` |
+| (text of the depth appendix) | evaluation noise of the depth rules | `depthnoise_*` | `ablation_v3.py depthnoise` |
 | `tab:cost_main`, `tab:serve` | trained systems, timed end to end | `serve_*` | `serve_v2.py` |
 | `tab:quality_cost` | backbone times | `speed_mix.json`, `speed_lora_mix.json` | `speed.py` |
 | `tab:addcost` | time to add heads | `addcost_*` | `ablation_v3.py addcost` |
