@@ -139,6 +139,14 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
         for q in ("val_auroc", "test_auroc"):
             assert np.isclose(np.mean([x[q][k] for x in h.values()]), d["by_cap"][k][q], atol=1e-5)
     assert all(x["layer_only"] in (2, 4) for x in h.values())
+    y, z = np.array([0, 1, 0, 1, 1]), np.array([.1, .1, .4, .3, .9])   # tied scores, repeated records
+    W = np.array([[1, 1, 1, 1, 1], [2, 0, 1, 1, 3]])
+    want = [ab.auroc(np.repeat(y, w), np.repeat(z, w)) for w in W]
+    assert np.allclose(ab.boot_auroc(y, z, W), want)
+    ab.cmd_depthnoise(path, folds=(0,), n_boot=50)
+    e = json.load(open(tmp_path / "depthnoise_syn.json"))
+    assert e["folds"]["0"]["mean_rule_layer"] == d["chosen_cap"]
+    assert sum(e["labels_losing_at_mean_rule_layer"]["0.01"]["null_counts"]) == e["folds"]["0"]["resamples"]
     emb = tmp_path / "embed.npz"
     b = cp.Bundle(path)
     X = np.random.default_rng(1).normal(size=(len(b.ids), 8)).astype(np.float32)

@@ -3,6 +3,7 @@
     python benchmarks/paper/ablation_v3.py factorial BUNDLE [--out DIR]   # five folds
     python benchmarks/paper/ablation_v3.py depthcap  BUNDLE [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py depthrules BUNDLE [--out DIR]  # five folds, text
+    python benchmarks/paper/ablation_v3.py depthnoise BUNDLE [--out DIR]  # five folds in one run, text
     python benchmarks/paper/ablation_v3.py addcost   BUNDLE --embed EMBED.npz [--out DIR]
     python benchmarks/paper/ablation_v3.py budget    BUNDLE [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py budgetcalib BUNDLE [--out DIR]  # five folds, text
@@ -25,6 +26,16 @@ depthcap  : one depth cap for the whole bank: fixed last+mean heads at each extr
 depthrules: the depthcap heads, stored per head (val and test AUROC at each layer), and the layer the
             bootstrap selector takes for each head with last+mean pooling. From these the summary compares
             one shared layer with a per-head choice that uses the same pooling, tolerance and point estimate.
+depthnoise: how much of the depth rules' behaviour is evaluation noise? Added after a further outside review; written
+            here before the run. The ``depthrules`` heads stay as fitted. Val and test records are resampled in whole
+            near-duplicate groups (1,000 times, the same resample for every head and layer), and each head's AUROC
+            difference to full depth is centred on its observed value, so that no layer truly differs from full depth.
+            Read-outs: (1) how often each one-layer rule (tolerance 0.005 on every head, or on the mean) would then let
+            the bank stop below full depth; (2) how many labels would lose more than 0.005 and 0.01 test AUROC,
+            averaged over folds, at the layers the mean rule chose. Rules: the losses under the mean rule are called
+            larger than noise only if the observed number of labels is above the 95th percentile of (2); the paper
+            says that noise alone can keep a bank at full depth if (1) is below one half for the every-head rule.
+            The heads are not refitted, so training variability is not covered.
 addcost   : wall time and peak memory to fit 1 and 10 new heads on cached features (fold 0):
             fixed probe, selected probe, bge-large + head, tuned TF-IDF; plus feature-cache sizes.
 budget    : the four fixed/selected layer x pooling arms on the label-budget draws of ``cpu_v2.py budget``.
@@ -635,6 +646,75 @@ def cmd_depthrules(path, folds=FOLDS):
         save_json(res, out_path)
 
 
+def boot_auroc(y, z, W):
+    """AUROC of scores ``z`` under each row of the record weights ``W``; nan where a class has no weight."""
+    order = np.argsort(z, kind="stable")
+    z, y, W = np.asarray(z)[order], np.asarray(y)[order], W[:, order]
+    first = np.r_[0, np.flatnonzero(np.diff(z)) + 1]                   # equal scores count one half
+    pos, neg = (np.add.reduceat(W * (y == c), first, axis=1).astype(float) for c in (1, 0))
+    below = np.cumsum(neg, axis=1) - neg
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return (pos * (below + neg / 2)).sum(1) / (pos.sum(1) * neg.sum(1))
+
+
+def cmd_depthnoise(path, folds=FOLDS, n_boot=1000, tol=0.005):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features()
+    layers = sorted(feats.available_layers)
+    full, groups = layers[-1], np.array([str(g) for g in b.group])
+    ids = np.array(b.ids)
+    null_test, seen_test, picks, res = [], [], [], {}
+    for f in folds:
+        sp = np.array(b.fold(f))
+        data = b.dataset(splits=list(sp))
+        bank = ph.HeadBank(feats, data)
+        for t in b.tasks:
+            for k in layers:
+                bank.add(f"{k}/{t}", task=t, layer=k, pooling="last+mean")
+        bank.fit(select_n_boot=0)
+        boot, seen = {}, {}
+        for part in ("val", "test"):
+            rows = np.flatnonzero(sp == part)
+            u, inv = np.unique(groups[rows], return_inverse=True)
+            rng = np.random.default_rng((f, part == "test"))
+            W = np.stack([np.bincount(rng.integers(len(u), size=len(u)), minlength=len(u)) for _ in range(n_boot)])[:, inv]
+            where = {i: n for n, i in enumerate(ids[rows])}
+            A = np.empty((n_boot, len(b.tasks), len(layers)))
+            S = np.empty(A.shape[1:])
+            for j, t in enumerate(b.tasks):
+                r = ids_of(list(sp), b.ids, b.y[t], part)
+                y, w = data.labels(t, r), W[:, [where[i] for i in r]]
+                for m, k in enumerate(layers):
+                    z = bank.heads[f"{k}/{t}"].head.logit(_slice(feats, k, "last+mean", r))
+                    A[:, j, m], S[j, m] = boot_auroc(y, z, w), auroc(y, z)
+            seen[part] = S - S[:, -1:]
+            boot[part] = A - A[:, :, -1:] - seen[part]                  # centred: no true difference
+        ok = ~np.isnan(boot["val"]).any((1, 2)) & ~np.isnan(boot["test"]).any((1, 2))
+        v = boot["val"][ok]
+        every, mean = v.min(1) >= -tol, v.mean(1) >= -tol               # resamples x layers
+        m = int(np.flatnonzero(seen["val"].mean(0) >= -tol)[0])         # the published mean rule
+        picks.append(layers[m])
+        null_test.append(boot["test"][ok][:, :, m])
+        seen_test.append(seen["test"][:, m])
+        res[str(f)] = {"resamples": int(ok.sum()), "val_records": int((sp == "val").sum()), "mean_rule_layer": layers[m],
+                       "null_pass": {name: {str(k): round(float(x[:, i].mean()), 4) for i, k in enumerate(layers[:-1])}
+                                     for name, x in (("every_head", every), ("mean", mean))},
+                       "null_stops_early": {name: round(float(x[:, :-1].any(1).mean()), 4)
+                                            for name, x in (("every_head", every), ("mean", mean))},
+                       "val_noise_sd": {t: round(float(v[:, j, m].std()), 5) for j, t in enumerate(b.tasks)}}
+        print(f"depthnoise {tag} f{f}: {res[str(f)]['null_stops_early']}", flush=True)
+    n = min(len(x) for x in null_test)
+    null, obs = np.mean([x[:n] for x in null_test], axis=0), np.mean(seen_test, axis=0)
+    lost = {}
+    for x in (0.005, 0.01):
+        c = (null < -x).sum(1)
+        lost[str(x)] = {"observed": int((obs < -x).sum()), "null_mean": round(float(c.mean()), 3),
+                        "null_counts": np.bincount(c, minlength=len(b.tasks) + 1).tolist()}
+    save_json({"bundle": tag, "library": library_info(), "layers": layers, "full": full, "tolerance": tol, "n_boot": n_boot,
+               "tasks": list(b.tasks), "folds": res, "labels_losing_at_mean_rule_layer": lost},
+              os.path.join(OUT, f"depthnoise_{tag}.json"))
+
+
 def _peak_mb():
     r = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return r / 1e6 if sys.platform == "darwin" else r / 1e3
@@ -688,7 +768,7 @@ def cmd_addcost(path, embed_path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "addcost", "budget", "budgetcalib", "zscalib",
+    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "depthnoise", "addcost", "budget", "budgetcalib", "zscalib",
                                     "budgetcontrols", "crossfit", "budget48", "ties"])
     ap.add_argument("bundle")
     ap.add_argument("--embed", default=None)
@@ -703,6 +783,8 @@ if __name__ == "__main__":
         cmd_depthcap(a.bundle, a.folds)
     elif a.cmd == "depthrules":
         cmd_depthrules(a.bundle, a.folds)
+    elif a.cmd == "depthnoise":
+        cmd_depthnoise(a.bundle, a.folds)
     elif a.cmd == "budget":
         cmd_budget(a.bundle, a.folds)
     elif a.cmd == "budgetcalib":
