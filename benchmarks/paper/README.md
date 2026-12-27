@@ -24,7 +24,7 @@ Both steps need only the stored result files: no GPU, no dataset download.
 | `tab:calibmaps` | calibration maps, full supervision | `ablation_*` | `ablation_v3.py factorial` |
 | `tab:depthcap`, `tab:depthcap-shared` | one layer for the whole bank | `depthcap_*`, `speed_mix.json` | `ablation_v3.py depthcap`, `speed.py` |
 | `tab:depthrules` | rules for choosing the depth | `depthrules_*`, `serve_*` | `ablation_v3.py depthrules` |
-| (text of the depth appendix) | evaluation noise of the depth rules | `depthnoise_*` | `ablation_v3.py depthnoise` |
+| `tab:bank_risk` and text of the depth appendix | evaluation noise of the depth rules, and banks with a label that loses | `depthnoise_*` | `ablation_v3.py depthnoise` |
 | `tab:cost_main`, `tab:serve` | trained systems, timed end to end | `serve_*` | `serve_v2.py` |
 | (text of the cost section) | zero-shot prompting for every label, timed | `serve_zeroshot_goemotions.json` | `serve_v2.py zeroshot` |
 | `tab:quality_cost` | backbone times | `speed_mix.json`, `speed_lora_mix.json` | `speed.py` |
