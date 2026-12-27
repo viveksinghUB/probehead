@@ -146,6 +146,8 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
     ab.cmd_depthnoise(path, folds=(0,), n_boot=50)
     e = json.load(open(tmp_path / "depthnoise_syn.json"))
     assert e["folds"]["0"]["mean_rule_layer"] == d["chosen_cap"]
+    risk = [e["folds"]["0"]["null_bank_loses"][x]["2"] for x in ("0.005", "0.01", "0.02")]
+    assert 1 >= risk[0] >= risk[1] >= risk[2] >= 0
     assert sum(e["labels_losing_at_mean_rule_layer"]["0.01"]["null_counts"]) == e["folds"]["0"]["resamples"]
     emb = tmp_path / "embed.npz"
     b = cp.Bundle(path)

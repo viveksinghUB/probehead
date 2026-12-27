@@ -216,6 +216,22 @@ def budget_stability(v) -> str:
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
+def bank_risk(v) -> str:
+    """Banks with at least one label above a loss limit, and the number that test-sample noise alone would give."""
+    names = {"shared": "Limit on the mean", "shared_every_head": "Limit on every head"}
+    out = [r"\begin{tabular}{lcccccccc}", r"\toprule",
+           r" & & \multicolumn{3}{c}{A label loses $>$0.01} & \multicolumn{3}{c}{A label loses $>$0.02} & \\",
+           r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}",
+           r"Stopping layer & Stop early & Observed & Noise & 95\% & Observed & Noise & 95\% & Worst label \\", r"\midrule"]
+    for n, x in v["bank_risk"].items():
+        if n == "fixed_18":
+            out.append(r"\midrule")
+        cells = [f"{y['observed']} & {y['null_mean']:.1f} & {y['null_p95']}" for y in (x["over"]["0.01"], x["over"]["0.02"])]
+        out.append(f"{names.get(n) or 'Layer ' + n.split('_')[1] + ' on every fold'} & {x['stop_early']} & " + " & ".join(cells)
+                   + rf" & ${x['worst_label']:.3f}$ \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def budget_fixed_layer(v) -> str:
     """Fixed layers and a cross-validated layer against full depth on the label-budget draws."""
     b = v["budget_fixed_layer"]
@@ -405,7 +421,7 @@ def main(out_dir):
     os.makedirs(out_dir, exist_ok=True)
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
-                     ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules),
+                     ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules), ("bank_risk", bank_risk),
                      ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new), ("zs_calib", zs_calib), ("budget_controls", budget_controls),
                      ("budget_ties", budget_ties), ("budget_stability", budget_stability), ("budget_fixed_layer", budget_fixed_layer), ("budget_alloc", budget_alloc),
                      ("addcost", addcost), ("qwen4", qwen4)):
