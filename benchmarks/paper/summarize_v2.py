@@ -896,6 +896,13 @@ def depthrules_block(dr, dc, folds_json, speed):
                                     "labels_early": len(tasks) if early.any() else 0,
                                     **{f"over_{c}": int((x < -c).sum()) for c in (0.005, 0.01)},
                                     **{f"labels_over_{c}": int((x.mean(0) < -c).sum()) for c in (0.005, 0.01)}}
+    # whole banks (one per fold): how many labels of each lose more than a limit, for the one-layer rules and each fixed layer
+    out["banks"] = {}
+    for name, ps in {**{n: pick[n] for n in ("shared", "shared_every_head")},
+                     **{f"fixed_{k}": [dict.fromkeys(tasks, k)] * len(H) for k in layers[:-1]}}.items():
+        x = np.array([[h[t]["test_auroc"][p[t]] - h[t]["test_auroc"][full] for t in tasks] for h, p in zip(H, ps)])
+        out["banks"][name] = {"depth": [p[tasks[0]] for p in ps], "worst_label": [r6(v) for v in x.min(1)],
+                              **{f"labels_over_{c}": (x < -c).sum(1).tolist() for c in (0.005, 0.01, 0.02)}}
     out["labels_losing_at_fixed_layer"] = {}
     for k in layers[:-1]:
         x = np.mean([[h[t]["test_auroc"][k] - h[t]["test_auroc"][full] for t in tasks] for h in H], axis=0)
@@ -927,6 +934,33 @@ def depthnoise_block(noise, rules):
             obs, null = obs + y["observed"], np.convolve(null, np.array(y["null_counts"]) / sum(y["null_counts"]))
         out["labels_losing"][c] = {"observed": obs, "null_mean": r6(null @ np.arange(len(null))),
                                    "null_p95": int(np.searchsorted(np.cumsum(null), 0.95)), "p_null_at_least_observed": r6(null[obs:].sum())}
+    return out
+
+
+def bank_risk_block(noise, rules):
+    """Banks in which at least one label loses more than a limit, with the count that test-sample noise alone would give.
+
+    One bank per dataset and fold. The rule for reading the counts is in the docstring of ``ablation_v3.py`` (depthnoise).
+    """
+    out = {}
+    for name in next(iter(rules.values()))["banks"]:
+        depth = {d: rules[d]["banks"][name]["depth"] for d in rules}
+        full = {d: str(x["full"]) for d, x in noise.items()}
+        early = {d: [k != full[d] for k in depth[d]] for d in depth}
+        row = {"banks": sum(map(len, depth.values())), "stop_early": sum(map(sum, early.values())),
+               "stop_early_by_data": {d: sum(v) for d, v in early.items()},
+               "worst_label": min(min(rules[d]["banks"][name]["worst_label"]) for d in rules), "over": {}}
+        for c in ("0.005", "0.01", "0.02"):
+            hit = {d: [n > 0 for n in rules[d]["banks"][name][f"labels_over_{c}"]] for d in rules}
+            null = np.ones(1)
+            for d, x in noise.items():
+                for f, k in zip(FOLDS, depth[d]):
+                    p = 0.0 if k == full[d] else x["folds"][f]["null_bank_loses"][c][k]
+                    null = np.convolve(null, [1 - p, p])
+            n, p95 = sum(map(sum, hit.values())), int(np.searchsorted(np.cumsum(null), 0.95))
+            row["over"][c] = {"observed": n, "by_data": {d: sum(v) for d, v in hit.items()},
+                              "null_mean": r6(null @ np.arange(len(null))), "null_p95": p95, "above_noise": n > p95}
+        out[name] = row
     return out
 
 
@@ -1271,6 +1305,8 @@ def main():
     dn = {d: load(f"depthnoise_{d}_qwen3-4b-instruct-2507.json") for d in ("text", "goemotions", "ecthr")}
     if all(dn.values()) and set(dn) <= set(res.get("depthrules", {})):
         res["depthnoise"] = depthnoise_block(dn, res["depthrules"])
+        if all("null_bank_loses" in f for x in dn.values() for f in x["folds"].values()):
+            res["bank_risk"] = bank_risk_block(dn, res["depthrules"])
     dq, x = load(f"depthcap_goemotions_{QWEN4}.json"), load(f"folds_goemotions_{QWEN4}.json")
     if dq and x:
         res["depthcap_qwen4_goemotions"] = depthcap_block(dq, x, None)

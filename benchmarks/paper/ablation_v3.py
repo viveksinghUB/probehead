@@ -37,6 +37,12 @@ depthnoise: how much of the depth rules' behaviour is evaluation noise? Added af
             larger than noise only if the observed number of labels is above the 95th percentile of (2); the paper
             says that noise alone can keep a bank at full depth if (1) is below one half for the every-head rule.
             The heads are not refitted, so training variability is not covered.
+            Bank-level risk, added after a further review: a user deploys one whole bank, so the summary counts the
+            banks (one per dataset and fold, 15 in all) in which at least one label loses more than 0.01 test AUROC
+            against full depth (0.005 and 0.02 as support), for both one-layer rules and each fixed layer. The observed
+            counts were known when this was written; the noise level was not. ``null_bank_loses`` is the share of the
+            centred test resamples in which a bank stopped at a layer has such a label. Rule: a count is called larger
+            than noise only if it is above the 95th percentile of the null count (the banks' chances convolved).
 addcost   : wall time and peak memory to fit 1 and 10 new heads on cached features (fold 0):
             fixed probe, selected probe, bge-large + head, tuned TF-IDF; plus feature-cache sizes.
 budget    : the four fixed/selected layer x pooling arms on the label-budget draws of ``cpu_v2.py budget``.
@@ -754,6 +760,7 @@ def cmd_depthnoise(path, folds=FOLDS, n_boot=1000, tol=0.005):
         every, mean = v.min(1) >= -tol, v.mean(1) >= -tol               # resamples x layers
         m = int(np.flatnonzero(seen["val"].mean(0) >= -tol)[0])         # the published mean rule
         picks.append(layers[m])
+        worst = boot["test"][ok].min(1)                                 # resamples x layers: the bank's worst label
         null_test.append(boot["test"][ok][:, :, m])
         seen_test.append(seen["test"][:, m])
         res[str(f)] = {"resamples": int(ok.sum()), "val_records": int((sp == "val").sum()), "mean_rule_layer": layers[m],
@@ -761,6 +768,8 @@ def cmd_depthnoise(path, folds=FOLDS, n_boot=1000, tol=0.005):
                                      for name, x in (("every_head", every), ("mean", mean))},
                        "null_stops_early": {name: round(float(x[:, :-1].any(1).mean()), 4)
                                             for name, x in (("every_head", every), ("mean", mean))},
+                       "null_bank_loses": {str(x): {str(k): round(float((worst[:, i] < -x).mean()), 4)
+                                                    for i, k in enumerate(layers[:-1])} for x in (0.005, 0.01, 0.02)},
                        "val_noise_sd": {t: round(float(v[:, j, m].std()), 5) for j, t in enumerate(b.tasks)}}
         print(f"depthnoise {tag} f{f}: {res[str(f)]['null_stops_early']}", flush=True)
     n = min(len(x) for x in null_test)
