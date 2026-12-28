@@ -24,6 +24,7 @@ Both steps need only the stored result files: no GPU, no dataset download.
 | `tab:calibmaps` | calibration maps, full supervision | `ablation_*` | `ablation_v3.py factorial` |
 | `tab:depthcap`, `tab:depthcap-shared` | one layer for the whole bank | `depthcap_*`, `speed_mix.json` | `ablation_v3.py depthcap`, `speed.py` |
 | `tab:depthrules` | rules for choosing the depth | `depthrules_*`, `serve_*` | `ablation_v3.py depthrules` |
+| `tab:cost_main`, `tab:calib_main`, `tab:depthquality` | F1, Brier score and log-loss of the shared-depth banks; what Platt scaling adds | `depthquality_*`, `serve_*`, `folds_*`, `e1v2_*`, `e4_lora_*` | `ablation_v3.py depthquality` |
 | `tab:bank_risk` and text of the depth appendix | evaluation noise of the depth rules, and banks with a label that loses | `depthnoise_*` | `ablation_v3.py depthnoise` |
 | `tab:cost_main`, `tab:serve` | trained systems, timed end to end | `serve_*` | `serve_v2.py` |
 | (text of the cost section) | zero-shot prompting for every label, timed | `serve_zeroshot_goemotions.json` | `serve_v2.py zeroshot` |

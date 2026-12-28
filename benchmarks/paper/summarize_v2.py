@@ -64,6 +64,7 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "e1v2_text_budget-early_modernbert-base.json", "e1v2_text_budget-short_modernbert-base.json",
             "budgetablation_text_qwen3-4b-instruct-2507.json", "budgetcalib_text_qwen3-4b-instruct-2507.json",
             *[f"depthnoise_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "ecthr")],
+            *[f"depthquality_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "ecthr")],
             *[f"budget48_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
             *[f"fixedlayer_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")], "serve_zeroshot_goemotions.json",
             *[f"crossfit_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "trec", "emotion")],
@@ -964,6 +965,35 @@ def bank_risk_block(noise, rules):
     return out
 
 
+def depthquality_block(dq, rules, folds_json):
+    """``ablation_v3.py depthquality``: F1 and probability quality of the one-layer banks, and what Platt scaling adds.
+
+    ``at``: each one-layer rule or fixed layer against full depth. ``platt``: full depth, calibrated minus raw.
+    """
+    need(sorted(dq["folds"]) == FOLDS, "depthquality: folds missing")
+    r, _ = ratios(folds_json)
+    H = [dq["folds"][f]["heads"] for f in FOLDS]
+    tasks, full = list(H[0]), str(dq["layers"][-1])
+    for f, h in zip(FOLDS, H):                 # full depth must be the published Fixed probe
+        for t in tasks:
+            pub = folds_json["folds"][f]["heads"]["probe_full"][t]
+            need(all(abs(h[t][full][m] - pub[m]) < 1e-3 for m in ("auroc", "f1", "ece")), f"depthquality: f{f} {t} is not the Fixed probe")
+
+    def v(m, depth, raw=False):
+        return np.array([np.mean([(h[t][k]["raw"] if raw else h[t][k])[m] for t in tasks]) for h, k in zip(H, depth)])
+    out, top = {"heads": len(tasks), "at": {}, "platt": {}}, [full] * len(H)
+    for name, x in rules["banks"].items():
+        k = x["depth"]
+        out["at"][name] = {m: {**ms(v(m, k)), "minus_full": nb_interval(v(m, k) - v(m, top), r)}
+                           for m in ("auroc", "f1", "brier", "log_loss", "ece")}
+        out["at"][name]["raw_brier"] = ms(v("brier", k, True))
+    out["at"]["full"] = {m: ms(v(m, top)) for m in ("auroc", "f1", "brier", "log_loss", "ece")}
+    for m in ("brier", "log_loss", "ece"):
+        d = v(m, top) - v(m, top, True)
+        out["platt"][m] = {"raw": ms(v(m, top, True)), "platt": ms(v(m, top)), "platt_minus_raw": nb_interval(d, r)}
+    return out
+
+
 def serve_speed(sv):
     """``serve_v2.py`` timings of the shared-layer banks in the shape of the ``speed.py`` files."""
     return {"probe": {k[len("shared_"):]: x for k, x in sv["systems"].items() if k.startswith("shared_")}}
@@ -1299,6 +1329,9 @@ def main():
         dr, dk = load(f"depthrules_{d}_qwen3-4b-instruct-2507.json"), load(f"depthcap_{d}_qwen3-4b-instruct-2507.json")
         if dr and dk and sv and x:
             res.setdefault("depthrules", {})[d] = depthrules_block(dr, dk, x, serve_speed(sv))
+        dq = load(f"depthquality_{d}_qwen3-4b-instruct-2507.json")
+        if dq and d in res.get("depthrules", {}):
+            res.setdefault("depthquality", {})[d] = depthquality_block(dq, res["depthrules"][d], x)
         dj = load(f"depthcap_{d}_qwen3-4b-instruct-2507.json") if d != "text" else None
         if dj and x:
             res.setdefault("depthcap_shared_inputs", {})[d] = depthcap_block(dj, x, serve_speed(sv) if sv else None)

@@ -4,6 +4,7 @@
     python benchmarks/paper/ablation_v3.py depthcap  BUNDLE [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py depthrules BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py depthnoise BUNDLE [--out DIR]  # five folds in one run, text
+    python benchmarks/paper/ablation_v3.py depthquality BUNDLE [--out DIR]  # five folds, text
     python benchmarks/paper/ablation_v3.py addcost   BUNDLE --embed EMBED.npz [--out DIR]
     python benchmarks/paper/ablation_v3.py budget    BUNDLE [--out DIR]   # five folds, text
     python benchmarks/paper/ablation_v3.py budgetcalib BUNDLE [--out DIR]  # five folds, text
@@ -43,6 +44,13 @@ depthnoise: how much of the depth rules' behaviour is evaluation noise? Added af
             counts were known when this was written; the noise level was not. ``null_bank_loses`` is the share of the
             centred test resamples in which a bank stopped at a layer has such a label. Rule: a count is called larger
             than noise only if it is above the 95th percentile of the null count (the banks' chances convolved).
+depthquality: does stopping early keep probability quality and F1, or only the ranking? Added after a further review;
+            written here before the run. The ``depthcap`` heads at every layer, each with its own Platt map and F1
+            threshold fitted on calib at that layer: test AUROC, F1, Brier score, log-loss and ECE per head, and the
+            last three also for the head's raw probabilities. Read-outs: Brier score and F1 at the layers of the two
+            one-layer rules and at layers 25 and 29 on every fold, against full depth, with the corrected interval over
+            folds. Rules: a difference is called a loss (or gain) only if its interval excludes zero; otherwise the
+            paper says that none was found, not that quality is preserved. Log-loss and ECE are support.
 addcost   : wall time and peak memory to fit 1 and 10 new heads on cached features (fold 0):
             fixed probe, selected probe, bge-large + head, tuned TF-IDF; plus feature-cache sizes.
 budget    : the four fixed/selected layer x pooling arms on the label-budget draws of ``cpu_v2.py budget``.
@@ -712,6 +720,38 @@ def cmd_depthrules(path, folds=FOLDS):
         save_json(res, out_path)
 
 
+def cmd_depthquality(path, folds=FOLDS):
+    b, tag = Bundle(path), tag_of(path)
+    feats = b.features()
+    layers = sorted(feats.available_layers)
+    res = {"bundle": tag, "library": library_info(), "layers": layers, "pooling": "last+mean", "folds": {}}
+    for f in folds:
+        sp = b.fold(f)
+        data = b.dataset(splits=sp)
+        bank = ph.HeadBank(feats, data)
+        for t in b.tasks:
+            for k in layers:
+                bank.add(f"{k}/{t}", task=t, layer=k, pooling="last+mean")
+        bank.fit(select_n_boot=0)
+        test_all = [i for i, s in zip(b.ids, sp) if s == "test"]
+        pos = {i: n for n, i in enumerate(test_all)}
+        P = bank.predict(feats.subset(test_all, bank.layers))
+        heads = {}
+        for t in b.tasks:
+            te = ids_of(sp, b.ids, b.y[t], "test")
+            y, heads[t] = data.labels(t, te), {}
+            for k in layers:
+                fh = bank.heads[f"{k}/{t}"]
+                cal = scores_report(y, P[f"{k}/{t}"]["p"][[pos[i] for i in te]], fh.threshold)
+                raw = scores_report(y, _sig(np.asarray(fh.head.logit(_slice(feats, k, "last+mean", te)), float)))
+                heads[t][str(k)] = {**{m: round(float(cal[m]), 6) for m in ("auroc", "f1", "ece", "brier", "log_loss")},
+                                    "raw": {m: round(float(raw[m]), 6) for m in ("ece", "brier", "log_loss")}}
+        res["folds"][str(f)] = {"heads": heads}
+        print(f"depthquality {tag} f{f}: brier " + "  ".join(
+            f"{k}:{np.mean([h[str(k)]['brier'] for h in heads.values()]):.4f}" for k in layers), flush=True)
+        save_json(res, os.path.join(OUT, f"depthquality_{tag}.json"))
+
+
 def boot_auroc(y, z, W):
     """AUROC of scores ``z`` under each row of the record weights ``W``; nan where a class has no weight."""
     order = np.argsort(z, kind="stable")
@@ -837,7 +877,7 @@ def cmd_addcost(path, embed_path):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "depthnoise", "addcost", "budget", "budgetcalib", "zscalib",
+    ap.add_argument("cmd", choices=["factorial", "depthcap", "depthrules", "depthnoise", "depthquality", "addcost", "budget", "budgetcalib", "zscalib",
                                     "budgetcontrols", "crossfit", "budget48", "fixedlayer", "ties"])
     ap.add_argument("bundle")
     ap.add_argument("--embed", default=None)
@@ -854,6 +894,8 @@ if __name__ == "__main__":
         cmd_depthrules(a.bundle, a.folds)
     elif a.cmd == "depthnoise":
         cmd_depthnoise(a.bundle, a.folds)
+    elif a.cmd == "depthquality":
+        cmd_depthquality(a.bundle, a.folds)
     elif a.cmd == "budget":
         cmd_budget(a.bundle, a.folds)
     elif a.cmd == "budgetcalib":
