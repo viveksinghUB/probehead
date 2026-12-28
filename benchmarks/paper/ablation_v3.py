@@ -51,6 +51,18 @@ depthquality: does stopping early keep probability quality and F1, or only the r
             one-layer rules and at layers 25 and 29 on every fold, against full depth, with the corrected interval over
             folds. Rules: a difference is called a loss (or gain) only if its interval excludes zero; otherwise the
             paper says that none was found, not that quality is preserved. Log-loss and ECE are support.
+granite   : not a command. ``budget`` and ``fixedlayer`` (``--budgets 48``), ``budget48`` and ``depthrules`` on the main
+            benchmark with Granite 3.3 2B and 8B: do the 48-label and shared-depth findings hold on another model
+            family? Added after a further review; written here before the runs, when only the five-fold full-supervision
+            results of these models were known. Same folds, draws and nine labels as for Qwen3-4B. Rules, per model:
+            (1) a lead of the Fixed probe at 48 labels over the Chosen probe, or over bge-large, holds if it averages at
+            least 0.01 AUROC and is positive in all five folds (the rule of the new-data test); (2) the tie finding holds
+            if, with the pooling order held equal, sending ties to the deepest layer recovers more than half of the AUROC
+            that sending them to the shallowest loses against the Fixed probe, under both pooling orders; (3) the depth
+            finding holds if the limit on the mean stops the bank at a shallower layer, averaged over folds, than the
+            limit on every head. (3) is close to built in, so the size of the gap is reported, as a share of layers and
+            not of time, with the labels that lose more than 0.01 test AUROC. Everything else is descriptive. A finding
+            that fails on either model is reported as not holding there.
 addcost   : wall time and peak memory to fit 1 and 10 new heads on cached features (fold 0):
             fixed probe, selected probe, bge-large + head, tuned TF-IDF; plus feature-cache sizes.
 budget    : the four fixed/selected layer x pooling arms on the label-budget draws of ``cpu_v2.py budget``.
@@ -883,6 +895,7 @@ if __name__ == "__main__":
     ap.add_argument("--embed", default=None)
     ap.add_argument("--out", default=None)
     ap.add_argument("--folds", type=int, nargs="*", default=list(FOLDS))
+    ap.add_argument("--budgets", type=int, nargs="*", default=None, help="budget and fixedlayer: label budgets to run")
     a = ap.parse_args()
     if a.out:
         OUT = a.out
@@ -897,7 +910,7 @@ if __name__ == "__main__":
     elif a.cmd == "depthquality":
         cmd_depthquality(a.bundle, a.folds)
     elif a.cmd == "budget":
-        cmd_budget(a.bundle, a.folds)
+        cmd_budget(a.bundle, a.folds, **({"budgets": tuple(a.budgets)} if a.budgets else {}))
     elif a.cmd == "budgetcalib":
         cmd_budgetcalib(a.bundle, a.folds)
     elif a.cmd == "zscalib":
@@ -909,7 +922,7 @@ if __name__ == "__main__":
     elif a.cmd == "budget48":
         cmd_budget48(a.bundle, a.embed, a.folds)
     elif a.cmd == "fixedlayer":
-        cmd_fixedlayer(a.bundle, a.folds)
+        cmd_fixedlayer(a.bundle, a.folds, **({"budgets": tuple(a.budgets)} if a.budgets else {}))
     elif a.cmd == "ties":
         cmd_ties(a.bundle, a.folds)
     else:
