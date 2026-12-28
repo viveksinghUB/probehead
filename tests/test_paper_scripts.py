@@ -149,6 +149,13 @@ def test_ablation_v3_runs_on_a_synthetic_bundle(tmp_path, monkeypatch):
     risk = [e["folds"]["0"]["null_bank_loses"][x]["2"] for x in ("0.005", "0.01", "0.02")]
     assert 1 >= risk[0] >= risk[1] >= risk[2] >= 0
     assert sum(e["labels_losing_at_mean_rule_layer"]["0.01"]["null_counts"]) == e["folds"]["0"]["resamples"]
+    ab.cmd_depthquality(path, folds=(0,))                  # full depth is the Fixed probe, raw and calibrated
+    q = json.load(open(tmp_path / "depthquality_syn.json"))["folds"]["0"]["heads"]
+    for t, x in q.items():
+        assert np.isclose(x["4"]["auroc"], h[t]["test_auroc"]["4"], atol=1e-5)
+        assert np.isclose(x["4"]["f1"], f0["heads"]["full_lastmean"][t]["f1"], atol=1e-5)
+        for m, s in (("platt", x["4"]), ("none", x["4"]["raw"])):
+            assert np.isclose(s["brier"], f0["calibration"]["full_lastmean"][t][m]["brier"], atol=1e-5)
     emb = tmp_path / "embed.npz"
     b = cp.Bundle(path)
     X = np.random.default_rng(1).normal(size=(len(b.ids), 8)).astype(np.float32)
