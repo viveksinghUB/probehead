@@ -20,6 +20,7 @@ Both steps need only the stored result files: no GPU, no dataset download.
 | `tab:budget_ties` | tie preferences at 48 labels | `budget48_*` | `ablation_v3.py budget48` |
 | `tab:budget_fixed_layer` | fixed layers and a cross-validated layer at small budgets | `fixedlayer_*` | `ablation_v3.py fixedlayer` |
 | `tab:budget_alloc` | every attempted 48-label draw, class-aware split | `budget48_*`, `zscalib_*` | `ablation_v3.py budget48`, `zscalib` |
+| `tab:granite_checks` | the 48-label and shared-depth findings on Granite 3.3 | `budget48_*`, `budgetablation_*`, `fixedlayer_*`, `depthrules_*` (Granite and Qwen3-4B, main benchmark) | `ablation_v3.py budget48`, `budget --budgets 48`, `fixedlayer --budgets 48`, `depthrules` |
 | `tab:ablation` | layer and pooling, fixed or selected | `ablation_*`, `ties_*` | `ablation_v3.py factorial`, `ties` |
 | `tab:calibmaps` | calibration maps, full supervision | `ablation_*` | `ablation_v3.py factorial` |
 | `tab:depthcap`, `tab:depthcap-shared` | one layer for the whole bank | `depthcap_*`, `speed_mix.json` | `ablation_v3.py depthcap`, `speed.py` |
