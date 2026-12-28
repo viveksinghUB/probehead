@@ -95,7 +95,10 @@ Images and video work the same way with a vision-language model: see the [guide]
 ## Should you use it?
 
 **Yes, if** you have many labels on the same inputs, labels that change, few labelled examples, or labels that depend on
-meaning rather than keywords, and you want calibrated probabilities.
+meaning rather than keywords.
+
+**Be careful with probabilities when labels are few.** With about 50 labelled examples per label, the heads can rank inputs
+well, but their probabilities are not reliable, even after calibration. Check them on held-out data before you rely on them.
 
 **Probably not, if** you have a fixed set of labels, plenty of labelled data and high volume. A small fine-tuned encoder is
 about as accurate and much cheaper to run. probehead also can't use API-only models, because it needs hidden states.
