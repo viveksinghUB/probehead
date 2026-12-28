@@ -216,6 +216,72 @@ def budget_stability(v) -> str:
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
+def cost_main(v) -> str:
+    """AUROC, F1, Brier score and batched time of the banks that score all labels of a record."""
+    ds = [("text", "Main (11 labels)", "encoder_single"), ("goemotions", "GoEmotions (18)", "encoder_multitask"),
+          ("ecthr", "ECtHR (8)", "encoder_multitask")]
+    out = [r"\begin{tabular}{l" + "cccc" * 3 + "}", r"\toprule",
+           "".join(rf" & \multicolumn{{4}}{{c}}{{{n}}}" for _, n, _ in ds) + r" \\",
+           r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}",
+           "System" + r" & AUROC & F1 & Brier & ms" * 3 + r" \\", r"\midrule"]
+
+    def cell(x, t):
+        return f"{x['auroc']['mean']:.3f} & {x['f1']['mean']:.3f} & {x['brier']['mean']:.3f} & " + ("--" if t is None else f"{t:.1f}")
+
+    def bank(d, k):
+        sv, r = v["serve"][d]["systems"], v["depthrules"][d]
+        t = sv["shared_36"]["ms_per_item"] if k == "full" else sv["shared_25"]["ms_per_item"] if k == "fixed_25" \
+            else r["rules"][k]["ms_at_bank_depth"]
+        return cell(v["depthquality"][d]["at"][k], t)
+    for k, n in (("full", "Probe, Fixed"), ("fixed_25", "Probe, layer 25"), ("shared_every_head", "Shared, every head (est.)"),
+                 ("shared", "Shared, mean (est.)")):
+        out.append(f"{n} & " + " & ".join(bank(d, k) for d, _, _ in ds) + r" \\")
+    out.append("ModernBERT, shared & " + " & ".join(
+        cell(v[d]["table"][m], v["serve"][d]["systems"]["encoder"]["ms_per_item"]) for d, _, m in ds) + r" \\")
+    lora = [cell(v[d]["table"]["lora_single"], v["serve"][d]["systems"].get("lora", {}).get("ms_per_item"))
+            if "lora_single" in v[d]["table"] else "-- & -- & -- & --" for d, _, _ in ds]
+    out.append("Qwen3-4B + LoRA & " + " & ".join(lora) + r" \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def calib_main(v) -> str:
+    """What Platt scaling adds to the Fixed probe with full supervision: Brier score and log-loss."""
+    out = [r"\begin{tabular}{lcccccc}", r"\toprule", r" & \multicolumn{3}{c}{Brier $\downarrow$} & \multicolumn{3}{c}{Log-loss $\downarrow$} \\",
+           r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+           "Dataset" + r" & Raw & Platt & Platt $-$ raw" * 2 + r" \\", r"\midrule"]
+    for d, n in (("text", "Main (11 heads)"), ("goemotions", "GoEmotions (18)"), ("ecthr", "ECtHR (8)"), ("irony", "Irony (1)")):
+        line = [n]
+        for m in ("brier", "log_loss"):
+            if d == "irony":
+                c = v["ablation"][d]["calibration"]["full_lastmean"]
+                a, b, x = c["none"][m]["mean"], c["platt"][m]["mean"], c["platt_minus"]["none"][m]
+            else:
+                c = v["depthquality"][d]["platt"][m]
+                a, b, x = c["raw"]["mean"], c["platt"]["mean"], c["platt_minus_raw"]
+            line += [f"{a:.4f}", f"{b:.4f}", f"${x['mean']:+.4f}$ [${x['lo']:+.4f}$, ${x['hi']:+.4f}$]"]
+        out.append(" & ".join(line) + r" \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
+def depthquality(v) -> str:
+    """F1, Brier score and log-loss of the one-layer banks minus full depth."""
+    names = {"shared": "Limit on the mean", "shared_every_head": "Limit on every head"}
+    ds = [("text", "Main benchmark"), ("goemotions", "GoEmotions"), ("ecthr", "ECtHR")]
+    out = [r"\begin{tabular}{lccc}", r"\toprule", r"Stopping layer & F1 & Brier $\downarrow$ & Log-loss $\downarrow$ \\"]
+    for d, n in ds:
+        out += [r"\midrule", rf"\multicolumn{{4}}{{l}}{{\emph{{{n}}}}} \\"]
+        for k, x in v["depthquality"][d]["at"].items():
+            if k == "full":
+                continue
+            if all(i == "36" for i in v["depthrules"][d]["banks"][k]["depth"]):
+                out.append(names[k] + r" & \multicolumn{3}{c}{full depth on every fold} \\")
+                continue
+            c = [f"${x[m]['minus_full']['mean']:+.{p}f}$ [${x[m]['minus_full']['lo']:+.{p}f}$, ${x[m]['minus_full']['hi']:+.{p}f}$]"
+                 for m, p in (("f1", 3), ("brier", 4), ("log_loss", 4))]
+            out.append(f"{names.get(k) or 'Layer ' + k.split('_')[1]} & " + " & ".join(c) + r" \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def bank_risk(v) -> str:
     """Banks with at least one label above a loss limit, and the number that test-sample noise alone would give."""
     names = {"shared": "Limit on the mean", "shared_every_head": "Limit on every head"}
@@ -422,6 +488,7 @@ def main(out_dir):
     for name, fn in (("robustness", robustness), ("operational", operational), ("budget_calib", budget),
                      ("draws", draws), ("ablation", ablation), ("calibmaps", calibmaps), ("depthcap", depthcap),
                      ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules), ("bank_risk", bank_risk),
+                     ("cost_main", cost_main), ("calib_main", calib_main), ("depthquality", depthquality),
                      ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new), ("zs_calib", zs_calib), ("budget_controls", budget_controls),
                      ("budget_ties", budget_ties), ("budget_stability", budget_stability), ("budget_fixed_layer", budget_fixed_layer), ("budget_alloc", budget_alloc),
                      ("addcost", addcost), ("qwen4", qwen4)):
