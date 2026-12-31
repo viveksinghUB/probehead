@@ -396,6 +396,25 @@ def budget_ties(v) -> str:
     return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
 
 
+def granite_checks(v) -> str:
+    """The 48-label and shared-depth comparisons on Qwen3-4B and both Granite 3.3 models (main benchmark)."""
+    g = [v["granite_checks"][k] for k in ("qwen", "2b", "8b")]
+    out = [r"\begin{tabular}{lccc}", r"\toprule", r" & Qwen3-4B & Granite 2B & Granite 8B \\", r"\midrule",
+           "Fixed probe, AUROC at 48 labels & " + " & ".join(f"{x['auroc']['fixed']['mean']:.3f}" for x in g) + r" \\",
+           r"\multicolumn{4}{l}{\emph{Difference to the Fixed probe (folds ahead of it)}} \\"]
+    for m, name in (("auto_auto", "Chosen probe"), ("auto_lastmean", "Layer-only probe"), ("bge", "bge-large"),
+                    ("shallow/last_first", "ties shallowest, last first"), ("shallow/lastmean_first", "ties shallowest, last+mean first"),
+                    ("deep/last_first", "ties deepest, last first"), ("deep/lastmean_first", "ties deepest, last+mean first"),
+                    ("cv", "cross-validated layer")):
+        out.append(f"{name} & " + " & ".join(f"${x['minus_fixed'][m]['mean']:+.3f}$ ({x['minus_fixed'][m]['folds_ahead']})" for x in g) + r" \\")
+    out.append(r"\multicolumn{4}{l}{\emph{Shared depth, full supervision}} \\")
+    for k, name in (("mean", "limit on the mean"), ("every_head", "limit on every head")):
+        out.append(f"{name}: layers on the five folds & " + " & ".join(", ".join(x["depth"][k]["layers"]) for x in g) + r" \\")
+        out.append(f"{name}: mean share of layers & " + " & ".join(f"{100 * x['depth'][k]['share_of_layers']:.0f}\\%" for x in g) + r" \\")
+        out.append(f"{name}: labels losing over 0.01 & " + " & ".join(f"{len(x['depth'][k]['labels_losing_over_0.01'])} of {x['depth']['heads']}" for x in g) + r" \\")
+    return "\n".join(out + [r"\bottomrule", r"\end{tabular}"])
+
+
 def budget_alloc(v) -> str:
     """Every attempted draw of 48 labels: how many each procedure can use, and its scores."""
     names = {"split_fixed": "Fixed, random 60:20:20", "split_bge": "bge-large, random 60:20:20",
@@ -490,7 +509,7 @@ def main(out_dir):
                      ("depthcap_shared", depthcap_shared), ("serve", serve), ("depthrules", depthrules), ("bank_risk", bank_risk),
                      ("cost_main", cost_main), ("calib_main", calib_main), ("depthquality", depthquality),
                      ("budget_robust", budget_robust), ("budget_maps", budget_maps), ("budget_new", budget_new), ("zs_calib", zs_calib), ("budget_controls", budget_controls),
-                     ("budget_ties", budget_ties), ("budget_stability", budget_stability), ("budget_fixed_layer", budget_fixed_layer), ("budget_alloc", budget_alloc),
+                     ("budget_ties", budget_ties), ("budget_stability", budget_stability), ("budget_fixed_layer", budget_fixed_layer), ("budget_alloc", budget_alloc), ("granite_checks", granite_checks),
                      ("addcost", addcost), ("qwen4", qwen4)):
         p = os.path.join(out_dir, f"tab_{name}.tex")
         with open(p, "w") as fh:

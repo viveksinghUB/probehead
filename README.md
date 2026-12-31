@@ -13,8 +13,8 @@ Text · images · video · Apache-2.0
 </div>
 
 Pick a Hugging Face model and bring labelled examples. probehead reads the model's hidden state at the point where it
-would answer, and fits a small calibrated classifier (a "head") for each label. All heads share one forward pass, and
-adding a label later needs no GPU.
+would answer, and fits a small calibrated classifier (a "head") for each label. All heads share one forward pass. If you
+save the extracted features, adding a label for the same inputs later needs no GPU.
 
 ```
 text / image / video ──► your LLM or VLM ──► hidden state at the answer token (layer k) ──┬─► head: spam
@@ -59,18 +59,22 @@ bb = ph.Backbone("Qwen/Qwen3-4B-Instruct-2507",
                  dtype="bf16")                            # "fp16" on GPUs without bf16, such as a T4
 feats = bb.extract(data, cache="feats/")                  # the slow step; cached for later labels
 
-bank = ph.HeadBank(feats, data)
-bank.add("spam", layer="auto", pooling="auto")
-bank.add("toxic", layer="auto", pooling="auto", threshold={"precision": 0.9})
+bank = ph.HeadBank(feats, data, layer=feats.num_layers)   # every head reads the last layer
+bank.add("spam")
+bank.add("toxic", threshold={"precision": 0.9})
 bank.fit()
 print(bank.evaluate("test"))
 bank.export("bundle/", backbone=bb)
 ```
 
+Start with this fixed setup. `bank.add("spam", layer="auto", pooling="auto")` chooses the layer and pooling for each label
+on `val` instead. In our text benchmarks that was not significantly more accurate, and with about 50 labelled examples per
+label it was worse. It can pick an earlier layer, but the model still has to run up to the deepest layer any head reads.
+
 | Split | Used for |
 |---|---|
 | `train` | fitting the heads |
-| `val` | choosing layer, pooling and regularisation |
+| `val` | choosing regularisation, and layer and pooling if set to `auto` |
 | `calib` | calibrating probabilities and setting thresholds; make it look like your real traffic |
 | `test` | the final score, ideally once |
 
@@ -95,7 +99,10 @@ Images and video work the same way with a vision-language model: see the [guide]
 ## Should you use it?
 
 **Yes, if** you have many labels on the same inputs, labels that change, few labelled examples, or labels that depend on
-meaning rather than keywords, and you want calibrated probabilities.
+meaning rather than keywords.
+
+**Be careful with probabilities when labels are few.** With about 50 labelled examples per label, the heads can rank inputs
+well, but their probabilities are not reliable, even after calibration. Check them on held-out data before you rely on them.
 
 **Probably not, if** you have a fixed set of labels, plenty of labelled data and high volume. A small fine-tuned encoder is
 about as accurate and much cheaper to run. probehead also can't use API-only models, because it needs hidden states.
@@ -111,8 +118,8 @@ about as accurate and much cheaper to run. probehead also can't use API-only mod
 | Zero-shot prompt, same Qwen model | 0.884 |
 <!-- /SUMMARY -->
 
-The differences between probehead, ModernBERT and `bge-large` are not statistically significant. Costs, images, video,
-safety datasets and the cases where probehead loses are in the [benchmarks](https://github.com/viveksinghUB/probehead/blob/main/docs/benchmarks.md).
+The probehead row uses `auto`; the fixed setup scores 0.944. The differences between that row, ModernBERT and `bge-large`
+are not statistically significant. Costs, images, video, safety datasets and the cases where probehead loses are in the [benchmarks](https://github.com/viveksinghUB/probehead/blob/main/docs/benchmarks.md).
 
 ## Learn more
 

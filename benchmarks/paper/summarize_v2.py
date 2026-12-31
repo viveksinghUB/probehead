@@ -52,6 +52,8 @@ EXPECTED = ["folds_text_qwen3-4b-instruct-2507.json", "folds_goemotions_qwen3-4b
             "e1v2_goemotions_multitask_modernbert-base.json",
             "e1v2_ecthr_multitask_modernbert-base.json", "e1v2_irony_perlabel_modernbert-base.json",
             *[f"e4_lora_{d}_qwen3-4b-instruct-2507.json" for d in ("text", "goemotions", "irony")],
+            *[f"{k}_text_granite-3.3-{s}-instruct.json" for k in ("budget48", "budgetablation", "fixedlayer", "depthrules")
+              for s in ("2b", "8b")],
             "speed_clean.json", "speed_mix.json", "speed_clean_repeat.json", "fold_audit.json",
             "ablation_text_qwen3-4b-instruct-2507.json",
             "ablation_goemotions_qwen3-4b-instruct-2507.json", "ablation_irony_qwen3-4b-instruct-2507.json",
@@ -831,6 +833,62 @@ def depthcap_block(dc, folds_json, speed):
             "mean_ms_at_chosen_cap": r6(np.mean([cost[k] for k in caps])) if speed else None, "ms_full": cost[layers[-1]]}
 
 
+def backbone_check_block(b48, ab, fl, dr, labels, B="48"):
+    """The 48-label and shared-depth findings on another backbone (rules: ``granite`` in ``ablation_v3.py``).
+
+    Draws are averaged within a label, then labels, then folds; differences are per fold. ``*_holds`` applies the rules.
+    """
+    for x, name in ((b48, "budget48"), (ab, "budget"), (fl, "fixedlayer"), (dr, "depthrules")):
+        need(sorted(x["folds"]) == FOLDS and x["bundle"] == b48["bundle"], f"backbone check: {name} folds or bundle")
+    sides, orders = ("shallow", "middle", "deep"), ("last_first", "lastmean_first")
+    layers, full = [str(k) for k in fl["layers"]], str(fl["layers"][-1])
+    names = ["fixed", "bge", "auto_auto", "auto_lastmean", "full_auto", "random", *(f"{a}/{o}" for a in sides for o in orders),
+             *layers, "cv"]
+    val, n, n_cv = {m: [] for m in names}, 0, 0
+    for f in FOLDS:
+        per = {m: [] for m in names}
+        for t in labels:
+            new, a, x = b48["folds"][f][t], ab["folds"][f][t][B], fl["folds"][f][t][B]
+            use = [s for s in new if new[s]["valid"]]
+            need(len(use) > 0 and set(use) == set(a) == set(x), f"backbone check: {f}/{t} has other draws in one of the runs")
+            row = {m: [] for m in names}
+            for s in use:
+                arm, tie = new[s]["arms"], new[s]["ties"]
+                for got in (a[s]["full_lastmean"]["auroc"], x[s][full]["auroc"]):
+                    need(abs(got - arm["fixed"]["auroc"]) < 2e-4, f"backbone check: {f}/{t}/{s} Fixed probe differs between runs")
+                k = x[s]["cv_layer"]
+                n, n_cv = n + 1, n_cv + (k is None)
+                got = {"fixed": arm["fixed"]["auroc"], "bge": arm["bge"]["auroc"], "random": tie["random"],
+                       **{m: a[s][m]["auroc"] for m in ("auto_auto", "auto_lastmean", "full_auto")},
+                       **{f"{i}/{o}": tie[f"{i}/{o}"]["auroc"] for i in sides for o in orders},
+                       **{m: x[s][m]["auroc"] for m in layers}, "cv": x[s][full if k is None else str(k)]["auroc"]}
+                for m in names:
+                    row[m].append(got[m])
+            for m in names:
+                per[m].append(np.mean(row[m]))
+        for m in names:
+            val[m].append(float(np.mean(per[m])))
+    minus = {m: {"mean": r6(np.mean(np.subtract(v, val["fixed"]))), "folds_ahead": int(sum(x > y for x, y in zip(v, val["fixed"])))}
+             for m, v in val.items() if m != "fixed"}
+    recovered = {o: r6(1 - minus[f"deep/{o}"]["mean"] / minus[f"shallow/{o}"]["mean"]) for o in orders}
+    leads = {}
+    for m, key in (("auto_auto", "fixed_over_chosen"), ("bge", "fixed_over_bge")):
+        d = np.subtract(val["fixed"], val[m])
+        leads[key] = {"mean": r6(d.mean()), "folds_ahead": int((d > 0).sum()), "holds": bool(d.mean() >= 0.01 and (d > 0).all())}
+    H = [dr["folds"][f]["heads"] for f in FOLDS]
+    tasks, ks, tol, depth = list(H[0]), [str(k) for k in dr["layers"]], dr["tolerance"], {}
+    for name, agg in (("mean", np.mean), ("every_head", np.min)):
+        at = [next(k for k in ks if agg([h[t]["val_auroc"][k] - h[t]["val_auroc"][ks[-1]] for t in tasks]) >= -tol - 1e-12) for h in H]
+        d = np.array([[h[t]["test_auroc"][k] - h[t]["test_auroc"][ks[-1]] for t in tasks] for h, k in zip(H, at)])
+        depth[name] = {"layers": at, "share_of_layers": r6(np.mean([int(k) / int(ks[-1]) for k in at])),
+                       "test_minus_full": r6(d.mean()), "labels_losing_over_0.01": sorted(t for t, x in zip(tasks, d.mean(0)) if x < -0.01),
+                       "banks_losing_over_0.01": int((d.min(1) < -0.01).sum())}
+    shallower = np.mean([int(k) for k in depth["mean"]["layers"]]) < np.mean([int(k) for k in depth["every_head"]["layers"]])
+    return {"bundle": b48["bundle"], "draws": n, "cv_not_run": n_cv, "layers": layers, "auroc": {m: ms(v) for m, v in val.items()},
+            "minus_fixed": minus, **leads, "recovered_by_going_deep": recovered,
+            "ties_hold": all(v > 0.5 for v in recovered.values()), "depth": {"heads": len(tasks), **depth, "holds": bool(shallower)}}
+
+
 def depthrules_block(dr, dc, folds_json, speed):
     """Which layer a bank runs to when the shared rule's pooling, tolerance and point estimate are applied per head.
 
@@ -1274,6 +1332,10 @@ def main():
                      "new_data": fixed_layer_block({d: fl[d] for d in new}, new,
                                                    [tuple(x.split("/")) for x in res["budget_new_data"]["labels"]])}
             res["budget_fixed_layer"] = {**parts, "verdicts": fixed_layer_verdicts(parts)}
+        for size, model in (("qwen", "qwen3-4b-instruct-2507"), ("2b", "granite-3.3-2b-instruct"), ("8b", "granite-3.3-8b-instruct")):
+            x = [load(f"{k}_text_{model}.json") for k in ("budget48", "budgetablation", "fixedlayer", "depthrules")]
+            if all(x):
+                res.setdefault("granite_checks", {})[size] = backbone_check_block(*x, res["budget_folds"]["labels"])
         bc = load("budgetcalib_text_qwen3-4b-instruct-2507.json")
         if bc:
             res["budget_calibration"] = budget_calib_block(bc, runs, res["budget_folds"]["labels"])

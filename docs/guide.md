@@ -20,9 +20,9 @@ print(bb.verify_readout(data, "YES", "NO"))               # checks the generatio
 
 ## Choosing layers, splits and thresholds
 
-The text benchmark uses the README recipe (`layer="auto"`, `pooling="auto"`) with `select_n_boot=300` for the layer-selection bootstrap (the default is 1000;
+The main text benchmark result uses `layer="auto"` and `pooling="auto"` for each head, with `select_n_boot=300` for the layer-selection bootstrap (the default is 1000;
 it is slower and may pick slightly different layers), except for the input limit: the 11-label benchmark also passed
-`adapter_options={"max_input_tokens": 256}` to `Backbone`, and the default is 512. A cheaper, simpler alternative is one shared layer for every head:
+`adapter_options={"max_input_tokens": 256}` to `Backbone`, and the default is 512. The README example uses a simpler alternative, one shared layer for every head:
 `ph.HeadBank(feats, data, layer=k)` and `add(name)`; a head can also take a fixed `layer=18, pooling="mean"`.
 
 What each split is for: **train** fits the heads, **val** picks settings (layer, pooling, regularisation),
